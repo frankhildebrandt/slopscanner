@@ -1,5 +1,7 @@
 package io.hildebrandt.slopscanner.document
 
+import io.hildebrandt.slopscanner.page.PageFormat
+import io.hildebrandt.slopscanner.page.Sheet
 import io.hildebrandt.slopscanner.recognition.Box
 import io.hildebrandt.slopscanner.recognition.Word
 import org.junit.Assert.assertEquals
@@ -29,8 +31,15 @@ class SearchablePdfTest {
         offsets.forEachIndexed { index, offset -> assertTrue(text.startsWith("${index + 1} 0 obj", offset)) }
     }
 
+    @Test
+    fun `the page has the size of its format`() {
+        val sheet = Sheet.of(PageFormat.A5, 100, 140)
+        val pdf = SearchablePdf(listOf(PdfPage(JpegPhoto(byteArrayOf(1), 100, 140), sheet, emptyList()))).write()
+        assertTrue("/MediaBox [0 0 419.53 595.28]" in pdf.toString(Charsets.ISO_8859_1))
+    }
+
     private fun page(text: String) =
-        PdfPage(JpegPhoto(byteArrayOf(1, 2, 3), 100, 200), listOf(PlacedText(text, Box(0, 0, 50, 10))))
+        PdfPage(JpegPhoto(byteArrayOf(1, 2, 3), 100, 200), Sheet.of(null, 100, 200), listOf(PlacedText(text, Box(0, 0, 50, 10))))
 
     private fun word(text: String, left: Int) = Word(text, Box(left, 0, left + 15, 10))
 }

@@ -1,10 +1,19 @@
 package io.hildebrandt.slopscanner.document
 
+import io.hildebrandt.slopscanner.page.PageFormat
+import kotlin.math.roundToInt
+
 private const val XML = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>"""
 private const val WORD = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
 private const val RELATIONSHIPS = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
 private const val PACKAGE = "http://schemas.openxmlformats.org/package/2006"
 private const val WORD_TYPE = "application/vnd.openxmlformats-officedocument.wordprocessingml"
+
+/** Word measures in twentieths of a point. */
+private const val TWIPS_PER_MILLIMETER = 1440 / 25.4
+
+/** The margin as a share of the page width: 2 cm on A4. */
+private const val MARGIN = 0.095
 
 /** Heading font sizes for level 1 to 6 in half points. */
 private val headingSizes = listOf(36, 30, 26, 24, 22, 22)
@@ -52,11 +61,16 @@ internal val stylesXml = buildString {
     append("</w:styles>")
 }
 
-internal fun documentXml(body: String) =
-    """$XML<w:document xmlns:w="$WORD"><w:body>$body<w:sectPr>""" +
-        """<w:pgSz w:w="11906" w:h="16838"/>""" +
-        """<w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="709" w:footer="709" w:gutter="0"/>""" +
+/** Smaller formats have smaller margins, so that enough space for the text remains. */
+internal fun documentXml(body: String, format: PageFormat): String {
+    val width = (format.width * TWIPS_PER_MILLIMETER).roundToInt()
+    val height = (format.height * TWIPS_PER_MILLIMETER).roundToInt()
+    val margin = (width * MARGIN).roundToInt()
+    return """$XML<w:document xmlns:w="$WORD"><w:body>$body<w:sectPr>""" +
+        """<w:pgSz w:w="$width" w:h="$height"/>""" +
+        """<w:pgMar w:top="$margin" w:right="$margin" w:bottom="$margin" w:left="$margin" w:header="709" w:footer="709" w:gutter="0"/>""" +
         """</w:sectPr></w:body></w:document>"""
+}
 
 /** Gives every list its own numbering instance, so that separate ordered lists restart counting. */
 internal fun numberingXml(lists: List<ListNumbering>) = buildString {

@@ -1,18 +1,19 @@
 package io.hildebrandt.slopscanner.document
 
+import io.hildebrandt.slopscanner.page.PageFormat
 import java.io.ByteArrayOutputStream
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 
 /** Packs a Markdown document into a Word file. */
 object DocxWriter {
-    fun write(markdown: String): ByteArray {
+    fun write(markdown: String, format: PageFormat): ByteArray {
         val body = DocxBody().also { MarkdownDocument.parse(markdown).accept(it) }
         return zip(
             "[Content_Types].xml" to contentTypesXml,
             "_rels/.rels" to packageRelationshipsXml,
             "word/_rels/document.xml.rels" to documentRelationshipsXml,
-            "word/document.xml" to documentXml(body.xml),
+            "word/document.xml" to documentXml(body.xml, format),
             "word/styles.xml" to stylesXml,
             "word/numbering.xml" to numberingXml(body.lists),
         )

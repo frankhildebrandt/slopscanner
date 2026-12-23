@@ -1,5 +1,7 @@
 package io.hildebrandt.slopscanner.recognition
 
+import io.hildebrandt.slopscanner.page.Pixels
+import io.hildebrandt.slopscanner.page.opaqueColor
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -28,6 +30,19 @@ class PageFinderTest {
     @Test
     fun `a shadow is not mistaken for the edge of the page`() =
         assertNull(findPage(photo { x, _ -> PAPER - x * 150 / WIDTH }))
+
+    @Test
+    fun `finds a page with a shadow across it on a bright table`() {
+        val photo = Pixels(WIDTH, HEIGHT, IntArray(WIDTH * HEIGHT) { index ->
+            val x = index % WIDTH
+            val y = index / WIDTH
+            val light = 0.55 + 0.45 * ((230 - y) / 60.0).coerceIn(0.0, 1.0)
+            val (red, green, blue) = if (isOnTiltedPage(x, y)) listOf(220, 220, 215) else listOf(195, 165, 125)
+            opaqueColor((red * light).toInt(), (green * light).toInt(), (blue * light).toInt())
+        })
+        val page = checkNotNull(findPage(photo))
+        assertEquals(0.0, Corner(238.8, 357.9).distanceTo(page.corners[2]), 2.0)
+    }
 
     private fun photo(pixel: (Int, Int) -> Int) =
         Whiteness(WIDTH, HEIGHT, IntArray(WIDTH * HEIGHT) { pixel(it % WIDTH, it / WIDTH) })

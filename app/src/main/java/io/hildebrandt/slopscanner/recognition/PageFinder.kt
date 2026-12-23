@@ -1,11 +1,15 @@
 package io.hildebrandt.slopscanner.recognition
 
+import io.hildebrandt.slopscanner.page.PaperLight
+import io.hildebrandt.slopscanner.page.Pixels
 import kotlin.math.abs
 import kotlin.math.hypot
 
 private const val MIN_AREA = 0.15
 private const val MAX_AREA = 0.95
-private const val MIN_FILL = 0.7
+
+/** How much of a page has to be bright. The rest may be a picture. */
+private const val MIN_FILL = 0.4
 private const val MAX_FILL = 1.1
 
 /** How far from an edge, as a share of the photo, the brightness on both sides is compared. */
@@ -13,30 +17,6 @@ private const val EDGE_DISTANCE = 0.02
 private const val EDGE_SAMPLES = 40
 private const val MIN_EDGE_CONTRAST = 25
 private const val MIN_SHARP_SHARE = 0.7
-
-/** The whiteness of every pixel from 0 to 255, row by row. */
-class Whiteness(val width: Int, val height: Int, private val values: IntArray) {
-    operator fun get(index: Int): Int = values[index]
-
-    fun at(x: Double, y: Double): Int? =
-        if (x < 0 || y < 0 || x >= width || y >= height) null else values[y.toInt() * width + x.toInt()]
-
-    /** The value that best separates a dark from a bright group of pixels (Otsu's method). */
-    fun threshold(): Int {
-        val histogram = IntArray(256).also { counts -> values.forEach { counts[it]++ } }
-        val total = histogram.withIndex().sumOf { (value, count) -> value.toDouble() * count }
-        var darkCount = 0
-        var darkSum = 0.0
-        return histogram.indices.maxBy { value ->
-            darkCount += histogram[value]
-            darkSum += value.toDouble() * histogram[value]
-            val brightCount = values.size - darkCount
-            if (darkCount == 0 || brightCount == 0) return@maxBy 0.0
-            val difference = darkSum / darkCount - (total - darkSum) / brightCount
-            darkCount.toDouble() * brightCount * difference * difference
-        }
-    }
-}
 
 data class Corner(val x: Double, val y: Double) {
     fun distanceTo(other: Corner): Double = hypot(x - other.x, y - other.y)
@@ -48,6 +28,9 @@ data class PageCorners(val corners: List<Corner>) {
 
     val area: Double get() = abs(edges.sumOf { (a, b) -> a.x * b.y - b.x * a.y }) / 2
 }
+
+/** Finds the page in a photo. Shadows are removed first, so that it is not cut off where they begin. */
+fun findPage(photo: Pixels): PageCorners? = findPage(photo.toWhiteness(PaperLight.measureUncropped(photo)))
 
 /**
  * Finds a bright sheet of paper on a darker surface. Returns null unless all of its edges are clear,

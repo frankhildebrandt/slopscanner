@@ -103,7 +103,10 @@ fun DocumentScreen(viewModel: DocumentViewModel, onClose: () -> Unit, onDelete: 
             val current = state.pages.getOrNull(page) ?: return@Column
             key(page) {
                 when {
-                    tab == DocumentTab.PHOTO -> ZoomablePhoto(current.photo, Modifier.fillMaxSize())
+                    tab == DocumentTab.PHOTO -> Column {
+                        StyleBar(state.style, viewModel::changeStyle)
+                        ZoomablePhoto(current.photo, state.style.format, Modifier.fillMaxSize())
+                    }
                     editing -> MarkdownEditor(current.markdown, { viewModel.edit(page, it) }, Modifier.fillMaxSize())
                     state.activity != Activity.Idle -> ReadingProgress(state.activity, state.pages.size)
                     else -> PageText(current, onReadAccurately = ::readAccurately, Modifier.fillMaxSize())

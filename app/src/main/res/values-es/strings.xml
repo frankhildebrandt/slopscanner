@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Library -->
+    <string name="empty_title">Aún no hay escaneos</string>
+    <string name="empty_description">Escanea un documento con tantas páginas como quieras o elige fotos. El texto se lee directamente en tu dispositivo, tus fotos nunca salen de él.</string>
+    <string name="scan">Escanear</string>
+    <string name="pick_photo">Elegir fotos de la galería</string>
+    <string name="untitled">Sin título</string>
+    <plurals name="page_count">
+        <item quantity="one">%d página</item>
+        <item quantity="many">%d de páginas</item>
+        <item quantity="other">%d páginas</item>
+    </plurals>
+    <string name="importing">Enderezando y aclarando la página %1$d de %2$d…</string>
+    <string name="language">Idioma</string>
+    <string name="import_failed">No se pudieron cargar las fotos.</string>
+
+    <!-- Document -->
+    <string name="tab_text">Texto</string>
+    <string name="tab_photo">Foto</string>
+    <string name="page_of">Página %1$d de %2$d</string>
+    <string name="previous_page">Página anterior</string>
+    <string name="next_page">Página siguiente</string>
+    <string name="back">Atrás</string>
+    <string name="edit">Editar</string>
+    <string name="done">Listo</string>
+    <string name="cancel">Cancelar</string>
+    <string name="undo">Deshacer</string>
+    <string name="delete">Eliminar</string>
+    <string name="delete_title">¿Eliminar el escaneo?</string>
+    <string name="delete_description">Las fotos y el texto se eliminarán definitivamente del dispositivo.</string>
+    <string name="format_heading">Título</string>
+    <string name="format_bold">Negrita</string>
+    <string name="format_italic">Cursiva</string>
+    <string name="format_list">Lista</string>
+
+    <!-- Page style -->
+    <string name="format_free">Tamaño libre</string>
+    <string name="format_book">Libro</string>
+    <string name="look_color">Color</string>
+    <string name="look_gray">Escala de grises</string>
+    <string name="look_black_white">Blanco y negro</string>
+    <string name="look_original">Sin editar</string>
+    <string name="current_choice">Seleccionado</string>
+
+    <!-- Reading -->
+    <string name="reading_fast">Leyendo el texto…</string>
+    <string name="starting_model">Iniciando el modelo de lenguaje…</string>
+    <string name="reading_accurately">Leyendo el texto con precisión…</string>
+    <string name="read_accurately">Leer mejor</string>
+    <string name="read_again">Texto leído de nuevo. Conviene compararlo con la foto.</string>
+    <string name="reading_failed">No se pudo leer el texto con precisión.</string>
+    <string name="truncated">Una página era demasiado larga y falta texto al final. Escanéala en dos partes.</string>
+    <string name="no_text">No se encontró texto en esta página.</string>
+    <string name="suggestion_title">¿Escrito a mano o difícil de leer?</string>
+    <string name="suggestion_description">Es probable que el texto aún tenga errores. La lectura precisa tarda más, pero también entiende la escritura a mano.</string>
+
+    <!-- Language model -->
+    <string name="model_missing">Para la escritura a mano y las páginas difíciles, la aplicación necesita un modelo de lenguaje. Se descarga una sola vez por wifi (2,5 GB) y después funciona sin internet.</string>
+    <string name="model_download">Descargar modelo</string>
+    <string name="model_download_title">Modelo de lenguaje de Slopscanner</string>
+    <string name="model_downloading">Descargando el modelo: %1$d %%</string>
+    <string name="model_waiting">La descarga está esperando una red wifi (%1$d %%).</string>
+    <string name="model_background_hint">Mientras tanto puedes seguir usando la aplicación o cerrarla.</string>
+    <string name="cancel_download">Cancelar descarga</string>
+    <string name="model_verifying">Comprobando el modelo…</string>
+    <string name="model_failed">La descarga ha fallado. Comprueba la wifi y que haya 2,5 GB de espacio libre.</string>
+    <string name="retry">Reintentar</string>
+    <string name="model_ready">El modelo está listo.</string>
+    <string name="read_now">Leer con precisión ahora</string>
+
+    <!-- Export -->
+    <string name="export">Exportar</string>
+    <string name="original_pdf">PDF: Original</string>
+    <string name="original_pdf_description">Tus fotos, con texto oculto para poder buscar</string>
+    <string name="formatted_pdf">PDF: Con formato nuevo</string>
+    <string name="formatted_pdf_description">El texto reconocido como documento limpio</string>
+    <string name="word">Word</string>
+    <string name="word_description">Para seguir editando</string>
+    <string name="markdown">Markdown</string>
+    <string name="markdown_description">Para notas, por ejemplo en Obsidian</string>
+    <string name="copy">Copiar</string>
+    <string name="save">Guardar</string>
+    <string name="share">Compartir</string>
+    <string name="save_or_print">Guardar como PDF o imprimir</string>
+    <string name="saved">Guardado</string>
+    <string name="export_failed">La exportación ha fallado.</string>
+</resources>

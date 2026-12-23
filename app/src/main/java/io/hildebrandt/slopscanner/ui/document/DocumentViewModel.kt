@@ -15,8 +15,11 @@ import io.hildebrandt.slopscanner.export.ExportFile
 import io.hildebrandt.slopscanner.export.ExportFormat
 import io.hildebrandt.slopscanner.export.createPdfPage
 import io.hildebrandt.slopscanner.model.ModelState
+import io.hildebrandt.slopscanner.page.PageFormat
+import io.hildebrandt.slopscanner.page.PageStyle
 import io.hildebrandt.slopscanner.recognition.PageLayout
 import io.hildebrandt.slopscanner.recognition.PageReading
+import io.hildebrandt.slopscanner.recognition.restoreSpanishMarks
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -54,8 +57,20 @@ class DocumentViewModel(private val scanId: String, private val app: ScannerAppl
     /** Replaces the text of a page. It is saved even if the document is closed right after. */
     fun edit(page: Int, markdown: String) {
         _state.update { state -> state.withPage(page) { it.copy(markdown = markdown) } }
-        val photo = state.value.pages[page].photo
-        app.scope.launch { app.scans.saveText(scanId, photo, markdown) }
+        val original = state.value.pages[page].original
+        app.scope.launch { app.scans.saveText(scanId, original, markdown) }
+    }
+
+    /** Changes the format or the colors of all pages. The photos follow as soon as they have been edited. */
+    fun changeStyle(style: PageStyle) {
+        _state.update { it.copy(style = style) }
+        viewModelScope.launch {
+            app.scope.launch { app.scans.saveStyle(scanId, style) }.join()
+            val scan = app.scans.find(scanId)?.takeIf { it.style == state.value.style } ?: return@launch
+            scan.pages.forEachIndexed { index, page ->
+                _state.update { state -> state.withPage(index) { it.copy(photo = page.photo) } }
+            }
+        }
     }
 
     /** Reads a page again with the language model. If it is an uncertain one, all of those are read. */
@@ -91,11 +106,14 @@ class DocumentViewModel(private val scanId: String, private val app: ScannerAppl
 
     fun cancelDownload() = app.installer.cancel()
 
+    /** The paper for a newly formatted document. */
+    val paperFormat: PageFormat get() = state.value.style.format ?: PageFormat.A4
+
     suspend fun export(name: String, format: ExportFormat): ExportFile {
         val markdown = state.value.markdown
         val content = when (format) {
             ExportFormat.MARKDOWN -> markdown.toByteArray()
-            ExportFormat.WORD -> withContext(Dispatchers.Default) { DocxWriter.write(markdown) }
+            ExportFormat.WORD -> withContext(Dispatchers.Default) { DocxWriter.write(markdown, paperFormat) }
             ExportFormat.ORIGINAL_PDF -> createOriginalPdf()
         }
         return ExportFile(name, format, content)
@@ -103,15 +121,17 @@ class DocumentViewModel(private val scanId: String, private val app: ScannerAppl
 
     private suspend fun createOriginalPdf(): ByteArray {
         val pages = state.value.pages.mapIndexed { index, page -> page to readingOf(index) }
+        val format = state.value.style.format
         return withContext(Dispatchers.IO) {
-            SearchablePdf(pages.map { (page, reading) -> createPdfPage(page.photo, page.markdown, reading) }).write()
+            SearchablePdf(pages.map { (page, reading) -> createPdfPage(page.photo, format, page.markdown, reading) }).write()
         }
     }
 
     /** Shows the scan, reads new pages and passes handwriting on to the language model if it is installed. */
     private suspend fun open() {
         val scan = app.scans.find(scanId) ?: return
-        _state.update { it.copy(pages = scan.pages.map { page -> DocumentPage(page.photo, page.markdown.orEmpty()) }) }
+        val pages = scan.pages.map { DocumentPage(it.original, it.photo, it.markdown.orEmpty()) }
+        _state.update { it.copy(pages = pages, style = scan.style) }
         scan.pages.indices.filter { scan.pages[it].markdown == null }.forEach { readFast(it) }
         _state.update { it.copy(activity = Activity.Idle) }
         val uncertain = state.value.pages.indexOfFirst { it.isUncertain }
@@ -122,7 +142,7 @@ class DocumentViewModel(private val scanId: String, private val app: ScannerAppl
         _state.update { it.copy(activity = Activity.ReadingFast(page)) }
         val reading = readingOf(page)
         val markdown = withContext(Dispatchers.Default) {
-            MarkdownDocument.render(PageLayout(reading.blocks).toDocument())
+            restoreSpanishMarks(MarkdownDocument.render(PageLayout(reading.blocks).toDocument()))
         }
         edit(page, addEmphasis(page, markdown))
         _state.update { state -> state.withPage(page) { it.copy(isUncertain = reading.isHandwritten) } }

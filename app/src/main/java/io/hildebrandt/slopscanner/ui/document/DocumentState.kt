@@ -1,6 +1,7 @@
 package io.hildebrandt.slopscanner.ui.document
 
 import io.hildebrandt.slopscanner.document.joinPages
+import io.hildebrandt.slopscanner.page.PageStyle
 import java.io.File
 
 /** What the app is currently doing. Pages are counted from 0. */
@@ -16,10 +17,11 @@ sealed interface Activity {
 enum class Notice { READ_FAILED, TRUNCATED, READ_AGAIN }
 
 /** A page and its text. [isUncertain] is true if the fast reading probably got it wrong. */
-data class DocumentPage(val photo: File, val markdown: String, val isUncertain: Boolean = false)
+data class DocumentPage(val original: File, val photo: File, val markdown: String, val isUncertain: Boolean = false)
 
 data class DocumentState(
     val pages: List<DocumentPage> = emptyList(),
+    val style: PageStyle = PageStyle(),
     val activity: Activity = Activity.ReadingFast(),
     val notice: Notice? = null,
 ) {

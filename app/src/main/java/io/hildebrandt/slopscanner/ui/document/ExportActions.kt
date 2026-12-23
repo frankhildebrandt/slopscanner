@@ -73,6 +73,6 @@ fun rememberExportActions(title: String, viewModel: DocumentViewModel, snackbar:
         share = { format ->
             launchExport { context.startActivity(exporter.createShareIntent(viewModel.export(name, format))) }
         },
-        print = { printer.print(name, viewModel.state.value.markdown) },
+        print = { printer.print(name, viewModel.state.value.markdown, viewModel.paperFormat) },
     )
 }

@@ -6,22 +6,30 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import io.hildebrandt.slopscanner.ScannerApplication
+import io.hildebrandt.slopscanner.page.PageLook
+import io.hildebrandt.slopscanner.page.PageShape
+import io.hildebrandt.slopscanner.page.PageStyle
+import io.hildebrandt.slopscanner.page.findFormat
 import io.hildebrandt.slopscanner.recognition.cropToPage
 import io.hildebrandt.slopscanner.storage.Scan
 import java.io.IOException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 private const val OPEN_SCAN_KEY = "openScan"
 private const val STOP_TIMEOUT_MS = 5_000L
 
-enum class ImportState { IDLE, RUNNING, FAILED }
+/** What happens to new pages. */
+sealed interface ImportState {
+    data object Idle : ImportState
+    data class Running(val page: Int, val pageCount: Int) : ImportState
+    data object Failed : ImportState
+}
 
 /** The pages of a new document. [isCropped] is true if they already show nothing but the paper. */
 class NewPages(val photos: List<Uri>, val isCropped: Boolean)
@@ -36,24 +44,37 @@ class LibraryViewModel(application: Application, private val savedState: SavedSt
 
     val openScanId: StateFlow<String?> = savedState.getStateFlow(OPEN_SCAN_KEY, null)
 
-    private val _importState = MutableStateFlow(ImportState.IDLE)
+    private val _importState = MutableStateFlow<ImportState>(ImportState.Idle)
     val importState: StateFlow<ImportState> = _importState.asStateFlow()
 
-    /** Saves the pages as a new scan and opens it. */
+    /** Flattens the pages, saves them as a new scan and opens it. */
     fun import(pages: NewPages) {
         viewModelScope.launch {
-            _importState.value = ImportState.RUNNING
             _importState.value = try {
-                open(app.scans.create(pages.photos.asFlow().map { load(it, pages.isCropped) }))
-                ImportState.IDLE
+                open(create(pages))
+                ImportState.Idle
             } catch (_: IOException) {
-                ImportState.FAILED
+                ImportState.Failed
             }
         }
     }
 
+    private suspend fun create(pages: NewPages): String {
+        val shapes = mutableListOf<PageShape>()
+        val id = app.scans.create(flow {
+            pages.photos.forEachIndexed { index, photo ->
+                _importState.value = ImportState.Running(index + 1, pages.photos.size)
+                val page = app.pageFlattener.flatten(load(photo, pages.isCropped))
+                shapes += page.shape
+                emit(page.photo)
+            }
+        })
+        app.scans.saveStyle(id, PageStyle(findFormat(shapes), PageLook.COLOR))
+        return id
+    }
+
     fun importFailureShown() {
-        _importState.value = ImportState.IDLE
+        _importState.value = ImportState.Idle
     }
 
     fun open(id: String) {

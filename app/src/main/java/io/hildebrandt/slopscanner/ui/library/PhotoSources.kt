@@ -67,6 +67,6 @@ private fun cameraFileUri(context: Context): Uri {
 }
 
 private val scannerOptions = GmsDocumentScannerOptions.Builder()
-    .setScannerMode(GmsDocumentScannerOptions.SCANNER_MODE_FULL)
+    .setScannerMode(GmsDocumentScannerOptions.SCANNER_MODE_BASE)
     .setResultFormats(GmsDocumentScannerOptions.RESULT_FORMAT_JPEG)
     .build()

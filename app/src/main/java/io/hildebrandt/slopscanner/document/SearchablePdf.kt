@@ -1,10 +1,8 @@
 package io.hildebrandt.slopscanner.document
 
+import io.hildebrandt.slopscanner.page.Sheet
 import java.io.ByteArrayOutputStream
 import java.util.Locale
-
-/** The longer edge of an A4 page in points. */
-private const val PAGE_LENGTH = 842.0
 
 /** All characters of Courier are equally wide, so a text can be fitted into its box without font metrics. */
 private const val CHARACTER_WIDTH = 0.6
@@ -20,26 +18,27 @@ private const val OBJECTS_PER_PAGE = 3
 /** A photo as JPEG file and its size in pixels. */
 class JpegPhoto(val bytes: ByteArray, val width: Int, val height: Int)
 
-/** A photo and the text that belongs on top of it. */
-class PdfPage(val photo: JpegPhoto, val texts: List<PlacedText>) {
-    private val scale = PAGE_LENGTH / maxOf(photo.width, photo.height)
-    val width = photo.width * scale
-    val height = photo.height * scale
+/** A [sheet] with a photo and the text that belongs on top of it. */
+class PdfPage(val photo: JpegPhoto, val sheet: Sheet, val texts: List<PlacedText>) {
+    private val scaleX = sheet.photoWidth / photo.width
+    private val scaleY = sheet.photoHeight / photo.height
 
     /** Draws the photo and stretches each text to its box. The space at the end keeps words apart when copied. */
     fun content(encode: (String) -> String): String = buildString {
-        appendLine("q ${number(width)} 0 0 ${number(height)} 0 0 cm /Photo Do Q")
+        val bottom = sheet.height - sheet.top - sheet.photoHeight
+        val size = "${number(sheet.photoWidth)} 0 0 ${number(sheet.photoHeight)}"
+        appendLine("q $size ${number(sheet.left)} ${number(bottom)} cm /Photo Do Q")
         appendLine("BT 3 Tr")
         texts.forEach { appendLine("${placement(it)} Tm <${encode(it.text + " ")}> Tj") }
         appendLine("ET")
     }
 
     private fun placement(placed: PlacedText): String {
-        val size = placed.box.height * scale
+        val size = placed.box.height * scaleY
         val naturalWidth = placed.text.codePointCount(0, placed.text.length) * CHARACTER_WIDTH * size
-        val stretch = 100 * placed.box.width * scale / naturalWidth
-        val x = placed.box.left * scale
-        val y = height - (placed.box.bottom - placed.box.height * DESCENT) * scale
+        val stretch = 100 * placed.box.width * scaleX / naturalWidth
+        val x = sheet.left + placed.box.left * scaleX
+        val y = sheet.height - sheet.top - (placed.box.bottom - placed.box.height * DESCENT) * scaleY
         return "/Text ${number(size)} Tf ${number(stretch)} Tz 1 0 0 1 ${number(x)} ${number(y)}"
     }
 }
@@ -67,7 +66,7 @@ class SearchablePdf(private val pages: List<PdfPage>) {
     /** Adds the page itself, its content and its photo, which are numbered in this order. */
     private fun PdfFile.addPage(page: PdfPage, number: Int) {
         add(
-            "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${number(page.width)} ${number(page.height)}] " +
+            "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${number(page.sheet.width)} ${number(page.sheet.height)}] " +
                 "/Contents ${number + 1} 0 R " +
                 "/Resources << /XObject << /Photo ${number + 2} 0 R >> /Font << /Text 3 0 R >> >> >>",
         )

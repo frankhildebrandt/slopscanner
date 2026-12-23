@@ -1,78 +1,90 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Slopscanner</string>
+    <string name="app_name" translatable="false">Slopscanner</string>
 
     <!-- Library -->
-    <string name="empty_title">Noch keine Scans</string>
-    <string name="empty_description">Scanne ein Dokument mit beliebig vielen Seiten oder wähle Fotos aus. Der Text wird direkt auf deinem Gerät gelesen, deine Fotos verlassen es nicht.</string>
-    <string name="scan">Scannen</string>
-    <string name="pick_photo">Fotos aus der Galerie wählen</string>
-    <string name="untitled">Ohne Titel</string>
+    <string name="empty_title">No scans yet</string>
+    <string name="empty_description">Scan a document with as many pages as you like or pick photos. The text is read right on your device, your photos never leave it.</string>
+    <string name="scan">Scan</string>
+    <string name="pick_photo">Pick photos from the gallery</string>
+    <string name="untitled">Untitled</string>
     <plurals name="page_count">
-        <item quantity="one">%d Seite</item>
-        <item quantity="other">%d Seiten</item>
+        <item quantity="one">%d page</item>
+        <item quantity="other">%d pages</item>
     </plurals>
-    <string name="import_failed">Die Fotos konnten nicht geladen werden.</string>
+    <string name="importing">Straightening and brightening page %1$d of %2$d…</string>
+    <string name="language">Language</string>
+    <string name="import_failed">The photos could not be loaded.</string>
 
     <!-- Document -->
     <string name="tab_text">Text</string>
-    <string name="tab_photo">Foto</string>
-    <string name="page_of">Seite %1$d von %2$d</string>
-    <string name="previous_page">Vorherige Seite</string>
-    <string name="next_page">Nächste Seite</string>
-    <string name="back">Zurück</string>
-    <string name="edit">Bearbeiten</string>
-    <string name="done">Fertig</string>
-    <string name="cancel">Abbrechen</string>
-    <string name="undo">Rückgängig</string>
-    <string name="delete">Löschen</string>
-    <string name="delete_title">Scan löschen?</string>
-    <string name="delete_description">Fotos und Text werden endgültig vom Gerät gelöscht.</string>
-    <string name="format_heading">Überschrift</string>
-    <string name="format_bold">Fett</string>
-    <string name="format_italic">Kursiv</string>
-    <string name="format_list">Liste</string>
+    <string name="tab_photo">Photo</string>
+    <string name="page_of">Page %1$d of %2$d</string>
+    <string name="previous_page">Previous page</string>
+    <string name="next_page">Next page</string>
+    <string name="back">Back</string>
+    <string name="edit">Edit</string>
+    <string name="done">Done</string>
+    <string name="cancel">Cancel</string>
+    <string name="undo">Undo</string>
+    <string name="delete">Delete</string>
+    <string name="delete_title">Delete scan?</string>
+    <string name="delete_description">Photos and text will be permanently deleted from this device.</string>
+    <string name="format_heading">Heading</string>
+    <string name="format_bold">Bold</string>
+    <string name="format_italic">Italic</string>
+    <string name="format_list">List</string>
+
+    <!-- Page style -->
+    <string name="format_free">Free size</string>
+    <string name="format_book">Book</string>
+    <string name="format_size" translatable="false">%1$s · %2$d × %3$d mm</string>
+    <string name="look_color">Color</string>
+    <string name="look_gray">Grayscale</string>
+    <string name="look_black_white">Black and white</string>
+    <string name="look_original">Unedited</string>
+    <string name="current_choice">Selected</string>
 
     <!-- Reading -->
-    <string name="reading_fast">Text wird gelesen …</string>
-    <string name="starting_model">Sprachmodell wird gestartet …</string>
-    <string name="reading_accurately">Text wird genau gelesen …</string>
-    <string name="read_accurately">Genau lesen</string>
-    <string name="read_again">Text neu gelesen. Vergleiche ihn am besten mit dem Foto.</string>
-    <string name="reading_failed">Der Text konnte nicht genau gelesen werden.</string>
-    <string name="truncated">Eine Seite war zu lang, am Ende fehlt Text. Scanne sie in zwei Teilen.</string>
-    <string name="no_text">Auf dieser Seite wurde kein Text gefunden.</string>
-    <string name="suggestion_title">Handschrift oder schwer lesbar?</string>
-    <string name="suggestion_description">Der Text ist wahrscheinlich noch fehlerhaft. Genaues Lesen dauert länger, versteht aber auch Handschrift.</string>
+    <string name="reading_fast">Reading text…</string>
+    <string name="starting_model">Starting language model…</string>
+    <string name="reading_accurately">Reading text accurately…</string>
+    <string name="read_accurately">Read accurately</string>
+    <string name="read_again">Text read again. It is best to compare it with the photo.</string>
+    <string name="reading_failed">The text could not be read accurately.</string>
+    <string name="truncated">A page was too long, text is missing at the end. Scan it in two parts.</string>
+    <string name="no_text">No text was found on this page.</string>
+    <string name="suggestion_title">Handwriting or hard to read?</string>
+    <string name="suggestion_description">The text probably still has mistakes. Reading accurately takes longer, but also understands handwriting.</string>
 
     <!-- Language model -->
-    <string name="model_missing">Für Handschrift und schwierige Seiten braucht die App ein Sprachmodell. Es wird einmalig über WLAN geladen (2,5 GB) und arbeitet danach ohne Internet.</string>
-    <string name="model_download">Modell laden</string>
-    <string name="model_download_title">Slopscanner-Sprachmodell</string>
-    <string name="model_downloading">Modell wird geladen: %1$d %%</string>
-    <string name="model_waiting">Der Download wartet auf WLAN (%1$d %%).</string>
-    <string name="model_background_hint">Du kannst die App solange weiter benutzen oder schließen.</string>
-    <string name="cancel_download">Download abbrechen</string>
-    <string name="model_verifying">Modell wird geprüft …</string>
-    <string name="model_failed">Der Download ist fehlgeschlagen. Prüfe das WLAN und ob 2,5 GB Speicher frei sind.</string>
-    <string name="retry">Erneut versuchen</string>
-    <string name="model_ready">Das Modell ist bereit.</string>
-    <string name="read_now">Jetzt genau lesen</string>
+    <string name="model_missing">For handwriting and difficult pages the app needs a language model. It is downloaded once over Wi-Fi (2.5 GB) and works without internet after that.</string>
+    <string name="model_download">Download model</string>
+    <string name="model_download_title">Slopscanner language model</string>
+    <string name="model_downloading">Downloading model: %1$d%%</string>
+    <string name="model_waiting">The download is waiting for Wi-Fi (%1$d%%).</string>
+    <string name="model_background_hint">You can keep using the app or close it in the meantime.</string>
+    <string name="cancel_download">Cancel download</string>
+    <string name="model_verifying">Checking model…</string>
+    <string name="model_failed">The download failed. Check the Wi-Fi and whether 2.5 GB of storage are free.</string>
+    <string name="retry">Try again</string>
+    <string name="model_ready">The model is ready.</string>
+    <string name="read_now">Read accurately now</string>
 
     <!-- Export -->
-    <string name="export">Exportieren</string>
+    <string name="export">Export</string>
     <string name="original_pdf">PDF: Original</string>
-    <string name="original_pdf_description">Deine Fotos, durchsuchbar durch hinterlegten Text</string>
-    <string name="formatted_pdf">PDF: Neu formatiert</string>
-    <string name="formatted_pdf_description">Der erkannte Text als sauberes Dokument</string>
+    <string name="original_pdf_description">Your photos, searchable through hidden text</string>
+    <string name="formatted_pdf">PDF: Newly formatted</string>
+    <string name="formatted_pdf_description">The recognized text as a clean document</string>
     <string name="word">Word</string>
-    <string name="word_description">Zum Weiterbearbeiten</string>
+    <string name="word_description">For further editing</string>
     <string name="markdown">Markdown</string>
-    <string name="markdown_description">Für Notizen, z. B. in Obsidian</string>
-    <string name="copy">Kopieren</string>
-    <string name="save">Speichern</string>
-    <string name="share">Teilen</string>
-    <string name="save_or_print">Als PDF speichern oder drucken</string>
-    <string name="saved">Gespeichert</string>
-    <string name="export_failed">Der Export ist fehlgeschlagen.</string>
+    <string name="markdown_description">For notes, such as in Obsidian</string>
+    <string name="copy">Copy</string>
+    <string name="save">Save</string>
+    <string name="share">Share</string>
+    <string name="save_or_print">Save as PDF or print</string>
+    <string name="saved">Saved</string>
+    <string name="export_failed">The export failed.</string>
 </resources>

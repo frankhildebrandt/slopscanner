@@ -47,7 +47,7 @@ fun LibraryScreen(viewModel: LibraryViewModel) {
     val failureMessage = stringResource(R.string.import_failed)
 
     LaunchedEffect(importState) {
-        if (importState == ImportState.FAILED) {
+        if (importState == ImportState.Failed) {
             snackbar.showSnackbar(failureMessage)
             viewModel.importFailureShown()
         }
@@ -56,15 +56,19 @@ fun LibraryScreen(viewModel: LibraryViewModel) {
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
-            LargeTopAppBar(title = { Text(stringResource(R.string.app_name)) }, scrollBehavior = scrollBehavior)
+            LargeTopAppBar(
+                title = { Text(stringResource(R.string.app_name)) },
+                actions = { LanguageAction() },
+                scrollBehavior = scrollBehavior,
+            )
         },
-        floatingActionButton = { if (importState != ImportState.RUNNING) AddScanButtons(viewModel::import) },
+        floatingActionButton = { if (importState !is ImportState.Running) AddScanButtons(viewModel::import) },
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
-        if (importState == ImportState.RUNNING) {
-            LinearProgressIndicator(Modifier.padding(padding).fillMaxWidth())
+        Column(Modifier.padding(padding)) {
+            (importState as? ImportState.Running)?.let { ImportProgress(it) }
+            scans?.let { ScanList(it, viewModel::open) }
         }
-        scans?.let { ScanList(it, padding, viewModel::open) }
     }
 }
 
@@ -85,12 +89,20 @@ private fun AddScanButtons(onPages: (NewPages) -> Unit) {
 }
 
 @Composable
-private fun ScanList(scans: List<Scan>, padding: PaddingValues, onOpen: (String) -> Unit) {
+private fun ImportProgress(state: ImportState.Running) {
+    Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(stringResource(R.string.importing, state.page, state.pageCount))
+        LinearProgressIndicator(progress = { (state.page - 0.5f) / state.pageCount }, Modifier.fillMaxWidth())
+    }
+}
+
+@Composable
+private fun ScanList(scans: List<Scan>, onOpen: (String) -> Unit) {
     if (scans.isEmpty()) {
-        EmptyLibrary(Modifier.padding(padding))
+        EmptyLibrary()
         return
     }
-    LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(bottom = 160.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 160.dp)) {
         items(scans, key = { it.id }) { ScanItem(it, onClick = { onOpen(it.id) }) }
     }
 }

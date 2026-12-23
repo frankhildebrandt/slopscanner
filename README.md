@@ -5,9 +5,12 @@
 Android-App, die fotografierte Dokumente offline in formatierten Text verwandelt.
 
 - **Scannen:** beliebig viele Seiten pro Dokument, automatisch zugeschnitten und entzerrt
+- **Glätten:** Zeilen und Ränder werden gerade, Tischreste und Schatten verschwinden, Papier wird weiß. Farbfotos auf der Seite bleiben farbig. Zur Wahl stehen Farbe, Graustufen, Schwarzweiß und Unbearbeitet.
+- **Format erkennen:** A3 bis A6, B5, DL, Letter, Legal und gängige europäische Buchformate. Das Original-PDF hat genau diese Größe.
 - **Lesen:** Überschriften, fett, kursiv, Listen und Tabellen werden erkannt. Handschrift liest ein lokales Sprachmodell.
 - **Prüfen:** zwischen Text und Foto jeder Seite umschalten und den Text korrigieren
 - **Exportieren:** PDF (Originalfoto mit durchsuchbarem Text oder neu formatiert), Word, Markdown
+- **Sprachen:** Deutsch, Englisch, Spanisch
 
 ## Was braucht Internet?
 
@@ -29,6 +32,7 @@ Voraussetzungen: JDK 17 und Android SDK. Die App läuft ab Android 12 auf 64-Bit
 
 | Paket | Aufgabe |
 | --- | --- |
+| `page` | Begradigen, Licht ausgleichen, Papier- und Buchformate |
 | `recognition` | Zuschnitt, Texterkennung mit ML Kit und Gemma, Layout und Hervorhebungen |
 | `document` | Markdown als gemeinsames Format, Umwandlung in HTML, Word und PDF |
 | `storage` | Gespeicherte Scans, ein Ordner je Dokument |
@@ -38,6 +42,8 @@ Voraussetzungen: JDK 17 und Android SDK. Die App läuft ab Android 12 auf 64-Bit
 
 ## Grenzen
 
+- Ein Foto verrät nicht, wie groß ein Blatt ist. Das Format wird aus dem Seitenverhältnis und der Schriftgröße geschätzt und lässt sich mit einem Tipp ändern.
+- Android druckt nur auf Standardgrößen. Das neu formatierte PDF eines Buchs ist deshalb A5 oder B5.
 - Unsaubere Handschrift wird nicht fehlerfrei gelesen. Vergleiche den Text mit dem Foto.
 - Fett und kursiv werden nur in gedrucktem Text erkannt.
 
