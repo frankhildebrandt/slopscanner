@@ -41,4 +41,8 @@ Voraussetzungen: JDK 17 und Android SDK. Die App läuft ab Android 12 auf 64-Bit
 - Unsaubere Handschrift wird nicht fehlerfrei gelesen. Vergleiche den Text mit dem Foto.
 - Fett und kursiv werden nur in gedrucktem Text erkannt.
 
+## Lizenz
+
+[MIT](LICENSE). Das Sprachmodell Gemma 4 E2B gehört nicht zum Repo und steht unter Apache 2.0.
+
 Created in [T3 Code](https://t3.codes).
