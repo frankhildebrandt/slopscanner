@@ -1,0 +1,46 @@
+package io.hildebrandt.slopscanner.recognition
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Test
+
+private const val WIDTH = 300
+private const val HEIGHT = 400
+private const val TABLE = 90
+private const val PAPER = 220
+
+class PageFinderTest {
+    @Test
+    fun `finds the corners of a tilted page`() {
+        val page = checkNotNull(findPage(photo { x, y -> if (isOnTiltedPage(x, y)) PAPER else TABLE }))
+        val expected = listOf(Corner(60.0, 40.0), Corner(258.7, 59.9), Corner(238.8, 357.9), Corner(40.1, 338.0))
+        expected.zip(page.corners).forEach { (corner, found) -> assertEquals(0.0, corner.distanceTo(found), 2.0) }
+    }
+
+    @Test
+    fun `text and a dark heading on the page do not matter`() =
+        assertNotNull(findPage(photo { x, y -> if (isOnTiltedPage(x, y) && y % 10 > 2) PAPER else TABLE }.withSolidRim()))
+
+    @Test
+    fun `a page that fills the photo is not cropped`() = assertNull(findPage(photo { x, y -> if (x in 50..60 && y > 50) 0 else PAPER }))
+
+    @Test
+    fun `a shadow is not mistaken for the edge of the page`() =
+        assertNull(findPage(photo { x, _ -> PAPER - x * 150 / WIDTH }))
+
+    private fun photo(pixel: (Int, Int) -> Int) =
+        Whiteness(WIDTH, HEIGHT, IntArray(WIDTH * HEIGHT) { pixel(it % WIDTH, it / WIDTH) })
+
+    /** Inside of the four lines that connect the expected corners. */
+    private fun isOnTiltedPage(x: Int, y: Int, margin: Int = 0): Boolean {
+        val left = 60 - (y - 40) / 15.0
+        val top = 40 + (x - 60) / 10.0
+        return x >= left + margin && x <= left + 200 - margin && y >= top + margin && y <= top + 300 - margin
+    }
+
+    /** Paper has blank margins, so the lines of text never touch its edge. */
+    private fun Whiteness.withSolidRim() = photo { x, y ->
+        if (isOnTiltedPage(x, y) && !isOnTiltedPage(x, y, margin = 15)) PAPER else this[y * WIDTH + x]
+    }
+}
