@@ -6,6 +6,8 @@ import org.commonmark.parser.Parser
 import org.commonmark.renderer.html.HtmlRenderer
 import org.commonmark.renderer.markdown.MarkdownRenderer
 
+const val PAGE_LINK_SCHEME = "page"
+
 /** Converts between Markdown, its syntax tree and HTML, with one shared set of extensions. */
 object MarkdownDocument {
     private val extensions = listOf(TablesExtension.create())
@@ -23,7 +25,21 @@ object MarkdownDocument {
     fun render(document: Node): String = markdownRenderer.render(document).trim()
 
     /** Renders a printable page. Raw HTML in the Markdown is shown as text, line breaks are kept. */
-    fun toHtmlPage(markdown: String): String = """
+    fun toHtmlPage(markdown: String): String = htmlPage(toHtml(markdown))
+
+    /**
+     * Renders the [pages] below each other. Each begins with a link to its index, like page:0, which is
+     * left out when text is copied.
+     */
+    fun toHtmlPages(pages: List<String>, linkLabel: (Int) -> String): String = htmlPage(
+        pages.withIndex().joinToString("\n") { (index, markdown) ->
+            """<a class="page" href="$PAGE_LINK_SCHEME:$index">${linkLabel(index)}</a>""" + toHtml(markdown)
+        },
+    )
+
+    private fun toHtml(markdown: String): String = htmlRenderer.render(parse(markdown))
+
+    private fun htmlPage(body: String): String = """
         <!doctype html>
         <html>
         <head>
@@ -31,7 +47,7 @@ object MarkdownDocument {
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <style>$PAGE_STYLE</style>
         </head>
-        <body>${htmlRenderer.render(parse(markdown))}</body>
+        <body>$body</body>
         </html>
     """.trimIndent()
 }
@@ -44,4 +60,7 @@ private const val PAGE_STYLE = """
     tr { break-inside: avoid }
     blockquote { border-left: 3px solid #bbb; margin-left: 0; padding-left: 12px; color: #555 }
     pre { white-space: pre-wrap }
+    .page { display: block; margin: 24px 0 8px; padding: 12px 0 4px; border-top: 1px solid #ccc; color: #555;
+        font-size: 14px; text-align: right; text-decoration: none; user-select: none }
+    .page:first-child { margin-top: 0; border-top: none }
 """

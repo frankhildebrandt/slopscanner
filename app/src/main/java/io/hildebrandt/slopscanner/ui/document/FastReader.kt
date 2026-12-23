@@ -1,0 +1,42 @@
+package io.hildebrandt.slopscanner.ui.document
+
+import androidx.core.net.toUri
+import io.hildebrandt.slopscanner.document.MarkdownDocument
+import io.hildebrandt.slopscanner.document.transferEmphasis
+import io.hildebrandt.slopscanner.recognition.PageLayout
+import io.hildebrandt.slopscanner.recognition.PageReading
+import io.hildebrandt.slopscanner.recognition.PhotoLoader
+import io.hildebrandt.slopscanner.recognition.PhotoReader
+import io.hildebrandt.slopscanner.recognition.restoreSpanishMarks
+import java.io.File
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+/** Reads pages without the language model and remembers where their words are, because that takes a moment. */
+class FastReader(private val loader: PhotoLoader, private val reader: PhotoReader) {
+    private val readings = mutableMapOf<File, PageReading>()
+
+    suspend fun readingOf(page: DocumentPage): PageReading =
+        readings.getOrPut(page.original) { reader.read(loader.load(page.photo.toUri())) }
+
+    /** The formatted text of a page. */
+    suspend fun readText(page: DocumentPage): String {
+        val reading = readingOf(page)
+        val markdown = withContext(Dispatchers.Default) {
+            restoreSpanishMarks(MarkdownDocument.render(PageLayout(reading.blocks).toDocument()))
+        }
+        return addEmphasis(page, markdown)
+    }
+
+    /** Handwriting is left alone, because its slant and stroke width mean nothing. */
+    suspend fun addEmphasis(page: DocumentPage, markdown: String): String {
+        val reading = readingOf(page)
+        if (reading.isHandwritten) return markdown
+        return withContext(Dispatchers.Default) { transferEmphasis(markdown, reading.words) }
+    }
+
+    /** Has to be called when a page is deleted, because a new one may get the same file. */
+    fun forget(original: File) {
+        readings.remove(original)
+    }
+}

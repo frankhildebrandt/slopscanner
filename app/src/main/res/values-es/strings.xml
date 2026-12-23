@@ -16,6 +16,7 @@
     <string name="import_failed">No se pudieron cargar las fotos.</string>
 
     <!-- Document -->
+    <string name="tab_pages">Páginas</string>
     <string name="tab_text">Texto</string>
     <string name="tab_photo">Foto</string>
     <string name="page_of">Página %1$d de %2$d</string>
@@ -26,6 +27,8 @@
     <string name="done">Listo</string>
     <string name="cancel">Cancelar</string>
     <string name="undo">Deshacer</string>
+    <string name="rename">Cambiar nombre</string>
+    <string name="rename_hint">Los archivos exportados también se llamarán así.</string>
     <string name="delete">Eliminar</string>
     <string name="delete_title">¿Eliminar el escaneo?</string>
     <string name="delete_description">Las fotos y el texto se eliminarán definitivamente del dispositivo.</string>
@@ -33,6 +36,17 @@
     <string name="format_bold">Negrita</string>
     <string name="format_italic">Cursiva</string>
     <string name="format_list">Lista</string>
+
+    <!-- Pages -->
+    <string name="page_number">Página %1$d</string>
+    <string name="edit_page">Página %1$d · Editar</string>
+    <string name="add_page">Añadir página</string>
+    <string name="replace_page">Sustituir página</string>
+    <string name="delete_page">Eliminar página</string>
+    <string name="delete_page_title">¿Eliminar la página?</string>
+    <string name="delete_page_description">La foto y el texto de esta página se eliminarán definitivamente del dispositivo.</string>
+    <string name="move_forward">Mover una página hacia delante</string>
+    <string name="move_back">Mover una página hacia atrás</string>
 
     <!-- Page style -->
     <string name="format_free">Tamaño libre</string>
@@ -71,6 +85,8 @@
 
     <!-- Export -->
     <string name="export">Exportar</string>
+    <string name="share_pdf">Compartir PDF</string>
+    <string name="creating_pdf">Creando el PDF…</string>
     <string name="original_pdf">PDF: Original</string>
     <string name="original_pdf_description">Tus fotos, con texto oculto para poder buscar</string>
     <string name="formatted_pdf">PDF: Con formato nuevo</string>

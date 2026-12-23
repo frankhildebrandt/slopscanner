@@ -8,18 +8,17 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.CreationExtras
 import io.hildebrandt.slopscanner.ScannerApplication
 import io.hildebrandt.slopscanner.document.DocxWriter
-import io.hildebrandt.slopscanner.document.MarkdownDocument
 import io.hildebrandt.slopscanner.document.SearchablePdf
-import io.hildebrandt.slopscanner.document.transferEmphasis
 import io.hildebrandt.slopscanner.export.ExportFile
 import io.hildebrandt.slopscanner.export.ExportFormat
 import io.hildebrandt.slopscanner.export.createPdfPage
 import io.hildebrandt.slopscanner.model.ModelState
 import io.hildebrandt.slopscanner.page.PageFormat
 import io.hildebrandt.slopscanner.page.PageStyle
-import io.hildebrandt.slopscanner.recognition.PageLayout
-import io.hildebrandt.slopscanner.recognition.PageReading
-import io.hildebrandt.slopscanner.recognition.restoreSpanishMarks
+import io.hildebrandt.slopscanner.storage.NewPages
+import io.hildebrandt.slopscanner.storage.ScanStore
+import java.io.File
+import java.io.IOException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -31,11 +30,13 @@ import kotlinx.coroutines.flow.lastOrNull
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 private const val STOP_TIMEOUT_MS = 5_000L
 
+/** One open document. Changes are saved at once, even if the document is closed right after. */
 class DocumentViewModel(private val scanId: String, private val app: ScannerApplication) : ViewModel() {
     private val _state = MutableStateFlow(DocumentState())
     val state: StateFlow<DocumentState> = _state.asStateFlow()
@@ -46,29 +47,60 @@ class DocumentViewModel(private val scanId: String, private val app: ScannerAppl
         if (app.installer.isInstalled) ModelState.Ready else ModelState.Missing,
     )
 
-    private val readings = mutableMapOf<Int, PageReading>()
+    private val fastReader = FastReader(app.photoLoader, app.photoReader)
     private var accurateReading: Job? = null
     private var pagesBeforeReading = emptyList<DocumentPage>()
+    private val opening = viewModelScope.launch { showAndRead() }
 
-    init {
-        viewModelScope.launch { open() }
+    /** A blank name brings back the title from the text. */
+    fun rename(name: String) {
+        val newName = name.trim().ifEmpty { null }
+        _state.update { it.copy(name = newName) }
+        save { saveName(scanId, newName) }
     }
 
-    /** Replaces the text of a page. It is saved even if the document is closed right after. */
-    fun edit(page: Int, markdown: String) {
-        _state.update { state -> state.withPage(page) { it.copy(markdown = markdown) } }
-        val original = state.value.pages[page].original
-        app.scope.launch { app.scans.saveText(scanId, original, markdown) }
+    /** Replaces the text of a page. */
+    fun edit(original: File, markdown: String) {
+        _state.update { state -> state.withPage(original) { it.copy(markdown = markdown) } }
+        save { saveText(scanId, original, markdown) }
+    }
+
+    fun movePage(from: Int, to: Int) {
+        val order = _state.updateAndGet { it.withPageMoved(from, to) }.pages.map { it.original }
+        save { saveOrder(scanId, order) }
+    }
+
+    fun deletePage(original: File) {
+        fastReader.forget(original)
+        _state.update { state -> state.copy(pages = state.pages.filter { it.original != original }) }
+        save { deletePage(scanId, original) }
+    }
+
+    /** Adds pages at the end or in place of [replaced] and reads them. */
+    fun addPages(pages: NewPages, replaced: File? = null) {
+        app.scope.launch {
+            opening.join()
+            val notice = try {
+                app.pageImporter.add(pages, scanId, replaced) { page ->
+                    _state.update { it.copy(activity = Activity.Importing(page, pages.photos.size)) }
+                }
+                null
+            } catch (_: IOException) {
+                Notice.IMPORT_FAILED
+            }
+            _state.update { it.copy(activity = Activity.Idle, notice = notice) }
+            viewModelScope.launch { showAndRead() }
+        }
     }
 
     /** Changes the format or the colors of all pages. The photos follow as soon as they have been edited. */
     fun changeStyle(style: PageStyle) {
         _state.update { it.copy(style = style) }
         viewModelScope.launch {
-            app.scope.launch { app.scans.saveStyle(scanId, style) }.join()
+            save { saveStyle(scanId, style) }.join()
             val scan = app.scans.find(scanId)?.takeIf { it.style == state.value.style } ?: return@launch
-            scan.pages.forEachIndexed { index, page ->
-                _state.update { state -> state.withPage(index) { it.copy(photo = page.photo) } }
+            for (page in scan.pages) {
+                _state.update { state -> state.withPage(page.original) { it.copy(photo = page.photo) } }
             }
         }
     }
@@ -98,7 +130,7 @@ class DocumentViewModel(private val scanId: String, private val app: ScannerAppl
         accurateReading?.cancel()
     }
 
-    fun undoReading() = pagesBeforeReading.forEachIndexed { index, page -> edit(index, page.markdown) }
+    fun undoReading() = pagesBeforeReading.forEach { edit(it.original, it.markdown) }
 
     fun noticeShown() = _state.update { it.copy(notice = null) }
 
@@ -119,59 +151,59 @@ class DocumentViewModel(private val scanId: String, private val app: ScannerAppl
         return ExportFile(name, format, content)
     }
 
+    /** Pages that have not been read since the document was opened are read now, which can take a while. */
     private suspend fun createOriginalPdf(): ByteArray {
-        val pages = state.value.pages.mapIndexed { index, page -> page to readingOf(index) }
-        val format = state.value.style.format
-        return withContext(Dispatchers.IO) {
-            SearchablePdf(pages.map { (page, reading) -> createPdfPage(page.photo, format, page.markdown, reading) }).write()
+        val document = state.value
+        try {
+            val pages = document.pages.mapIndexed { index, page ->
+                _state.update { it.copy(activity = Activity.CreatingPdf(index)) }
+                val reading = fastReader.readingOf(page)
+                withContext(Dispatchers.IO) { createPdfPage(page.photo, document.style.format, page.markdown, reading) }
+            }
+            return withContext(Dispatchers.IO) { SearchablePdf(pages).write() }
+        } finally {
+            _state.update { it.copy(activity = Activity.Idle) }
         }
     }
 
-    /** Shows the scan, reads new pages and passes handwriting on to the language model if it is installed. */
-    private suspend fun open() {
+    /** Shows the saved scan, reads new pages and passes handwriting on to the language model if it is installed. */
+    private suspend fun showAndRead() {
         val scan = app.scans.find(scanId) ?: return
-        val pages = scan.pages.map { DocumentPage(it.original, it.photo, it.markdown.orEmpty()) }
-        _state.update { it.copy(pages = pages, style = scan.style) }
-        scan.pages.indices.filter { scan.pages[it].markdown == null }.forEach { readFast(it) }
+        val uncertain = state.value.pages.filter { it.isUncertain }.map { it.original }.toSet()
+        val pages = scan.pages.map {
+            DocumentPage(it.original, it.photo, it.markdown.orEmpty(), isUncertain = it.original in uncertain)
+        }
+        _state.update { it.copy(name = scan.name, pages = pages, style = scan.style) }
+        val unread = scan.pages.indices.filter { scan.pages[it].markdown == null }
+        unread.forEach { readFast(it) }
         _state.update { it.copy(activity = Activity.Idle) }
-        val uncertain = state.value.pages.indexOfFirst { it.isUncertain }
-        if (uncertain >= 0 && app.installer.isInstalled) readAccurately(uncertain)
+        val difficult = unread.firstOrNull { state.value.pages[it].isUncertain }
+        if (difficult != null && app.installer.isInstalled) readAccurately(difficult)
     }
 
-    private suspend fun readFast(page: Int) {
-        _state.update { it.copy(activity = Activity.ReadingFast(page)) }
-        val reading = readingOf(page)
-        val markdown = withContext(Dispatchers.Default) {
-            restoreSpanishMarks(MarkdownDocument.render(PageLayout(reading.blocks).toDocument()))
-        }
-        edit(page, addEmphasis(page, markdown))
-        _state.update { state -> state.withPage(page) { it.copy(isUncertain = reading.isHandwritten) } }
+    private suspend fun readFast(index: Int) {
+        _state.update { it.copy(activity = Activity.ReadingFast(index)) }
+        val page = state.value.pages[index]
+        edit(page.original, fastReader.readText(page))
+        val isUncertain = fastReader.readingOf(page).isHandwritten
+        _state.update { state -> state.withPage(page.original) { it.copy(isUncertain = isUncertain) } }
     }
 
     /** Returns true if the text of the page did not fit. */
-    private suspend fun transcribe(page: Int): Boolean {
-        _state.update { it.copy(activity = Activity.ReadingAccurately(page)) }
-        val result = app.gemma.recognize(app.photoLoader.load(state.value.pages[page].photo.toUri()))
+    private suspend fun transcribe(index: Int): Boolean {
+        _state.update { it.copy(activity = Activity.ReadingAccurately(index)) }
+        val page = state.value.pages[index]
+        val result = app.gemma.recognize(app.photoLoader.load(page.photo.toUri()))
             .onEach { recognized ->
-                _state.update { it.copy(activity = Activity.ReadingAccurately(page, recognized.markdown)) }
+                _state.update { it.copy(activity = Activity.ReadingAccurately(index, recognized.markdown)) }
             }
             .lastOrNull() ?: return false
-        edit(page, addEmphasis(page, result.markdown))
-        _state.update { state -> state.withPage(page) { it.copy(isUncertain = false) } }
+        edit(page.original, fastReader.addEmphasis(page, result.markdown))
+        _state.update { state -> state.withPage(page.original) { it.copy(isUncertain = false) } }
         return result.truncated
     }
 
-    /** Handwriting is left alone, because its slant and stroke width mean nothing. */
-    private suspend fun addEmphasis(page: Int, markdown: String): String {
-        val reading = readingOf(page)
-        if (reading.isHandwritten) return markdown
-        return withContext(Dispatchers.Default) { transferEmphasis(markdown, reading.words) }
-    }
-
-    /** The position of the words, only determined when needed because it takes a moment. */
-    private suspend fun readingOf(page: Int): PageReading = readings.getOrPut(page) {
-        app.photoReader.read(app.photoLoader.load(state.value.pages[page].photo.toUri()))
-    }
+    private fun save(change: suspend ScanStore.() -> Unit): Job = app.scope.launch { app.scans.change() }
 
     companion object {
         fun create(scanId: String, extras: CreationExtras) =

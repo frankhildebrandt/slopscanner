@@ -10,7 +10,6 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
@@ -19,7 +18,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.hildebrandt.slopscanner.R
-import io.hildebrandt.slopscanner.document.documentTitle
 import io.hildebrandt.slopscanner.storage.Scan
 import io.hildebrandt.slopscanner.ui.rememberPhoto
 import java.io.File
@@ -34,10 +32,9 @@ private val dateFormat =
 
 @Composable
 fun ScanItem(scan: Scan, onClick: () -> Unit) {
-    val title = remember(scan.markdown) { documentTitle(scan.markdown) }
     ListItem(
         headlineContent = {
-            Text(title ?: stringResource(R.string.untitled), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(scan.title ?: stringResource(R.string.untitled), maxLines = 1, overflow = TextOverflow.Ellipsis)
         },
         supportingContent = { ScanDetails(scan) },
         leadingContent = { Thumbnail(scan.pages.first().photo) },

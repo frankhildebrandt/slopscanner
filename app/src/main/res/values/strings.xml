@@ -17,6 +17,7 @@
     <string name="import_failed">The photos could not be loaded.</string>
 
     <!-- Document -->
+    <string name="tab_pages">Pages</string>
     <string name="tab_text">Text</string>
     <string name="tab_photo">Photo</string>
     <string name="page_of">Page %1$d of %2$d</string>
@@ -27,6 +28,8 @@
     <string name="done">Done</string>
     <string name="cancel">Cancel</string>
     <string name="undo">Undo</string>
+    <string name="rename">Rename</string>
+    <string name="rename_hint">Exported files get this name, too.</string>
     <string name="delete">Delete</string>
     <string name="delete_title">Delete scan?</string>
     <string name="delete_description">Photos and text will be permanently deleted from this device.</string>
@@ -34,6 +37,17 @@
     <string name="format_bold">Bold</string>
     <string name="format_italic">Italic</string>
     <string name="format_list">List</string>
+
+    <!-- Pages -->
+    <string name="page_number">Page %1$d</string>
+    <string name="edit_page">Page %1$d · Edit</string>
+    <string name="add_page">Add page</string>
+    <string name="replace_page">Replace page</string>
+    <string name="delete_page">Delete page</string>
+    <string name="delete_page_title">Delete page?</string>
+    <string name="delete_page_description">The photo and the text of this page will be permanently deleted from this device.</string>
+    <string name="move_forward">Move one page forward</string>
+    <string name="move_back">Move one page back</string>
 
     <!-- Page style -->
     <string name="format_free">Free size</string>
@@ -73,6 +87,8 @@
 
     <!-- Export -->
     <string name="export">Export</string>
+    <string name="share_pdf">Share PDF</string>
+    <string name="creating_pdf">Creating PDF…</string>
     <string name="original_pdf">PDF: Original</string>
     <string name="original_pdf_description">Your photos, searchable through hidden text</string>
     <string name="formatted_pdf">PDF: Newly formatted</string>

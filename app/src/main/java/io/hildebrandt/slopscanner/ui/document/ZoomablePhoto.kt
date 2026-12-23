@@ -1,15 +1,11 @@
 package io.hildebrandt.slopscanner.ui.document
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.rememberTransformableState
 import androidx.compose.foundation.gestures.transformable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -22,15 +18,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import io.hildebrandt.slopscanner.R
 import io.hildebrandt.slopscanner.page.PageFormat
-import io.hildebrandt.slopscanner.page.Sheet
 import io.hildebrandt.slopscanner.ui.rememberPhoto
 import java.io.File
 
@@ -64,25 +54,7 @@ fun ZoomablePhoto(file: File, format: PageFormat?, modifier: Modifier = Modifier
                 .padding(16.dp),
             contentAlignment = Alignment.Center,
         ) {
-            PhotoOnSheet(image, Sheet.of(format, image.width, image.height))
+            PhotoOnSheet(image, format)
         }
-    }
-}
-
-/** Shows the photo in the proportions of its paper, just like it will be exported. */
-@Composable
-private fun PhotoOnSheet(image: ImageBitmap, sheet: Sheet) {
-    Box(
-        modifier = Modifier.aspectRatio((sheet.width / sheet.height).toFloat()).background(Color.White),
-        contentAlignment = Alignment.Center,
-    ) {
-        Image(
-            bitmap = image,
-            contentDescription = stringResource(R.string.tab_photo),
-            modifier = Modifier
-                .fillMaxWidth((sheet.photoWidth / sheet.width).toFloat())
-                .fillMaxHeight((sheet.photoHeight / sheet.height).toFloat()),
-            contentScale = ContentScale.FillBounds,
-        )
     }
 }

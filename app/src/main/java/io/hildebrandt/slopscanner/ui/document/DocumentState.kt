@@ -1,5 +1,6 @@
 package io.hildebrandt.slopscanner.ui.document
 
+import io.hildebrandt.slopscanner.document.documentTitle
 import io.hildebrandt.slopscanner.document.joinPages
 import io.hildebrandt.slopscanner.page.PageStyle
 import java.io.File
@@ -11,15 +12,25 @@ sealed interface Activity {
 
     /** [text] grows while the language model writes. It is empty while the model is still starting. */
     data class ReadingAccurately(val page: Int, val text: String = "") : Activity
+
+    /** New pages are being flattened. The [pageCount] only includes those. */
+    data class Importing(val page: Int, val pageCount: Int) : Activity
+
+    data class CreatingPdf(val page: Int) : Activity
 }
 
 /** Something the user should be told once. */
-enum class Notice { READ_FAILED, TRUNCATED, READ_AGAIN }
+enum class Notice { READ_FAILED, TRUNCATED, READ_AGAIN, IMPORT_FAILED }
 
-/** A page and its text. [isUncertain] is true if the fast reading probably got it wrong. */
+/**
+ * A page and its text. The [original] identifies it. [isUncertain] is true if the fast reading probably
+ * got it wrong.
+ */
 data class DocumentPage(val original: File, val photo: File, val markdown: String, val isUncertain: Boolean = false)
 
+/** The [name] is null until the user gives the document one. */
 data class DocumentState(
+    val name: String? = null,
     val pages: List<DocumentPage> = emptyList(),
     val style: PageStyle = PageStyle(),
     val activity: Activity = Activity.ReadingFast(),
@@ -28,6 +39,14 @@ data class DocumentState(
     /** The text of the whole document. */
     val markdown: String = joinPages(pages.map { it.markdown })
 
-    fun withPage(index: Int, change: (DocumentPage) -> DocumentPage): DocumentState =
-        copy(pages = pages.mapIndexed { i, page -> if (i == index) change(page) else page })
+    /** The name or what the text suggests. Null if there is neither. */
+    val title: String? = name ?: documentTitle(markdown)
+
+    val isIdle: Boolean get() = activity == Activity.Idle
+
+    fun withPage(original: File, change: (DocumentPage) -> DocumentPage): DocumentState =
+        copy(pages = pages.map { if (it.original == original) change(it) else it })
+
+    fun withPageMoved(from: Int, to: Int): DocumentState =
+        copy(pages = pages.toMutableList().apply { add(to, removeAt(from)) })
 }

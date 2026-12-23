@@ -1,15 +1,11 @@
 package io.hildebrandt.slopscanner.storage
 
 import android.graphics.Bitmap
-import io.hildebrandt.slopscanner.document.joinPages
 import io.hildebrandt.slopscanner.page.PageLook
 import io.hildebrandt.slopscanner.page.PageStyle
-import io.hildebrandt.slopscanner.page.readStyle
 import io.hildebrandt.slopscanner.page.renderLook
 import io.hildebrandt.slopscanner.page.saveTo
-import io.hildebrandt.slopscanner.page.writeStyle
 import java.io.File
-import java.time.Instant
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -20,26 +16,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
-private const val PHOTO_EXTENSION = "jpg"
-private const val STYLE_FILE = "style.properties"
-
-/**
- * One photographed page. The [original] never changes and identifies the page, [photo] is what it looks
- * like in the current style. [markdown] is null until the photo has been read for the first time.
- */
-data class ScanPage(val original: File, val photo: File, val markdown: String?)
-
-/** A saved document of at least one page. */
-data class Scan(val id: String, val style: PageStyle, val pages: List<ScanPage>) {
-    val createdAt: Instant = Instant.ofEpochMilli(id.toLong())
-    val markdown: String = joinPages(pages.mapNotNull { it.markdown })
-}
-
-/**
- * Keeps every scan in a folder of its own, named after the time it was created. A folder holds a
- * numbered photo per page and, once it has been read, a text file of the same name. Edited copies of a
- * photo are named after their look, like 0001.gray.jpg.
- */
+/** Keeps every scan in a folder of its own, named after the time it was created. */
 class ScanStore(private val directory: File) {
     private val mutex = Mutex()
     private val cache = MutableStateFlow<List<Scan>>(emptyList())
@@ -48,72 +25,83 @@ class ScanStore(private val directory: File) {
     /** All scans, the newest first. */
     val scans: Flow<List<Scan>> = cache.onStart { loadAll() }
 
-    suspend fun find(id: String): Scan? = withContext(Dispatchers.IO) { load(File(directory, id)) }
+    suspend fun find(id: String): Scan? = withContext(Dispatchers.IO) { folderOf(id).load() }
 
     /** Saves the photos in their order. The scan only appears once all of them have been written. */
     suspend fun create(photos: Flow<Bitmap>): String {
         val id = System.currentTimeMillis().toString()
-        change(id) { folder ->
-            incoming.deleteRecursively()
-            incoming.mkdirs()
-            photos.collectIndexed { index, photo -> photo.saveTo(File(incoming, photoName(index))) }
+        change(id) {
+            receive(photos, firstNumber = 1)
             directory.mkdirs()
-            incoming.renameTo(folder)
+            incoming.renameTo(File(directory, id))
         }
         return id
     }
 
-    /** Saves the text of the page with this [original], unless the scan has been deleted. */
-    suspend fun saveText(id: String, original: File, markdown: String) = change(id) {
-        if (original.exists()) textFile(original).writeText(markdown)
-    }
-
-    /** Edits the photos if necessary and then changes the style, unless the scan has been deleted. */
-    suspend fun saveStyle(id: String, style: PageStyle) = change(id) { folder ->
-        for (original in originals(folder)) {
-            val photo = editedPhoto(original, style.look)
-            if (!photo.exists()) renderLook(original, style.look, photo)
+    /**
+     * Adds pages, which take the place of [replaced] or else go to the end. Nothing changes until all of
+     * them have been written, or if the scan has been deleted by then.
+     */
+    suspend fun addPages(id: String, photos: Flow<Bitmap>, replaced: File?) = change(id) { folder ->
+        receive(photos, folder.nextNumber)
+        if (folder.exists()) {
+            folder.add(incoming.listFiles().orEmpty().sorted(), replaced)
+            folder.renderPhotos(folder.details.style.look)
         }
-        if (folder.exists()) File(folder, STYLE_FILE).writeStyle(style)
     }
 
-    suspend fun delete(id: String) = change(id) { it.deleteRecursively() }
+    suspend fun saveOrder(id: String, originals: List<File>) = changeExisting(id) { it.saveOrder(originals) }
+
+    suspend fun deletePage(id: String, original: File) = changeExisting(id) { it.remove(original) }
+
+    suspend fun saveText(id: String, original: File, markdown: String) =
+        changeExisting(id) { it.saveText(original, markdown) }
+
+    /** Null brings back the title from the text. */
+    suspend fun saveName(id: String, name: String?) =
+        changeExisting(id) { it.details = it.details.copy(name = name) }
+
+    /** Edits the photos if necessary and then changes the style. */
+    suspend fun saveStyle(id: String, style: PageStyle) = changeExisting(id) {
+        it.renderPhotos(style.look)
+        it.details = it.details.copy(style = style)
+    }
+
+    suspend fun delete(id: String) = change(id) { File(directory, id).deleteRecursively() }
+
+    /** Does nothing if the scan has been deleted. */
+    private suspend fun changeExisting(id: String, action: (ScanFolder) -> Unit) =
+        change(id) { if (it.exists()) action(it) }
 
     /** Changes are made one after another in the order they were asked for. */
-    private suspend fun change(id: String, action: suspend (folder: File) -> Unit) = mutex.withLock {
+    private suspend fun change(id: String, action: suspend (ScanFolder) -> Unit) = mutex.withLock {
         withContext(Dispatchers.IO) {
-            val folder = File(directory, id)
+            val folder = folderOf(id)
             action(folder)
-            val changed = listOfNotNull(load(folder))
+            val changed = listOfNotNull(folder.load())
             cache.update { scans -> (scans.filter { it.id != id } + changed).newestFirst() }
         }
     }
 
-    private suspend fun loadAll() = withContext(Dispatchers.IO) {
-        cache.value = directory.listFiles().orEmpty().mapNotNull(::load).newestFirst()
+    /** Writes new photos to a place where nobody sees them yet. */
+    private suspend fun receive(photos: Flow<Bitmap>, firstNumber: Int) {
+        incoming.deleteRecursively()
+        incoming.mkdirs()
+        photos.collectIndexed { index, photo -> photo.saveTo(File(incoming, photoName(firstNumber + index))) }
     }
 
-    private fun load(folder: File): Scan? {
-        val originals = originals(folder)
-        if (originals.isEmpty()) return null
-        val style = File(folder, STYLE_FILE).readStyle()
-        val pages = originals.map { original ->
-            ScanPage(original, editedPhoto(original, style.look), textFile(original).takeIf(File::exists)?.readText())
+    private fun ScanFolder.renderPhotos(look: PageLook) {
+        for (original in originals()) {
+            val photo = editedPhoto(original, look)
+            if (!photo.exists()) renderLook(original, look, photo)
         }
-        return Scan(folder.name, style, pages)
     }
 
-    private fun originals(folder: File): List<File> =
-        folder.listFiles { file -> file.extension == PHOTO_EXTENSION && '.' !in file.nameWithoutExtension }
-            .orEmpty().sorted()
+    private suspend fun loadAll() = withContext(Dispatchers.IO) {
+        cache.value = directory.listFiles().orEmpty().mapNotNull { ScanFolder(it).load() }.newestFirst()
+    }
 
-    private fun editedPhoto(original: File, look: PageLook): File =
-        if (look == PageLook.ORIGINAL) original
-        else original.resolveSibling("${original.nameWithoutExtension}.${look.name.lowercase()}.$PHOTO_EXTENSION")
+    private fun folderOf(id: String) = ScanFolder(File(directory, id))
 
     private fun List<Scan>.newestFirst() = sortedByDescending { it.createdAt }
-
-    private fun photoName(index: Int) = "%04d.%s".format(index + 1, PHOTO_EXTENSION)
-
-    private fun textFile(photo: File) = photo.resolveSibling("${photo.nameWithoutExtension}.md")
 }

@@ -34,7 +34,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.hildebrandt.slopscanner.R
+import io.hildebrandt.slopscanner.storage.NewPages
 import io.hildebrandt.slopscanner.storage.Scan
+import io.hildebrandt.slopscanner.ui.rememberDocumentScanner
+import io.hildebrandt.slopscanner.ui.rememberPhotoPicker
 
 /** The start screen: all scans and the two ways to add one. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -91,8 +94,8 @@ private fun AddScanButtons(onPages: (NewPages) -> Unit) {
 @Composable
 private fun ImportProgress(state: ImportState.Running) {
     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(stringResource(R.string.importing, state.page, state.pageCount))
-        LinearProgressIndicator(progress = { (state.page - 0.5f) / state.pageCount }, Modifier.fillMaxWidth())
+        Text(stringResource(R.string.importing, state.page + 1, state.pageCount))
+        LinearProgressIndicator(progress = { (state.page + 0.5f) / state.pageCount }, Modifier.fillMaxWidth())
     }
 }
 

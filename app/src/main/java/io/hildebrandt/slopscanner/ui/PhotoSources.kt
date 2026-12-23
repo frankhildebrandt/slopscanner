@@ -1,4 +1,4 @@
-package io.hildebrandt.slopscanner.ui.library
+package io.hildebrandt.slopscanner.ui
 
 import android.app.Activity
 import android.content.Context
@@ -18,6 +18,7 @@ import androidx.core.content.FileProvider
 import com.google.mlkit.vision.documentscanner.GmsDocumentScannerOptions
 import com.google.mlkit.vision.documentscanner.GmsDocumentScanning
 import com.google.mlkit.vision.documentscanner.GmsDocumentScanningResult
+import io.hildebrandt.slopscanner.storage.NewPages
 import java.io.File
 
 /**
