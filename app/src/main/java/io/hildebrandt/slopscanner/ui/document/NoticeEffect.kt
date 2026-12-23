@@ -8,7 +8,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.res.stringResource
 import io.hildebrandt.slopscanner.R
 
-/** Shows a notice once. Text that was replaced by reading it again can be brought back. */
+/** Shows a notice once. What the app did on its own can be undone. */
 @Composable
 fun NoticeEffect(notice: Notice?, snackbar: SnackbarHostState, onUndo: () -> Unit, onShown: () -> Unit) {
     val message = notice?.let { stringResource(it.message) }
@@ -31,6 +31,7 @@ private val Notice.message: Int
         Notice.TRUNCATED -> R.string.truncated
         Notice.READ_AGAIN -> R.string.read_again
         Notice.IMPORT_FAILED -> R.string.import_failed
+        Notice.SPREADS_SPLIT -> R.string.spreads_split
     }
 
-private val Notice.canUndo: Boolean get() = this == Notice.TRUNCATED || this == Notice.READ_AGAIN
+private val Notice.canUndo: Boolean get() = this != Notice.READ_FAILED && this != Notice.IMPORT_FAILED

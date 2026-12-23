@@ -28,7 +28,7 @@ class PhotoReader {
 
     suspend fun read(photo: Bitmap): PageReading = withContext(Dispatchers.Default) {
         val text = client.process(InputImage.fromBitmap(photo, 0)).await()
-        val blocks = text.textBlocks.map { block -> block.lines.mapNotNull { it.toTextLine() } }
+        val blocks = text.textBlocks.map { block -> block.lines.mapNotNull { it.toTextLine()?.withHyphen(photo) } }
         val words = blocks.flatten().flatMap { it.words }
         val inks = words.mapNotNull { word -> photo.measureInk(word.box)?.let { word to it } }.toMap()
         val detector = EmphasisDetector(inks)
@@ -47,6 +47,12 @@ class PhotoReader {
         val box = boundingBox ?: return null
         val words = elements.mapNotNull { word -> word.boundingBox?.let { Word(word.text, it.toBox()) } }
         return if (words.isEmpty()) null else TextLine(words, box.centerY(), textHeight() ?: box.height())
+    }
+
+    private fun TextLine.withHyphen(photo: Bitmap): TextLine {
+        val last = words.last()
+        val isMissing = words.size > 1 && last.text.last().isLetter() && photo.hasHyphenAfter(last.box)
+        return if (isMissing) TextLine(words.dropLast(1) + last.copy(text = last.text + "-"), centerY, height) else this
     }
 
     /** The length of the left edge of the text, whose corners start at the top left and go clockwise. */

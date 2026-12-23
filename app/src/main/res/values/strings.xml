@@ -46,6 +46,7 @@
     <string name="delete_page">Delete page</string>
     <string name="delete_page_title">Delete page?</string>
     <string name="delete_page_description">The photo and the text of this page will be permanently deleted from this device.</string>
+    <string name="spreads_split">Open books were split into two pages each.</string>
     <string name="move_forward">Move one page forward</string>
     <string name="move_back">Move one page back</string>
 

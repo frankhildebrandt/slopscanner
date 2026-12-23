@@ -3,6 +3,7 @@ package io.hildebrandt.slopscanner
 import android.app.Application
 import io.hildebrandt.slopscanner.model.ModelInstaller
 import io.hildebrandt.slopscanner.page.PageFlattener
+import io.hildebrandt.slopscanner.page.SpreadSplitter
 import io.hildebrandt.slopscanner.recognition.GemmaRecognizer
 import io.hildebrandt.slopscanner.recognition.PhotoLoader
 import io.hildebrandt.slopscanner.recognition.PhotoReader
@@ -22,7 +23,7 @@ class ScannerApplication : Application() {
     val scans by lazy { ScanStore(File(filesDir, "scans")) }
     val photoLoader by lazy { PhotoLoader(contentResolver) }
     val photoReader by lazy { PhotoReader() }
-    val pageImporter by lazy { PageImporter(photoLoader, PageFlattener(photoReader), scans) }
+    val pageImporter by lazy { PageImporter(photoLoader, SpreadSplitter(photoReader), PageFlattener(photoReader), scans) }
     val installer by lazy { ModelInstaller(this) }
     val gemma by lazy { GemmaRecognizer(installer.modelFile, cacheDir) }
 

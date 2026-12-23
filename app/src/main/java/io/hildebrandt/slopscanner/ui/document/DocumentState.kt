@@ -20,13 +20,19 @@ sealed interface Activity {
 }
 
 /** Something the user should be told once. */
-enum class Notice { READ_FAILED, TRUNCATED, READ_AGAIN, IMPORT_FAILED }
+enum class Notice { READ_FAILED, TRUNCATED, READ_AGAIN, IMPORT_FAILED, SPREADS_SPLIT }
 
 /**
- * A page and its text. The [original] identifies it. [isUncertain] is true if the fast reading probably
- * got it wrong.
+ * A page and its text. The [original] identifies it, [number] is what is printed on it. [isUncertain] is
+ * true if the fast reading probably got it wrong.
  */
-data class DocumentPage(val original: File, val photo: File, val markdown: String, val isUncertain: Boolean = false)
+data class DocumentPage(
+    val original: File,
+    val photo: File,
+    val markdown: String,
+    val number: Int? = null,
+    val isUncertain: Boolean = false,
+)
 
 /** The [name] is null until the user gives the document one. */
 data class DocumentState(

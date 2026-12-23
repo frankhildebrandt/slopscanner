@@ -17,11 +17,13 @@ import io.hildebrandt.slopscanner.page.PageFormat
 import io.hildebrandt.slopscanner.page.PageStyle
 import io.hildebrandt.slopscanner.storage.NewPages
 import io.hildebrandt.slopscanner.storage.ScanStore
+import io.hildebrandt.slopscanner.storage.SplitSpreads
 import java.io.File
 import java.io.IOException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -35,6 +37,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 private const val STOP_TIMEOUT_MS = 5_000L
+
+/** Running titles alternate between left and right pages. */
+private const val NEIGHBOUR_DISTANCE = 2
 
 /** One open document. Changes are saved at once, even if the document is closed right after. */
 class DocumentViewModel(private val scanId: String, private val app: ScannerApplication) : ViewModel() {
@@ -50,6 +55,7 @@ class DocumentViewModel(private val scanId: String, private val app: ScannerAppl
     private val fastReader = FastReader(app.photoLoader, app.photoReader)
     private var accurateReading: Job? = null
     private var pagesBeforeReading = emptyList<DocumentPage>()
+    private var splitSpreads: SplitSpreads? = null
     private val opening = viewModelScope.launch { showAndRead() }
 
     /** A blank name brings back the title from the text. */
@@ -77,9 +83,11 @@ class DocumentViewModel(private val scanId: String, private val app: ScannerAppl
     }
 
     /** Adds pages at the end or in place of [replaced] and reads them. */
-    fun addPages(pages: NewPages, replaced: File? = null) {
+    fun addPages(pages: NewPages, replaced: List<File> = emptyList()) {
         app.scope.launch {
             opening.join()
+            accurateReading?.cancelAndJoin()
+            replaced.forEach(fastReader::forget)
             val notice = try {
                 app.pageImporter.add(pages, scanId, replaced) { page ->
                     _state.update { it.copy(activity = Activity.Importing(page, pages.photos.size)) }
@@ -130,7 +138,15 @@ class DocumentViewModel(private val scanId: String, private val app: ScannerAppl
         accurateReading?.cancel()
     }
 
-    fun undoReading() = pagesBeforeReading.forEach { edit(it.original, it.markdown) }
+    /** Takes back what the current notice is about. */
+    fun undo() {
+        val spreads = splitSpreads
+        if (state.value.notice == Notice.SPREADS_SPLIT && spreads != null) {
+            addPages(spreads.photos.copy(splitsSpreads = false), spreads.originals)
+        } else {
+            pagesBeforeReading.forEach { edit(it.original, it.markdown) }
+        }
+    }
 
     fun noticeShown() = _state.update { it.copy(notice = null) }
 
@@ -171,22 +187,33 @@ class DocumentViewModel(private val scanId: String, private val app: ScannerAppl
         val scan = app.scans.find(scanId) ?: return
         val uncertain = state.value.pages.filter { it.isUncertain }.map { it.original }.toSet()
         val pages = scan.pages.map {
-            DocumentPage(it.original, it.photo, it.markdown.orEmpty(), isUncertain = it.original in uncertain)
+            DocumentPage(it.original, it.photo, it.markdown.orEmpty(), it.number, isUncertain = it.original in uncertain)
         }
         _state.update { it.copy(name = scan.name, pages = pages, style = scan.style) }
         val unread = scan.pages.indices.filter { scan.pages[it].markdown == null }
-        unread.forEach { readFast(it) }
+        readFast(unread)
+        app.pageImporter.takeSplit(scanId)?.let { splitSpreads = it; showNotice(Notice.SPREADS_SPLIT) }
         _state.update { it.copy(activity = Activity.Idle) }
         val difficult = unread.firstOrNull { state.value.pages[it].isUncertain }
         if (difficult != null && app.installer.isInstalled) readAccurately(difficult)
     }
 
-    private suspend fun readFast(index: Int) {
-        _state.update { it.copy(activity = Activity.ReadingFast(index)) }
-        val page = state.value.pages[index]
-        edit(page.original, fastReader.readText(page))
-        val isUncertain = fastReader.readingOf(page).isHandwritten
-        _state.update { state -> state.withPage(page.original) { it.copy(isUncertain = isUncertain) } }
+    /** All pages have to be read before their margins can be told apart from their text. */
+    private suspend fun readFast(unread: List<Int>) {
+        val pages = state.value.pages
+        for (index in unread.withNeighbours(pages.indices)) {
+            _state.update { it.copy(activity = Activity.ReadingFast(index)) }
+            fastReader.readingOf(pages[index])
+        }
+        val margins = fastReader.findMargins(pages)
+        for (index in unread) {
+            val page = pages[index]
+            val number = margins[index].number
+            edit(page.original, fastReader.readText(page, margins[index]))
+            number?.let { save { saveNumber(scanId, page.original, it) } }
+            val isUncertain = fastReader.readingOf(page).isHandwritten
+            _state.update { state -> state.withPage(page.original) { it.copy(number = number, isUncertain = isUncertain) } }
+        }
     }
 
     /** Returns true if the text of the page did not fit. */
@@ -203,6 +230,8 @@ class DocumentViewModel(private val scanId: String, private val app: ScannerAppl
         return result.truncated
     }
 
+    private fun showNotice(notice: Notice) = _state.update { it.copy(notice = notice) }
+
     private fun save(change: suspend ScanStore.() -> Unit): Job = app.scope.launch { app.scans.change() }
 
     companion object {
@@ -210,3 +239,7 @@ class DocumentViewModel(private val scanId: String, private val app: ScannerAppl
             DocumentViewModel(scanId, extras[APPLICATION_KEY] as ScannerApplication)
     }
 }
+
+/** Adds the pages before and after, which are needed to recognize running titles. */
+private fun List<Int>.withNeighbours(pages: IntRange): List<Int> =
+    flatMap { it - NEIGHBOUR_DISTANCE..it + NEIGHBOUR_DISTANCE }.distinct().filter { it in pages }.sorted()

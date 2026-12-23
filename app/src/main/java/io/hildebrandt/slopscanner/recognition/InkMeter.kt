@@ -69,4 +69,4 @@ private fun slant(coverage: FloatArray, columns: Int): Double =
         profile.sumOf { it * it }
     }
 
-private fun Int.brightness(): Int = ((this shr 16 and 0xFF) * 3 + (this shr 8 and 0xFF) * 6 + (this and 0xFF)) / 10
+internal fun Int.brightness(): Int = ((this shr 16 and 0xFF) * 3 + (this shr 8 and 0xFF) * 6 + (this and 0xFF)) / 10

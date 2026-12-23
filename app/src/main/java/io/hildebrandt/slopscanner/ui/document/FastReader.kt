@@ -4,9 +4,11 @@ import androidx.core.net.toUri
 import io.hildebrandt.slopscanner.document.MarkdownDocument
 import io.hildebrandt.slopscanner.document.transferEmphasis
 import io.hildebrandt.slopscanner.recognition.PageLayout
+import io.hildebrandt.slopscanner.recognition.PageMargins
 import io.hildebrandt.slopscanner.recognition.PageReading
 import io.hildebrandt.slopscanner.recognition.PhotoLoader
 import io.hildebrandt.slopscanner.recognition.PhotoReader
+import io.hildebrandt.slopscanner.recognition.findMargins
 import io.hildebrandt.slopscanner.recognition.restoreSpanishMarks
 import java.io.File
 import kotlinx.coroutines.Dispatchers
@@ -19,14 +21,17 @@ class FastReader(private val loader: PhotoLoader, private val reader: PhotoReade
     suspend fun readingOf(page: DocumentPage): PageReading =
         readings.getOrPut(page.original) { reader.read(loader.load(page.photo.toUri())) }
 
-    /** The formatted text of a page. */
-    suspend fun readText(page: DocumentPage): String {
-        val reading = readingOf(page)
+    /** The formatted text of a page without what is printed in its [margins]. */
+    suspend fun readText(page: DocumentPage, margins: PageMargins): String {
+        val blocks = readingOf(page).blocks.map { it - margins.lines }.filter { it.isNotEmpty() }
         val markdown = withContext(Dispatchers.Default) {
-            restoreSpanishMarks(MarkdownDocument.render(PageLayout(reading.blocks).toDocument()))
+            restoreSpanishMarks(MarkdownDocument.render(PageLayout(blocks).toDocument()))
         }
         return addEmphasis(page, markdown)
     }
+
+    /** Compares the pages that have been read so far. */
+    fun findMargins(pages: List<DocumentPage>): List<PageMargins> = findMargins(pages.map { readings[it.original] })
 
     /** Handwriting is left alone, because its slant and stroke width mean nothing. */
     suspend fun addEmphasis(page: DocumentPage, markdown: String): String {

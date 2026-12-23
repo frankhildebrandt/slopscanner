@@ -8,8 +8,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import io.hildebrandt.slopscanner.R
 import io.hildebrandt.slopscanner.document.MarkdownDocument
+import io.hildebrandt.slopscanner.document.PageLabel
 
-/** The text of all pages to read and copy from. Every page begins with a link that opens it for editing. */
+/**
+ * The text of all pages to read and copy from. Every page begins with a link that opens it for editing and
+ * shows the printed page number, which is needed to quote from a book.
+ */
 @Composable
 fun DocumentText(state: DocumentState, onEdit: (page: Int) -> Unit, onReadAccurately: (page: Int) -> Unit) {
     val activity = state.activity
@@ -18,9 +22,12 @@ fun DocumentText(state: DocumentState, onEdit: (page: Int) -> Unit, onReadAccura
         return
     }
     val resources = LocalResources.current
-    val pages = state.pages.map { it.markdown }
+    val pages = state.pages.map { it.markdown to it.number }
     val html = remember(pages, resources) {
-        MarkdownDocument.toHtmlPages(pages) { resources.getString(R.string.edit_page, it + 1) }
+        MarkdownDocument.toHtmlPages(pages.map { it.first }) { index ->
+            val number = pages[index].second ?: (index + 1)
+            PageLabel(resources.getString(R.string.edit_page, number), number.toString())
+        }
     }
     val uncertainPage = state.pages.indexOfFirst { it.isUncertain }
     Column(Modifier.fillMaxSize()) {

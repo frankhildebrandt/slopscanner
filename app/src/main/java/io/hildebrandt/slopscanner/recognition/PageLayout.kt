@@ -1,5 +1,6 @@
 package io.hildebrandt.slopscanner.recognition
 
+import io.hildebrandt.slopscanner.document.joinLines
 import kotlin.math.abs
 import org.commonmark.ext.gfm.tables.TableBlock
 import org.commonmark.ext.gfm.tables.TableBody
@@ -31,6 +32,7 @@ class PageLayout(private val blocks: List<List<TextLine>>) {
     private val bodyHeight = lines.medianHeight()
     private val standaloneLines = blocks.mapNotNull { it.singleOrNull() }.toSet()
     private val bulletIndents = lines.filter { it.hasBullet }.map { it.words[1].box.left }
+    private val headingLevels = findHeadings()
     private val document = Document()
 
     fun toDocument(): Document {
@@ -52,19 +54,34 @@ class PageLayout(private val blocks: List<List<TextLine>>) {
 
     /** Adds a line to the document. [previous] is the line above it in the same block. */
     private fun append(line: TextLine, previous: TextLine?) {
-        val level = line.headingLevel()
+        val level = headingLevels[line]
         val number = line.listNumber
         when {
-            level != null -> appendHeading(line.text, level, continues = previous?.headingLevel() == level)
+            level != null -> appendHeading(line.text, level, continues = headingLevels[previous] == level)
             line.hasBullet -> openList<BulletList>(::bulletList).appendItem(line.textAfterMarker)
             number != null -> openList<OrderedList> { orderedList(number) }.appendItem(line.textAfterMarker)
             line.lostItsBullet(previous) -> openList<BulletList>(::bulletList).appendItem(line.text)
-            previous == null || previous.headingLevel() != null -> document.appendChild(paragraph(line.text))
+            previous == null || previous in headingLevels -> document.appendChild(paragraph(line.text))
             else -> document.lastParagraph().appendLine(line.text, keepBreak = isDeliberateBreak(previous, line))
         }
     }
 
-    private fun TextLine.headingLevel(): Int? = when {
+    private fun findHeadings(): Map<TextLine, Int> = buildMap {
+        for (block in blocks) {
+            var previous: TextLine? = null
+            for (line in block) {
+                val level = line.levelBySize()
+                if (level != null && (previous in this || !line.continuesText(previous))) put(line, level)
+                previous = line
+            }
+        }
+    }
+
+    /** Lines within a paragraph can seem larger than others, depending on their letters. */
+    private fun TextLine.continuesText(previous: TextLine?): Boolean =
+        text.first().isLowerCase() || previous != null && !isDeliberateBreak(previous, this)
+
+    private fun TextLine.levelBySize(): Int? = when {
         height >= bodyHeight * TITLE_RATIO -> 1
         height >= bodyHeight * HEADING_RATIO -> 2
         isBold && this in standaloneLines -> 2
@@ -125,9 +142,7 @@ private fun Node.appendLine(line: String, keepBreak: Boolean) {
         return
     }
     val open = lastChild as Text
-    val isSplitWord = open.literal.length > 1 && open.literal.endsWith('-') &&
-        open.literal[open.literal.length - 2].isLetter() && line.first().isLowerCase()
-    open.literal = if (isSplitWord) open.literal.dropLast(1) + line else "${open.literal} $line"
+    open.literal = joinLines(open.literal, line)
 }
 
 private fun DetectedTable.toNode() = TableBlock().apply {

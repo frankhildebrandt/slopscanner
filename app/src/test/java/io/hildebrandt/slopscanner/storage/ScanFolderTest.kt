@@ -46,14 +46,14 @@ class ScanFolderTest {
     fun `new pages go to the end, even after the others were moved`() {
         folder.saveOrder(listOf(page(3), page(1), page(2)))
         assertEquals(4, folder.nextNumber)
-        folder.add(newPhotos(4, 5), replaced = null)
+        folder.add(newPhotos(4, 5), replaced = emptyList())
         assertEquals(listOf("0003", "0001", "0002", "0004", "0005"), pages())
     }
 
     @Test
     fun `new pages take the place of the one they replace`() {
         folder.saveText(page(2), "blurred")
-        folder.add(newPhotos(4, 5), replaced = page(2))
+        folder.add(newPhotos(4, 5), replaced = listOf(page(2)))
         assertEquals(listOf("0001", "0004", "0005", "0003"), pages())
         assertEquals(List(4) { null }, folder.load()?.pages?.map { it.markdown })
     }
@@ -61,7 +61,7 @@ class ScanFolderTest {
     @Test
     fun `new pages go to the end if the one to replace is gone`() {
         folder.remove(page(2))
-        folder.add(newPhotos(4), replaced = page(2))
+        folder.add(newPhotos(4), replaced = listOf(page(2)))
         assertEquals(listOf("0001", "0003", "0004"), pages())
     }
 
@@ -74,6 +74,22 @@ class ScanFolderTest {
         folder.saveText(page(3), "too late")
         assertEquals(listOf("0001", "0002"), pages())
         assertEquals(3, folder.nextNumber)
+    }
+
+    @Test
+    fun `several pages can be replaced at once`() {
+        val added = folder.add(newPhotos(4), replaced = listOf(page(1), page(2)))
+        assertEquals(listOf(page(4)), added)
+        assertEquals(listOf("0004", "0003"), pages())
+    }
+
+    @Test
+    fun `a printed number belongs to its page until that is removed`() {
+        folder.saveNumber(page(2), 43)
+        folder.saveNumber(page(3), 44)
+        assertEquals(listOf(null, 43, 44), folder.load()?.pages?.map { it.number })
+        folder.remove(page(3))
+        assertEquals(mapOf("0002" to 43), folder.details.numbers)
     }
 
     @Test

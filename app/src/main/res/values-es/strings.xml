@@ -45,6 +45,7 @@
     <string name="delete_page">Eliminar página</string>
     <string name="delete_page_title">¿Eliminar la página?</string>
     <string name="delete_page_description">La foto y el texto de esta página se eliminarán definitivamente del dispositivo.</string>
+    <string name="spreads_split">Las páginas dobles se han dividido.</string>
     <string name="move_forward">Mover una página hacia delante</string>
     <string name="move_back">Mover una página hacia atrás</string>
 

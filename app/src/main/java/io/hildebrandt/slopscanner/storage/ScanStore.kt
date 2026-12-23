@@ -39,15 +39,14 @@ class ScanStore(private val directory: File) {
     }
 
     /**
-     * Adds pages, which take the place of [replaced] or else go to the end. Nothing changes until all of
-     * them have been written, or if the scan has been deleted by then.
+     * Adds pages, which take the place of [replaced] or else go to the end, and returns their original
+     * photos. Nothing changes until all of them have been written, or if the scan has been deleted by then.
      */
-    suspend fun addPages(id: String, photos: Flow<Bitmap>, replaced: File?) = change(id) { folder ->
+    suspend fun addPages(id: String, photos: Flow<Bitmap>, replaced: List<File>): List<File> = change(id) { folder ->
         receive(photos, folder.nextNumber)
-        if (folder.exists()) {
-            folder.add(incoming.listFiles().orEmpty().sorted(), replaced)
-            folder.renderPhotos(folder.details.style.look)
-        }
+        if (!folder.exists()) return@change emptyList()
+        folder.add(incoming.listFiles().orEmpty().sorted(), replaced)
+            .also { folder.renderPhotos(folder.details.style.look) }
     }
 
     suspend fun saveOrder(id: String, originals: List<File>) = changeExisting(id) { it.saveOrder(originals) }
@@ -56,6 +55,10 @@ class ScanStore(private val directory: File) {
 
     suspend fun saveText(id: String, original: File, markdown: String) =
         changeExisting(id) { it.saveText(original, markdown) }
+
+    /** Saves the number that is printed on a page. */
+    suspend fun saveNumber(id: String, original: File, number: Int) =
+        changeExisting(id) { it.saveNumber(original, number) }
 
     /** Null brings back the title from the text. */
     suspend fun saveName(id: String, name: String?) =
@@ -67,19 +70,22 @@ class ScanStore(private val directory: File) {
         it.details = it.details.copy(style = style)
     }
 
-    suspend fun delete(id: String) = change(id) { File(directory, id).deleteRecursively() }
+    suspend fun delete(id: String) {
+        change(id) { File(directory, id).deleteRecursively() }
+    }
 
     /** Does nothing if the scan has been deleted. */
     private suspend fun changeExisting(id: String, action: (ScanFolder) -> Unit) =
         change(id) { if (it.exists()) action(it) }
 
     /** Changes are made one after another in the order they were asked for. */
-    private suspend fun change(id: String, action: suspend (ScanFolder) -> Unit) = mutex.withLock {
+    private suspend fun <T> change(id: String, action: suspend (ScanFolder) -> T): T = mutex.withLock {
         withContext(Dispatchers.IO) {
             val folder = folderOf(id)
-            action(folder)
-            val changed = listOfNotNull(folder.load())
-            cache.update { scans -> (scans.filter { it.id != id } + changed).newestFirst() }
+            action(folder).also {
+                val changed = listOfNotNull(folder.load())
+                cache.update { scans -> (scans.filter { it.id != id } + changed).newestFirst() }
+            }
         }
     }
 

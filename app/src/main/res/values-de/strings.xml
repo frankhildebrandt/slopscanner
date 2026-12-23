@@ -44,6 +44,7 @@
     <string name="delete_page">Seite löschen</string>
     <string name="delete_page_title">Seite löschen?</string>
     <string name="delete_page_description">Foto und Text dieser Seite werden endgültig vom Gerät gelöscht.</string>
+    <string name="spreads_split">Doppelseiten wurden geteilt.</string>
     <string name="move_forward">Eine Seite nach vorne</string>
     <string name="move_back">Eine Seite nach hinten</string>
 

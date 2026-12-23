@@ -32,7 +32,7 @@ fun DocumentScreen(viewModel: DocumentViewModel, onClose: () -> Unit, onDelete: 
         if (modelState == ModelState.Ready) viewModel.readAccurately(page) else pageForModel = page
     }
 
-    NoticeEffect(state.notice, snackbar, onUndo = viewModel::undoReading, onShown = viewModel::noticeShown)
+    NoticeEffect(state.notice, snackbar, onUndo = viewModel::undo, onShown = viewModel::noticeShown)
 
     pageForModel?.let { page ->
         ModelSheet(

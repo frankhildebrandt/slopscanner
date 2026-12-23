@@ -17,4 +17,18 @@ class PageJoinerTest {
 
     @Test
     fun `empty pages leave no gap`() = assertEquals("eins.\n\nzwei.", joinPages(listOf("eins.", "", "zwei.")))
+
+    @Test
+    fun `a word split by the page break is joined`() {
+        assertEquals("Wenn ich zum Beispiel im", joinPages(listOf("Wenn ich zum Bei-", "spiel im")))
+        assertEquals("zwischen Nord-Süd", joinPages(listOf("zwischen Nord-", "Süd")))
+    }
+
+    @Test
+    fun `a sentence can go on with a noun`() {
+        val paragraph = "Mit welcher Kraft er sich auch auf die rechte Seite warf, immer wieder schaukelte er in die"
+        assertEquals("$paragraph Rückenlage zurück.", joinPages(listOf(paragraph, "Rückenlage zurück.")))
+        assertEquals("Peter Müller\n\nAnlage", joinPages(listOf("Peter Müller", "Anlage")))
+        assertEquals("$paragraph\n\n# Kapitel", joinPages(listOf(paragraph, "# Kapitel")))
+    }
 }

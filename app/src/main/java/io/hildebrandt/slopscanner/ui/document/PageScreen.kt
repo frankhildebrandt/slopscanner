@@ -59,7 +59,7 @@ fun PageScreen(
                     IconAction(R.drawable.ic_check, R.string.done) { onOpen(page, PageView.TEXT) }
                 } else {
                     IconAction(R.drawable.ic_edit, R.string.edit, state.isIdle) { onOpen(page, PageView.EDITOR) }
-                    ReplaceAction(state.isIdle) { viewModel.addPages(it, replaced = current.original) }
+                    ReplaceAction(state.isIdle) { viewModel.addPages(it, replaced = listOf(current.original)) }
                     if (state.pages.size > 1) {
                         IconAction(R.drawable.ic_delete, R.string.delete_page, state.isIdle) { isDeleting = true }
                     }

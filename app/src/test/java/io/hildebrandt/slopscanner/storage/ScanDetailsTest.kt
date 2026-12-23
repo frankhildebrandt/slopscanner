@@ -16,8 +16,8 @@ class ScanDetailsTest {
     fun `details survive being saved`() {
         val file = folder.newFile()
         val all = listOf(
-            ScanDetails("Hotel „Zur Mühle“ = 50 %", listOf("0002", "0001"), PageStyle(PageFormat.BOOK_125, PageLook.GRAY)),
-            ScanDetails(name = null, order = emptyList(), PageStyle(null, PageLook.COLOR)),
+            ScanDetails("Hotel „Zur Mühle“ = 50 %", listOf("0002", "0001"), mapOf("0002" to 43), PageStyle(PageFormat.BOOK_125, PageLook.GRAY)),
+            ScanDetails(name = null, style = PageStyle(null, PageLook.COLOR)),
         )
         for (details in all) {
             file.writeDetails(details)
@@ -27,5 +27,5 @@ class ScanDetailsTest {
 
     @Test
     fun `scans from before there were details stay as they are`() =
-        assertEquals(ScanDetails(null, emptyList(), PageStyle(null, PageLook.ORIGINAL)), folder.root.resolve("missing").readDetails())
+        assertEquals(ScanDetails(style = PageStyle(null, PageLook.ORIGINAL)), folder.root.resolve("missing").readDetails())
 }

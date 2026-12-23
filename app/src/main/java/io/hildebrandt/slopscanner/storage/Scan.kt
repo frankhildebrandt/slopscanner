@@ -8,9 +8,10 @@ import java.time.Instant
 
 /**
  * One photographed page. The [original] never changes and identifies the page, [photo] is what it looks
- * like in the current style. [markdown] is null until the photo has been read for the first time.
+ * like in the current style. [markdown] is null until the photo has been read for the first time. The
+ * [number] is the one that is printed on the page, if there is any.
  */
-data class ScanPage(val original: File, val photo: File, val markdown: String?)
+data class ScanPage(val original: File, val photo: File, val markdown: String?, val number: Int?)
 
 /** A saved document of at least one page. The [name] is null until the user gives it one. */
 data class Scan(val id: String, val name: String?, val style: PageStyle, val pages: List<ScanPage>) {

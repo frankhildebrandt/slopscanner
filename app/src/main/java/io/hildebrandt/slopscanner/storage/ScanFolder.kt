@@ -35,13 +35,17 @@ class ScanFolder(private val directory: File) {
         if (look == PageLook.ORIGINAL) original
         else original.resolveSibling("${original.nameWithoutExtension}.${look.name.lowercase()}.$PHOTO_EXTENSION")
 
-    /** Moves the photos of new pages here. They take the place of [replaced] or else go to the end. */
-    fun add(photos: List<File>, replaced: File?) {
+    /**
+     * Moves the photos of new pages here. They take the place of the first [replaced] page or else go to
+     * the end. Returns where they are now.
+     */
+    fun add(photos: List<File>, replaced: List<File>): List<File> {
         val pages = originals()
         val added = photos.map { photo -> File(directory, photo.name).also { photo.renameTo(it) } }
-        val place = pages.indexOf(replaced).takeIf { it >= 0 } ?: pages.size
+        val place = pages.indexOfFirst { it in replaced }.takeIf { it >= 0 } ?: pages.size
         saveOrder(pages.take(place) + added + pages.drop(place))
-        replaced?.let(::remove)
+        replaced.forEach(::remove)
+        return added
     }
 
     fun saveOrder(originals: List<File>) {
@@ -52,11 +56,16 @@ class ScanFolder(private val directory: File) {
     fun remove(original: File) {
         val name = original.nameWithoutExtension
         directory.listFiles { file -> file.name.substringBefore('.') == name }.orEmpty().forEach { it.delete() }
+        details = details.copy(numbers = details.numbers - name)
         saveOrder(originals())
     }
 
     fun saveText(original: File, markdown: String) {
         if (original.exists()) textFile(original).writeText(markdown)
+    }
+
+    fun saveNumber(original: File, number: Int) {
+        if (original.exists()) details = details.copy(numbers = details.numbers + (original.nameWithoutExtension to number))
     }
 
     /** Null if there are no pages. */
@@ -65,7 +74,12 @@ class ScanFolder(private val directory: File) {
         val details = details
         val pages = originals.map { original ->
             val markdown = textFile(original).takeIf(File::exists)?.readText()
-            ScanPage(original, editedPhoto(original, details.style.look), markdown)
+            ScanPage(
+                original = original,
+                photo = editedPhoto(original, details.style.look),
+                markdown = markdown,
+                number = details.numbers[original.nameWithoutExtension],
+            )
         }
         return Scan(directory.name, details.name, details.style, pages)
     }

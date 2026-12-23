@@ -8,6 +8,7 @@ Android-App, die fotografierte Dokumente offline in formatierten Text verwandelt
 - **Glätten:** Zeilen und Ränder werden gerade, Tischreste und Schatten verschwinden, Papier wird weiß. Farbfotos auf der Seite bleiben farbig. Zur Wahl stehen Farbe, Graustufen, Schwarzweiß und Unbearbeitet.
 - **Format erkennen:** A3 bis A6, B5, DL, Letter, Legal und gängige europäische Buchformate. Das Original-PDF hat genau diese Größe.
 - **Lesen:** Überschriften, fett, kursiv, Listen und Tabellen werden erkannt. Handschrift liest ein lokales Sprachmodell.
+- **Bücher:** Doppelseiten werden in zwei Seiten geteilt. Seitenzahlen und Kolumnentitel stehen nicht im Text, Sätze und getrennte Wörter laufen über den Seitenwechsel weiter. Die gedruckte Seitenzahl erscheint als Marke im Text.
 - **Ordnen:** alle Seiten auf einen Blick, auch nachträglich hinzufügen, ersetzen, löschen und durch Halten und Ziehen verschieben. Dokumente lassen sich umbenennen.
 - **Prüfen:** den Text am Stück lesen, einzelne Seiten mit ihrem Foto vergleichen und korrigieren
 - **Exportieren:** mit einem Tipp als PDF teilen, oder PDF (Originalfoto mit durchsuchbarem Text oder neu formatiert), Word, Markdown
@@ -33,8 +34,8 @@ Voraussetzungen: JDK 17 und Android SDK. Die App läuft ab Android 12 auf 64-Bit
 
 | Paket | Aufgabe |
 | --- | --- |
-| `page` | Begradigen, Licht ausgleichen, Papier- und Buchformate |
-| `recognition` | Zuschnitt, Texterkennung mit ML Kit und Gemma, Layout und Hervorhebungen |
+| `page` | Doppelseiten teilen, Begradigen, Licht ausgleichen, Papier- und Buchformate |
+| `recognition` | Zuschnitt, Texterkennung mit ML Kit und Gemma, Layout, Seitenzahlen und Hervorhebungen |
 | `document` | Markdown als gemeinsames Format, Umwandlung in HTML, Word und PDF |
 | `storage` | Neue Seiten aufnehmen, gespeicherte Scans mit einem Ordner je Dokument |
 | `model` | Download und Prüfung des Sprachmodells |
@@ -45,6 +46,7 @@ Voraussetzungen: JDK 17 und Android SDK. Die App läuft ab Android 12 auf 64-Bit
 
 - Ein Foto verrät nicht, wie groß ein Blatt ist. Das Format wird aus dem Seitenverhältnis und der Schriftgröße geschätzt und lässt sich mit einem Tipp ändern.
 - Android druckt nur auf Standardgrößen. Das neu formatierte PDF eines Buchs ist deshalb A5 oder B5.
+- Eine Doppelseite wird am Schatten im Falz oder an aufeinanderfolgenden Seitenzahlen erkannt. Fehlt beides, bleibt sie eine Seite. Von Hand teilen geht noch nicht.
 - Unsaubere Handschrift wird nicht fehlerfrei gelesen. Vergleiche den Text mit dem Foto.
 - Fett und kursiv werden nur in gedrucktem Text erkannt.
 
