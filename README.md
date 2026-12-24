@@ -62,6 +62,23 @@ Zum Benutzen und Weitergeben ist immer der Release-Build gedacht. Der Debug-Buil
 - Der Scanner der Google-Play-Dienste liefert schon zugeschnittene Bilder. Als „Foto“ erscheint dann dieses Bild.
 - Fett und kursiv werden nur in gedrucktem Text erkannt.
 
+## Website
+
+Die [Website](https://frankhildebrandt.github.io/slopscanner/) mit Anleitung, Versionen und Download liegt in [site](site) und ist mit [Astro](https://astro.build) gebaut. Voraussetzung ist Node.js ab 22.23.4.
+
+```sh
+cd site
+npm ci
+npm run dev                   # Vorschau mit automatischem Neuladen
+npm run check && npm run build
+```
+
+- Anleitung: eine Markdown-Datei je Thema in `src/content/docs`
+- Versionen: eine Markdown-Datei je Version in `src/content/releases`
+- Download: Version, Datei, Größe und Prüfsumme in `src/data/downloads.ts`
+
+Nach einem Push auf `main` veröffentlicht [site.yml](.github/workflows/site.yml) die Website auf GitHub Pages.
+
 ## Entwürfe
 
 Die Boards in [docs/design](docs/design) zeigen, wohin sich die Oberfläche entwickelt. Sie sind mit einem Bildmodell entstanden und kein genaues Abbild der App.
