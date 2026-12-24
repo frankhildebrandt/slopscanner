@@ -46,7 +46,7 @@ class PhotoReader {
     private fun Text.Line.toTextLine(): TextLine? {
         val box = boundingBox ?: return null
         val words = elements.mapNotNull { word -> word.boundingBox?.let { Word(word.text, it.toBox()) } }
-        return if (words.isEmpty()) null else TextLine(words, box.centerY(), textHeight() ?: box.height())
+        return if (words.isEmpty()) null else TextLine(words.joinAmount(), box.centerY(), textHeight() ?: box.height())
     }
 
     private fun TextLine.withHyphen(photo: Bitmap): TextLine {

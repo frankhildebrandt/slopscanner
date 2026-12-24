@@ -9,6 +9,7 @@ Android-App, die fotografierte Dokumente offline in formatierten Text verwandelt
 - **Format erkennen:** A3 bis A6, B5, DL, Letter, Legal und gängige europäische Buchformate. Das Original-PDF hat genau diese Größe.
 - **Lesen:** Überschriften, fett, kursiv, Listen und Tabellen werden erkannt. Handschrift liest ein lokales Sprachmodell.
 - **Bücher:** Doppelseiten werden in zwei Seiten geteilt. Seitenzahlen und Kolumnentitel stehen nicht im Text, Sätze und getrennte Wörter laufen über den Seitenwechsel weiter. Die gedruckte Seitenzahl erscheint als Marke im Text.
+- **Belege:** Rechnungen und Kassenbons heißen von selbst nach Datum und Aussteller, zum Beispiel „2026-03-14 Hotel Adler“. So heißt auch die exportierte Datei. Der Name lässt sich ändern.
 - **Ordnen:** alle Seiten auf einen Blick, auch nachträglich hinzufügen, ersetzen, löschen und durch Halten und Ziehen verschieben. Dokumente lassen sich umbenennen.
 - **Prüfen:** den Text am Stück lesen, einzelne Seiten mit ihrem Foto vergleichen und korrigieren
 - **Exportieren:** mit einem Tipp als PDF teilen, oder PDF (Originalfoto mit durchsuchbarem Text oder neu formatiert), Word, Markdown
@@ -47,6 +48,7 @@ Voraussetzungen: JDK 17 und Android SDK. Die App läuft ab Android 12 auf 64-Bit
 - Ein Foto verrät nicht, wie groß ein Blatt ist. Das Format wird aus dem Seitenverhältnis und der Schriftgröße geschätzt und lässt sich mit einem Tipp ändern.
 - Android druckt nur auf Standardgrößen. Das neu formatierte PDF eines Buchs ist deshalb A5 oder B5.
 - Eine Doppelseite wird am Schatten im Falz oder an aufeinanderfolgenden Seitenzahlen erkannt. Fehlt beides, bleibt sie eine Seite. Von Hand teilen geht noch nicht.
+- Der Name eines Belegs stammt aus dem erkannten Text. Ist das Datum nicht lesbar, wird die Überschrift genommen.
 - Unsaubere Handschrift wird nicht fehlerfrei gelesen. Vergleiche den Text mit dem Foto.
 - Fett und kursiv werden nur in gedrucktem Text erkannt.
 

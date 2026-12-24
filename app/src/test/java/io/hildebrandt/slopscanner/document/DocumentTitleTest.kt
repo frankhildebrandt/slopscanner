@@ -13,6 +13,9 @@ class DocumentTitleTest {
     fun `without a heading the title is the first line`() = assertEquals("Milch", documentTitle("\nMilch\nBrot"))
 
     @Test
+    fun `a table is read like text`() = assertEquals("Mehl 200 g", documentTitle("|Mehl|200 g|\n|---|---|\n|Salz|5 g|"))
+
+    @Test
     fun `an empty document has no title`() = assertNull(documentTitle("\n \n"))
 
     @Test

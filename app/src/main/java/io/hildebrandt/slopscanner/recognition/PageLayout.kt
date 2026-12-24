@@ -18,7 +18,7 @@ import org.commonmark.node.Paragraph
 import org.commonmark.node.SoftLineBreak
 import org.commonmark.node.Text
 
-/** Line heights of headings relative to the body text. */
+/** The size of headings relative to the body text. */
 private const val TITLE_RATIO = 1.6
 private const val HEADING_RATIO = 1.25
 
@@ -29,7 +29,8 @@ private const val INDENT_TOLERANCE = 0.4
 /** Derives headings, lists, tables and paragraphs from the position and size of [blocks] of text. */
 class PageLayout(private val blocks: List<List<TextLine>>) {
     private val lines = blocks.flatten()
-    private val bodyHeight = lines.medianHeight()
+    private val bodyHeight = lines.median { it.height.toDouble() }
+    private val bodyLetterHeight = lines.median { it.letterHeight }
     private val standaloneLines = blocks.mapNotNull { it.singleOrNull() }.toSet()
     private val bulletIndents = lines.filter { it.hasBullet }.map { it.words[1].box.left }
     private val headingLevels = findHeadings()
@@ -82,11 +83,15 @@ class PageLayout(private val blocks: List<List<TextLine>>) {
         text.first().isLowerCase() || previous != null && !isDeliberateBreak(previous, this)
 
     private fun TextLine.levelBySize(): Int? = when {
-        height >= bodyHeight * TITLE_RATIO -> 1
-        height >= bodyHeight * HEADING_RATIO -> 2
+        text.none { it.isLetter() } -> null
+        sizeRatio() >= TITLE_RATIO -> 1
+        sizeRatio() >= HEADING_RATIO -> 2
         isBold && this in standaloneLines -> 2
         else -> null
     }
+
+    /** Larger than the body text by both measures, because neither of them is exact. */
+    private fun TextLine.sizeRatio(): Double = minOf(height / bodyHeight, letterHeight / bodyLetterHeight)
 
     /** The recognizer often misses bullets. Such an item is as far indented as the text of its siblings. */
     private fun TextLine.lostItsBullet(previous: TextLine?): Boolean =
@@ -157,7 +162,7 @@ private fun tableRow(cells: List<String>, isHeader: Boolean) = TableRow().apply 
 }
 
 /** The median weighted by text length, so that many short labels do not outweigh the body text. */
-private fun List<TextLine>.medianHeight(): Int {
-    val heights = flatMap { line -> List(line.text.length) { line.height } }.sorted()
-    return heights.getOrElse(heights.size / 2) { 1 }
+private fun List<TextLine>.median(measure: (TextLine) -> Double): Double {
+    val values = flatMap { line -> List(line.text.length) { measure(line) } }.sorted()
+    return values.getOrElse(values.size / 2) { 1.0 }
 }

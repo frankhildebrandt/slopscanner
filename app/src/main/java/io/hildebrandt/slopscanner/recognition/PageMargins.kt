@@ -6,6 +6,9 @@ import kotlin.math.abs
 private const val MAX_ROWS = 3
 private const val MIN_LETTERS = 3
 
+/** "Page 1 of 3" can stand next to a footer of many lines, within this share of the page height. */
+private const val MARGIN = 0.15
+
 /** Running titles are short and stand at the same height on neighbouring pages, relative to the page. */
 private const val MAX_TITLE_LENGTH = 60
 private const val MAX_TITLE_OFFSET = 0.025
@@ -34,7 +37,9 @@ fun findMargins(pages: List<PageReading?>): List<PageMargins> {
 /** The rows of a page that could belong to its margins, from the outside to the inside. */
 private class PageEdges(page: PageReading) {
     private val height = page.size.height
-    private val rows = page.blocks.flatten().toRows()
+    private val lines = page.blocks.flatten()
+    private val marginLines = lines.filter { it.centerY.toDouble() / height !in MARGIN..1 - MARGIN }
+    private val rows = lines.toRows()
     private val sides = listOf(rows.take(MAX_ROWS), rows.takeLast(MAX_ROWS).reversed())
     private val numbers = sides.flatMap { it.take(2) }.flatMap { it.numbers }
 
@@ -44,7 +49,7 @@ private class PageEdges(page: PageReading) {
     /** Neighbouring pages have neighbouring numbers. Without them, a number has to stand on its own. */
     fun findNumber(neighbours: List<Pair<PageEdges, Int>>): PageNumber? =
         numbers.find { number -> isConfirmed(number, neighbours) }
-            ?: numbers.find { it.isCertain }
+            ?: marginLines.mapNotNull { it.pageNumber() }.find { it.isCertain }
             ?: sides.mapNotNull { it.firstOrNull() }.find { it.lines.size == 1 && it.numbers.size == 1 }?.numbers?.first()
 
     /**

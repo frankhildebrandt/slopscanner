@@ -40,6 +40,12 @@ class PageMarginsTest {
     )
 
     @Test
+    fun `a page number can stand next to a footer of many lines`() {
+        val footer = List(5) { line("Bank", 880 + it * 25) } + line("Seite 1 von 1", 880, x = 400)
+        assertMargins(listOf(1 to ""), page(listOf(line("Hotel", 50), line("Summe", 130)) + footer))
+    }
+
+    @Test
     fun `text at the top of an invoice is no title`() = assertMargins(
         listOf(1 to "", 2 to ""),
         page("Autohaus Müller", "Reifen", "Öl", "Filter", "Lampe", footer = "Seite 1 von 2"),

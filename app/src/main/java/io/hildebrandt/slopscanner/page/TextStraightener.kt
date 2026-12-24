@@ -1,6 +1,8 @@
 package io.hildebrandt.slopscanner.page
 
 import io.hildebrandt.slopscanner.recognition.TextLine
+import io.hildebrandt.slopscanner.recognition.Word
+import io.hildebrandt.slopscanner.recognition.findTableRows
 
 private const val MIN_WORDS = 3
 private const val MIN_POINTS = 9
@@ -23,15 +25,19 @@ private const val MIN_SHIFT = 1.0
  */
 fun Pixels.straighten(lines: List<TextLine>, page: LitPage): Pixels {
     val tolerance = tolerance(lines)
-    val rows = lines.filter { it.words.size >= MIN_WORDS }.map { page.baselineOf(it) } + page.horizontalEdges()
+    val rows = findStraightRows(lines).map { page.baselineOf(it) } + page.horizontalEdges()
     val columns = findColumns(lines, 2 * tolerance) + page.verticalEdges()
     val vertical = findBend(rows, width, LINE_DEGREE, LINE_CHANGES, tolerance, MAX_TABLE_DEPTH * height)
     val horizontal = findBend(columns, height, COLUMN_DEGREE, COLUMN_CHANGES, tolerance, MAX_TABLE_DEPTH * width)
     return if (vertical == null && horizontal == null) this else shift(horizontal, vertical)
 }
 
-private fun LitPage.baselineOf(line: TextLine): List<LinePoint> =
-    line.words.map { LinePoint((it.box.left + it.box.right) / 2.0, findBaseline(it.box)) }
+/** Lines of text and rows of tables, whose cells are often too short to have a direction of their own. */
+private fun findStraightRows(lines: List<TextLine>): List<List<Word>> =
+    lines.map { it.words }.filter { it.size >= MIN_WORDS } + findTableRows(lines).map { row -> row.cells.flatMap { it.words } }
+
+private fun LitPage.baselineOf(words: List<Word>): List<LinePoint> =
+    words.map { LinePoint((it.box.left + it.box.right) / 2.0, findBaseline(it.box)) }
 
 private fun Pixels.tolerance(lines: List<TextLine>): Double =
     if (lines.isEmpty()) PAGE_TOLERANCE * maxOf(width, height)
