@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Shows a notice for a while. What the app did on its own can be undone.
+/// Shows a notice for a while.
 struct NoticeBar: View {
     let notice: Notice
     let onUndo: () -> Void
@@ -31,8 +31,7 @@ private extension Notice {
         case .READ_AGAIN: .readAgain
         case .IMPORT_FAILED: .importFailed
         case .SPREADS_SPLIT: .spreadsSplit
+        case .SAVE_FAILED: .saveFailed
         }
     }
-
-    var canUndo: Bool { self != .READ_FAILED && self != .IMPORT_FAILED }
 }

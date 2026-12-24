@@ -42,19 +42,17 @@ fun Path.writeDetails(details: ScanDetails) {
         details.kind?.let { put(KIND_KEY, it.name) }
         if (details.followsLines) put(FOLLOWS_LINES_KEY, true.toString())
     }
-    FileSystem.SYSTEM.write(this) { writeUtf8(properties.toProperties()) }
+    replaceText(properties.toProperties())
 }
 
-/** Reads the details. Whatever is missing or unknown, as in older scans, has its default value. */
+/** Reads the details. Whatever is missing, unknown or damaged, as in older scans, has its default value. */
 fun Path.readDetails(): ScanDetails {
     if (!FileSystem.SYSTEM.exists(this)) return ScanDetails()
     val properties = parseProperties(FileSystem.SYSTEM.read(this) { readUtf8() })
     return ScanDetails(
         name = properties[NAME_KEY],
         order = properties.getList(ORDER_KEY),
-        numbers = properties.getList(NUMBERS_KEY).associate { entry ->
-            entry.split(NUMBER_SEPARATOR).let { (page, number) -> page to number.toInt() }
-        },
+        numbers = properties.getList(NUMBERS_KEY).mapNotNull(::parseNumber).toMap(),
         style = PageStyle(
             format = PageFormat.entries.find { it.name == properties[FORMAT_KEY] },
             look = PageLook.entries.find { it.name == properties[LOOK_KEY] } ?: PageLook.ORIGINAL,
@@ -63,6 +61,10 @@ fun Path.readDetails(): ScanDetails {
         followsLines = properties[FOLLOWS_LINES_KEY].toBoolean(),
     )
 }
+
+/** The name of a page and its number. Null if the [entry] is damaged. */
+private fun parseNumber(entry: String): Pair<String, Int>? =
+    entry.substringAfter(NUMBER_SEPARATOR, missingDelimiterValue = "").toIntOrNull()?.let { entry.substringBefore(NUMBER_SEPARATOR) to it }
 
 private fun Map<String, String>.getList(key: String): List<String> =
     get(key).orEmpty().split(SEPARATOR).filter { it.isNotEmpty() }

@@ -9,7 +9,7 @@ import androidx.compose.ui.res.stringResource
 import io.hildebrandt.slopscanner.R
 import io.hildebrandt.slopscanner.session.Notice
 
-/** Shows a notice once. What the app did on its own can be undone. */
+/** Shows a notice once. */
 @Composable
 fun NoticeEffect(notice: Notice?, snackbar: SnackbarHostState, onUndo: () -> Unit, onShown: () -> Unit) {
     val message = notice?.let { stringResource(it.message) }
@@ -33,6 +33,5 @@ private val Notice.message: Int
         Notice.READ_AGAIN -> R.string.read_again
         Notice.IMPORT_FAILED -> R.string.import_failed
         Notice.SPREADS_SPLIT -> R.string.spreads_split
+        Notice.SAVE_FAILED -> R.string.save_failed
     }
-
-private val Notice.canUndo: Boolean get() = this != Notice.READ_FAILED && this != Notice.IMPORT_FAILED

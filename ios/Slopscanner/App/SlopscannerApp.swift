@@ -18,7 +18,12 @@ struct SlopscannerApp: App {
             LibraryView(library: library)
                 .onOpenURL { library.importFiles([$0]) }
         }
-        .onChange(of: phase) { if phase == .background { services.freeMemory() } }
+        .onChange(of: phase) { if phase == .background { leave() } }
         .backgroundTask(.urlSession(ModelInstaller.sessionId)) { }
+    }
+
+    private func leave() {
+        services.freeMemory()
+        URL.emptyInbox()
     }
 }

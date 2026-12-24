@@ -97,8 +97,14 @@ class LibraryViewModel(application: Application, private val savedState: SavedSt
         savedState[OPEN_SCAN_KEY] = null
     }
 
+    /** If that fails, the scan just stays in the list. */
     fun delete(id: String) {
         close()
-        scanner.scope.launch { scanner.scans.delete(id) }
+        scanner.scope.launch {
+            try {
+                scanner.scans.delete(id)
+            } catch (_: IOException) {
+            }
+        }
     }
 }

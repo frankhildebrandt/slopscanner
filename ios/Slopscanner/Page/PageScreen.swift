@@ -30,9 +30,11 @@ struct PageScreen: View {
         .onDisappear { model.isEditing = false }
     }
 
+    /// Anything but a failure to save can wait until the user is done.
     private var editor: some View {
         let page = state.pages[model.openPage]
         return MarkdownEditor(markdown: page.markdown) { model.document.edit(original: page.original, markdown: $0) }
+            .safeAreaBar(edge: .bottom) { if state.notice == .SAVE_FAILED { DocumentNotice(model: model) } }
     }
 
     @ViewBuilder

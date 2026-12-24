@@ -20,6 +20,8 @@ targets:
   Slopscanner:
     type: application
     platform: iOS
+    scheme:
+      testTargets: [SlopscannerTests]
     sources:
       - Slopscanner
       - path: ../app/src/main/assets/fonts
@@ -57,3 +59,12 @@ targets:
             CFBundleTypeRole: Viewer
             LSHandlerRank: Alternate
             LSItemContentTypes: [public.image, com.adobe.pdf]
+
+  SlopscannerTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: SlopscannerTests
+    dependencies:
+      - target: Slopscanner
+    settings:
+      GENERATE_INFOPLIST_FILE: YES

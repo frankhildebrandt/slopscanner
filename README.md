@@ -49,7 +49,9 @@ open Slopscanner.xcodeproj    # Team unter „Signing“ wählen, dann starten
 ```
 
 ```sh
-./gradlew :core:iosSimulatorArm64Test   # Tests
+./gradlew :core:iosSimulatorArm64Test   # Tests des Kerns
+cd ios && xcodebuild test -project Slopscanner.xcodeproj -scheme Slopscanner \
+    -destination 'platform=iOS Simulator,name=iPhone 18 Pro'   # Tests der App
 ```
 
 Der Simulator hat keine Dokumentenkamera. Dort kommen Seiten aus der Galerie.

@@ -32,6 +32,8 @@ import io.hildebrandt.slopscanner.ui.SecondAction
 /** What an open page shows. */
 enum class PageView { PHOTO, TEXT, REBUILT, EDITOR }
 
+private enum class PageDialog { TURN, DELETE }
+
 /** Shows one page to compare its photo with its text, to correct it, or to turn, replace or delete it. */
 @Composable
 fun PageScreen(
@@ -47,16 +49,24 @@ fun PageScreen(
 ) {
     val current = state.pages[page]
     val isEditing = view == PageView.EDITOR
-    var isDeleting by rememberSaveable { mutableStateOf(false) }
+    var dialog by rememberSaveable { mutableStateOf<PageDialog?>(null) }
 
-    if (isDeleting) {
-        ConfirmDialog(
+    when (dialog) {
+        PageDialog.TURN -> ConfirmDialog(
+            title = R.string.turn_page_title,
+            description = R.string.corrections_lost,
+            action = R.string.turn_page,
+            onConfirm = { dialog = null; document.turnPage(current.original) },
+            onDismiss = { dialog = null },
+        )
+        PageDialog.DELETE -> ConfirmDialog(
             title = R.string.delete_page_title,
             description = R.string.delete_page_description,
             action = R.string.delete,
-            onConfirm = { isDeleting = false; onClose(); document.deletePage(current.original) },
-            onDismiss = { isDeleting = false },
+            onConfirm = { dialog = null; onClose(); document.deletePage(current.original) },
+            onDismiss = { dialog = null },
         )
+        null -> Unit
     }
 
     Scaffold(
@@ -69,9 +79,9 @@ fun PageScreen(
                     IconAction(R.drawable.ic_edit, R.string.edit, state.isIdle) { onOpen(page, PageView.EDITOR) }
                     PageMenu(
                         isEnabled = state.isIdle,
-                        onTurn = { document.turnPage(current.original) },
+                        onTurn = { if (current.isCorrected) dialog = PageDialog.TURN else document.turnPage(current.original) },
                         onReplace = { document.addPages(it, replaced = listOf(current.original)) },
-                        onDelete = if (state.pages.size > 1) ({ isDeleting = true }) else null,
+                        onDelete = if (state.pages.size > 1) ({ dialog = PageDialog.DELETE }) else null,
                     )
                 }
             }
