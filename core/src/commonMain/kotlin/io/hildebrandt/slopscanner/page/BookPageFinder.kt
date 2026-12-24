@@ -29,6 +29,12 @@ private const val SEARCH_DEPTH = 6
 /** The recognizer may miss a bit of the text, so an edge right next to it is none. */
 private const val MIN_MARGIN = 6
 
+/**
+ * A letter is folded at its thirds or in its middle, so at least this share of the photo lies beyond a fold. Below a
+ * page there is seldom as much of other pages.
+ */
+private const val MIN_PANEL = 0.25
+
 /** The margin of a page without a visible edge, as a share of the size of its text. */
 private const val USUAL_MARGIN = 0.12
 
@@ -37,7 +43,9 @@ enum class Binding { LEFT, RIGHT }
 
 /**
  * Finds the paper of one page in a photo of a book. The search starts at its [text] and ends where the paper
- * does, so that the other pages below it, the cover and the table are left out.
+ * does, so that the other pages below it, the cover and the table are left out. The folds of a letter are no edges,
+ * even if the light changes there. A page with a [binding] has none. If the table looks like paper, what may be a fold
+ * is taken for the end of the page.
  *
  * An edge that cannot be seen is the border of the photo if that [isCropped] to the paper or shows only this
  * page. Otherwise the table is as bright as the page, which then gets a margin like on its other sides. Its top
@@ -50,7 +58,10 @@ fun findBookPage(photo: Pixels, text: Box, lean: TextLean, binding: Binding?, is
         Binding.RIGHT -> Side.RIGHT
         null -> null
     }
-    val edges = sides.mapValues { (_, view) -> view.findEdge() }
+    val upright = listOf(Side.LEFT, Side.RIGHT).associateWith { sides.getValue(it).findEdge(canBeFold = false) }
+    val isTableLikePaper = upright.any { (side, edge) -> edge != null && sides.getValue(side).isPaperBeyond(edge) }
+    val canBeFolded = binding == null && !isTableLikePaper
+    val edges = upright + listOf(Side.TOP, Side.BOTTOM).associateWith { sides.getValue(it).findEdge(canBeFolded) }
     val margin = edges.mapNotNull { (side, edge) -> edge?.takeIf { side != bound }?.let { sides.getValue(side).marginOf(it) } }
         .minOrNull() ?: (USUAL_MARGIN * maxOf(text.width, text.height))
     val lines = edges.mapValues { (side, edge) ->
@@ -81,8 +92,10 @@ private class Line(val start: Corner, val end: Corner) {
 private class SideView(private val photo: Pixels, text: Box, private val side: Side) {
     private val isUpright = side == Side.LEFT || side == Side.RIGHT
     private val length = if (isUpright) photo.height else photo.width
+    private val depth = if (isUpright) photo.width else photo.height
     private val along = if (isUpright) text.top..text.bottom else text.left..text.right
     private val middle = (along.first + along.last) / 2.0
+    private val samples = List(SAMPLES) { along.first + (along.last - along.first) * it / (SAMPLES - 1) }
 
     /** How far the text is away from the side. */
     private val textDistance = when (side) {
@@ -106,13 +119,20 @@ private class SideView(private val photo: Pixels, text: Box, private val side: S
         return Edge((textDistance + abs(slant) * (middle - along.first) - margin).coerceAtLeast(0.0), slant)
     }
 
-    /** The first edge outside of the text. Null if there is none before the photo ends. */
-    fun findEdge(): Edge? {
+    /** The first edge outside of the text that is no fold. Null if there is none before the photo ends. */
+    fun findEdge(canBeFold: Boolean): Edge? {
         for (distance in textDistance - MIN_MARGIN downTo REACH) {
             val first = bestEdge(distance) ?: continue
+            if (canBeFold && distance >= MIN_PANEL * depth && isPaperBeyond(first.first)) continue
             return (distance - SEARCH_DEPTH until distance).mapNotNull { bestEdge(it) }.plus(first).maxBy { it.second }.first
         }
         return null
+    }
+
+    /** Whether only the light seems to change at this edge. */
+    fun isPaperBeyond(edge: Edge): Boolean {
+        val colors = samples.mapNotNull { edge.colorsAt(it) }
+        return colors.count { (inside, outside) -> isSamePaper(inside, outside) } > colors.size / 2
     }
 
     private fun bestEdge(distance: Int): Pair<Edge, Double>? = SLANTS
@@ -122,9 +142,7 @@ private class SideView(private val photo: Pixels, text: Box, private val side: S
         .maxByOrNull { it.second }
         ?.takeIf { (edge, visibility) -> visibility >= MIN_VISIBLE && edge.goesBeyondText() }
 
-    private fun visibility(edge: Edge): Double = (0 until SAMPLES).count { sample ->
-        edge.isVisibleAt(along.first + (along.last - along.first) * sample / (SAMPLES - 1)) == true
-    } / SAMPLES.toDouble()
+    private fun visibility(edge: Edge): Double = samples.count { edge.isVisibleAt(it) == true } / SAMPLES.toDouble()
 
     /** Whether it can be seen on either side of the text, or the photo ends there. */
     private fun Edge.goesBeyondText(): Boolean {
@@ -133,11 +151,15 @@ private class SideView(private val photo: Pixels, text: Box, private val side: S
     }
 
     /** Null outside of the photo. */
-    private fun Edge.isVisibleAt(position: Int): Boolean? {
+    private fun Edge.isVisibleAt(position: Int): Boolean? =
+        colorsAt(position)?.let { (inside, outside) -> CHANNELS.any { differ(inside.channel(it), outside.channel(it)) } }
+
+    /** The colors inside and outside of the edge. Null outside of the photo. */
+    private fun Edge.colorsAt(position: Int): Pair<Int, Int>? {
         val distance = distanceAt(position).roundToInt()
         val inside = colorAt(position, distance + REACH) ?: return null
         val outside = colorAt(position, distance - REACH) ?: return null
-        return CHANNELS.any { differ(inside.channel(it), outside.channel(it)) }
+        return inside to outside
     }
 
     private fun differ(a: Int, b: Int): Boolean = abs(a - b) > MIN_DIFFERENCE * maxOf(a, b)
@@ -145,7 +167,7 @@ private class SideView(private val photo: Pixels, text: Box, private val side: S
     private fun Edge.distanceAt(position: Int): Double = distance + slant * (position - middle)
 
     private fun colorAt(position: Int, distance: Int): Int? {
-        if (position !in 0 until length || distance !in 0 until if (isUpright) photo.width else photo.height) return null
+        if (position !in 0 until length || distance !in 0 until depth) return null
         return when (side) {
             Side.LEFT -> photo.colors[position * photo.width + distance]
             Side.TOP -> photo.colors[distance * photo.width + position]
