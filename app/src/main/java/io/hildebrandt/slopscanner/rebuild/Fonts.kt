@@ -13,6 +13,9 @@ enum class FontFamily(val file: String) {
     GEORGIA("Gelasio"),
 }
 
+/** Letters that are printed as one, like ff, cannot be found or copied in a PDF. */
+const val NO_LIGATURES = "'liga' 0, 'clig' 0"
+
 data class Font(val family: FontFamily, val emphasis: Emphasis = Emphasis())
 
 /** Loads the fonts that come with the app. */

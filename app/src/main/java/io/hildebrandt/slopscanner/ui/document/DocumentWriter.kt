@@ -1,0 +1,51 @@
+package io.hildebrandt.slopscanner.ui.document
+
+import androidx.core.net.toUri
+import io.hildebrandt.slopscanner.document.DocxWriter
+import io.hildebrandt.slopscanner.document.SearchablePdf
+import io.hildebrandt.slopscanner.export.ExportFormat
+import io.hildebrandt.slopscanner.export.createPdfPage
+import io.hildebrandt.slopscanner.export.writeRebuiltPdf
+import io.hildebrandt.slopscanner.page.PageLook
+import io.hildebrandt.slopscanner.rebuild.PageRebuilder
+import io.hildebrandt.slopscanner.rebuild.RebuiltPage
+import io.hildebrandt.slopscanner.recognition.PhotoLoader
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+/** Turns a document into the content of a file. */
+class DocumentWriter(private val loader: PhotoLoader, private val reader: FastReader, private val rebuilder: PageRebuilder) {
+    /**
+     * Pages that have not been read since the document was opened are read now, which can take a while.
+     * [onPage] is told which one is next.
+     */
+    suspend fun write(document: DocumentState, format: ExportFormat, onPage: (Int) -> Unit): ByteArray = when (format) {
+        ExportFormat.MARKDOWN -> document.markdown.toByteArray()
+        ExportFormat.WORD -> withContext(Dispatchers.Default) { DocxWriter.write(document.markdown, document.paperFormat) }
+        ExportFormat.ORIGINAL_PDF -> writeOriginal(document, onPage)
+        ExportFormat.REBUILT_PDF -> writeRebuilt(document, onPage)
+    }
+
+    /** Sets a page again with real letters where the photo has them. */
+    suspend fun rebuild(page: DocumentPage, look: PageLook): RebuiltPage {
+        val reading = reader.readingOf(page)
+        return rebuilder.rebuild(loader.load(page.photo.toUri()), look, page.markdown, reading)
+    }
+
+    private suspend fun writeOriginal(document: DocumentState, onPage: (Int) -> Unit): ByteArray {
+        val pages = document.pages.mapIndexed { index, page ->
+            onPage(index)
+            val reading = reader.readingOf(page)
+            withContext(Dispatchers.IO) { createPdfPage(page.photo, document.style.format, page.markdown, reading) }
+        }
+        return withContext(Dispatchers.IO) { SearchablePdf(pages).write() }
+    }
+
+    private suspend fun writeRebuilt(document: DocumentState, onPage: (Int) -> Unit): ByteArray {
+        val pages = document.pages.mapIndexed { index, page ->
+            onPage(index)
+            rebuild(page, document.style.look)
+        }
+        return withContext(Dispatchers.IO) { writeRebuiltPdf(pages, document.style.format) }
+    }
+}

@@ -19,6 +19,7 @@ class Lettering(private val text: String, private val fonts: Fonts, private val 
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.LINEAR_TEXT_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply {
         hinting = Paint.HINTING_OFF
         typeface = fonts[font]
+        fontFeatureSettings = NO_LIGATURES
         textSize = MEASURED_SIZE
     }
     private val bounds = Rect().also { paint.getTextBounds(text, 0, text.length, it) }

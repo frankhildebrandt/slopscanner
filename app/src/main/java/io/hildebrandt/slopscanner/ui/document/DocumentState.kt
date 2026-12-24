@@ -3,6 +3,7 @@ package io.hildebrandt.slopscanner.ui.document
 import androidx.compose.ui.geometry.Rect
 import io.hildebrandt.slopscanner.document.documentTitle
 import io.hildebrandt.slopscanner.document.joinPages
+import io.hildebrandt.slopscanner.page.PageFormat
 import io.hildebrandt.slopscanner.page.PageStyle
 import io.hildebrandt.slopscanner.storage.ImportProgress
 import java.io.File
@@ -58,6 +59,9 @@ data class DocumentState(
 
     /** The name or what the text suggests. Null if there is neither. */
     val title: String? = name ?: documentTitle(markdown)
+
+    /** The paper for a newly formatted document. */
+    val paperFormat: PageFormat get() = style.format ?: PageFormat.A4
 
     val isIdle: Boolean get() = activity == Activity.Idle
 

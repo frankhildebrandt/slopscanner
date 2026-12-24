@@ -52,6 +52,7 @@ class RebuiltPage(
     /** The space at the end keeps words apart when they are copied from a PDF. */
     private fun Canvas.drawText(text: RebuiltText, paint: Paint) {
         paint.typeface = fonts[text.font]
+        paint.fontFeatureSettings = NO_LIGATURES
         paint.textSize = text.size
         paint.textScaleX = text.stretch
         paint.color = text.color

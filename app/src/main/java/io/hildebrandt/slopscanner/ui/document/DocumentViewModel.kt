@@ -8,15 +8,10 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.CreationExtras
 import io.hildebrandt.slopscanner.ScannerApplication
 import io.hildebrandt.slopscanner.document.BlockPlace
-import io.hildebrandt.slopscanner.document.DocxWriter
-import io.hildebrandt.slopscanner.document.SearchablePdf
 import io.hildebrandt.slopscanner.export.ExportFile
 import io.hildebrandt.slopscanner.export.ExportFormat
-import io.hildebrandt.slopscanner.export.createPdfPage
-import io.hildebrandt.slopscanner.export.writeRebuiltPdf
 import io.hildebrandt.slopscanner.model.ModelState
 import io.hildebrandt.slopscanner.page.Fold
-import io.hildebrandt.slopscanner.page.PageFormat
 import io.hildebrandt.slopscanner.page.PageStyle
 import io.hildebrandt.slopscanner.page.Splitting
 import io.hildebrandt.slopscanner.rebuild.RebuiltPage
@@ -62,6 +57,7 @@ class DocumentViewModel(private val scanId: String, private val app: ScannerAppl
     )
 
     private val fastReader = FastReader(app.photoLoader, app.photoReader)
+    private val writer = DocumentWriter(app.photoLoader, fastReader, app.pageRebuilder)
     private var accurateReading: Job? = null
     private var pagesBeforeReading = emptyList<DocumentPage>()
     private var splitSpreads: SplitSpreads? = null
@@ -204,50 +200,14 @@ class DocumentViewModel(private val scanId: String, private val app: ScannerAppl
 
     fun cancelDownload() = app.installer.cancel()
 
-    /** The paper for a newly formatted document. */
-    val paperFormat: PageFormat get() = state.value.style.format ?: PageFormat.A4
-
-    suspend fun export(name: String, format: ExportFormat): ExportFile {
-        val markdown = state.value.markdown
-        val content = when (format) {
-            ExportFormat.MARKDOWN -> markdown.toByteArray()
-            ExportFormat.WORD -> withContext(Dispatchers.Default) { DocxWriter.write(markdown, paperFormat) }
-            ExportFormat.ORIGINAL_PDF -> createOriginalPdf()
-            ExportFormat.REBUILT_PDF -> createRebuiltPdf()
-        }
-        return ExportFile(name, format, content)
-    }
-
-    /** Sets a page again with real letters where the photo has them. */
-    suspend fun rebuild(page: DocumentPage): RebuiltPage {
-        val reading = fastReader.readingOf(page)
-        return app.pageRebuilder.rebuild(app.photoLoader.load(page.photo.toUri()), state.value.style.look, page.markdown, reading)
-    }
-
-    private suspend fun createOriginalPdf(): ByteArray {
-        val format = state.value.style.format
-        val pages = preparePages { page ->
-            val reading = fastReader.readingOf(page)
-            withContext(Dispatchers.IO) { createPdfPage(page.photo, format, page.markdown, reading) }
-        }
-        return withContext(Dispatchers.IO) { SearchablePdf(pages).write() }
-    }
-
-    private suspend fun createRebuiltPdf(): ByteArray {
-        val format = state.value.style.format
-        val pages = preparePages(::rebuild)
-        return withContext(Dispatchers.IO) { writeRebuiltPdf(pages, format) }
-    }
-
-    /** Pages that have not been read since the document was opened are read now, which can take a while. */
-    private suspend fun <T> preparePages(prepare: suspend (DocumentPage) -> T): List<T> = try {
-        state.value.pages.mapIndexed { index, page ->
-            _state.update { it.copy(activity = Activity.CreatingPdf(index)) }
-            prepare(page)
-        }
+    suspend fun export(name: String, format: ExportFormat): ExportFile = try {
+        ExportFile(name, format, writer.write(state.value, format) { page -> _state.update { it.copy(activity = Activity.CreatingPdf(page)) } })
     } finally {
         _state.update { it.copy(activity = Activity.Idle) }
     }
+
+    /** Sets a page again with real letters where the photo has them. */
+    suspend fun rebuild(page: DocumentPage): RebuiltPage = writer.rebuild(page, state.value.style.look)
 
     /** Shows the saved scan, reads new pages and passes handwriting on to the language model if it is installed. */
     private suspend fun showAndRead() {
