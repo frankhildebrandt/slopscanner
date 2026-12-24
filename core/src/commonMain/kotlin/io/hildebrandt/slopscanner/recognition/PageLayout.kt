@@ -23,6 +23,9 @@ import org.commonmark.node.Text
 private const val TITLE_RATIO = 1.6
 private const val HEADING_RATIO = 1.25
 
+/** A line with more digits than this for every letter is something like the number of an account, not a heading. */
+private const val MAX_DIGITS_PER_LETTER = 2
+
 /** How far the left edges of lines in one column may differ, relative to the body text height. */
 private const val COLUMN_TOLERANCE = 4
 private const val INDENT_TOLERANCE = 0.4
@@ -88,7 +91,7 @@ class PageLayout(private val blocks: List<List<TextLine>>) {
         next != null && endsInSplitWord(text) && next.levelBySize() == null
 
     private fun TextLine.levelBySize(): Int? = when {
-        text.none { it.isLetter() } -> null
+        text.isMostlyNumber() -> null
         sizeRatio() >= TITLE_RATIO -> 1
         sizeRatio() >= HEADING_RATIO -> 2
         isBold && this in standaloneLines -> 2
@@ -164,6 +167,11 @@ private fun tableRow(cells: List<String>, isHeader: Boolean) = TableRow().apply 
     for (cell in cells) {
         appendChild(TableCell().apply { this.isHeader = isHeader; appendChild(Text(cell)) })
     }
+}
+
+private fun String.isMostlyNumber(): Boolean {
+    val letters = count { it.isLetter() }
+    return letters == 0 || count { it.isDigit() } > letters * MAX_DIGITS_PER_LETTER
 }
 
 /** The median weighted by text length, so that many short labels do not outweigh the body text. */

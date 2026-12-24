@@ -84,6 +84,13 @@ class PageLayoutTest {
     )
 
     @Test
+    fun `the number of an account that seems larger is no heading`() = assertMarkdown(
+        "Musterbank für alle Gäste des Hauses\n\nIBAN DE00 0000 0000 0000 0000 00",
+        listOf(line("Musterbank für alle Gäste des Hauses", 0..400, y = 10, height = 20)),
+        listOf(line("IBAN DE00 0000 0000 0000 0000 00", 0..300, y = 80, height = 34)),
+    )
+
+    @Test
     fun `long texts side by side are page columns and not a table`() = assertMarkdown(
         "Hier beginnt die linke Spalte der Seite mit langem Text.\n\nHier beginnt die rechte Spalte der Seite und geht weiter.",
         listOf(

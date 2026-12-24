@@ -33,6 +33,8 @@ class TableRow(val cells: List<TableCell>) {
         cells.last().right < other.cells.first().left || cells.first().left > other.cells.last().right
 
     fun hasColumnOf(cell: TableCell): Boolean = cells.any { it.sharesColumnWith(cell) }
+
+    fun distanceTo(other: TableRow): Double = abs(centerY - other.centerY)
 }
 
 /**

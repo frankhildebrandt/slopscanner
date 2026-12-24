@@ -37,22 +37,30 @@ fun wordsInReadingOrder(blocks: List<List<TextLine>>): List<Word> {
 }
 
 /**
- * A line of an address can be as high as a row of the table next to it. It goes on in the lines around it, and the
- * other rows of the table have nothing in its place.
+ * A line of an address can be as high as a row of the table next to it. The address goes on in a line that is closer than
+ * the next row of the table, and the table has nothing in its place there.
  */
 private fun List<TableRow>.splitOffTextBesideRows(): List<TableRow> = flatMapIndexed { index, row ->
-    val first = row.cells.first()
-    val around = listOfNotNull(getOrNull(index - 1), getOrNull(index + 1))
-    val tableRows = listOfNotNull(subList(0, index).lastOrNull { it.isTableRow() }, subList(index + 1, size).firstOrNull { it.isTableRow() })
-    val isText = row.cells.size > 2 && around.any { it.cells.size == 1 && it.hasColumnOf(first) } && tableRows.none { it.hasColumnOf(first) }
-    if (isText) listOf(TableRow(listOf(first)), TableRow(row.cells.drop(1))) else listOf(row)
+    if (isBesideText(index)) listOf(TableRow(row.cells.take(1)), TableRow(row.cells.drop(1))) else listOf(row)
 }
+
+private fun List<TableRow>.isBesideText(index: Int): Boolean {
+    val row = this[index]
+    val first = row.cells.first()
+    val tableRows = nearest(index) { it.isTableRow() }
+    val texts = nearest(index) { it.cells.size == 1 && it.hasColumnOf(first) }
+    val rowDistance = tableRows.minOfOrNull { it.distanceTo(row) } ?: return false
+    return row.cells.size > 2 && tableRows.none { it.hasColumnOf(first) } && texts.any { it.distanceTo(row) < rowDistance }
+}
+
+/** The rows above and below the one at the [index] that are the first to fulfill the [condition]. */
+private fun List<TableRow>.nearest(index: Int, condition: (TableRow) -> Boolean): List<TableRow> =
+    listOfNotNull(subList(0, index).lastOrNull(condition), subList(index + 1, size).firstOrNull(condition))
 
 /** Leaves out lines like those of an address that has a list of dates next to it. */
 private fun List<TableRow>.withoutTextBesideTables(): List<TableRow> = filterIndexed { index, row ->
-    val above = subList(0, index).lastOrNull { it.isTableRow() }
-    val below = subList(index + 1, size).firstOrNull { it.isTableRow() }
-    row.isTableRow() || above == null || below == null || !row.isBeside(above) || !row.isBeside(below)
+    val tableRows = nearest(index) { it.isTableRow() }
+    row.isTableRow() || tableRows.size < 2 || !tableRows.all { row.isBeside(it) }
 }
 
 private fun List<TableRow>.splitAtGaps(): List<List<TableRow>> {

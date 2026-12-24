@@ -37,6 +37,14 @@ class TableDetectorTest {
     }
 
     @Test
+    fun `a title keeps its place in a table below a text although the first row leaves its column empty`() {
+        val address = TextLine(listOf(word("Allee 7", 0, -80)), -80, HEIGHT)
+        val table = listOf(listOf("Datum", "Leistung", "Menge"), listOf("", "Übertrag", "870,40"), listOf("08.03.", "Frühstück", "2"))
+        val cells = table.flatMapIndexed { row, cells -> row(cells, y = row * 32).filter { it.text.isNotEmpty() } }
+        assertEquals(listOf(table), tables(cells + address))
+    }
+
+    @Test
     fun `one cell of a row may be a long description`() {
         val items = List(2) { listOf("0$it.03.", "Übernachtung im Doppelzimmer mit Frühstück", "1", "124,00") }
         assertEquals(listOf(items), tables(items.flatMapIndexed { row, cells -> row(cells, y = row * 32, width = 600) }))
