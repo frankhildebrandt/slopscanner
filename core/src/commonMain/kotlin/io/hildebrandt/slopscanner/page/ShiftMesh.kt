@@ -28,8 +28,6 @@ class ShiftMesh private constructor(private val length: Double, private val dept
         return place.nodes.indices.sumOf { shifts[place.nodes[it]] * place.shares[it] }.coerceIn(-limit, limit)
     }
 
-    override val size: Double get() = shifts.maxOf(::abs).coerceAtMost(limit)
-
     companion object {
         /**
          * Finds the mesh that makes all [lines] straight on a page of this [length] along and [depth] across them. Points

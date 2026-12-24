@@ -41,7 +41,7 @@ class Bend private constructor(
     }
 
     /** The largest deviation at the corners of the known lines, between them and at the creases. */
-    override val size: Double
+    val size: Double
         get() = (listOf(along.start, (along.start + along.endInclusive) / 2, along.endInclusive) + shape.creases.map { it * scale })
             .maxOf { x -> maxOf(abs(at(x, across.start)), abs(at(x, across.endInclusive))) }
 

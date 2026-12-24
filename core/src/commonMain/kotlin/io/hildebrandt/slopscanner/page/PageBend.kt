@@ -4,13 +4,13 @@ private const val GRID_COLUMNS = 12
 private const val GRID_ROWS = 24
 
 /** How far something is from where it would be on a flat page. */
-interface Shift {
+fun interface Shift {
     /** The distance in pixels at a place [along] the lines and [across] them. */
     fun at(along: Double, across: Double): Double
-
-    /** The largest distance in pixels. */
-    val size: Double
 }
+
+/** Where a point of a line would be on a flat page. */
+fun Shift.straighten(point: LinePoint) = LinePoint(point.along, point.across - at(point.along, point.across))
 
 /** How a page is bent: its margins to the side ([horizontal]) and its lines up and down ([vertical]). */
 class PageBend(private val horizontal: Shift?, private val vertical: Shift?) {

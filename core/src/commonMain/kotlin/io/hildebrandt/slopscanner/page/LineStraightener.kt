@@ -13,10 +13,20 @@ private const val MAX_POINTS = 60
 fun LitPage.findWarp(lines: List<TextLine>): PageBend? {
     val tolerance = tolerance(lines)
     val text = lines.map { it.letterHeight }.medianOrNull()?.let { traceText(it) }.orEmpty()
-    val columns = verticalRules()
     val vertical = findMesh(horizontalRules() + text + horizontalEdges(), width, height, tolerance)
-    val horizontal = if (columns.isEmpty()) findSidewaysBend(lines) else findMesh(columns, height, width, tolerance)
+    val horizontal = findSidewaysWarp(findSidewaysBend(lines), verticalRules(), tolerance)
     return if (vertical == null && horizontal == null) null else PageBend(horizontal, vertical)
+}
+
+/**
+ * Printed lines from top to bottom are rare and may just be the edge of the paper. So the page is straightened by its margins
+ * first, which gives the [bend], and the [rules] only tell what is still warped after that.
+ */
+private fun LitPage.findSidewaysWarp(bend: Bend?, rules: List<List<LinePoint>>, tolerance: Double): Shift? {
+    if (bend == null) return findMesh(rules, height, width, tolerance)
+    val mesh = findMesh(rules.map { rule -> rule.map { bend.straighten(it) } }, height, width, tolerance) ?: return bend
+    val limit = MAX_TABLE_DEPTH * width
+    return Shift { along, across -> (bend.at(along, across) + mesh.at(along, across)).coerceIn(-limit, limit) }
 }
 
 private fun findMesh(lines: List<List<LinePoint>>, length: Int, depth: Int, tolerance: Double): ShiftMesh? {

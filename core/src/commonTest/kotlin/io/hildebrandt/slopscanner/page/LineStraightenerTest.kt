@@ -1,5 +1,8 @@
 package io.hildebrandt.slopscanner.page
 
+import io.hildebrandt.slopscanner.recognition.Box
+import io.hildebrandt.slopscanner.recognition.TextLine
+import io.hildebrandt.slopscanner.recognition.Word
 import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -44,6 +47,32 @@ class LineStraightenerTest {
         val warp = assertNotNull(lit(form { _, _ -> 0 }).findWarp(lines = emptyList()))
         assertEquals(0.0, warp.shiftY(400.0, 300.0), 0.1)
         assertEquals(0.0, warp.shiftX(400.0, 300.0), 0.1)
+    }
+
+    /** A letter that is wider at one fold and narrower at the other, so that both margins of its text zigzag. */
+    private fun zigzag(y: Int): Double = if (y < 200) y / 10.0 else if (y < 400) 20 - (y - 200) / 5.0 else (y - 600) / 10.0
+
+    private fun zigzagLines() = (20..580 step 20).map { y ->
+        val shift = zigzag(y).toInt()
+        TextLine(listOf(Word("words", Box(100 - shift, y - 10, 700 + shift, y + 10))), centerY = y, height = 20)
+    }
+
+    private fun assertFlattensZigzag(page: Pixels) {
+        val warp = assertNotNull(lit(page).findWarp(zigzagLines()))
+        val margin = zigzagLines().map { it.left - warp.shiftX(it.left.toDouble(), it.centerY.toDouble()) }
+        assertEquals(margin.min(), margin.max(), 8.0)
+    }
+
+    @Test
+    fun `margins get straight although the edge of the paper looks like a rule`() =
+        assertFlattensZigzag(page { x, y -> y > 420 && x - (22 - zigzag(y)).toInt() in 0..3 })
+
+    @Test
+    fun `a rule gets straight together with the margins`() {
+        val page = page { x, y -> x - (100 - zigzag(y)).toInt() in 0..3 }
+        assertFlattensZigzag(page)
+        val flat = page.straightened(assertNotNull(lit(page).findWarp(zigzagLines())))
+        assertTrue(lit(flat).verticalRules().single().spread() <= 4)
     }
 
     @Test
