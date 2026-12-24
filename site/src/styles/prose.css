@@ -1,0 +1,74 @@
+/* Text that comes from Markdown. */
+.prose {
+  max-width: 42rem;
+}
+
+.prose > * + * {
+  margin-top: 1rem;
+}
+
+.prose h2 {
+  font-size: 1.5rem;
+  margin-top: 2.5rem;
+}
+
+.prose h3 {
+  margin-top: 1.75rem;
+}
+
+.prose :is(ul, ol) {
+  padding-left: 1.4rem;
+}
+
+.prose li + li {
+  margin-top: 0.4rem;
+}
+
+.prose li::marker {
+  color: var(--green);
+  font-weight: 700;
+}
+
+.prose blockquote {
+  margin-inline: 0;
+  padding: 1rem 1.25rem;
+  border-radius: var(--round);
+  background: var(--surface);
+}
+
+.prose blockquote > * {
+  margin: 0;
+}
+
+.prose pre {
+  overflow-x: auto;
+  padding: 1rem 1.25rem;
+  border-radius: 0.5rem;
+  background: var(--surface) !important;
+}
+
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.prose :is(th, td) {
+  padding: 0.6rem 1rem 0.6rem 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.prose p:has(> img) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  margin-block: 1.75rem;
+}
+
+.prose img {
+  width: 16rem;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--round);
+}

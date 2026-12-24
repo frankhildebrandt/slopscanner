@@ -1,0 +1,147 @@
+---
+import Button from '../components/Button.astro';
+import FileFacts from '../components/FileFacts.astro';
+import { downloads } from '../data/downloads';
+import Page from '../layouts/Page.astro';
+import { ISSUES, REPO, downloadUrl, link } from '../lib/site';
+
+const [latest, ...older] = downloads;
+---
+
+<Page
+  title="Download"
+  description={`Slopscanner ${latest.version} für Android herunterladen: Voraussetzungen, Installation, Prüfsumme und ältere Versionen.`}
+>
+  <div class="wrap">
+    <h1>Slopscanner herunterladen</h1>
+    <p class="lead">
+      Die App gibt es als APK-Datei auf GitHub, nicht im Play Store. Sie wurde bisher nur im Emulator getestet.
+    </p>
+
+    <div class="columns">
+      <section class="sheet" id={`v${latest.version}`} aria-labelledby="aktuell">
+        <h2 id="aktuell">Version {latest.version}</h2>
+        <p>
+          <Button href={downloadUrl(latest)}>APK herunterladen</Button>
+        </p>
+        <FileFacts download={latest} />
+        <p><a href={link(`releases/#v${latest.version}`)}>Was ist neu?</a></p>
+      </section>
+
+      <div class="text">
+        <section>
+          <h2>Voraussetzungen</h2>
+          <ul>
+            <li>Android 12 oder neuer</li>
+            <li>64-Bit-ARM-Prozessor (arm64-v8a)</li>
+            <li>für das erste „Scannen“ Internet und Google-Play-Dienste</li>
+            <li>für „Genau lesen“ 2,5 GB freier Speicher und einmal WLAN</li>
+          </ul>
+        </section>
+        <section>
+          <h2>Installieren</h2>
+          <ol>
+            <li>Öffne diese Seite auf deinem Android-Gerät und lade die APK.</li>
+            <li>Tippe auf die geladene Datei.</li>
+            <li>Android installiert von sich aus nur Apps aus bekannten Quellen. Folge dem Hinweis in die Einstellungen und erlaube es für die App, mit der du die Datei öffnest, meist den Browser.</li>
+            <li>Geh zurück und tippe auf „Installieren“.</li>
+            <li>Nimm die Erlaubnis danach am besten wieder zurück.</li>
+          </ol>
+          <p>
+            Hast du schon eine ältere Version, installiere die neue einfach darüber. Deine Scans bleiben dann erhalten.
+            <a href={link('docs/installation/')}>Ausführliche Anleitung</a>
+          </p>
+        </section>
+      </div>
+    </div>
+
+    <section class="older">
+      <h2>Ältere Versionen</h2>
+      {
+        older.map((download) => (
+          <article id={`v${download.version}`}>
+            <h3>
+              {download.version} {download.note && <span class="chip">{download.note}</span>}
+            </h3>
+            <FileFacts download={download} />
+            <p>
+              <a href={downloadUrl(download)}>APK {download.version} herunterladen</a>
+            </p>
+          </article>
+        ))
+      }
+      <p>
+        Alle Dateien liegen in den <a href={`${REPO}/releases`}>Releases auf GitHub</a>. Probleme meldest du in den <a href={ISSUES}>Issues</a>.
+      </p>
+    </section>
+  </div>
+</Page>
+
+<style>
+  .wrap {
+    padding-top: clamp(2.5rem, 6vw, 4.5rem);
+  }
+
+  .lead {
+    margin-top: 1rem;
+  }
+
+  h2 {
+    font-size: 1.6rem;
+  }
+
+  .columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 3rem var(--gap);
+    margin-top: 2.5rem;
+  }
+
+  .sheet {
+    display: grid;
+    align-content: start;
+    gap: 1.5rem;
+    padding: clamp(1.25rem, 4vw, 2.25rem);
+    border: 1px solid var(--line);
+    border-radius: var(--round);
+    background: var(--sheet);
+  }
+
+  .text {
+    display: grid;
+    align-content: start;
+    gap: 2.5rem;
+  }
+
+  .text :is(ul, ol) {
+    margin-block: 1rem;
+    padding-left: 1.4rem;
+  }
+
+  li + li {
+    margin-top: 0.4rem;
+  }
+
+  li::marker {
+    color: var(--green);
+    font-weight: 700;
+  }
+
+  .older {
+    margin-top: 4rem;
+  }
+
+  article {
+    display: grid;
+    gap: 1rem;
+    margin-block: 1.5rem;
+    padding-block: 1.5rem;
+    border-block: 1px solid var(--line);
+  }
+
+  @media (min-width: 56rem) {
+    .columns {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

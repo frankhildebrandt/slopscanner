@@ -1,0 +1,25 @@
+---
+import ReleaseNotes from '../components/ReleaseNotes.astro';
+import Page from '../layouts/Page.astro';
+import { getReleases } from '../lib/content';
+
+const releases = await getReleases();
+---
+
+<Page title="Versionen" description="Was sich in den Versionen von Slopscanner geändert hat, die neueste zuerst.">
+  <div class="wrap">
+    <h1>Versionen</h1>
+    <p class="lead">Was sich geändert hat, das Neueste zuerst.</p>
+    {releases.map((release) => <ReleaseNotes release={release} />)}
+  </div>
+</Page>
+
+<style>
+  .wrap {
+    padding-top: clamp(2.5rem, 6vw, 4.5rem);
+  }
+
+  .lead {
+    margin-top: 1rem;
+  }
+</style>

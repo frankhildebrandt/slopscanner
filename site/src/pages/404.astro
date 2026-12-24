@@ -1,0 +1,22 @@
+---
+import Button from '../components/Button.astro';
+import Page from '../layouts/Page.astro';
+import { link } from '../lib/site';
+---
+
+<Page title="Seite nicht gefunden" description="Diese Seite gibt es nicht." hasAddress={false}>
+  <section class="wrap">
+    <h1>Diese Seite fehlt im Stapel</h1>
+    <p class="lead">Unter dieser Adresse gibt es nichts. Vielleicht ist der Link alt, oder es hat sich ein Tippfehler eingeschlichen.</p>
+    <p><Button href={link()}>Zur Startseite</Button></p>
+    <p>Suchst du Hilfe zur App? Sie steht in der <a href={link('docs/')}>Anleitung</a>.</p>
+  </section>
+</Page>
+
+<style>
+  section {
+    display: grid;
+    gap: 1.5rem;
+    padding-top: var(--section);
+  }
+</style>

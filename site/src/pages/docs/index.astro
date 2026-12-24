@@ -1,0 +1,60 @@
+---
+import Page from '../../layouts/Page.astro';
+import { getDocs } from '../../lib/content';
+import { ISSUES, link } from '../../lib/site';
+
+const docs = await getDocs();
+---
+
+<Page title="Anleitung" description="Schritt für Schritt: Slopscanner installieren, Dokumente scannen, Text prüfen, suchen und exportieren.">
+  <div class="wrap">
+    <h1>Anleitung</h1>
+    <p class="lead">Neu hier? Fang mit dem Installieren und dem ersten Scan an. Der Rest hilft, wenn du etwas Bestimmtes vorhast.</p>
+    <ul>
+      {
+        docs.map(({ id, data }) => (
+          <li>
+            <h2>
+              <a href={link(`docs/${id}/`)}>{data.title}</a>
+            </h2>
+            <p>{data.description}</p>
+          </li>
+        ))
+      }
+    </ul>
+    <p>Etwas fehlt oder stimmt nicht? <a href={ISSUES}>Schreib es auf GitHub.</a></p>
+  </div>
+</Page>
+
+<style>
+  .wrap {
+    padding-top: clamp(2.5rem, 6vw, 4.5rem);
+  }
+
+  .lead {
+    margin-top: 1rem;
+  }
+
+  ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+    column-gap: var(--gap);
+    margin-block: 2.5rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    padding-block: 1.25rem;
+    border-top: 1px solid var(--line);
+  }
+
+  h2 {
+    margin-bottom: 0.4rem;
+    font-size: 1.25rem;
+  }
+
+  li p {
+    color: var(--ink-soft);
+  }
+</style>

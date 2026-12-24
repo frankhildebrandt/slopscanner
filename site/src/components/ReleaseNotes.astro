@@ -1,0 +1,65 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import { formatDate } from '../lib/format';
+import { link } from '../lib/site';
+import '../styles/prose.css';
+
+interface Props {
+  release: CollectionEntry<'releases'>;
+}
+
+/** What is new in one version. */
+const { release } = Astro.props;
+const { version, date, summary } = release.data;
+const { Content } = await render(release);
+---
+
+<article id={`v${version}`}>
+  <header>
+    <h2>{version}</h2>
+    <time datetime={date.toISOString().slice(0, 10)}>{formatDate(date)}</time>
+    <a href={link(`download/#v${version}`)}>Herunterladen</a>
+  </header>
+  <div>
+    <p class="lead">{summary}</p>
+    <div class="prose"><Content /></div>
+  </div>
+</article>
+
+<style>
+  article {
+    display: grid;
+    gap: 1.5rem var(--gap);
+    margin-top: 3rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--line);
+  }
+
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 1.25rem;
+  }
+
+  time {
+    color: var(--ink-soft);
+  }
+
+  .prose {
+    margin-top: 1.5rem;
+  }
+
+  @media (min-width: 56rem) {
+    article {
+      grid-template-columns: 15rem minmax(0, 1fr);
+    }
+
+    header {
+      position: sticky;
+      top: 1.5rem;
+      align-self: start;
+      display: grid;
+    }
+  }
+</style>

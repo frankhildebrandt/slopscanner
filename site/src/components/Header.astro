@@ -1,0 +1,73 @@
+---
+import Bookmark from './Bookmark.astro';
+import { REPO, link } from '../lib/site';
+
+/** The name of the app under its bookmark, and the main pages. */
+const pages = [
+  { label: 'Anleitung', path: 'docs/' },
+  { label: 'Versionen', path: 'releases/' },
+  { label: 'Download', path: 'download/' },
+];
+const isCurrent = (path: string) => Astro.url.pathname.startsWith(link(path));
+---
+
+<header class="wrap">
+  <a class="brand" href={link()}><Bookmark />Slopscanner</a>
+  <nav aria-label="Hauptmenü">
+    {pages.map(({ label, path }) => <a href={link(path)} aria-current={isCurrent(path) ? 'true' : undefined}>{label}</a>)}
+    <a class="repo" href={REPO}>GitHub</a>
+  </nav>
+</header>
+
+<style>
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 0.25rem 2rem;
+    padding-bottom: 0.75rem;
+  }
+
+  .brand {
+    display: flex;
+    align-items: end;
+    gap: 0.7rem;
+    color: var(--ink);
+    font-size: 1.35rem;
+    font-weight: 700;
+    line-height: 1.2;
+    text-decoration: none;
+  }
+
+  .brand :global(.bookmark) {
+    width: 1.9rem;
+    height: 3.4rem;
+    margin-bottom: 0.15rem;
+  }
+
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.5rem;
+  }
+
+  nav a {
+    padding-block: 0.5rem;
+    color: var(--ink-soft);
+    text-decoration: none;
+    border-bottom: 2px solid transparent;
+  }
+
+  nav a:hover,
+  nav a[aria-current] {
+    color: var(--green);
+    border-color: currentColor;
+  }
+
+  @media (max-width: 30rem) {
+    .repo {
+      display: none;
+    }
+  }
+</style>

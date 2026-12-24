@@ -1,0 +1,66 @@
+---
+import { ISSUES, LICENSE, MODEL, REPO, link } from '../lib/site';
+
+/** Where to go from here, the licenses and what this site does not do. */
+---
+
+<footer>
+  <div class="wrap">
+    <ul>
+      <li><a href={link('docs/')}>Anleitung</a></li>
+      <li><a href={link('releases/')}>Versionen</a></li>
+      <li><a href={link('download/')}>Download</a></li>
+      <li><a href={REPO}>Quelltext auf GitHub</a></li>
+      <li><a href={ISSUES}>Fehler melden</a></li>
+    </ul>
+    <div class="notes">
+      <p>
+        Slopscanner steht unter der <a href={LICENSE}>MIT-Lizenz</a>. Das Sprachmodell
+        <a href={MODEL}>Gemma 4 E2B</a> ist nicht Teil der App. Es wird auf Wunsch einzeln geladen und steht unter Apache 2.0.
+      </p>
+      <p>
+        Schriften: <a href={link('licenses/besley.txt')}>Besley</a> und
+        <a href={link('licenses/atkinson-hyperlegible-next.txt')}>Atkinson Hyperlegible Next</a>, beide unter der SIL Open Font License.
+      </p>
+      <p>Diese Website setzt keine Cookies, zählt keine Besuche und lädt nichts von anderen Servern nach. Ausgeliefert wird sie von GitHub Pages.</p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  footer {
+    margin-top: var(--section);
+    padding-block: 2.5rem;
+    background: var(--surface);
+    color: var(--ink-soft);
+    font-size: 0.95rem;
+  }
+
+  .wrap {
+    display: grid;
+    gap: 2rem var(--gap);
+  }
+
+  ul {
+    padding: 0;
+    list-style: none;
+  }
+
+  li a {
+    display: inline-block;
+    padding-block: 0.25rem;
+  }
+
+  .notes {
+    display: grid;
+    align-content: start;
+    gap: 1rem;
+    max-width: 38rem;
+  }
+
+  @media (min-width: 48rem) {
+    .wrap {
+      grid-template-columns: 1fr 2fr;
+    }
+  }
+</style>

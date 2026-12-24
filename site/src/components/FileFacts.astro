@@ -1,0 +1,43 @@
+---
+import type { Download } from '../data/downloads';
+import { formatSize } from '../lib/format';
+
+interface Props {
+  download: Download;
+}
+
+/** Name, size and checksum to compare a downloaded file with. */
+const { download } = Astro.props;
+---
+
+<dl>
+  <div>
+    <dt>Datei</dt>
+    <dd>{download.file}</dd>
+  </div>
+  <div>
+    <dt>Größe</dt>
+    <dd>{formatSize(download.bytes)}</dd>
+  </div>
+  <div>
+    <dt>SHA-256</dt>
+    <dd><code>{download.sha256}</code></dd>
+  </div>
+</dl>
+
+<style>
+  dl {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  dt {
+    font-size: 0.95rem;
+    color: var(--ink-soft);
+  }
+
+  dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+</style>

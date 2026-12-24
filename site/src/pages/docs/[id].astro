@@ -1,0 +1,74 @@
+---
+import { render } from 'astro:content';
+import DocsNav from '../../components/DocsNav.astro';
+import Page from '../../layouts/Page.astro';
+import { getDocs } from '../../lib/content';
+import { link } from '../../lib/site';
+import '../../styles/prose.css';
+
+/** One page per how-to, which knows the ones before and after it. */
+export async function getStaticPaths() {
+  const docs = await getDocs();
+  return docs.map((doc, index) => ({
+    params: { id: doc.id },
+    props: { doc, previous: docs[index - 1], next: docs[index + 1] },
+  }));
+}
+
+const { doc, previous, next } = Astro.props;
+const { Content } = await render(doc);
+---
+
+<Page title={doc.data.title} description={doc.data.description}>
+  <div class="wrap">
+    <DocsNav current={doc.id} />
+    <article>
+      <h1>{doc.data.title}</h1>
+      <p class="lead">{doc.data.description}</p>
+      <div class="prose"><Content /></div>
+      <nav aria-label="Weitere Themen">
+        {previous && <a href={link(`docs/${previous.id}/`)} rel="prev"><small>Zurück</small>{previous.data.title}</a>}
+        {next && <a class="next" href={link(`docs/${next.id}/`)} rel="next"><small>Weiter</small>{next.data.title}</a>}
+      </nav>
+    </article>
+  </div>
+</Page>
+
+<style>
+  .wrap {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem var(--gap);
+    padding-top: clamp(1.5rem, 5vw, 4rem);
+  }
+
+  .lead {
+    margin-block: 1rem 2.25rem;
+  }
+
+  nav {
+    display: flex;
+    justify-content: space-between;
+    gap: 1.5rem;
+    max-width: 42rem;
+    margin-top: 3.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--line);
+  }
+
+  small {
+    display: block;
+    color: var(--ink-soft);
+  }
+
+  .next {
+    margin-left: auto;
+    text-align: right;
+  }
+
+  @media (min-width: 56rem) {
+    .wrap {
+      grid-template-columns: 15rem minmax(0, 1fr);
+    }
+  }
+</style>

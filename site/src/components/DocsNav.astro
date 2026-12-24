@@ -1,0 +1,71 @@
+---
+import { getDocs } from '../lib/content';
+import { link } from '../lib/site';
+
+interface Props {
+  current: string;
+}
+
+/** All how-tos. A small screen has no room for them and shows a link to their list instead. */
+const { current } = Astro.props;
+const docs = await getDocs();
+---
+
+<nav aria-label="Anleitung">
+  <a class="all" href={link('docs/')}>Alle Themen</a>
+  <ol>
+    {
+      docs.map(({ id, data }) => (
+        <li>
+          <a href={link(`docs/${id}/`)} aria-current={id === current ? 'page' : undefined}>
+            {data.title}
+          </a>
+        </li>
+      ))
+    }
+  </ol>
+</nav>
+
+<style>
+  ol {
+    display: none;
+    padding: 0;
+    list-style: none;
+  }
+
+  li a {
+    display: block;
+    padding: 0.45rem 0.75rem;
+    border-radius: 0.5rem;
+    color: inherit;
+    line-height: 1.35;
+    text-decoration: none;
+  }
+
+  li a:hover {
+    text-decoration: underline;
+  }
+
+  li a[aria-current] {
+    background: var(--chip);
+    color: var(--on-chip);
+    font-weight: 700;
+  }
+
+  @media (min-width: 56rem) {
+    nav {
+      position: sticky;
+      top: 1.5rem;
+      align-self: start;
+    }
+
+    .all {
+      display: none;
+    }
+
+    ol {
+      display: block;
+      margin-inline: -0.75rem;
+    }
+  }
+</style>

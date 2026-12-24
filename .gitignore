@@ -6,3 +6,6 @@ local.properties
 *.apk
 *.jks
 *.litertlm
+node_modules/
+site/.astro/
+site/dist/
