@@ -16,14 +16,15 @@ private const val MAX_REMAINING_MISFIT = 0.45
 
 /**
  * Finds the bend of a letter that stands up at its folds. There the paper is closer to the camera and looks wider, so
- * its [margins] zigzag. Returns null if they do not, or if a bend of the [smooth] shape explains them almost as well.
+ * the [margins] of its text zigzag, and so do its [edges]. Returns null if they do not, or if a bend of the [smooth]
+ * shape explains them almost as well.
  */
-fun findCreasedBend(margins: List<List<LinePoint>>, length: Int, smooth: BendShape, tolerance: Double): Bend? {
-    val lines = margins.filter { it.isNotEmpty() }
-    if (lines.sumOf { it.size } < MIN_POINTS) return null
-    val misfit = Bend.closest(lines, length, smooth, tolerance).misfit(lines, tolerance)
+fun findCreasedBend(margins: List<List<LinePoint>>, edges: PaperSides, smooth: BendShape, tolerance: Double): Bend? {
+    if ((margins + edges.known).sumOf { it.size } < MIN_POINTS) return null
+    val lines = margins + edges.betweenCorners()
+    val misfit = Bend.closest(lines, edges.height, smooth, tolerance).misfit(lines, tolerance)
     if (misfit < MIN_MISFIT) return null
-    return FOLDINGS.mapNotNull { Bend.fit(lines, length, smooth.copy(creases = it), tolerance) }
+    return FOLDINGS.mapNotNull { Bend.fit(lines, edges.height, smooth.copy(creases = it), tolerance) }
         .minByOrNull { it.misfit(lines, tolerance) }
         ?.takeIf { it.misfit(lines, tolerance) < MAX_REMAINING_MISFIT * misfit }
 }

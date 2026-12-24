@@ -25,10 +25,11 @@ private const val MIN_SHIFT = 1.0
 fun Pixels.straighten(lines: List<TextLine>, page: LitPage): Pixels {
     val tolerance = tolerance(lines)
     val rows = findStraightRows(lines).map { page.baselineOf(it) } + page.horizontalEdges()
-    val columns = findColumns(lines, 2 * tolerance).let { if (it.sumOf(List<LinePoint>::size) < MIN_POINTS) it + page.verticalEdges() else it }
+    val edges = page.verticalEdges()
+    val columns = findColumns(lines, 2 * tolerance).let { if (it.sumOf(List<LinePoint>::size) < MIN_POINTS) it + edges.known else it }
     val vertical = findBend(rows, width, LINES, tolerance)?.takeIf { it.size in MIN_SHIFT..MAX_TABLE_DEPTH * height }
-    val creased = findCreasedBend(findMargins(lines, tolerance) + page.verticalEdges(), height, COLUMNS, tolerance)
-    val horizontal = (creased ?: findBend(columns, height, COLUMNS, tolerance))?.takeIf { it.size in MIN_SHIFT..MAX_TABLE_DEPTH * width }
+    val horizontal = (findCreasedBend(findMargins(lines, tolerance), edges, COLUMNS, tolerance) ?: findBend(columns, height, COLUMNS, tolerance))
+        ?.takeIf { it.size in MIN_SHIFT..MAX_TABLE_DEPTH * width }
     return if (vertical == null && horizontal == null) this else shift(horizontal, vertical)
 }
 

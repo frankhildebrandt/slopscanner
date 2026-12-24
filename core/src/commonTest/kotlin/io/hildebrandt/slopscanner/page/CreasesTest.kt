@@ -15,11 +15,13 @@ private const val TOLERANCE = 7.0
 private val SMOOTH = BendShape(degree = 1, changes = 1)
 
 class CreasesTest {
+    private val folds = listOf(0.0 to 0.0, 800.0 to 0.04, 1600.0 to -0.03, 2400.0 to 0.0)
+    private val noEdges = PaperSides(emptyList(), emptyList(), WIDTH, HEIGHT)
+
     @Test
     fun `flattens a letter that stands up at its thirds`() {
-        val folds = listOf(0.0 to 0.0, 800.0 to 0.04, 1600.0 to -0.03, 2400.0 to 0.0)
         val margins = margins { x, y -> x + (x - WIDTH / 2) * folds.heightAt(y) }
-        val bend = assertNotNull(findCreasedBend(margins, HEIGHT, SMOOTH, TOLERANCE))
+        val bend = assertNotNull(findCreasedBend(margins, noEdges, SMOOTH, TOLERANCE))
         for (margin in margins) {
             val straightened = margin.map { it.across - bend.at(it.along, it.across) }
             assertEquals(straightened.min(), straightened.max(), TOLERANCE)
@@ -27,12 +29,20 @@ class CreasesTest {
     }
 
     @Test
+    fun `does not move the paper to the side if only one margin is known`() {
+        val margin = margins { x, y -> x + (x - WIDTH / 2) * folds.heightAt(y) }.first()
+        val bend = assertNotNull(findCreasedBend(listOf(margin), noEdges, SMOOTH, TOLERANCE))
+        assertEquals(0.0, bend.at(HEIGHT.toDouble(), 0.0), TOLERANCE)
+        assertEquals(0.0, bend.at(HEIGHT.toDouble(), WIDTH.toDouble()), TOLERANCE)
+    }
+
+    @Test
     fun `a page that was photographed at an angle has no creases`() =
-        assertNull(findCreasedBend(margins { x, y -> x + (x - WIDTH / 2) * 0.05 * y / HEIGHT }, HEIGHT, SMOOTH, TOLERANCE))
+        assertNull(findCreasedBend(margins { x, y -> x + (x - WIDTH / 2) * 0.05 * y / HEIGHT }, noEdges, SMOOTH, TOLERANCE))
 
     @Test
     fun `scattered lines are not creases`() =
-        assertNull(findCreasedBend(margins { x, y -> x + y * 7919.0 % 90 }, HEIGHT, SMOOTH, TOLERANCE))
+        assertNull(findCreasedBend(margins { x, y -> x + y * 7919.0 % 90 }, noEdges, SMOOTH, TOLERANCE))
 
     @Test
     fun `follows a margin that zigzags past an indented line`() {
