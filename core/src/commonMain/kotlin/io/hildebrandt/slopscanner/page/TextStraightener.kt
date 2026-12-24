@@ -8,10 +8,8 @@ private const val MIN_WORDS = 3
 private const val MIN_POINTS = 9
 
 /** Lines of text follow the curve of an open book, while its columns are at most tilted. */
-private const val LINE_DEGREE = 4
-private const val LINE_CHANGES = 2
-private const val COLUMN_DEGREE = 1
-private const val COLUMN_CHANGES = 1
+private val LINES = BendShape(degree = 4, changes = 2)
+private val COLUMNS = BendShape(degree = 1, changes = 1)
 
 /** As a share of the height of a line, or of the page if it has no text. */
 private const val TEXT_TOLERANCE = 0.25
@@ -21,15 +19,16 @@ private const val MIN_SHIFT = 1.0
 
 /**
  * Straightens a [page] by its text and the edges of the paper. The sides of the text count more than those of the
- * paper, which may be curled. Returns the same page if there is nothing to do. What gets
- * moved in from outside of the page has to be narrow enough to be painted over later.
+ * paper, which may be curled, unless both zigzag at the folds of a letter. Returns the same page if there is nothing
+ * to do. What gets moved in from outside of the page has to be narrow enough to be painted over later.
  */
 fun Pixels.straighten(lines: List<TextLine>, page: LitPage): Pixels {
     val tolerance = tolerance(lines)
     val rows = findStraightRows(lines).map { page.baselineOf(it) } + page.horizontalEdges()
     val columns = findColumns(lines, 2 * tolerance).let { if (it.sumOf(List<LinePoint>::size) < MIN_POINTS) it + page.verticalEdges() else it }
-    val vertical = findBend(rows, width, LINE_DEGREE, LINE_CHANGES, tolerance, MAX_TABLE_DEPTH * height)
-    val horizontal = findBend(columns, height, COLUMN_DEGREE, COLUMN_CHANGES, tolerance, MAX_TABLE_DEPTH * width)
+    val vertical = findBend(rows, width, LINES, tolerance)?.takeIf { it.size in MIN_SHIFT..MAX_TABLE_DEPTH * height }
+    val creased = findCreasedBend(findMargins(lines, tolerance) + page.verticalEdges(), height, COLUMNS, tolerance)
+    val horizontal = (creased ?: findBend(columns, height, COLUMNS, tolerance))?.takeIf { it.size in MIN_SHIFT..MAX_TABLE_DEPTH * width }
     return if (vertical == null && horizontal == null) this else shift(horizontal, vertical)
 }
 
@@ -44,10 +43,7 @@ private fun Pixels.tolerance(lines: List<TextLine>): Double =
     if (lines.isEmpty()) PAGE_TOLERANCE * maxOf(width, height)
     else TEXT_TOLERANCE * lines.map { it.height.toDouble() }.median()
 
-private fun findBend(
-    lines: List<List<LinePoint>>, length: Int, degree: Int, changes: Int, tolerance: Double, maxShift: Double,
-): Bend? {
+private fun findBend(lines: List<List<LinePoint>>, length: Int, shape: BendShape, tolerance: Double): Bend? {
     val known = lines.filter { it.isNotEmpty() }
-    if (known.sumOf { it.size } < MIN_POINTS) return null
-    return Bend.fit(known, length, degree, changes, tolerance)?.takeIf { it.size in MIN_SHIFT..maxShift }
+    return if (known.sumOf { it.size } < MIN_POINTS) null else Bend.fit(known, length, shape, tolerance)
 }
