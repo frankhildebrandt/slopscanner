@@ -26,6 +26,7 @@
     <string name="nothing_found">Ningún escaneo contiene estas palabras.</string>
     <string name="language">Idioma</string>
     <string name="import_failed">No se pudieron cargar las páginas.</string>
+    <string name="save_failed">No se pudo guardar el cambio. Comprueba si queda espacio libre.</string>
 
     <!-- Document -->
     <string name="tab_pages">Páginas</string>
@@ -58,6 +59,8 @@
     <string name="edit_page">Página %1$d · Editar</string>
     <string name="add_page">Añadir página</string>
     <string name="turn_page">Girar a la derecha</string>
+    <string name="turn_page_title">¿Girar la página?</string>
+    <string name="corrections_lost">La app volverá a leer la página. Se perderán tus cambios en el texto.</string>
     <string name="replace_page">Sustituir página</string>
     <string name="delete_page">Eliminar página</string>
     <string name="delete_page_title">¿Eliminar la página?</string>
@@ -72,6 +75,7 @@
     <string name="turned_on">Activado</string>
     <string name="spreads_split">Las páginas dobles se han dividido.</string>
     <string name="split_page">Separar página doble</string>
+    <string name="split_page_title">¿Separar la página doble?</string>
     <string name="split_hint">La app ha buscado el pliegue. Si la línea no coincide, arrastra los dos tiradores.</string>
     <string name="fold_top">Parte superior del pliegue</string>
     <string name="fold_bottom">Parte inferior del pliegue</string>

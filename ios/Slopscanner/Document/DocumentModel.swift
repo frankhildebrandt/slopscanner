@@ -71,6 +71,6 @@ final class DocumentModel {
     private func update(_ newState: DocumentState) {
         state = newState
         ScreenLock.hold(!newState.isIdle)
-        if openPage >= newState.pages.count { openPage = max(0, newState.pages.count - 1) }
+        openPage = Int(newState.openPage(index: Int32(openPage)))
     }
 }

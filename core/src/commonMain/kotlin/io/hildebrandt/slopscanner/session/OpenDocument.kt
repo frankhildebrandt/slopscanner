@@ -290,7 +290,7 @@ class OpenDocument(private val scanId: String, private val app: Scanner, private
         val codes = withContext(Dispatchers.Default) {
             app.platform.codeLocator.locate(photo)?.map { NewCode(it.content, photo.cutOut(it)) }
         } ?: return
-        app.scans.saveCodes(scanId, page.original, codes)
+        saveNow { saveCodes(scanId, page.original, codes) }
         val saved = app.scans.find(scanId)?.pages?.find { it.original == page.original }?.codes.orEmpty()
         _state.update { state -> state.withPage(page.original) { it.copy(codes = saved) } }
     }
@@ -319,7 +319,14 @@ class OpenDocument(private val scanId: String, private val app: Scanner, private
 
     private fun showNotice(notice: Notice) = _state.update { it.copy(notice = notice) }
 
-    private fun save(change: suspend ScanStore.() -> Unit): Job = app.scope.launch { app.scans.change() }
+    private fun save(change: suspend ScanStore.() -> Unit): Job = app.scope.launch { saveNow(change) }
+
+    /** If a [change] cannot be saved, the document stays open with it, so that nothing gets lost before the user knows. */
+    private suspend fun saveNow(change: suspend ScanStore.() -> Unit) = try {
+        app.scans.change()
+    } catch (_: IOException) {
+        showNotice(Notice.SAVE_FAILED)
+    }
 }
 
 /** Adds the pages before and after, which are needed to recognize running titles. */

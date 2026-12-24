@@ -30,8 +30,10 @@ sealed interface Activity {
     data class CreatingPdf(val page: Int) : Activity
 }
 
-/** Something the user should be told once. */
-enum class Notice { READ_FAILED, TRUNCATED, READ_AGAIN, IMPORT_FAILED, SPREADS_SPLIT }
+/** Something the user should be told once. If it [canUndo], it is about what the app did on its own. */
+enum class Notice(val canUndo: Boolean) {
+    READ_FAILED(false), TRUNCATED(true), READ_AGAIN(true), IMPORT_FAILED(false), SPREADS_SPLIT(true), SAVE_FAILED(false)
+}
 
 /**
  * A page and its text. The [original] identifies it, [raw] is the photo it was made from, [number] is what is
@@ -51,6 +53,9 @@ data class DocumentPage(
 ) {
     /** The photo as it was taken. Older scans have only kept the page. */
     val uncut: Path get() = raw ?: original
+
+    /** Whether the user has changed the text, which is lost if the page is read again. */
+    val isCorrected: Boolean get() = markdown != recognized
 }
 
 /** The [name] and the [chosenKind] are null until the user sets them. If it [followsLines], even crumpled pages get flat. */
@@ -89,6 +94,12 @@ data class DocumentState(
     /** How far the language model has read the page with this [index], if it is reading that one. */
     fun readingPosition(index: Int): Float? =
         (activity as? Activity.ReadingAccurately)?.takeIf { it.page == index }?.position
+
+    /**
+     * The page to show if the one at this [index] was open, which may be gone by now. Nobody knows that before the
+     * pages have been loaded.
+     */
+    fun openPage(index: Int): Int = if (pages.isEmpty()) index else index.coerceAtMost(pages.lastIndex)
 
     fun withPage(original: Path, change: (DocumentPage) -> DocumentPage): DocumentState =
         copy(pages = pages.map { if (it.original == original) change(it) else it })

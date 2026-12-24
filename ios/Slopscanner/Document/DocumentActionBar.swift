@@ -7,15 +7,26 @@ struct DocumentActionBar<Actions: View>: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            if let notice = model.state.notice {
-                NoticeBar(notice: notice, onUndo: model.document.undo, onShown: model.document.noticeShown).id(notice)
-            }
+            DocumentNotice(model: model)
             ActionBar {
                 if model.state.activity.accurateReading != nil {
                     Button(.cancel) { model.document.cancelReading() }.buttonStyle(.glass)
                 } else {
                     actions.disabled(!model.state.isIdle)
                 }
+            }
+        }
+    }
+}
+
+/// The latest notice about the document, if there is one.
+struct DocumentNotice: View {
+    let model: DocumentModel
+
+    var body: some View {
+        VStack(spacing: 0) {
+            if let notice = model.state.notice {
+                NoticeBar(notice: notice, onUndo: model.document.undo, onShown: model.document.noticeShown).id(notice)
             }
         }
         .animation(.default, value: model.state.notice)

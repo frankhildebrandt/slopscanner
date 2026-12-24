@@ -43,6 +43,7 @@ fun PagePhoto(
     if (isSplitting && state.isIdle) {
         SplitView(
             image = rememberPhoto(page.uncut) ?: return,
+            isCorrected = page.isCorrected,
             suggestFold = { suggestFold(page) },
             onSplit = { isSplitting = false; onSplit(it) },
             onCancel = { isSplitting = false },

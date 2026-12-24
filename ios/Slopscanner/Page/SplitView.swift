@@ -1,12 +1,14 @@
 import SwiftUI
 
-/// Lets the user lay a line onto the fold of an open book, starting with a suggestion, and split it there.
+/// Lets the user lay a line onto the fold of an open book, starting with a suggestion, and split it there. Asks first if
+/// the text of the page has been corrected, because that will be lost.
 struct SplitView: View {
     let image: UIImage
     let page: DocumentPage
     let document: OpenDocument
     let onEnd: () -> Void
     @State private var fold: Fold?
+    @State private var isAsking = false
 
     var body: some View {
         ScrollView {
@@ -16,13 +18,24 @@ struct SplitView: View {
                     FoldPicker(image: image, fold: fold) { self.fold = $0 }
                     HStack(spacing: 12) {
                         Button(.cancel, action: onEnd).buttonStyle(.glass)
-                        Button(.splitHere) { onEnd(); document.splitPage(page: page, fold: fold) }.glassButton(isProminent: true)
+                        Button(.splitHere) { if page.isCorrected { isAsking = true } else { split(at: fold) } }.glassButton(isProminent: true)
                     }
                 }
                 .padding(16)
+                .alert(.splitPageTitle, isPresented: $isAsking) {
+                    Button(.splitHere, role: .destructive) { split(at: fold) }
+                    Button(.cancel, role: .cancel) {}
+                } message: {
+                    Text(.correctionsLost)
+                }
             }
         }
         .task { if fold == nil { fold = try? await document.suggestFold(page: page) } }
+    }
+
+    private func split(at fold: Fold) {
+        onEnd()
+        document.splitPage(page: page, fold: fold)
     }
 }
 

@@ -25,6 +25,7 @@
     <string name="nothing_found">Kein Scan enthält diese Wörter.</string>
     <string name="language">Sprache</string>
     <string name="import_failed">Die Seiten konnten nicht geladen werden.</string>
+    <string name="save_failed">Die Änderung konnte nicht gespeichert werden. Prüfe, ob noch Speicher frei ist.</string>
 
     <!-- Document -->
     <string name="tab_pages">Seiten</string>
@@ -57,6 +58,8 @@
     <string name="edit_page">Seite %1$d · Bearbeiten</string>
     <string name="add_page">Seite hinzufügen</string>
     <string name="turn_page">Nach rechts drehen</string>
+    <string name="turn_page_title">Seite drehen?</string>
+    <string name="corrections_lost">Die App liest die Seite danach neu. Deine Änderungen am Text gehen dabei verloren.</string>
     <string name="replace_page">Seite ersetzen</string>
     <string name="delete_page">Seite löschen</string>
     <string name="delete_page_title">Seite löschen?</string>
@@ -71,6 +74,7 @@
     <string name="turned_on">Eingeschaltet</string>
     <string name="spreads_split">Doppelseiten wurden geteilt.</string>
     <string name="split_page">Doppelseite trennen</string>
+    <string name="split_page_title">Doppelseite trennen?</string>
     <string name="split_hint">Die App hat den Falz gesucht. Liegt die Linie daneben, zieh die beiden Griffe zurecht.</string>
     <string name="fold_top">Falz oben</string>
     <string name="fold_bottom">Falz unten</string>

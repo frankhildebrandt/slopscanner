@@ -38,7 +38,7 @@ Auf einer geöffneten Seite wechselst du zwischen „Original“, „Text“ und
 
 - **Hinzufügen:** Tippe unter den Seiten auf „Seite hinzufügen“ und dann auf „Scannen“ oder „Fotos aus der Galerie wählen“.
 - **Verschieben:** Halte eine Seite gedrückt und zieh sie an die richtige Stelle.
-- **Drehen:** Öffne die Seite, tippe oben auf das Menü mit den drei Punkten und auf „Nach rechts drehen“. Der Text wird danach neu gelesen.
+- **Drehen:** Öffne die Seite, tippe oben auf das Menü mit den drei Punkten und auf „Nach rechts drehen“. Der Text wird danach neu gelesen. Hast du ihn vorher geändert, fragt die App nach.
 - **Ersetzen oder löschen:** Im selben Menü stehen „Seite ersetzen“ und „Seite löschen“. Die einzige Seite eines Dokuments lässt sich nicht löschen, dafür aber das ganze Dokument.
 
 ## Das Dokument benennen

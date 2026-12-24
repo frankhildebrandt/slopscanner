@@ -231,6 +231,29 @@
         }
       }
     },
+    "corrections_lost" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The app will read the page again. Your changes to the text will be lost."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die App liest die Seite danach neu. Deine Änderungen am Text gehen dabei verloren."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La app volverá a leer la página. Se perderán tus cambios en el texto."
+          }
+        }
+      }
+    },
     "creating_pdf" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2176,6 +2199,29 @@
         }
       }
     },
+    "save_failed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your change could not be saved. Check whether there is any free storage."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Änderung konnte nicht gespeichert werden. Prüfe, ob noch Speicher frei ist."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo guardar el cambio. Comprueba si queda espacio libre."
+          }
+        }
+      }
+    },
     "save_or_print" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2448,6 +2494,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Separar página doble"
+          }
+        }
+      }
+    },
+    "split_page_title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Split double page?"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doppelseite trennen?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Separar la página doble?"
           }
         }
       }
@@ -2908,6 +2977,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Girar a la derecha"
+          }
+        }
+      }
+    },
+    "turn_page_title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn page?"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seite drehen?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Girar la página?"
           }
         }
       }

@@ -27,6 +27,7 @@
     <string name="nothing_found">No scan contains these words.</string>
     <string name="language">Language</string>
     <string name="import_failed">The pages could not be loaded.</string>
+    <string name="save_failed">Your change could not be saved. Check whether there is any free storage.</string>
 
     <!-- Document -->
     <string name="tab_pages">Pages</string>
@@ -59,6 +60,8 @@
     <string name="edit_page">Page %1$d · Edit</string>
     <string name="add_page">Add page</string>
     <string name="turn_page">Turn right</string>
+    <string name="turn_page_title">Turn page?</string>
+    <string name="corrections_lost">The app will read the page again. Your changes to the text will be lost.</string>
     <string name="replace_page">Replace page</string>
     <string name="delete_page">Delete page</string>
     <string name="delete_page_title">Delete page?</string>
@@ -73,6 +76,7 @@
     <string name="turned_on">On</string>
     <string name="spreads_split">Open books were split into two pages each.</string>
     <string name="split_page">Split double page</string>
+    <string name="split_page_title">Split double page?</string>
     <string name="split_hint">The app has looked for the fold. If the line is off, drag its two handles.</string>
     <string name="fold_top">Top of the fold</string>
     <string name="fold_bottom">Bottom of the fold</string>

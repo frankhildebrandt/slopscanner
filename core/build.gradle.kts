@@ -38,7 +38,10 @@ kotlin {
             implementation(libs.coroutines.core)
             implementation(libs.datetime)
         }
-        commonTest.dependencies { implementation(libs.kotlin.test) }
+        commonTest.dependencies {
+            implementation(libs.coroutines.test)
+            implementation(libs.kotlin.test)
+        }
         matching { it.name.startsWith("ios") }.configureEach {
             languageSettings.optIn("kotlinx.cinterop.ExperimentalForeignApi")
             languageSettings.optIn("kotlinx.cinterop.BetaInteropApi")

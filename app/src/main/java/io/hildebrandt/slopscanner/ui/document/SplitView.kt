@@ -31,13 +31,32 @@ private val FoldSaver = listSaver<Fold?, Float>(
     restore = { (top, bottom) -> Fold(top, bottom) },
 )
 
-/** Lets the user lay a line onto the fold of an open book, starting with a suggestion, and split it there. */
+/**
+ * Lets the user lay a line onto the fold of an open book, starting with a suggestion, and split it there. Asks first
+ * if the text of the page [isCorrected], because that will be lost.
+ */
 @Composable
-fun SplitView(image: ImageBitmap, suggestFold: suspend () -> Fold, onSplit: (Fold) -> Unit, onCancel: () -> Unit) {
+fun SplitView(
+    image: ImageBitmap,
+    isCorrected: Boolean,
+    suggestFold: suspend () -> Fold,
+    onSplit: (Fold) -> Unit,
+    onCancel: () -> Unit,
+) {
     var choice by rememberSaveable(stateSaver = FoldSaver) { mutableStateOf<Fold?>(null) }
+    var isAsking by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(Unit) { if (choice == null) choice = suggestFold() }
     BackHandler(onBack = onCancel)
     val fold = choice ?: return
+    if (isAsking) {
+        ConfirmDialog(
+            title = R.string.split_page_title,
+            description = R.string.corrections_lost,
+            action = R.string.split_here,
+            onConfirm = { onSplit(fold) },
+            onDismiss = { isAsking = false },
+        )
+    }
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
@@ -46,7 +65,9 @@ fun SplitView(image: ImageBitmap, suggestFold: suspend () -> Fold, onSplit: (Fol
         FoldPicker(image, fold, onChange = { choice = it })
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             OutlinedButton(onCancel, Modifier.weight(1f)) { Text(stringResource(R.string.cancel)) }
-            Button(onClick = { onSplit(fold) }, Modifier.weight(1f)) { Text(stringResource(R.string.split_here)) }
+            Button(onClick = { if (isCorrected) isAsking = true else onSplit(fold) }, Modifier.weight(1f)) {
+                Text(stringResource(R.string.split_here))
+            }
         }
     }
 }

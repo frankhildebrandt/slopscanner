@@ -4,13 +4,14 @@ import SwiftUI
 struct PageMenu: View {
     let model: DocumentModel
     @State private var source: PageSource?
+    @State private var isTurning = false
     @State private var isDeleting = false
 
     private var page: DocumentPage { model.state.pages[model.openPage] }
 
     var body: some View {
         Menu {
-            Button(.turnPage, systemImage: "rotate.right") { model.document.turnPage(original: page.original) }
+            Button(.turnPage, systemImage: "rotate.right") { if page.isCorrected { isTurning = true } else { turn() } }
             Menu { PageSourceButtons(source: $source) } label: { Label(.replacePage, systemImage: "arrow.triangle.2.circlepath") }
             if model.state.pages.count > 1 {
                 Button(.deletePage, systemImage: "trash", role: .destructive) { isDeleting = true }
@@ -20,6 +21,12 @@ struct PageMenu: View {
         }
         .disabled(!model.state.isIdle)
         .pageSource($source) { model.document.addPages(pages: $0, replaced: [page.original]) }
+        .alert(.turnPageTitle, isPresented: $isTurning) {
+            Button(.turnPage, role: .destructive, action: turn)
+            Button(.cancel, role: .cancel) {}
+        } message: {
+            Text(.correctionsLost)
+        }
         .alert(.deletePageTitle, isPresented: $isDeleting) {
             Button(.delete, role: .destructive) {
                 let original = page.original
@@ -30,5 +37,9 @@ struct PageMenu: View {
         } message: {
             Text(.deletePageDescription)
         }
+    }
+
+    private func turn() {
+        model.document.turnPage(original: page.original)
     }
 }
