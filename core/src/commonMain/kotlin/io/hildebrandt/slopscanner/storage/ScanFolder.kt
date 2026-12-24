@@ -74,8 +74,11 @@ class ScanFolder(private val directory: Path) {
         saveOrder(originals())
     }
 
-    fun saveText(original: Path, markdown: String) {
-        if (files.exists(original)) files.write(textFile(original)) { writeUtf8(markdown) }
+    /** Saves the text of a page and what it was when the app [recognized] it. */
+    fun saveText(original: Path, markdown: String, recognized: String) {
+        if (!files.exists(original)) return
+        files.write(recognizedFile(original)) { writeUtf8(recognized) }
+        files.write(textFile(original)) { writeUtf8(markdown) }
     }
 
     fun saveNumber(original: Path, number: Int) {
@@ -87,13 +90,14 @@ class ScanFolder(private val directory: Path) {
         val originals = originals().ifEmpty { return null }
         val details = details
         val pages = originals.map { original ->
-            val markdown = textFile(original).takeIf(files::exists)?.let { file -> files.read(file) { readUtf8() } }
+            val markdown = textFile(original).readTextOrNull()
             ScanPage(
                 original = original,
                 photo = editedPhoto(original, details.style.look),
                 raw = original.rawPhoto().takeIf(files::exists),
                 markdown = markdown,
                 number = details.numbers[original.pageName],
+                recognized = recognizedFile(original).readTextOrNull() ?: markdown,
             )
         }
         return Scan(directory.name, details.name, details.style, pages, details.kind)
@@ -103,4 +107,9 @@ class ScanFolder(private val directory: Path) {
         files.listOrNull(directory).orEmpty().filter { it.name.substringAfter('.') == PHOTO_EXTENSION }
 
     private fun textFile(original: Path) = original.sibling("${original.pageName}.md")
+
+    /** Pages of older scans do not have it. */
+    private fun recognizedFile(original: Path) = original.sibling("${original.pageName}.recognized.md")
+
+    private fun Path.readTextOrNull(): String? = takeIf(files::exists)?.let { file -> files.read(file) { readUtf8() } }
 }

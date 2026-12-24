@@ -12,6 +12,9 @@ import kotlin.math.abs
 
 private const val SEARCH_MARGIN = 0.12
 
+/** The accents above the letters are often outside of the box of a word. */
+const val ERASED_MARGIN = 0.25
+
 /** How much of a letter the recognizer may have missed, as a share of its height, and how bright the gap next to it is. */
 private const val MAX_CUT = 0.6
 private const val BLANK = 190
@@ -80,6 +83,15 @@ fun Pixels.erase(place: Box, ink: WordInk) {
             if (!ink.color.isGray() || colors[index].tint < MIN_PEN_TINT) colors[index] = ink.background
         }
     }
+}
+
+/** Fills the place of a [word] with the color around it, even if it is a part of a picture. */
+fun Pixels.wipe(word: Box) {
+    val (left, _, right, _) = areaOf(word).within(this)
+    val place = word.grown(ERASED_MARGIN).copy(left = left, right = right).within(this)
+    if (place.width < 1 || place.height < 1) return
+    val background = place.border().map { (x, y) -> colors[y * width + x] }.medianColor()
+    for (y in place.top until place.bottom) colors.fill(background, y * width + place.left, y * width + place.right)
 }
 
 /** The word up to the gaps next to it, because the recognizer sometimes cuts through a letter or takes one from the next word. */

@@ -10,6 +10,11 @@ import io.hildebrandt.slopscanner.recognition.Emphasis
 private const val MAX_BLACK = 140.0
 private const val GRAY_DISTANCE = 30
 
+/** Lines that look different from their print have been misread. If they are large, they may be a logo. */
+private const val MIN_SIMILARITY = 0.4
+private const val MIN_SIMILARITY_OF_LARGE_WORDS = 0.5
+private const val LARGE_SIZE = 1.6
+
 private val STRETCHES = 0.5f..1.6f
 private val STRETCHES_OF_SHORT_WORDS = 0.8f..1.25f
 
@@ -28,18 +33,29 @@ class SetLine(
     val size: Double = measured.map { it.lettering().sizeOf(it.ink).toDouble() }.medianOrNull() ?: usualSize
     val baseline: Double = words.map { it.baseline() }.median()
 
-    /** How much the words look like in the photo, from 0 to 1. */
-    val similarity: Double = words.map { it.lettering().similarityTo(it.ink) }.average()
+    /** Whether the words look like in the photo. */
+    private val isRead = words.map { it.lettering().similarityTo(it.ink) }.average() >
+        if (size > LARGE_SIZE * usualSize) MIN_SIMILARITY_OF_LARGE_WORDS else MIN_SIMILARITY
+    private val printedWords = words.filter { isRead || it.isReplaced }
+
+    val isPrinted: Boolean get() = printedWords.isNotEmpty()
     val isLong: Boolean = words.any { it.isLong }
     private val darkestGray = words.map { it.ink.color }.filter { it.isGray() }.minByOrNull { it.channel(GREEN) }
 
     /** The [size] and the [baseline] may have been adapted to those of other lines. [usualInk] is how bright black is on this page. */
-    fun print(size: Float, baseline: Float, usualInk: Double): List<Pair<SeenWord, RebuiltText>> = words.map { word ->
-        val lettering = word.lettering()
+    fun print(size: Float, baseline: Float, usualInk: Double): List<Pair<SeenWord, RebuiltText>> = printedWords.map { word ->
+        val lettering = Lettering(word.print, fonts, word.font())
         val box = word.ink.box
-        val stretch = (box.width / (lettering.width * size)).coerceIn(if (word.isLong) STRETCHES else STRETCHES_OF_SHORT_WORDS)
+        val stretch = (box.width / (lettering.width * size)).coerceIn(word.stretches())
         val x = (box.left + box.right - lettering.width * size * stretch) / 2 - lettering.left * size * stretch
-        word to RebuiltText(word.text, x, baseline, size, stretch, word.font(), colorOf(word, usualInk))
+        word to RebuiltText(word.print, x, baseline, size, stretch, word.font(), colorOf(word, usualInk))
+    }
+
+    /** A new word does not have to be as wide as the old one. */
+    private fun SeenWord.stretches(): ClosedFloatingPointRange<Float> = when {
+        isReplaced -> STRETCHES.start..1f
+        isLong -> STRETCHES
+        else -> STRETCHES_OF_SHORT_WORDS
     }
 
     /** Print that has faded gets the color of the rest of the line. */

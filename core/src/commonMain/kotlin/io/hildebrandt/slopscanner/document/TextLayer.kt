@@ -14,15 +14,20 @@ data class PlacedText(val text: String, val box: Box)
 fun placeText(transcription: List<String>, photo: List<Word>, page: Box): List<PlacedText> {
     if (transcription.isEmpty()) return emptyList()
     if (photo.isEmpty()) return listOf(PlacedText(transcription.joinToString(" "), page))
-    val matches = matchWords(transcription, photo.map { it.text })
-    val indices = fillGaps(matches, photo.size)
-    return transcription.zip(indices)
+    return transcription.zip(findPlaces(transcription, photo))
         .chunkedBy { it.second }
         .map { group -> PlacedText(group.joinToString(" ") { it.first }, photo[group.first().second].box) }
 }
 
-/** Replaces each run of missing matches by evenly chosen unused indices between the matches around it. */
-private fun fillGaps(matches: List<Int?>, photoSize: Int): List<Int> {
+/** The index of a word in the photo for every word of the transcription. There has to be at least one in the photo. */
+fun findPlaces(transcription: List<String>, photo: List<Word>): List<Int> =
+    fillGaps(matchWords(transcription, photo.map { it.text }), photo.size) { free, _ -> free }
+
+/**
+ * Replaces each run of missing matches by evenly chosen unused indices between the matches around it. If there are more of
+ * them than needed, [choose] can leave some out.
+ */
+fun fillGaps(matches: List<Int?>, photoSize: Int, choose: (free: List<Int>, needed: Int) -> List<Int>): List<Int> {
     val used = matches.filterNotNull().toSet()
     val indices = matches.toMutableList()
     var start = 0
@@ -34,7 +39,7 @@ private fun fillGaps(matches: List<Int?>, photoSize: Int): List<Int> {
         val end = (start until indices.size).firstOrNull { indices[it] != null } ?: indices.size
         val before = indices.getOrNull(start - 1) ?: -1
         val after = indices.getOrNull(end) ?: photoSize
-        val free = (before + 1 until after).filter { it !in used }.ifEmpty { listOf(before.coerceAtLeast(0)) }
+        val free = (before + 1 until after).filter { it !in used }.let { choose(it, end - start) }.ifEmpty { listOf(before.coerceAtLeast(0)) }
         for (index in start until end) indices[index] = free[(index - start) * free.size / (end - start)]
         start = end
     }

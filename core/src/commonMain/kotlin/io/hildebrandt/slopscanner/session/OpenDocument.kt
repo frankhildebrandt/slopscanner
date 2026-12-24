@@ -67,9 +67,16 @@ class OpenDocument(private val scanId: String, private val app: Scanner, private
 
     /** Replaces the text of a page. */
     fun edit(original: Path, markdown: String) {
-        _state.update { state -> state.withPage(original) { it.copy(markdown = markdown) } }
-        save { saveText(scanId, original, markdown) }
+        val page = state.value.pages.find { it.original == original } ?: return
+        changeText(original, markdown, page.recognized)
     }
+
+    private fun changeText(original: Path, markdown: String, recognized: String) {
+        _state.update { state -> state.withPage(original) { it.copy(markdown = markdown, recognized = recognized) } }
+        save { saveText(scanId, original, markdown, recognized) }
+    }
+
+    private fun showRecognized(original: Path, markdown: String) = changeText(original, markdown, recognized = markdown)
 
     /**
      * Finds a block in the photo of its page. Null if the text has changed and the block is gone.
@@ -194,7 +201,7 @@ class OpenDocument(private val scanId: String, private val app: Scanner, private
         if (state.value.notice == Notice.SPREADS_SPLIT && spreads != null) {
             addPages(spreads.photos.copy(splitting = Splitting.Never), spreads.originals)
         } else {
-            pagesBeforeReading.forEach { edit(it.original, it.markdown) }
+            pagesBeforeReading.forEach { changeText(it.original, it.markdown, it.recognized) }
         }
     }
 
@@ -226,7 +233,7 @@ class OpenDocument(private val scanId: String, private val app: Scanner, private
         val scan = app.scans.find(scanId) ?: return
         val uncertain = state.value.pages.filter { it.isUncertain }.map { it.original }.toSet()
         val pages = scan.pages.map {
-            DocumentPage(it.original, it.photo, it.raw, it.markdown.orEmpty(), it.number, it.original in uncertain)
+            DocumentPage(it.original, it.photo, it.raw, it.markdown.orEmpty(), it.number, it.original in uncertain, recognized = it.recognized.orEmpty())
         }
         _state.update { it.copy(name = scan.name, chosenKind = scan.chosenKind, pages = pages, style = scan.style) }
         val unread = scan.pages.indices.filter { scan.pages[it].markdown == null }
@@ -249,7 +256,7 @@ class OpenDocument(private val scanId: String, private val app: Scanner, private
         for (index in unread) {
             val page = pages[index]
             val number = margins[index].number
-            edit(page.original, fastReader.readText(page, margins[index]))
+            showRecognized(page.original, fastReader.readText(page, margins[index]))
             number?.let { save { saveNumber(scanId, page.original, it) } }
             val isUncertain = fastReader.readingOf(page).isHandwritten
             _state.update { state -> state.withPage(page.original) { it.copy(number = number, isUncertain = isUncertain) } }
@@ -270,7 +277,7 @@ class OpenDocument(private val scanId: String, private val app: Scanner, private
                 _state.update { it.copy(activity = Activity.ReadingAccurately(index, recognized.markdown, position)) }
             }
             .lastOrNull() ?: return false
-        edit(page.original, fastReader.addEmphasis(page, result.markdown))
+        showRecognized(page.original, fastReader.addEmphasis(page, result.markdown))
         _state.update { state -> state.withPage(page.original) { it.copy(isUncertain = false) } }
         return result.truncated
     }

@@ -24,20 +24,14 @@ private const val SAME_SIZE = 0.08
 private const val SAME_ROW = 0.2
 private const val SAME_ROW_OF_SHORT_WORDS = 0.8
 
-/** Lines that look different from their print have been misread. If they are large, they may be a logo. */
-private const val MIN_SIMILARITY = 0.4
-private const val MIN_SIMILARITY_OF_LARGE_WORDS = 0.5
-private const val LARGE_SIZE = 1.6
-
 /** Chooses font, size and place for the words of a page, so that they look like in the photo. */
 class Typesetter(private val fonts: Fonts) {
-    /** Leaves out words that look different in every font. */
+    /** Leaves out words that look different in every font, unless the user has replaced them. */
     fun set(lines: List<List<SeenWord>>): Map<SeenWord, RebuiltText> {
         if (lines.isEmpty()) return emptyMap()
         val family = familyOf(lines.flatten())
         val usualSize = lines.map { line -> line.ofLength().map { it.sizeIn(family) }.median() }.median()
-        val setLines = lines.parallelMap { setLine(it, family, usualSize) }
-            .filter { it.similarity > if (it.size > LARGE_SIZE * usualSize) MIN_SIMILARITY_OF_LARGE_WORDS else MIN_SIMILARITY }
+        val setLines = lines.parallelMap { setLine(it, family, usualSize) }.filter { it.isPrinted }
         val sizes = setLines.map { it.size }.leveled { SAME_SIZE * it }
         val baselines = findBaselines(setLines, usualSize)
         val black = lines.flatten().map { it.ink.color }.filter { it.isGray() }.map { it.channel(GREEN).toDouble() }.medianOrNull() ?: 0.0
