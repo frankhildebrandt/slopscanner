@@ -53,14 +53,18 @@ class PaperLight private constructor(private val grid: CellGrid, private val pla
         private fun CellGrid.spread(paper: BooleanArray, levels: FloatArray): FloatArray {
             val mean = levels.filterIndexed { index, _ -> paper[index] }.average().toFloat()
             val covered = indices.filter { !paper[it] }
+            val sources = covered.map { neighbours(it).toIntArray() }
             covered.forEach { levels[it] = mean }
-            repeat(SPREAD_ROUNDS) { covered.forEach { levels[it] = meanAround(it, levels) } }
+            repeat(SPREAD_ROUNDS) {
+                covered.forEachIndexed { place, index -> levels[index] = levels.meanOf(sources[place]) }
+            }
             return levels
         }
 
-        private fun CellGrid.meanAround(index: Int, levels: FloatArray): Float {
-            val neighbours = neighbours(index)
-            return neighbours.sumOf { levels[it].toDouble() }.toFloat() / neighbours.size
+        private fun FloatArray.meanOf(places: IntArray): Float {
+            var sum = 0.0
+            for (place in places) sum += this[place]
+            return sum.toFloat() / places.size
         }
 
         private fun List<FloatArray>.isTinted(): Boolean =

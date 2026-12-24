@@ -7,7 +7,7 @@ import kotlin.math.sin
 private const val MIN_FILL = 0.75
 
 /** Finds paper without straight edges. The [sheet] is the indices of its pixels. Null unless its outline is sharp. */
-fun findCrumpledPage(photo: Whiteness, sheet: List<Int>): FoundPage? {
+fun findCrumpledPage(photo: Whiteness, sheet: IntArray): FoundPage? {
     val page = smallestRectangle(outermostPoints(sheet, photo.width))
     if (!photo.isPlausibleSize(page) || sheet.size / page.area < MIN_FILL) return null
     val isPaper = BooleanArray(photo.width * photo.height).also { paper -> sheet.forEach { paper[it] = true } }
@@ -27,10 +27,12 @@ private fun tableAround(isPaper: BooleanArray, width: Int): BooleanArray {
 }
 
 /** The first and the last pixel of every row, which are the only ones that a rectangle can touch. */
-private fun outermostPoints(sheet: List<Int>, width: Int): List<Corner> =
-    sheet.groupBy { it / width }.flatMap { (y, row) ->
-        listOf(Corner((row.min() % width).toDouble(), y.toDouble()), Corner((row.max() % width).toDouble(), y.toDouble()))
-    }
+private fun outermostPoints(sheet: IntArray, width: Int): List<Corner> {
+    val sorted = sheet.sortedArray()
+    return sorted.indices
+        .filter { it == 0 || it == sorted.lastIndex || sorted[it] / width != sorted[it - 1] / width || sorted[it] / width != sorted[it + 1] / width }
+        .map { Corner((sorted[it] % width).toDouble(), (sorted[it] / width).toDouble()) }
+}
 
 /** Tries all angles in steps of one degree. */
 private fun smallestRectangle(points: List<Corner>): PageCorners =

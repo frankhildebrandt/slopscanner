@@ -23,5 +23,5 @@ class SpreadSplitter(private val reader: PhotoReader) {
     }
 
     private suspend fun findFold(photo: Bitmap): Fold? =
-        if (photo.width <= photo.height) null else findFold(photo.toPixels(), reader.read(photo).blocks.flatten())
+        if (photo.width <= photo.height) null else findFold(photo.toPixels(), reader.locate(photo).blocks.flatten())
 }

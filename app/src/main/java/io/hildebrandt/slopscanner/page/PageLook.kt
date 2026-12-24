@@ -29,8 +29,12 @@ fun Pixels.applyLook(look: PageLook, light: PaperLight?) {
         light == null -> natural
         else -> clearContrast(inkShare(light))
     }
+    parallelRows(height) { rows -> applyLook(rows, look, light, contrast) }
+}
+
+private fun Pixels.applyLook(rows: IntRange, look: PageLook, light: PaperLight?, contrast: Contrast) {
     val paper = FloatArray(width * CHANNELS.size) { 255f }
-    for (y in 0 until height) {
+    for (y in rows) {
         light?.readRow(y, width, paper)
         for (x in 0 until width) {
             val color = colors[y * width + x]
@@ -49,14 +53,16 @@ fun Pixels.applyLook(look: PageLook, light: PaperLight?) {
 /** How bright the ink of a page is compared to its paper. */
 private fun Pixels.inkShare(light: PaperLight): Float {
     val paper = FloatArray(width * CHANNELS.size)
-    val shares = (0 until height step SAMPLE_STEP).flatMap { y ->
-        light.readRow(y, width, paper)
-        (0 until width step SAMPLE_STEP).map { x ->
-            val (red, green, blue) = CHANNELS.indices.map { colors[y * width + x].channel(CHANNELS[it]) / paper[x * CHANNELS.size + it] }
-            brightness(red, green, blue)
-        }
+    val columns = (width - 1) / SAMPLE_STEP + 1
+    val shares = FloatArray(columns * ((height - 1) / SAMPLE_STEP + 1)) { index ->
+        val x = index % columns * SAMPLE_STEP
+        val y = index / columns * SAMPLE_STEP
+        if (x == 0) light.readRow(y, width, paper)
+        fun share(channel: Int) = colors[y * width + x].channel(CHANNELS[channel]) / paper[x * CHANNELS.size + channel]
+        brightness(share(0), share(1), share(2))
     }
-    return shares.sorted()[(shares.size * INK_PERCENTILE).toInt()]
+    shares.sort()
+    return shares[(shares.size * INK_PERCENTILE).toInt()]
 }
 
 private fun Contrast.level(share: Float): Int = (apply(share) * 255 + 0.5f).toInt()

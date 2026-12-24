@@ -11,8 +11,12 @@ fun Bitmap.toPixels(): Pixels =
 
 fun Pixels.toBitmap(): Bitmap = Bitmap.createBitmap(colors, width, height, Bitmap.Config.ARGB_8888)
 
+/** Waits until the photo is on the disk, so that it is not lost if the device goes off right after. */
 fun Bitmap.saveTo(file: File) {
-    file.outputStream().use { compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, it) }
+    file.outputStream().use {
+        compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, it)
+        it.fd.sync()
+    }
 }
 
 /** Creates an edited copy of a photo. */

@@ -53,7 +53,7 @@ class PagePreparer(private val reader: PhotoReader) {
         val isPaper = isCropped || cut != null
         return splitter.split(paper, splitting).map { part ->
             val bookCut = if (part.binding == null && isPaper) null
-            else findBookPageCut(part.photo, reader.read(part.photo), part.binding, isPaper)
+            else findBookPageCut(part.photo, reader.locate(part.photo), part.binding, isPaper)
             if (bookCut == null) show(PreparationStep.FLATTENING, part.photo)
             flattener.flatten(if (bookCut == null) part.photo else cutOut(bookCut, part.photo)).also { onStep(Preparation(PreparationStep.DONE, it.photo.brightCopy())) }
         }

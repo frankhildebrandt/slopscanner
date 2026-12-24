@@ -9,11 +9,11 @@ private val OUTSIDE = opaqueColor(0, 0, 0)
 fun Pixels.shift(horizontal: Bend?, vertical: Bend?): Pixels {
     val shiftX = ShiftMap(this) { x, y -> horizontal?.at(y, x) ?: 0.0 }
     val shiftY = ShiftMap(this) { x, y -> vertical?.at(x, y) ?: 0.0 }
-    return Pixels(width, height, IntArray(colors.size) { index ->
-        val x = index % width
-        val y = index / width
-        colorAt(x + shiftX.at(x, y), y + shiftY.at(x, y))
-    })
+    val shifted = IntArray(colors.size)
+    parallelRows(height) { rows ->
+        for (y in rows) for (x in 0 until width) shifted[y * width + x] = colorAt(x + shiftX.at(x, y), y + shiftY.at(x, y))
+    }
+    return Pixels(width, height, shifted)
 }
 
 private class ShiftMap(page: Pixels, shift: (Double, Double) -> Double) {

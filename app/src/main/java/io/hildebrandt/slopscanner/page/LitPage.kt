@@ -17,12 +17,14 @@ class LitPage(private val page: Pixels, light: PaperLight) {
     val height = page.height
 
     private val paper = IntArray(page.colors.size).also { colors ->
-        val row = FloatArray(width * CHANNELS.size)
-        for (y in 0 until height) {
-            light.readRow(y, width, row)
-            for (x in 0 until width) {
-                val pixel = x * CHANNELS.size
-                colors[y * width + x] = opaqueColor(row[pixel].toInt(), row[pixel + 1].toInt(), row[pixel + 2].toInt())
+        parallelRows(height) { rows ->
+            val row = FloatArray(width * CHANNELS.size)
+            for (y in rows) {
+                light.readRow(y, width, row)
+                for (x in 0 until width) {
+                    val pixel = x * CHANNELS.size
+                    colors[y * width + x] = opaqueColor(row[pixel].toInt(), row[pixel + 1].toInt(), row[pixel + 2].toInt())
+                }
             }
         }
     }

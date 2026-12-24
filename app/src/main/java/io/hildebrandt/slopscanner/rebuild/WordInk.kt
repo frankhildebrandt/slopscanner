@@ -1,7 +1,10 @@
 package io.hildebrandt.slopscanner.rebuild
 
+import io.hildebrandt.slopscanner.page.BLUE
 import io.hildebrandt.slopscanner.page.CHANNELS
+import io.hildebrandt.slopscanner.page.GREEN
 import io.hildebrandt.slopscanner.page.Pixels
+import io.hildebrandt.slopscanner.page.RED
 import io.hildebrandt.slopscanner.page.channel
 import io.hildebrandt.slopscanner.page.opaqueColor
 import io.hildebrandt.slopscanner.recognition.Box
@@ -54,8 +57,8 @@ fun Pixels.inkOf(word: Box): WordInk? {
     if (border.count { it.distanceTo(background) < MAX_FLAT_DIFFERENCE } < MIN_FLAT * border.size) return null
 
     val inside = IntArray(area.width * area.height) { colors[(area.top + it / area.width) * width + area.left + it % area.width] }
-    val distances = inside.map { it.distanceTo(background) }
-    val strong = distances.sorted()[(distances.size * STRONG_PERCENTILE).toInt()]
+    val distances = IntArray(inside.size) { inside[it].distanceTo(background) }
+    val strong = distances.sortedArray()[(distances.size * STRONG_PERCENTILE).toInt()]
     if (strong < MIN_CONTRAST) return null
     val coverage = FloatArray(inside.size) { index -> (distances[index].toFloat() / strong).coerceAtMost(1f).takeIf { it >= NOISE_LEVEL } ?: 0f }
     val letters = coverage.indices.filter { coverage[it] >= LETTER_LEVEL }
@@ -98,7 +101,10 @@ private fun Box.within(page: Pixels) =
 private fun Box.border(): List<Pair<Int, Int>> =
     (left until right).flatMap { listOf(it to top, it to bottom - 1) } + (top until bottom).flatMap { listOf(left to it, right - 1 to it) }
 
-private fun Int.distanceTo(other: Int): Int = CHANNELS.maxOf { abs(channel(it) - other.channel(it)) }
+private fun Int.distanceTo(other: Int): Int {
+    fun difference(channel: Int) = abs(channel(channel) - other.channel(channel))
+    return maxOf(difference(RED), difference(GREEN), difference(BLUE))
+}
 
 private fun List<Int>.medianColor(): Int {
     val (red, green, blue) = CHANNELS.map { channel -> map { it.channel(channel) }.sorted()[size / 2] }

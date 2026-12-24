@@ -7,6 +7,7 @@ import io.hildebrandt.slopscanner.page.PaperLight
 import io.hildebrandt.slopscanner.page.Pixels
 import io.hildebrandt.slopscanner.page.applyLook
 import io.hildebrandt.slopscanner.page.toBitmap
+import io.hildebrandt.slopscanner.page.parallelMap
 import io.hildebrandt.slopscanner.page.toPixels
 import io.hildebrandt.slopscanner.recognition.Box
 import io.hildebrandt.slopscanner.recognition.PageReading
@@ -33,7 +34,7 @@ class PageRebuilder(fonts: Fonts) {
             if (look == PageLook.ORIGINAL) page.applyLook(PageLook.COLOR, PaperLight.measure(page) ?: PaperLight.measureUncropped(page))
             val rules = page.takeRules(reading.words.map { it.box }).filterNot { it.isUpright && it.isBesideOf(reading) }
             val texts = textsOfWords(markdown, reading)
-            val lines = reading.blocks.flatten().map { line ->
+            val lines = reading.blocks.flatten().parallelMap { line ->
                 line.words.mapNotNull { word -> page.inkOf(word.printedBox())?.let { SeenWord(word, texts.getValue(word), it) } }.filter { it.text.isNotEmpty() }
             }
             val printed = typesetter.set(lines.filter { it.isNotEmpty() })

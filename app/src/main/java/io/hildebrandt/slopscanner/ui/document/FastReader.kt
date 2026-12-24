@@ -48,7 +48,7 @@ class FastReader(private val loader: PhotoLoader, private val reader: PhotoReade
     /** Where the photo of an open book is probably best split. */
     suspend fun suggestFold(page: DocumentPage): Fold {
         val photo = loader.load(page.uncut.toUri())
-        val lines = reader.read(photo).blocks.flatten()
+        val lines = reader.locate(photo).blocks.flatten()
         return withContext(Dispatchers.Default) { suggestFold(photo.toPixels(), lines) }
     }
 

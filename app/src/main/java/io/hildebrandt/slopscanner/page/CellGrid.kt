@@ -46,8 +46,11 @@ fun Pixels.toCellGrid(): CellGrid {
     val size = maxOf(width, height) / CELLS + 1
     val columns = (width - 1) / size + 1
     val rows = (height - 1) / size + 1
-    val cells = List(columns * rows) { measureCell(it % columns * size, it / columns * size, size) }
-    return CellGrid(size, columns, rows, cells)
+    val cells = arrayOfNulls<Cell>(columns * rows)
+    parallelRows(cells.size) { places ->
+        for (index in places) cells[index] = measureCell(index % columns * size, index / columns * size, size)
+    }
+    return CellGrid(size, columns, rows, cells.requireNoNulls().asList())
 }
 
 private fun Pixels.measureCell(left: Int, top: Int, size: Int): Cell {

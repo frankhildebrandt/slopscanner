@@ -67,11 +67,11 @@ private fun Bitmap.alphas(): FloatArray {
 
 /** Every pixel becomes the mean of those around it. All of them together have a sum of 1. */
 private fun FloatArray.blurred(columns: Int, rows: Int): FloatArray {
+    fun ofThree(index: Int) = this[index - 1] + this[index] + this[index + 1]
     val result = FloatArray(size)
     for (y in 1 until rows - 1) {
-        for (x in 1 until columns - 1) {
-            val index = y * columns + x
-            result[index] = (-1..1).sumOf { row -> (-1..1).sumOf { this[index + row * columns + it].toDouble() } }.toFloat()
+        for (index in y * columns + 1 until (y + 1) * columns - 1) {
+            result[index] = ofThree(index - columns) + ofThree(index) + ofThree(index + columns)
         }
     }
     val sum = result.sum().coerceAtLeast(1f)

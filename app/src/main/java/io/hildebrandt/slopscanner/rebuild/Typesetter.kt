@@ -4,6 +4,7 @@ import io.hildebrandt.slopscanner.page.GREEN
 import io.hildebrandt.slopscanner.page.channel
 import io.hildebrandt.slopscanner.page.median
 import io.hildebrandt.slopscanner.page.medianOrNull
+import io.hildebrandt.slopscanner.page.parallelMap
 import io.hildebrandt.slopscanner.recognition.Emphasis
 import kotlin.math.abs
 
@@ -35,7 +36,7 @@ class Typesetter(private val fonts: Fonts) {
         if (lines.isEmpty()) return emptyMap()
         val family = familyOf(lines.flatten())
         val usualSize = lines.map { line -> line.ofLength().map { it.sizeIn(family) }.median() }.median()
-        val setLines = lines.map { setLine(it, family, usualSize) }
+        val setLines = lines.parallelMap { setLine(it, family, usualSize) }
             .filter { it.similarity > if (it.size > LARGE_SIZE * usualSize) MIN_SIMILARITY_OF_LARGE_WORDS else MIN_SIMILARITY }
         val sizes = setLines.map { it.size }.leveled { SAME_SIZE * it }
         val baselines = findBaselines(setLines, usualSize)
@@ -69,7 +70,7 @@ class Typesetter(private val fonts: Fonts) {
         val samples = words.sampled()
         return FontFamily.entries.maxBy { family ->
             val advantage = if (family == usual) MIN_ADVANTAGE else 0.0
-            samples.map { it.letteringIn(family).similarityTo(it.ink) }.average() + advantage
+            samples.parallelMap { it.letteringIn(family).similarityTo(it.ink) }.average() + advantage
         }
     }
 

@@ -18,7 +18,7 @@ class PageFlattener(private val reader: PhotoReader) {
         val ratio = maxOf(photo.width, photo.height).toDouble() / minOf(photo.width, photo.height)
         val light = PaperLight.measure(pixels) ?: return@withContext FlatPage(photo, PageShape(ratio, letterHeight = null))
         val page = LitPage(pixels, light)
-        val reading = reader.read(photo)
+        val reading = reader.locate(photo)
         val straight = pixels.straighten(reading.blocks.flatten(), page)
         straight.cleanMargins(PaperLight.measure(straight) ?: light)
         FlatPage(straight.toBitmap(), PageShape(ratio, page.usualLetterHeight(reading.printedLines())))

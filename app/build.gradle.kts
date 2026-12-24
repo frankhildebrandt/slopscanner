@@ -18,6 +18,10 @@ android {
         ndk { abiFilters += "arm64-v8a" }
     }
 
+    buildTypes {
+        release { signingConfig = signingConfigs.getByName("debug") }
+    }
+
     buildFeatures { compose = true }
 
     androidResources { generateLocaleConfig = true }

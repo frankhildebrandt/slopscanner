@@ -6,6 +6,7 @@ import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.text.Text
 import com.google.mlkit.vision.text.TextRecognition
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions
+import io.hildebrandt.slopscanner.page.parallelMap
 import kotlin.math.hypot
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
@@ -15,7 +16,7 @@ import kotlinx.coroutines.withContext
 private const val MIN_CONFIDENCE_FOR_PRINT = 0.6f
 
 /** The blocks of text on a photo of a certain [size], and how sure the recognizer is about them from 0 to 1. */
-class PageReading(val size: Box, val blocks: List<List<TextLine>>, confidence: Float) {
+data class PageReading(val size: Box, val blocks: List<List<TextLine>>, private val confidence: Float) {
     val words: List<Word> by lazy { wordsInReadingOrder(blocks) }
 
     /** The part of the photo that has text. Null if there is none. */
@@ -29,17 +30,23 @@ class PageReading(val size: Box, val blocks: List<List<TextLine>>, confidence: F
 class PhotoReader {
     private val client by lazy { TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS) }
 
+    /** Reads the text of a page for good, with its emphasis and all of its hyphens. */
     suspend fun read(photo: Bitmap): PageReading = withContext(Dispatchers.Default) {
-        val text = client.process(InputImage.fromBitmap(photo, 0)).await()
-        val blocks = text.textBlocks.map { block -> block.lines.mapNotNull { it.toTextLine()?.withHyphen(photo) } }
-        val words = blocks.flatten().flatMap { it.words }
-        val inks = words.mapNotNull { word -> photo.measureInk(word.box)?.let { word to it } }.toMap()
-        val detector = EmphasisDetector(inks)
-        val withEmphasis = blocks.map { lines ->
-            lines.map { TextLine(detector.detect(it.words), it.centerY, it.height) }
-        }
-        PageReading(Box(0, 0, photo.width, photo.height), withEmphasis, text.meanConfidence())
+        val reading = locate(photo)
+        val blocks = reading.blocks.map { lines -> lines.map { it.withHyphen(photo) } }
+        val detector = EmphasisDetector(photo.measureInks(blocks.flatten().flatMap { it.words }))
+        reading.copy(blocks = blocks.map { lines -> lines.map { TextLine(detector.detect(it.words), it.centerY, it.height) } })
     }
+
+    /** Finds out where the text is. That is all it takes to straighten a page and faster than reading it for good. */
+    suspend fun locate(photo: Bitmap): PageReading = withContext(Dispatchers.Default) {
+        val text = client.process(InputImage.fromBitmap(photo, 0)).await()
+        val blocks = text.textBlocks.map { block -> block.lines.mapNotNull { it.toTextLine() } }
+        PageReading(Box(0, 0, photo.width, photo.height), blocks, text.meanConfidence())
+    }
+
+    private fun Bitmap.measureInks(words: List<Word>): Map<Word, Ink> =
+        words.parallelMap { word -> measureInk(word.box)?.let { word to it } }.filterNotNull().toMap()
 
     private fun Text.meanConfidence(): Float {
         val confidences = textBlocks.flatMap { it.lines }.flatMap { it.elements }.map { it.confidence }

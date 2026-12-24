@@ -29,8 +29,10 @@ Voraussetzungen: JDK 17 und Android SDK. Die App läuft ab Android 12 auf 64-Bit
 
 ```sh
 ./gradlew testDebugUnitTest   # Tests
-./gradlew installDebug        # auf dem angeschlossenen Gerät installieren
+./gradlew installRelease      # auf dem angeschlossenen Gerät installieren
 ```
+
+Zum Benutzen und Weitergeben ist immer der Release-Build gedacht. Der Debug-Build braucht für dieselbe Seite mehr als doppelt so lange.
 
 ## Aufbau
 

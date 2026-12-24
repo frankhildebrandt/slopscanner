@@ -54,59 +54,22 @@ fun findPage(photo: Pixels): FoundPage? = findPage(photo.toWhiteness(PaperLight.
  * edges, so the smallest rectangle around it is taken.
  */
 fun findPage(photo: Whiteness): FoundPage? {
-    val sheet = largestBrightArea(photo)
+    val sheet = photo.largestBrightArea()
     if (sheet.isEmpty()) return null
     return findFlatPage(photo, sheet)?.let { FoundPage(it) } ?: findCrumpledPage(photo, sheet)
 }
 
-private fun findFlatPage(photo: Whiteness, sheet: List<Int>): PageCorners? {
-    val points = sheet.map { Corner((it % photo.width).toDouble(), (it / photo.width).toDouble()) }
+private fun findFlatPage(photo: Whiteness, sheet: IntArray): PageCorners? {
+    fun corner(rank: (x: Int, y: Int) -> Int): Corner =
+        sheet.maxBy { rank(it % photo.width, it / photo.width) }
+            .let { Corner((it % photo.width).toDouble(), (it / photo.width).toDouble()) }
     val page = PageCorners(
-        listOf(
-            points.minBy { it.x + it.y },
-            points.maxBy { it.x - it.y },
-            points.maxBy { it.x + it.y },
-            points.minBy { it.x - it.y },
-        ),
+        listOf(corner { x, y -> -x - y }, corner { x, y -> x - y }, corner { x, y -> x + y }, corner { x, y -> y - x }),
     )
     val isPlausible = photo.isPlausibleSize(page) &&
         sheet.size / page.area in MIN_FILL..MAX_FILL &&
         page.edges.all { photo.isSharpEdge(it) }
     return page.takeIf { isPlausible }
-}
-
-/** The indices of the most pixels that are bright and connected. */
-private fun largestBrightArea(photo: Whiteness): List<Int> {
-    val threshold = photo.threshold()
-    val visited = BooleanArray(photo.width * photo.height) { photo[it] <= threshold }
-    return visited.indices.fold(emptyList()) { largest, start ->
-        if (visited[start]) return@fold largest
-        val area = collectArea(start, photo.width, visited)
-        if (area.size > largest.size) area else largest
-    }
-}
-
-/** The indices of all pixels that are connected with [start] and have not been [visited] yet. */
-fun collectArea(start: Int, width: Int, visited: BooleanArray): List<Int> {
-    val area = mutableListOf(start)
-    visited[start] = true
-    var next = 0
-    while (next < area.size) {
-        val pixel = area[next++]
-        val neighbours = listOfNotNull(
-            pixel - width,
-            pixel + width,
-            (pixel - 1).takeIf { pixel % width > 0 },
-            (pixel + 1).takeIf { pixel % width < width - 1 },
-        )
-        for (neighbour in neighbours) {
-            if (neighbour in visited.indices && !visited[neighbour]) {
-                visited[neighbour] = true
-                area += neighbour
-            }
-        }
-    }
-    return area
 }
 
 fun Whiteness.isPlausibleSize(page: PageCorners): Boolean = page.area / (width * height) in MIN_AREA..MAX_AREA
