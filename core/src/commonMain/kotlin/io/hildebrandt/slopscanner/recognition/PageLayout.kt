@@ -1,5 +1,6 @@
 package io.hildebrandt.slopscanner.recognition
 
+import io.hildebrandt.slopscanner.document.endsInSplitWord
 import io.hildebrandt.slopscanner.document.joinLines
 import kotlin.math.abs
 import org.commonmark.ext.gfm.tables.TableBlock
@@ -70,8 +71,8 @@ class PageLayout(private val blocks: List<List<TextLine>>) {
     private fun findHeadings(): Map<TextLine, Int> = buildMap {
         for (block in blocks) {
             var previous: TextLine? = null
-            for (line in block) {
-                val level = line.levelBySize()
+            for ((line, next) in block.zip(block.drop(1) + null)) {
+                val level = line.levelBySize()?.takeUnless { line.isContinuedBy(next) }
                 if (level != null && (previous in this || !line.continuesText(previous))) put(line, level)
                 previous = line
             }
@@ -81,6 +82,10 @@ class PageLayout(private val blocks: List<List<TextLine>>) {
     /** Lines within a paragraph can seem larger than others, depending on their letters. */
     private fun TextLine.continuesText(previous: TextLine?): Boolean =
         text.first().isLowerCase() || previous != null && !isDeliberateBreak(previous, this)
+
+    /** A word that goes on in ordinary text cannot have begun in a heading. */
+    private fun TextLine.isContinuedBy(next: TextLine?): Boolean =
+        next != null && endsInSplitWord(text) && next.levelBySize() == null
 
     private fun TextLine.levelBySize(): Int? = when {
         text.none { it.isLetter() } -> null

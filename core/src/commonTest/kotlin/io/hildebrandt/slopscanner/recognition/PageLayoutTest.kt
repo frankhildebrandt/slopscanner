@@ -74,6 +74,16 @@ class PageLayoutTest {
     )
 
     @Test
+    fun `a line that seems larger is no heading if its last word goes on in the text`() = assertMarkdown(
+        "Der Teufel soll das alles holen und zwar sofort.\n\nDies frühzeitige Aufstehen macht einen ganz blödsinnig.",
+        listOf(line("Der Teufel soll das alles holen und zwar sofort.", 0..400, y = 10, height = 20)),
+        listOf(
+            line("Dies frühzeitige Aufste-", 20..400, y = 40, height = 27),
+            line("hen macht einen ganz blödsinnig.", 0..300, y = 70, height = 20),
+        ),
+    )
+
+    @Test
     fun `long texts side by side are page columns and not a table`() = assertMarkdown(
         "Hier beginnt die linke Spalte der Seite mit langem Text.\n\nHier beginnt die rechte Spalte der Seite und geht weiter.",
         listOf(
