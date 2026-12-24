@@ -22,19 +22,22 @@ class PageRemaker(private val loader: PhotoLoader, private val preparer: PagePre
      * photo stay as they are.
      */
     suspend fun remake(scanId: String, onProgress: (ImportProgress) -> Unit) = showSteps(onProgress) { show ->
-        val photos = withContext(Dispatchers.IO) { scans.find(scanId)?.pages.orEmpty().groupByPhoto() }
+        val scan = scans.find(scanId) ?: return@showSteps
+        val photos = withContext(Dispatchers.IO) { scan.pages.groupByPhoto() }
         photos.forEachIndexed { index, pages ->
-            val remade = remake(pages) { show(ImportProgress(index, photos.size, it)) }
+            val remade = remake(pages, scan.followsLines) { show(ImportProgress(index, photos.size, it)) }
             if (remade != null) scans.addPages(scanId, remade.asFlow(), replaced = pages.map { it.original })
         }
     }
 
     /** Returns null if the photo shows more than the page, because the other half of an open book has been deleted. */
-    private suspend fun remake(pages: List<ScanPage>, onStep: suspend (Preparation) -> Unit): List<NewPage>? {
+    private suspend fun remake(
+        pages: List<ScanPage>, followsLines: Boolean, onStep: suspend (Preparation) -> Unit,
+    ): List<NewPage>? {
         val raw = loader.load(checkNotNull(pages.first().raw))
         val old = loader.load(pages.first().original)
         val wasCropped = raw.width == old.width && raw.height == old.height
-        return preparer.prepare(raw, wasCropped, Splitting.Known(pages.size), onStep)
+        return preparer.prepare(raw, wasCropped, Splitting.Known(pages.size), followsLines, onStep)
             .takeIf { remade -> remade.first().photo.isWide == old.isWide }
             ?.map { NewPage(it.photo, raw) }
     }

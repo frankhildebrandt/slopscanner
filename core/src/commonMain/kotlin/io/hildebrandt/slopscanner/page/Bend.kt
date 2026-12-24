@@ -33,15 +33,15 @@ class Bend private constructor(
     private val factors: DoubleArray,
     private val along: ClosedRange<Double>,
     private val across: ClosedRange<Double>,
-) {
+) : Shift {
     /** The deviation in pixels. Outside of the known lines it stays the same as at their end. */
-    fun at(along: Double, across: Double): Double {
+    override fun at(along: Double, across: Double): Double {
         val terms = shape.terms(along.coerceIn(this.along) / scale, across.coerceIn(this.across) / scale)
         return terms.indices.sumOf { terms[it] * factors[it] } * scale
     }
 
     /** The largest deviation at the corners of the known lines, between them and at the creases. */
-    val size: Double
+    override val size: Double
         get() = (listOf(along.start, (along.start + along.endInclusive) / 2, along.endInclusive) + shape.creases.map { it * scale })
             .maxOf { x -> maxOf(abs(at(x, across.start)), abs(at(x, across.endInclusive))) }
 

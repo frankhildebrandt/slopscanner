@@ -96,7 +96,7 @@ class ScanFolder(private val directory: Path) {
                 number = details.numbers[original.pageName],
             )
         }
-        return Scan(directory.name, details.name, details.style, pages, details.kind)
+        return Scan(directory.name, details.name, details.style, pages, details.kind, details.followsLines)
     }
 
     private fun photos(): List<Path> =

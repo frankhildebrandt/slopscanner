@@ -16,13 +16,17 @@ import okio.Path
  */
 data class ScanPage(val original: Path, val photo: Path, val raw: Path?, val markdown: String?, val number: Int?)
 
-/** A saved document of at least one page. The [name] and the [chosenKind] are null until the user sets them. */
+/**
+ * A saved document of at least one page. The [name] and the [chosenKind] are null until the user sets them. If it
+ * [followsLines], its pages are warped until everything that looks like a line is straight.
+ */
 data class Scan(
     val id: String,
     val name: String?,
     val style: PageStyle,
     val pages: List<ScanPage>,
     val chosenKind: DocumentKind? = null,
+    val followsLines: Boolean = false,
 ) {
     val createdAt: Instant = Instant.fromEpochMilliseconds(id.toLong())
 

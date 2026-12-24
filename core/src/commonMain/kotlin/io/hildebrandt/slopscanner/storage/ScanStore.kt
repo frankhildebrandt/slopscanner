@@ -74,6 +74,10 @@ class ScanStore(private val directory: Path) {
     suspend fun saveKind(id: String, kind: DocumentKind) =
         changeExisting(id) { it.details = it.details.copy(kind = kind) }
 
+    /** Only matters for pages that are made from now on. */
+    suspend fun saveFollowsLines(id: String, followsLines: Boolean) =
+        changeExisting(id) { it.details = it.details.copy(followsLines = followsLines) }
+
     /** Edits the photos if necessary and then changes the style. */
     suspend fun saveStyle(id: String, style: PageStyle) = changeExisting(id) {
         it.renderPhotos(style.look)
