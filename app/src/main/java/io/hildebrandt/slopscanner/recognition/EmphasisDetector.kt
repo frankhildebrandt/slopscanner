@@ -3,10 +3,16 @@ package io.hildebrandt.slopscanner.recognition
 private const val MIN_LENGTH_FOR_MEDIAN = 3
 
 private val BOLD = Threshold(possible = 1.13, certain = 1.19, minLength = 4)
-private val ITALIC = Threshold(possible = 0.15, certain = 0.15, minLength = 5)
+private val ITALIC = Threshold(possible = 0.15, certain = 0.15, minLength = 5, misleading = "AKMNVWXYZkvwxyz/")
 
-/** Short words are measured less precisely, so on their own they are no proof of emphasis. */
-private class Threshold(val possible: Double, val certain: Double, val minLength: Int)
+/**
+ * Short words are measured less precisely, so on their own they are no proof of emphasis. Letters that are
+ * [misleading] do not count, such as those with slanted strokes, which look italic even in upright print.
+ */
+private class Threshold(val possible: Double, val certain: Double, val minLength: Int, val misleading: String = "") {
+    fun isProof(word: Word, value: Double): Boolean =
+        value >= certain && word.text.count { it !in misleading } >= minLength
+}
 
 /** Recognizes bold words by their stroke width compared to the rest of the page, and italic ones by their slant. */
 class EmphasisDetector(private val inks: Map<Word, Ink>) {
@@ -28,10 +34,7 @@ class EmphasisDetector(private val inks: Map<Word, Ink>) {
         while (start < size) {
             var end = start
             while (end < size && values[end] >= threshold.possible) end++
-            val isCertain = (start until end).any {
-                values[it] >= threshold.certain && this[it].text.length >= threshold.minLength
-            }
-            if (isCertain) marked.fill(true, start, end)
+            if ((start until end).any { threshold.isProof(this[it], values[it]) }) marked.fill(true, start, end)
             start = end + 1
         }
         return marked

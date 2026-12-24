@@ -18,4 +18,11 @@ class EmphasisDetectorTest {
         assertEquals(listOf("insgesamt", "482,30"), words.filter { it.emphasis.bold }.map { it.text })
         assertEquals(listOf("innerhalb", "von", "Tagen"), words.filter { it.emphasis.italic }.map { it.text })
     }
+
+    @Test
+    fun `slanted letters are no proof of italics`() {
+        val weber = Word("Weber", Box(0, 0, 1, 1))
+        val words = EmphasisDetector(mapOf(weber to Ink(1.0, 0.25))).detect(listOf(weber))
+        assertEquals(Emphasis(), words.single().emphasis)
+    }
 }
