@@ -25,6 +25,12 @@ class BlockFinderTest {
     )
 
     @Test
+    fun `a line without high and low letters stays in its block`() = assertBlocks(
+        listOf("2 EL Milch", "1 Prise Salz", "1 TL Zimt"),
+        lines = listOf(line("2 EL Milch", y = 773, height = 43), line("1 Prise Salz", y = 842, height = 36), line("1 TL Zimt", y = 908, height = 40)),
+    )
+
+    @Test
     fun `an indented line begins a paragraph`() = assertBlocks(
         listOf("leichten, dumpfen Schmerz zu fühlen begann."),
         listOf("»Ach Gott«, dachte er, »was für einen anstrengenden", "Beruf habe ich gewählt! Tag aus, Tag ein auf"),
@@ -48,6 +54,6 @@ class BlockFinderTest {
     private fun assertBlocks(vararg expected: List<String>, lines: List<TextLine>) =
         assertEquals(expected.toList(), findBlocks(lines).map { block -> block.map { it.text } })
 
-    private fun line(text: String, y: Int, left: Int = 0) =
-        TextLine(listOf(Word(text, Box(left, y - HEIGHT / 2, left + text.length * HEIGHT / 2, y + HEIGHT / 2))), y, HEIGHT)
+    private fun line(text: String, y: Int, left: Int = 0, height: Int = HEIGHT) =
+        TextLine(listOf(Word(text, Box(left, y - height / 2, left + text.length * HEIGHT / 2, y + height / 2))), y, height)
 }

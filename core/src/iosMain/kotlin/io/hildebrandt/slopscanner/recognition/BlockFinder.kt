@@ -37,7 +37,7 @@ private fun groupLines(lines: List<TextLine>): List<List<TextLine>> {
 private fun TextLine.isAbove(next: TextLine): Boolean {
     val overlap = minOf(right, next.right) - maxOf(left, next.left)
     val distance = next.centerY - centerY
-    val height = minOf(height, next.height)
+    val height = (height + next.height) / 2.0
     return distance > height / 2 && distance <= MAX_DISTANCE * height &&
         maxOf(letterHeight, next.letterHeight) <= MAX_GROWTH * minOf(letterHeight, next.letterHeight) &&
         overlap >= MIN_OVERLAP * minOf(right - left, next.right - next.left)
