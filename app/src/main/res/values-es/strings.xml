@@ -2,8 +2,9 @@
 <resources>
     <!-- Library -->
     <string name="empty_title">Aún no hay escaneos</string>
-    <string name="empty_description">Escanea un documento con tantas páginas como quieras o elige fotos. El texto se lee directamente en tu dispositivo, tus fotos nunca salen de él.</string>
+    <string name="empty_description">Una receta, páginas de un libro o una factura de hotel: escanea todas las páginas que quieras o elige fotos. El texto se lee en tu dispositivo y tus fotos no salen de él.</string>
     <string name="scan">Escanear</string>
+    <string name="gallery">Galería</string>
     <string name="pick_photo">Elegir fotos de la galería</string>
     <string name="untitled">Sin título</string>
     <plurals name="page_count">

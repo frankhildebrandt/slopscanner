@@ -4,8 +4,9 @@
 
     <!-- Library -->
     <string name="empty_title">No scans yet</string>
-    <string name="empty_description">Scan a document with as many pages as you like or pick photos. The text is read right on your device, your photos never leave it.</string>
+    <string name="empty_description">A recipe, book pages or a hotel bill: scan as many pages as you like or pick photos. The text is read right on your device, your photos never leave it.</string>
     <string name="scan">Scan</string>
+    <string name="gallery">Gallery</string>
     <string name="pick_photo">Pick photos from the gallery</string>
     <string name="untitled">Untitled</string>
     <plurals name="page_count">

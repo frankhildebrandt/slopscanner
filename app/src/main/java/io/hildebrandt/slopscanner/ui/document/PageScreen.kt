@@ -23,6 +23,7 @@ import io.hildebrandt.slopscanner.R
 import io.hildebrandt.slopscanner.document.BlockPlace
 import io.hildebrandt.slopscanner.storage.NewPages
 import io.hildebrandt.slopscanner.ui.IconAction
+import io.hildebrandt.slopscanner.ui.SecondAction
 
 /** What an open page shows. */
 enum class PageView { PHOTO, TEXT, EDITOR }

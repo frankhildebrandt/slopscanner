@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="icon_background">#16A34A</color>
+    <color name="icon_background">#00573D</color>
+    <!-- Shown until the first screen is drawn. The same as the background in ScannerColors.kt. -->
+    <color name="window_background">#FFF8F0</color>
 </resources>

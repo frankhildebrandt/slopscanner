@@ -2,8 +2,9 @@
 <resources>
     <!-- Library -->
     <string name="empty_title">Noch keine Scans</string>
-    <string name="empty_description">Scanne ein Dokument mit beliebig vielen Seiten oder wähle Fotos aus. Der Text wird direkt auf deinem Gerät gelesen, deine Fotos verlassen es nicht.</string>
+    <string name="empty_description">Ob Rezept, Buchseiten oder Hotelrechnung: Scanne beliebig viele Seiten oder wähle Fotos aus. Der Text wird direkt auf deinem Gerät gelesen, deine Fotos verlassen es nicht.</string>
     <string name="scan">Scannen</string>
+    <string name="gallery">Galerie</string>
     <string name="pick_photo">Fotos aus der Galerie wählen</string>
     <string name="untitled">Ohne Titel</string>
     <plurals name="page_count">

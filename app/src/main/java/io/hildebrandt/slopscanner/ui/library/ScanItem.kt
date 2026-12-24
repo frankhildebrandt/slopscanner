@@ -2,19 +2,23 @@ package io.hildebrandt.slopscanner.ui.library
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.hildebrandt.slopscanner.R
@@ -34,11 +38,17 @@ private val dateFormat =
 fun ScanItem(scan: Scan, onClick: () -> Unit) {
     ListItem(
         headlineContent = {
-            Text(scan.title ?: stringResource(R.string.untitled), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(
+                scan.title ?: stringResource(R.string.untitled),
+                fontWeight = FontWeight.Medium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
         },
         supportingContent = { ScanDetails(scan) },
         leadingContent = { Thumbnail(scan.pages.first().photo) },
-        modifier = Modifier.clickable(onClick = onClick),
+        modifier = Modifier.clip(MaterialTheme.shapes.large).clickable(onClick = onClick),
+        colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
     )
 }
 
@@ -48,6 +58,7 @@ private fun ScanDetails(scan: Scan) {
     Text("${dateFormat.format(scan.createdAt)} · $pages")
 }
 
+/** Shows the top of the page, because a letterhead or a heading tells documents apart best. */
 @Composable
 private fun Thumbnail(photo: File) {
     val image = rememberPhoto(photo, THUMBNAIL_SAMPLE_SIZE)
@@ -55,8 +66,9 @@ private fun Thumbnail(photo: File) {
         Modifier
             .size(width = 48.dp, height = 60.dp)
             .clip(MaterialTheme.shapes.small)
-            .background(MaterialTheme.colorScheme.surfaceVariant),
+            .background(MaterialTheme.colorScheme.surfaceVariant)
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.small),
     ) {
-        image?.let { Image(it, contentDescription = null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
+        image?.let { Image(it, contentDescription = null, Modifier.fillMaxSize(), Alignment.TopCenter, ContentScale.Crop) }
     }
 }

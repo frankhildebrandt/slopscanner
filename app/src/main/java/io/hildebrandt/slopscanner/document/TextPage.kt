@@ -65,13 +65,17 @@ private fun placesOf(document: Node, firstPage: Int): Map<Node, BlockPlace> = bu
 private fun screenPage(hint: String, body: String): String =
     MarkdownDocument.htmlPage("""<p class="hint">$hint</p>$body<script>$FOLLOW_TAPS</script>""", SCREEN_STYLE)
 
+/** Follows the light or dark theme and lets the background of the app shine through. */
 private const val SCREEN_STYLE = """
-    .hint { margin: 0 0 16px; color: #555; font-size: 14px; user-select: none }
-    .page { display: block; margin: 24px 0 8px; padding: 12px 0 4px; border-top: 1px solid #ccc; color: #555;
-        font-size: 14px; text-align: right; text-decoration: none; user-select: none }
+    :root { color-scheme: light dark }
+    body { color: CanvasText; background: transparent }
+    blockquote { color: inherit; opacity: .7 }
+    .hint { margin: 0 0 16px; font-size: 14px; opacity: .7; user-select: none }
+    .page { display: block; margin: 24px 0 8px; padding: 12px 0 4px; border-top: 1px solid; color: inherit;
+        font-size: 14px; opacity: .7; text-align: right; text-decoration: none; user-select: none }
     .hint + .page { margin-top: 0; padding-top: 0; border-top: none }
-    .turn { margin: 0 2px; padding: 1px 5px; border-radius: 6px; background: #e8e8e8; color: #555; font-size: 12px;
-        text-decoration: none; vertical-align: 1px; user-select: none }
+    .turn { margin: 0 2px; padding: 1px 5px; border-radius: 6px; background: rgb(128 128 128 / .25); color: inherit;
+        font-size: 12px; text-decoration: none; vertical-align: 1px; user-select: none }
 """
 
 /** A tap behind the mark of a page break belongs to the next page. Selecting text is not a tap. */

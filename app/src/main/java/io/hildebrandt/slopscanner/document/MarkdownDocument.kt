@@ -8,6 +8,9 @@ import org.commonmark.renderer.html.AttributeProvider
 import org.commonmark.renderer.html.HtmlRenderer
 import org.commonmark.renderer.markdown.MarkdownRenderer
 
+private const val NO_BREAK_SPACE = "\u00A0"
+private val GAP_BEFORE_UNIT = Regex("""(?<=\d) (?=(?:[€$£%]|EUR\b))""")
+
 /** Converts between Markdown, its syntax tree and HTML, with one shared set of extensions. */
 object MarkdownDocument {
     private val extensions = listOf(TablesExtension.create())
@@ -21,12 +24,15 @@ object MarkdownDocument {
     /** Renders a printable page. Raw HTML in the Markdown is shown as text, line breaks are kept. */
     fun toHtmlPage(markdown: String): String = htmlPage(toHtml(parse(markdown), emptyMap()))
 
-    /** Marks every node that has one with its [places], as an attribute named data-place. */
+    /**
+     * Marks every node that has one with its [places], as an attribute named data-place. Amounts stay on one
+     * line with their currency.
+     */
     fun toHtml(document: Node, places: Map<Node, Any>): String {
         val attributes = AttributeProvider { node, _, attributes ->
             places[node]?.let { attributes["data-place"] = it.toString() }
         }
-        return htmlRenderer().attributeProviderFactory { attributes }.build().render(document)
+        return htmlRenderer().attributeProviderFactory { attributes }.build().render(document).replace(GAP_BEFORE_UNIT, NO_BREAK_SPACE)
     }
 
     private fun htmlRenderer() = HtmlRenderer.builder()

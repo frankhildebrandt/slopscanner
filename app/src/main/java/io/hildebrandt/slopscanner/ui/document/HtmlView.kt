@@ -1,6 +1,7 @@
 package io.hildebrandt.slopscanner.ui.document
 
 import android.annotation.SuppressLint
+import android.graphics.Color
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -32,6 +33,7 @@ fun HtmlView(html: String, modifier: Modifier = Modifier, onPage: (Int) -> Unit 
         modifier = modifier.clipToBounds(),
         factory = { context ->
             WebView(context).apply {
+                setBackgroundColor(Color.TRANSPARENT)
                 settings.blockNetworkLoads = true
                 settings.javaScriptEnabled = true
                 webViewClient = LinkClient(scroll, { currentOnPage(it) }, { currentOnBlock(it) })

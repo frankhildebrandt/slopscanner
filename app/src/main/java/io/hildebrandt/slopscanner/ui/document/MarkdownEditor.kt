@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
@@ -50,7 +51,7 @@ fun MarkdownEditor(markdown: String, onEdit: (String) -> Unit, modifier: Modifie
                 unfocusedIndicatorColor = Color.Transparent,
             ),
         )
-        Surface(tonalElevation = 2.dp, modifier = Modifier.fillMaxWidth()) {
+        Surface(color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.fillMaxWidth()) {
             Row(Modifier.padding(horizontal = 8.dp)) {
                 IconAction(R.drawable.ic_title, R.string.format_heading) { format { toggleLinePrefix("## ") } }
                 IconAction(R.drawable.ic_format_bold, R.string.format_bold) { format { toggleMarker("**") } }

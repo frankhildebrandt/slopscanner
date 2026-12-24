@@ -22,6 +22,8 @@ import io.hildebrandt.slopscanner.R
 import io.hildebrandt.slopscanner.document.BlockPlace
 import io.hildebrandt.slopscanner.export.ExportFormat
 import io.hildebrandt.slopscanner.ui.IconAction
+import io.hildebrandt.slopscanner.ui.MainAction
+import io.hildebrandt.slopscanner.ui.SecondAction
 
 private enum class DocumentTab(@StringRes val label: Int) { PAGES(R.string.tab_pages), TEXT(R.string.tab_text) }
 
