@@ -14,7 +14,7 @@ order: 5
 
 Weil das Datum vorne steht, sortieren sich die Dateien in einem Ordner von selbst nach dem Tag der Rechnung.
 
-Der Name stammt aus dem erkannten Text. Ist das Datum nicht lesbar, nimmt die App die Überschrift. Mit dem Stift „Umbenennen“ gibst du dem Dokument einen eigenen Namen.
+Der Name stammt aus dem erkannten Text. Ist das Datum nicht lesbar, nimmt die App die Überschrift. Einen eigenen Namen gibst du dem Dokument im Menü mit den drei Punkten unter „Umbenennen“.
 
 Auch zerknitterte Kassenbons werden ausgeschnitten.
 

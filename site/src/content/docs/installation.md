@@ -29,8 +29,8 @@ Wie die Einträge genau heißen, hängt vom Hersteller deines Geräts ab.
 Auf der [Download-Seite](../../download/) steht zu jeder Version eine SHA-256-Prüfsumme. Am Computer kannst du sie vergleichen:
 
 ```sh
-shasum -a 256 slopscanner-0.5.1.apk        # macOS und Linux
-Get-FileHash slopscanner-0.5.1.apk         # Windows PowerShell
+shasum -a 256 slopscanner-0.6.0.apk        # macOS und Linux
+Get-FileHash slopscanner-0.6.0.apk         # Windows PowerShell
 ```
 
 ## Auf eine neue Version aktualisieren

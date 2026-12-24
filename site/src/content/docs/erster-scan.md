@@ -12,11 +12,11 @@ order: 2
 
 Beim ersten Mal lädt Android das Scanner-Modul nach, dafür brauchst du Internet. Der Weg über „Galerie“ geht auch ohne. Ist der Scanner auf deinem Gerät nicht verfügbar, öffnet sich stattdessen die Kamera-App für ein einzelnes Foto.
 
-![Startseite mit sechs Scans, unten die Knöpfe Galerie und Scannen](../../assets/screenshots/library.png) ![Ein Buch auf einem Holztisch, die gefundenen Seiten sind orange umrandet](../../assets/screenshots/import-progress.png)
+![Startseite mit sechs Scans, unten die Knöpfe Galerie und Scannen](../../assets/screenshots/library.png) ![Eine Buchseite beim Import, ein orangefarbenes Gitter zeigt, wie sie geglättet wird](../../assets/screenshots/import-progress.png)
 
-Während die Seiten geladen werden, siehst du, wo die App das Papier gefunden hat und wie sie es zuschneidet und glättet. Danach wird der Text gelesen.
+Während die Seiten geladen werden, siehst du, wo die App das Papier gefunden hat und wie sie es ausrichtet, glättet und aufbereitet. Danach wird der Text gelesen.
 
-![Ein Rezept, über das beim Lesen ein orangefarbenes Licht wandert](../../assets/screenshots/reading.png)
+![Ein Rezept, dessen gelesene Zeilen orange aufleuchten](../../assets/screenshots/reading.png)
 
 ## Das Dokument ansehen
 
@@ -43,4 +43,13 @@ Auf einer geöffneten Seite wechselst du zwischen „Original“, „Text“ und
 
 ## Das Dokument benennen
 
-Tippe oben auf den Stift „Umbenennen“. So heißen auch exportierte Dateien.
+Tippe oben auf das Menü mit den drei Punkten und auf „Umbenennen“. So heißen auch exportierte Dateien. Im selben Menü löschst du das ganze Dokument.
+
+## Ältere Scans verbessern
+
+Neue Versionen machen oft sauberere Seiten. Auch alte Scans bekommst du auf diesen Stand:
+
+1. Öffne das Dokument, tippe oben auf das Menü mit den drei Punkten und auf „Neu verarbeiten“.
+2. Bestätige die Frage. Die App macht alle Seiten noch einmal aus den gespeicherten Fotos und liest sie neu.
+
+Name, Tag, Format und Farbe bleiben. Deine Änderungen am Text gehen aber verloren. Seiten ohne gespeichertes Foto bleiben, wie sie sind.

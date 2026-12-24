@@ -22,7 +22,7 @@ Du kannst mehrere Dateien auf einmal teilen, auch Fotos und PDFs gemischt. Sie w
 ## Was die App mit den Fotos macht
 
 - Sie schneidet das Papier aus und rückt es so zurecht, als hättest du es genau von oben fotografiert.
-- Sie zieht Zeilen und Ränder gerade und macht das Papier weiß.
+- Sie zieht Zeilen und Ränder gerade, auch wenn ein Brief gefaltet war, und macht das Papier weiß.
 - Quer oder kopfüber fotografierten Druck dreht sie aufrecht.
 
 Dein Foto bleibt dabei erhalten. Öffne eine Seite, bleib auf „Original“ und tippe auf „Foto“, um es zu sehen.
