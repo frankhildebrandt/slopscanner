@@ -63,9 +63,5 @@ class ReceiptTitleTest {
         assertNull(receiptTitle("## Rechnung 4711\n\n|Datum|Leistung|Betrag|\n|---|---|---|\n|01.03.2026|Übernachtung|90,00 €|"))
 
     @Test
-    fun `other documents are no receipts`() {
-        assertNull("reminder", receiptTitle("Stadtwerke\n\nKöln, 2. Mai 2026\n\nunsere Rechnung vom 01.04.2026 über 96,20 € ist noch offen."))
-        assertNull("recipe", receiptTitle("# Apfelkuchen\n\n14.03.2026\n\n200 g Mehl"))
-        assertNull("no date", receiptTitle("Hotel Adler\n\nRechnung\n\nSumme 12,50 €"))
-    }
+    fun `without a date there is no title`() = assertNull(receiptTitle("Hotel Adler\n\nRechnung\n\nSumme 12,50 €"))
 }

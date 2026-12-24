@@ -1,5 +1,6 @@
 package io.hildebrandt.slopscanner.storage
 
+import io.hildebrandt.slopscanner.document.DocumentKind
 import io.hildebrandt.slopscanner.page.PageLook
 import io.hildebrandt.slopscanner.page.PageStyle
 import io.hildebrandt.slopscanner.page.parallelMap
@@ -63,6 +64,10 @@ class ScanStore(private val directory: File) {
     /** Null brings back the title from the text. */
     suspend fun saveName(id: String, name: String?) =
         changeExisting(id) { it.details = it.details.copy(name = name) }
+
+    /** From now on the text does not matter for the kind. */
+    suspend fun saveKind(id: String, kind: DocumentKind) =
+        changeExisting(id) { it.details = it.details.copy(kind = kind) }
 
     /** Edits the photos if necessary and then changes the style. */
     suspend fun saveStyle(id: String, style: PageStyle) = changeExisting(id) {

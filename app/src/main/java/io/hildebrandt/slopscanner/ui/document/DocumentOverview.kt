@@ -91,7 +91,7 @@ fun DocumentOverview(
             if (activity is Activity.Importing) ImportView(activity.progress)
             else when (tab) {
                 DocumentTab.PAGES -> {
-                    if (state.isIdle) StyleBar(state.style, viewModel::changeStyle)
+                    if (state.isIdle) ChoiceBar(state, viewModel::changeKind, viewModel::changeStyle)
                     val actions = remember(viewModel) {
                         PageGridActions({ onOpen(it, PageView.PHOTO) }, viewModel::movePage, viewModel::addPages)
                     }

@@ -1,5 +1,6 @@
 package io.hildebrandt.slopscanner.storage
 
+import io.hildebrandt.slopscanner.document.DocumentKind
 import io.hildebrandt.slopscanner.page.PageFormat
 import io.hildebrandt.slopscanner.page.PageLook
 import io.hildebrandt.slopscanner.page.PageStyle
@@ -11,18 +12,20 @@ private const val ORDER_KEY = "order"
 private const val NUMBERS_KEY = "numbers"
 private const val FORMAT_KEY = "format"
 private const val LOOK_KEY = "look"
+private const val KIND_KEY = "kind"
 private const val SEPARATOR = ","
 private const val NUMBER_SEPARATOR = ":"
 
 /**
  * Everything about a scan that its photos and texts do not tell. The [order] lists the names of the pages,
- * [numbers] has the numbers that are printed on them.
+ * [numbers] has the numbers that are printed on them. The [kind] is null until the user chooses one.
  */
 data class ScanDetails(
     val name: String? = null,
     val order: List<String> = emptyList(),
     val numbers: Map<String, Int> = emptyMap(),
     val style: PageStyle = PageStyle(),
+    val kind: DocumentKind? = null,
 )
 
 fun File.writeDetails(details: ScanDetails) {
@@ -32,6 +35,7 @@ fun File.writeDetails(details: ScanDetails) {
         setProperty(NUMBERS_KEY, details.numbers.entries.joinToString(SEPARATOR) { it.key + NUMBER_SEPARATOR + it.value })
         details.style.format?.let { setProperty(FORMAT_KEY, it.name) }
         setProperty(LOOK_KEY, details.style.look.name)
+        details.kind?.let { setProperty(KIND_KEY, it.name) }
     }
     writer().use { properties.store(it, null) }
 }
@@ -50,6 +54,7 @@ fun File.readDetails(): ScanDetails {
             format = PageFormat.entries.find { it.name == properties.getProperty(FORMAT_KEY) },
             look = PageLook.entries.find { it.name == properties.getProperty(LOOK_KEY) } ?: PageLook.ORIGINAL,
         ),
+        kind = DocumentKind.entries.find { it.name == properties.getProperty(KIND_KEY) },
     )
 }
 

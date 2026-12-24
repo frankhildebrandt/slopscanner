@@ -25,9 +25,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import io.hildebrandt.slopscanner.R
+import io.hildebrandt.slopscanner.document.DocumentKind
 import io.hildebrandt.slopscanner.storage.Excerpt
 import io.hildebrandt.slopscanner.storage.Scan
 import io.hildebrandt.slopscanner.storage.ScanMatch
+import io.hildebrandt.slopscanner.ui.label
 import io.hildebrandt.slopscanner.ui.rememberPhoto
 import java.io.File
 import java.time.ZoneId
@@ -62,7 +64,8 @@ fun ScanItem(match: ScanMatch, onClick: () -> Unit) {
 @Composable
 private fun ScanDetails(scan: Scan) {
     val pages = pluralStringResource(R.plurals.page_count, scan.pages.size, scan.pages.size)
-    Text("${dateFormat.format(scan.createdAt)} · $pages")
+    val kind = if (scan.kind == DocumentKind.OTHER) null else stringResource(scan.kind.label)
+    Text(listOfNotNull(dateFormat.format(scan.createdAt), pages, kind).joinToString(" · "))
 }
 
 /** The words that were searched for stand out. */

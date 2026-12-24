@@ -11,6 +11,7 @@ Android-App, die fotografierte Dokumente offline in formatierten Text verwandelt
 - **Bücher:** Doppelseiten werden in zwei Seiten geteilt. Seitenzahlen und Kolumnentitel stehen nicht im Text, Sätze und getrennte Wörter laufen über den Seitenwechsel weiter. Die gedruckte Seitenzahl erscheint als Marke im Text.
 - **Belege:** Rechnungen und Kassenbons heißen von selbst nach Datum und Aussteller, zum Beispiel „2026-03-14 Hotel Adler“. So heißt auch die exportierte Datei. Der Name lässt sich ändern.
 - **Ordnen:** alle Seiten auf einen Blick, auch nachträglich hinzufügen, drehen, ersetzen, löschen und durch Halten und Ziehen verschieben. Dokumente lassen sich umbenennen.
+- **Tags:** Belege, Bücher, Rezepte und Briefe werden am Text erkannt und lassen sich in der Liste filtern. Was nicht sicher ist, bleibt ohne Tag. Ein Tipp im Dokument ändert den Tag.
 - **Suchen:** in Titel und Text aller Scans, ohne auf Groß- und Kleinschreibung oder Akzente zu achten. Ein Tipp öffnet gleich die passende Seite.
 - **Prüfen:** durch die Seiten wischen, mit einem Doppeltipp vergrößern und den Text am Stück lesen. Ein Tipp auf einen Absatz oder eine Tabellenzeile zeigt die passende Stelle im Foto, und der Text lässt sich gleich dort korrigieren.
 - **Nachbauen:** Die Seite wird mit echter Schrift neu gesetzt. Text, Linien, Tabellen und Bilder stehen dort, wo sie auf dem Papier sind.
@@ -55,6 +56,7 @@ Zum Benutzen und Weitergeben ist immer der Release-Build gedacht. Der Debug-Buil
 - Eine Doppelseite wird am Schatten im Falz oder an aufeinanderfolgenden Seitenzahlen erkannt. Der Falz darf schräg liegen, die Seiten werden beim Trennen gerade gedreht. Fehlt beides, bleibt sie eine Seite und lässt sich unter „Original“ von Hand trennen: Die App schlägt eine Linie vor, die sich an beiden Enden verschieben lässt.
 - Die Richtung von Handschrift ist nicht sicher zu erkennen. Solche Seiten dreht man über das Menü der Seite.
 - Der Name eines Belegs stammt aus dem erkannten Text. Ist das Datum nicht lesbar, wird die Überschrift genommen.
+- Ein Buch wird an gedruckten Seitenzahlen ab 10 erkannt, ein Rezept an mindestens drei Zutaten mit Menge. Andere Seiten bekommen den Tag von Hand.
 - Unsaubere Handschrift wird nicht fehlerfrei gelesen. Vergleiche den Text mit dem Foto.
 - Der Nachbau übernimmt Lesefehler. Bei sehr kleinem oder unscharfem Druck ist der Scan die bessere Wahl. Er nutzt die ähnlichste von fünf Schriften, nicht genau die des Originals.
 - Der Scanner der Google-Play-Dienste liefert schon zugeschnittene Bilder. Als „Foto“ erscheint dann dieses Bild.

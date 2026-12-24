@@ -4,7 +4,8 @@ private const val MAX_LENGTH = 60
 private val FORBIDDEN_IN_FILE_NAMES = Regex("""[\\/:*?"<>|\p{Cntrl}]""")
 
 /** What a receipt is filed as, the first heading, or else the first line. Null if the document is empty. */
-fun documentTitle(markdown: String): String? = receiptTitle(markdown) ?: firstHeading(markdown)
+fun documentTitle(markdown: String, kind: DocumentKind): String? =
+    (if (kind == DocumentKind.RECEIPT) receiptTitle(markdown) else null) ?: firstHeading(markdown)
 
 private fun firstHeading(markdown: String): String? {
     val lines = markdown.replace('|', ' ').lines().filter { plainWords(it).isNotEmpty() }

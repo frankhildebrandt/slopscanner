@@ -8,6 +8,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.CreationExtras
 import io.hildebrandt.slopscanner.ScannerApplication
 import io.hildebrandt.slopscanner.document.BlockPlace
+import io.hildebrandt.slopscanner.document.DocumentKind
 import io.hildebrandt.slopscanner.export.ExportFile
 import io.hildebrandt.slopscanner.export.ExportFormat
 import io.hildebrandt.slopscanner.model.ModelState
@@ -147,6 +148,12 @@ class DocumentViewModel(private val scanId: String, private val app: ScannerAppl
         }
     }
 
+    /** Replaces the kind that was recognized. */
+    fun changeKind(kind: DocumentKind) {
+        _state.update { it.copy(chosenKind = kind) }
+        save { saveKind(scanId, kind) }
+    }
+
     /** Changes the format or the colors of all pages. The photos follow as soon as they have been edited. */
     fun changeStyle(style: PageStyle) {
         _state.update { it.copy(style = style) }
@@ -216,7 +223,7 @@ class DocumentViewModel(private val scanId: String, private val app: ScannerAppl
         val pages = scan.pages.map {
             DocumentPage(it.original, it.photo, it.raw, it.markdown.orEmpty(), it.number, it.original in uncertain)
         }
-        _state.update { it.copy(name = scan.name, pages = pages, style = scan.style) }
+        _state.update { it.copy(name = scan.name, chosenKind = scan.chosenKind, pages = pages, style = scan.style) }
         val unread = scan.pages.indices.filter { scan.pages[it].markdown == null }
         readFast(unread)
         app.pageImporter.takeSplit(scanId)?.let { splitSpreads = it; showNotice(Notice.SPREADS_SPLIT) }

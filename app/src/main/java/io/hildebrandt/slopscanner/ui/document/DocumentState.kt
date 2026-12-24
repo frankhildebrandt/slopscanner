@@ -1,8 +1,10 @@
 package io.hildebrandt.slopscanner.ui.document
 
 import androidx.compose.ui.geometry.Rect
+import io.hildebrandt.slopscanner.document.DocumentKind
 import io.hildebrandt.slopscanner.document.documentTitle
 import io.hildebrandt.slopscanner.document.joinPages
+import io.hildebrandt.slopscanner.document.kindOf
 import io.hildebrandt.slopscanner.page.PageFormat
 import io.hildebrandt.slopscanner.page.PageStyle
 import io.hildebrandt.slopscanner.storage.ImportProgress
@@ -46,9 +48,10 @@ data class DocumentPage(
     val uncut: File get() = raw ?: original
 }
 
-/** The [name] is null until the user gives the document one. */
+/** The [name] and the [chosenKind] are null until the user sets them. */
 data class DocumentState(
     val name: String? = null,
+    val chosenKind: DocumentKind? = null,
     val pages: List<DocumentPage> = emptyList(),
     val style: PageStyle = PageStyle(),
     val activity: Activity = Activity.ReadingFast(),
@@ -57,8 +60,11 @@ data class DocumentState(
     /** The text of the whole document. */
     val markdown: String = joinPages(pages.map { it.markdown })
 
+    /** What the user has chosen or else what the text suggests. */
+    val kind: DocumentKind = chosenKind ?: kindOf(markdown, pages.map { it.number })
+
     /** The name or what the text suggests. Null if there is neither. */
-    val title: String? = name ?: documentTitle(markdown)
+    val title: String? = name ?: documentTitle(markdown, kind)
 
     /** The paper for a newly formatted document. */
     val paperFormat: PageFormat get() = style.format ?: PageFormat.A4

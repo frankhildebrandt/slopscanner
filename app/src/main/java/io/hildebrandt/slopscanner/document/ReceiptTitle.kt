@@ -13,15 +13,13 @@ private val OTHER_DATE = Regex(
     """anreise|abreise|fällig|zahlbar|\bbis\b|liefer|leistung|gebur|\bdue\b|arrival|departure|check-?(in|out)|vencimiento|entrada|salida""",
     RegexOption.IGNORE_CASE,
 )
-private val MARKUP = Regex("""[|*#\\\s]+""")
 
 /**
- * Names a receipt or an invoice so that it can be filed, like "2026-03-14 Hotel Adler". Returns null for
- * other documents, or if the date or the issuer cannot be found.
+ * Names a receipt or an invoice so that it can be filed, like "2026-03-14 Hotel Adler". Returns null if the
+ * date or the issuer cannot be found.
  */
 fun receiptTitle(markdown: String): String? {
-    val lines = markdown.lines().map { it.replace(MARKUP, " ").trim() }.filter { it.isNotEmpty() }
-    if (!isReceipt(lines)) return null
+    val lines = plainLines(markdown)
     val date = findReceiptDate(lines) ?: return null
     val issuer = findIssuer(lines) ?: return null
     return "$date $issuer"
@@ -29,7 +27,7 @@ fun receiptTitle(markdown: String): String? {
 
 fun isReceiptWord(line: String): Boolean = RECEIPT_LINE.matches(line)
 
-private fun isReceipt(lines: List<String>): Boolean =
+fun isReceipt(lines: List<String>): Boolean =
     lines.any { TOTAL_LINE.containsMatchIn(it) } ||
         lines.any { isReceiptWord(it) } && lines.any { AMOUNT_ANYWHERE.containsMatchIn(it) }
 

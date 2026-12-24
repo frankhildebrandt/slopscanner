@@ -10,10 +10,11 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import io.hildebrandt.slopscanner.ScannerApplication
+import io.hildebrandt.slopscanner.document.DocumentKind
 import io.hildebrandt.slopscanner.storage.ImportProgress
 import io.hildebrandt.slopscanner.storage.NewPages
-import io.hildebrandt.slopscanner.storage.ScanMatch
-import io.hildebrandt.slopscanner.storage.search
+import io.hildebrandt.slopscanner.storage.ScanSelection
+import io.hildebrandt.slopscanner.storage.select
 import io.hildebrandt.slopscanner.storage.toNewPages
 import java.io.IOException
 import kotlinx.coroutines.Dispatchers
@@ -46,10 +47,13 @@ class LibraryViewModel(application: Application, private val savedState: SavedSt
     /** What to look for in all scans. Null as long as the user does not search. */
     var query by mutableStateOf<String?>(null)
 
-    /** The scans that fit the query, or null while they are being loaded. */
+    /** The only kind of document to show. Null for all. */
+    var kind by mutableStateOf<DocumentKind?>(null)
+
+    /** The scans that fit the query and the kind, or null while they are being loaded. */
     @OptIn(ExperimentalCoroutinesApi::class)
-    val matches: StateFlow<List<ScanMatch>?> = combine(app.scans.scans, snapshotFlow { query.orEmpty() }, ::Pair)
-        .mapLatest { (scans, query) -> scans.search(query) }
+    val selection: StateFlow<ScanSelection?> = combine(app.scans.scans, snapshotFlow { kind to query.orEmpty() }, ::Pair)
+        .mapLatest { (scans, filter) -> scans.select(filter.first, filter.second) }
         .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
 
@@ -67,7 +71,9 @@ class LibraryViewModel(application: Application, private val savedState: SavedSt
     /** Makes a new scan out of photos and PDFs from another app. */
     fun importFiles(files: List<Uri>) = importPages { app.contentResolver.toNewPages(files) }
 
+    /** Shows all kinds again, so that the new scan is not hidden afterwards. */
     private fun importPages(findPages: suspend () -> NewPages) {
+        kind = null
         viewModelScope.launch {
             _importState.value = try {
                 open(app.pageImporter.create(findPages()) { _importState.value = ImportState.Running(it) })

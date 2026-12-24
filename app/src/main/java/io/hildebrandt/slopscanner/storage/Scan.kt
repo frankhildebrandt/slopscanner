@@ -1,7 +1,9 @@
 package io.hildebrandt.slopscanner.storage
 
+import io.hildebrandt.slopscanner.document.DocumentKind
 import io.hildebrandt.slopscanner.document.documentTitle
 import io.hildebrandt.slopscanner.document.joinPages
+import io.hildebrandt.slopscanner.document.kindOf
 import io.hildebrandt.slopscanner.page.PageStyle
 import java.io.File
 import java.time.Instant
@@ -14,10 +16,21 @@ import java.time.Instant
  */
 data class ScanPage(val original: File, val photo: File, val raw: File?, val markdown: String?, val number: Int?)
 
-/** A saved document of at least one page. The [name] is null until the user gives it one. */
-data class Scan(val id: String, val name: String?, val style: PageStyle, val pages: List<ScanPage>) {
+/** A saved document of at least one page. The [name] and the [chosenKind] are null until the user sets them. */
+data class Scan(
+    val id: String,
+    val name: String?,
+    val style: PageStyle,
+    val pages: List<ScanPage>,
+    val chosenKind: DocumentKind? = null,
+) {
     val createdAt: Instant = Instant.ofEpochMilli(id.toLong())
 
+    private val markdown = joinPages(pages.mapNotNull { it.markdown })
+
+    /** What the user has chosen or else what the text suggests. */
+    val kind: DocumentKind = chosenKind ?: kindOf(markdown, pages.map { it.number })
+
     /** The name or what the text suggests. Null if there is neither. */
-    val title: String? = name ?: documentTitle(joinPages(pages.mapNotNull { it.markdown }))
+    val title: String? = name ?: documentTitle(markdown, kind)
 }

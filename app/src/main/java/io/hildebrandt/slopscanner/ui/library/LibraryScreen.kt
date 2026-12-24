@@ -35,7 +35,7 @@ import io.hildebrandt.slopscanner.ui.rememberPhotoPicker
 /** The start screen: all scans, a search for them and the two ways to add one. */
 @Composable
 fun LibraryScreen(viewModel: LibraryViewModel) {
-    val matches by viewModel.matches.collectAsStateWithLifecycle()
+    val selection by viewModel.selection.collectAsStateWithLifecycle()
     val importState by viewModel.importState.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     val failureMessage = stringResource(R.string.import_failed)
@@ -55,7 +55,10 @@ fun LibraryScreen(viewModel: LibraryViewModel) {
         Column(Modifier.padding(padding)) {
             val state = importState
             if (state is ImportState.Running) ImportView(state.progress)
-            else matches?.let { ScanList(it, isSearch = !viewModel.query.isNullOrBlank(), viewModel::open) }
+            else selection?.let {
+                KindFilter(it.kinds, it.kind) { kind -> viewModel.kind = kind }
+                ScanList(it.matches, isSearch = !viewModel.query.isNullOrBlank(), viewModel::open)
+            }
         }
     }
 }

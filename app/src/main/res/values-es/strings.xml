@@ -72,6 +72,13 @@
     <string name="move_forward">Mover una página hacia delante</string>
     <string name="move_back">Mover una página hacia atrás</string>
 
+    <!-- Kinds of documents -->
+    <string name="kind_receipt">Recibo</string>
+    <string name="kind_book">Libro</string>
+    <string name="kind_recipe">Receta</string>
+    <string name="kind_letter">Carta</string>
+    <string name="kind_other">Sin etiqueta</string>
+
     <!-- Page style -->
     <string name="format_free">Tamaño libre</string>
     <string name="format_book">Libro</string>
