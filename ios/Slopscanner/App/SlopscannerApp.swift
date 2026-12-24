@@ -7,6 +7,7 @@ struct SlopscannerApp: App {
     private let services: Services
 
     init() {
+        URL.deleteOldPhotos()
         let services = Services()
         self.services = services
         _library = State(initialValue: LibraryModel(services: services))

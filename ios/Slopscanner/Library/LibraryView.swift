@@ -29,7 +29,7 @@ struct LibraryView: View {
             ImportView(progress: progress)
         } else if let selection = library.selection {
             ScanList(selection: selection, kind: $library.kind, isSearch: !library.query.isEmpty) { library.path = [$0] }
-                .searchable(text: $library.query, placement: .navigationBarDrawer(displayMode: .automatic), prompt: Text(.searchHint))
+                .searchable(text: $library.query, placement: .navigationBarDrawer(displayMode: .always), prompt: Text(.searchHint))
         }
     }
 }

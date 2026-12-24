@@ -2,7 +2,7 @@
 
 # Slopscanner
 
-Android-App, die fotografierte Dokumente offline in formatierten Text verwandelt.
+App für Android und iPhone, die fotografierte Dokumente offline in formatierten Text verwandelt. Die iPhone-App ist neu und noch nicht veröffentlicht.
 
 - **Scannen:** beliebig viele Seiten pro Dokument, auch zerknitterte Kassenbons. Beim Aufnehmen ist zu sehen, wie die Seite gefunden, zugeschnitten, entzerrt und gelesen wird. Fotos und PDFs lassen sich auch aus anderen Apps teilen.
 - **Saubere Seiten:** Vom Foto bleibt nur das Papier, von oben gesehen. Tisch, Buchdeckel und Nachbarseiten verschwinden, Zeilen und Ränder werden gerade, Papier wird weiß. Quer oder kopfüber fotografierter Druck wird aufrecht gedreht. Farbfotos auf der Seite bleiben farbig. Zur Wahl stehen Farbe, Graustufen, Schwarzweiß und Unbearbeitet. Das Foto bleibt erhalten und lässt sich daneben ansehen.
@@ -22,44 +22,71 @@ Android-App, die fotografierte Dokumente offline in formatierten Text verwandelt
 
 Das Lesen läuft immer auf dem Gerät. Nur zwei Dinge werden je einmal geladen:
 
-- Das Scanner-Modul der Google-Play-Dienste beim ersten „Scannen“. Der Import aus der Galerie geht auch ohne.
+- Nur auf Android: das Scanner-Modul der Google-Play-Dienste beim ersten „Scannen“. Der Import aus der Galerie geht auch ohne.
 - Das Sprachmodell [Gemma 4 E2B](https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm) für „Genau lesen“ (2,5 GB, nur über WLAN).
 
 ## Bauen
+
+### Android
 
 Voraussetzungen: JDK 17 und Android SDK. Die App läuft ab Android 12 auf 64-Bit-ARM-Geräten.
 
 ```sh
 ./gradlew :core:testAndroidHostTest   # Tests
-./gradlew installRelease      # auf dem angeschlossenen Gerät installieren
+./gradlew installRelease              # auf dem angeschlossenen Gerät installieren
 ```
+
+### iOS
+
+Voraussetzungen: Xcode 27, JDK 17, Android SDK (Gradle braucht es für den gemeinsamen Kern) und zwei Werkzeuge. Die App läuft ab iOS 26, also ab iPhone 11.
+
+```sh
+brew install xcodegen git-lfs && git lfs install
+cd ios && xcodegen            # erzeugt Slopscanner.xcodeproj
+open Slopscanner.xcodeproj    # Team unter „Signing“ wählen, dann starten
+```
+
+```sh
+./gradlew :core:iosSimulatorArm64Test   # Tests
+```
+
+Der Simulator hat keine Dokumentenkamera. Dort kommen Seiten aus der Galerie.
 
 Zum Benutzen und Weitergeben ist immer der Release-Build gedacht. Der Debug-Build braucht für dieselbe Seite mehr als doppelt so lange.
 
 ## Aufbau
 
+Zwei Oberflächen teilen sich einen Kern. **Änderungen gehören in beide Apps.** [AGENTS.md](AGENTS.md) zeigt, welche Teile sich entsprechen und welche Unterschiede gewollt sind.
+
+| Ordner | Aufgabe |
+| --- | --- |
+| `core` | Alles, was Daten erzeugt, in Kotlin Multiplatform |
+| `app` | Android-Oberfläche mit Jetpack Compose |
+| `ios` | iPhone-Oberfläche mit SwiftUI |
+
+Der Kern besteht aus diesen Paketen:
+
 | Paket | Aufgabe |
 | --- | --- |
 | `page` | Seite im Foto finden, Doppelseiten teilen, Begradigen, Licht ausgleichen, Papier- und Buchformate |
-| `recognition` | Zuschnitt, Texterkennung mit ML Kit und Gemma, Layout, Seitenzahlen und Hervorhebungen |
+| `recognition` | Zuschnitt, Texterkennung mit ML Kit oder Vision, Layout, Seitenzahlen und Hervorhebungen |
 | `document` | Markdown als gemeinsames Format, Umwandlung in HTML, Word und PDF |
 | `rebuild` | Seiten neu setzen: Schrift, Linien und Bilder erkennen und platzieren |
 | `storage` | Neue Seiten aufnehmen, gespeicherte Scans mit einem Ordner je Dokument |
-| `model` | Download und Prüfung des Sprachmodells |
-| `export` | Speichern, Teilen, Drucken |
-| `ui` | Bibliothek und Dokumentansicht mit Jetpack Compose |
+| `session` | Ein offenes Dokument lesen, vergleichen und ändern |
+| `export` | Formate der exportierten Dateien |
 
 ## Grenzen
 
 - Ein Foto verrät nicht, wie groß ein Blatt ist. Das Format wird aus dem Seitenverhältnis und der Schriftgröße geschätzt und lässt sich mit einem Tipp ändern.
-- Android druckt nur auf Standardgrößen. Das neu formatierte PDF eines Buchs ist deshalb A5 oder B5.
+- Android druckt nur auf Standardgrößen. Das neu formatierte PDF eines Buchs ist dort A5 oder B5, auf dem iPhone so groß wie das Buch.
 - Eine Doppelseite wird am Schatten im Falz oder an aufeinanderfolgenden Seitenzahlen erkannt. Der Falz darf schräg liegen, die Seiten werden beim Trennen gerade gedreht. Fehlt beides, bleibt sie eine Seite und lässt sich unter „Original“ von Hand trennen: Die App schlägt eine Linie vor, die sich an beiden Enden verschieben lässt.
 - Die Richtung von Handschrift ist nicht sicher zu erkennen. Solche Seiten dreht man über das Menü der Seite.
 - Der Name eines Belegs stammt aus dem erkannten Text. Ist das Datum nicht lesbar, wird die Überschrift genommen.
 - Ein Buch wird an gedruckten Seitenzahlen ab 10 erkannt, ein Rezept an mindestens drei Zutaten mit Menge. Andere Seiten bekommen den Tag von Hand.
 - Unsaubere Handschrift wird nicht fehlerfrei gelesen. Vergleiche den Text mit dem Foto.
 - Der Nachbau übernimmt Lesefehler. Bei sehr kleinem oder unscharfem Druck ist der Scan die bessere Wahl. Er nutzt die ähnlichste von fünf Schriften, nicht genau die des Originals.
-- Der Scanner der Google-Play-Dienste liefert schon zugeschnittene Bilder. Als „Foto“ erscheint dann dieses Bild.
+- Die Scanner der Google-Play-Dienste und von iOS liefern schon zugeschnittene Bilder. Als „Foto“ erscheint dann dieses Bild.
 - Fett und kursiv werden nur in gedrucktem Text erkannt.
 
 ## Website
