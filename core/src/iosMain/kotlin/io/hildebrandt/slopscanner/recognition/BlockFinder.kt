@@ -57,6 +57,6 @@ private fun List<TextLine>.splitAtIndents(): List<List<TextLine>> {
     return splitBefore { index -> (this[index].left - margin) / this[index].letterHeight in INDENT }
 }
 
-/** Starts a new block with every line for whose index [isFirst] is true. */
+/** Starts a new block with every line for whose index [isFirst] is true, unless its lower case letter shows that it goes on. */
 private fun List<TextLine>.splitBefore(isFirst: (Int) -> Boolean): List<List<TextLine>> =
-    (listOf(0) + (1..lastIndex).filter(isFirst) + size).zipWithNext { from, to -> subList(from, to) }
+    (listOf(0) + (1..lastIndex).filter { isFirst(it) && !this[it].text.first().isLowerCase() } + size).zipWithNext { from, to -> subList(from, to) }

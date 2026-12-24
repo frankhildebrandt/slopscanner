@@ -35,6 +35,16 @@ class BlockFinderTest {
         ),
     )
 
+    @Test
+    fun `a line that begins with a lower case letter goes on with the paragraph on a curved page`() = assertBlocks(
+        listOf("früheren Lage zurück. »Dies frühzeitige Aufste-", "hen«, dachte er, »macht einen ganz blödsinnig.", "Der Mensch muß seinen Schlaf haben."),
+        lines = listOf(
+            line("früheren Lage zurück. »Dies frühzeitige Aufste-", y = 0),
+            line("hen«, dachte er, »macht einen ganz blödsinnig.", y = 56),
+            line("Der Mensch muß seinen Schlaf haben.", y = 56 + SPACING),
+        ),
+    )
+
     private fun assertBlocks(vararg expected: List<String>, lines: List<TextLine>) =
         assertEquals(expected.toList(), findBlocks(lines).map { block -> block.map { it.text } })
 
