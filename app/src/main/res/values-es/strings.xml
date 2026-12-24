@@ -30,6 +30,7 @@
     <!-- Document -->
     <string name="tab_pages">Páginas</string>
     <string name="tab_text">Texto</string>
+    <string name="tab_findings">Datos</string>
     <string name="tab_rebuilt">Reconstruida</string>
     <string name="rebuilding">Reconstruyendo la página …</string>
     <string name="tab_photo">Foto</string>
@@ -142,4 +143,16 @@
     <string name="save_or_print">Guardar como PDF o imprimir</string>
     <string name="saved">Guardado</string>
     <string name="export_failed">La exportación ha fallado.</string>
+
+    <!-- Findings -->
+    <string name="bank_account">Cuenta bancaria</string>
+    <string name="call">Llamar</string>
+    <string name="no_findings">No se encontraron códigos QR, teléfonos, correos, sitios web, direcciones ni cuentas bancarias.</string>
+    <string name="open_code">Código QR · Abrir</string>
+    <string name="open_website">Abrir sitio web</string>
+    <string name="qr_code">Código QR</string>
+    <string name="share_code">Compartir código QR</string>
+    <string name="show_on_map">Ver en el mapa</string>
+    <string name="write_email">Escribir correo</string>
+    <string name="no_app">Ninguna aplicación puede abrir esto.</string>
 </resources>

@@ -1,6 +1,8 @@
 package io.hildebrandt.slopscanner.storage
 
 import io.hildebrandt.slopscanner.page.PageLook
+import io.hildebrandt.slopscanner.page.Photo
+import io.hildebrandt.slopscanner.page.saveTo
 import okio.FileSystem
 import okio.Path
 import okio.SYSTEM
@@ -19,9 +21,12 @@ fun Path.rawPhoto(): Path = sibling("$pageName.raw.$PHOTO_EXTENSION")
 
 private fun Path.sibling(name: String): Path = checkNotNull(parent) / name
 
+/** A QR code that has been cut out of a photo. */
+class NewCode(val content: String, val picture: Photo)
+
 /**
- * The files of one scan: a numbered photo per page, once it has been read a text file of the same name,
- * and the details. Edited copies of a photo are named after their look, like 0001.gray.jpg.
+ * The files of one scan: a numbered photo per page, once it has been read a text file and a list of its codes, both of
+ * the same name, and the details. Edited copies of a photo are named after their look, like 0001.gray.jpg.
  */
 class ScanFolder(private val directory: Path) {
     private val files = FileSystem.SYSTEM
@@ -85,6 +90,18 @@ class ScanFolder(private val directory: Path) {
         if (files.exists(original)) details = details.copy(numbers = details.numbers + (original.pageName to number))
     }
 
+    /** Saves the codes of a page. An empty list tells that there are none. */
+    fun saveCodes(original: Path, codes: List<NewCode>) {
+        if (!files.exists(original)) return
+        codes.forEachIndexed { index, code -> code.picture.saveTo(codePicture(original, index)) }
+        val contents = codes.withIndex().associate { (index, code) -> index.toString() to code.content }
+        files.write(codesFile(original)) { writeUtf8(contents.toProperties()) }
+    }
+
+    private fun loadCodes(original: Path): List<SavedCode>? = codesFile(original).readTextOrNull()?.let { text ->
+        parseProperties(text).map { (index, content) -> SavedCode(content, codePicture(original, index.toInt())) }
+    }
+
     /** Null if there are no pages. */
     fun load(): Scan? {
         val originals = originals().ifEmpty { return null }
@@ -98,6 +115,7 @@ class ScanFolder(private val directory: Path) {
                 markdown = markdown,
                 number = details.numbers[original.pageName],
                 recognized = recognizedFile(original).readTextOrNull() ?: markdown,
+                codes = loadCodes(original),
             )
         }
         return Scan(directory.name, details.name, details.style, pages, details.kind, details.followsLines)
@@ -110,6 +128,10 @@ class ScanFolder(private val directory: Path) {
 
     /** Pages of older scans do not have it. */
     private fun recognizedFile(original: Path) = original.sibling("${original.pageName}.recognized.md")
+
+    private fun codesFile(original: Path) = original.sibling("${original.pageName}.codes.properties")
+
+    private fun codePicture(original: Path, index: Int) = original.sibling("${original.pageName}.code$index.$PHOTO_EXTENSION")
 
     private fun Path.readTextOrNull(): String? = takeIf(files::exists)?.let { file -> files.read(file) { readUtf8() } }
 }

@@ -31,6 +31,7 @@
     <!-- Document -->
     <string name="tab_pages">Pages</string>
     <string name="tab_text">Text</string>
+    <string name="tab_findings">Details</string>
     <string name="tab_rebuilt">Rebuilt</string>
     <string name="rebuilding">Rebuilding the page …</string>
     <string name="tab_photo">Photo</string>
@@ -144,4 +145,16 @@
     <string name="save_or_print">Save as PDF or print</string>
     <string name="saved">Saved</string>
     <string name="export_failed">The export failed.</string>
+
+    <!-- Findings -->
+    <string name="bank_account">Bank account</string>
+    <string name="call">Call</string>
+    <string name="no_findings">No QR codes, phone numbers, email addresses, websites, postal addresses or bank accounts were found.</string>
+    <string name="open_code">QR code · Open</string>
+    <string name="open_website">Open website</string>
+    <string name="qr_code">QR code</string>
+    <string name="share_code">Share QR code</string>
+    <string name="show_on_map">Show on map</string>
+    <string name="write_email">Write email</string>
+    <string name="no_app">No app can open this.</string>
 </resources>

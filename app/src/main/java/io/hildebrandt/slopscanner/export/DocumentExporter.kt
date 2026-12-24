@@ -17,11 +17,11 @@ class DocumentExporter(private val context: Context) {
         stream.use { output -> file.toFile().inputStream().use { it.copyTo(output) } }
     }
 
-    /** Returns the share sheet for a [file] in the cache. */
-    fun createShareIntent(file: Path, format: ExportFormat): Intent {
+    /** Returns the share sheet for a [file] in the cache or of a scan. */
+    fun createShareIntent(file: Path, mimeType: String): Intent {
         val shared = FileProvider.getUriForFile(context, "${context.packageName}.files", file.toFile())
         val intent = Intent(Intent.ACTION_SEND)
-            .setType(format.mimeType)
+            .setType(mimeType)
             .putExtra(Intent.EXTRA_STREAM, shared)
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         return Intent.createChooser(intent, null)

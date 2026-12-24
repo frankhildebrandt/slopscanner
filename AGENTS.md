@@ -22,10 +22,11 @@ Der Build der iOS-App steht in der [README](README.md#ios). Testbilder sind imme
 | Aufgabe | Android | iOS |
 | --- | --- | --- |
 | Text und Zeilen finden | `core/src/androidMain` ML Kit | `core/src/iosMain` Vision; `BlockFinder` fügt Zeilen zu Absätzen zusammen, das macht ML Kit selbst |
+| QR-Codes finden | `recognition/MlKitCodeLocator` in `core/src/androidMain` | `recognition/VisionCodeLocator` in `core/src/iosMain` |
 | Fotos und PDFs laden, Pixel, Schriften, Zeichnen | `core/src/androidMain` Bitmap, Canvas | `core/src/iosMain` Core Graphics, Core Text |
 | Sprachmodell für „Genau lesen“ | `recognition/GemmaRecognizer`, `model` | `Model` |
 | Bibliothek, Suche, Tags | `ui/library` | `Library` |
-| Übersicht, Text, Vergleichen | `ui/document/Document*`, `CompareSheet`, `HtmlView` | `Document` |
+| Übersicht, Text, Daten, Vergleichen | `ui/document/Document*`, `Finding*`, `CompareSheet`, `HtmlView` | `Document` |
 | Eine Seite, Editor, Falz | `ui/document/Page*`, `MarkdownEditor`, `SplitView` | `Page` |
 | Foto mit Zoom, Ablauf beim Import | `ui/ImportView`, `ui/document/Photo*`, `Zoom` | `Photo` |
 | Kamera und Galerie | `ui/PhotoSources` | `Sources` |
@@ -51,4 +52,5 @@ Android-Pfade ohne `core` beginnen bei `app/src/main/java/io/hildebrandt/slopsca
 - Listen von Enum-Werten stürzen in Swift ab. Übergib stattdessen Namen, wie in `KindNames.kt`.
 - Standardwerte von Parametern gibt es in Swift nicht.
 - Vision braucht einen gestarteten Simulator. Tests, die echte Fotos lesen, laufen deshalb nicht mit `iosSimulatorArm64Test`.
+- Im Simulator findet Vision keine QR-Codes („Could not create inference context“). Zum Ausprobieren hilft dort vorübergehend `revision = 1u` in `VisionCodeLocator`.
 - Der Simulator hat keine Kamera. Was sie betrifft, muss auf ein echtes iPhone. Jeder neue Zugriff auf geschützte Daten braucht eine Begründung in `ios/project.yml` und `InfoPlist.xcstrings`, sonst beendet iOS die App.

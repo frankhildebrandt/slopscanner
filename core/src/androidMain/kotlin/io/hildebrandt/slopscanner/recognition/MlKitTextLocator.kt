@@ -55,5 +55,6 @@ class MlKitTextLocator : TextLocator {
         hypot((corners[3].x - corners[0].x).toFloat(), (corners[3].y - corners[0].y).toFloat()).roundToInt()
     }
 
-    private fun Rect.toBox() = Box(left, top, right, bottom)
 }
+
+internal fun Rect.toBox() = Box(left, top, right, bottom)

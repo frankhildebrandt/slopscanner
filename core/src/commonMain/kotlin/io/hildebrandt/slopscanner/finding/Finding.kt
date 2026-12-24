@@ -1,0 +1,16 @@
+package io.hildebrandt.slopscanner.finding
+
+enum class FindingKind { PHONE, EMAIL, WEBSITE, ADDRESS, IBAN }
+
+/** Something in a text that is of use on its own. The [link] opens the app that it is meant for. Null if there is none. */
+data class Finding(val kind: FindingKind, val text: String, val link: String?)
+
+/** Finds everything that can be called, written to, opened, visited or paid to, sorted by kind and without repetitions. */
+fun findAll(markdown: String): List<Finding> {
+    val lines = textLines(markdown)
+    val ibans = lines.flatMap(::findIbans)
+    val phones = lines.flatMap(::findPhones).filter { phone -> ibans.none { phone.text in it.text } }
+    val emails = lines.flatMap(::findEmails)
+    val websites = lines.flatMap(::findWebsites)
+    return (phones + emails + websites + findAddresses(columnText(markdown)) + ibans).distinctBy { it.link?.lowercase() ?: it.text }
+}

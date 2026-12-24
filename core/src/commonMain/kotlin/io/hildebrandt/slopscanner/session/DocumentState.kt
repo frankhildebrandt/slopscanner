@@ -4,10 +4,13 @@ import io.hildebrandt.slopscanner.document.DocumentKind
 import io.hildebrandt.slopscanner.document.documentTitle
 import io.hildebrandt.slopscanner.document.joinPages
 import io.hildebrandt.slopscanner.document.kindOf
+import io.hildebrandt.slopscanner.finding.Finding
+import io.hildebrandt.slopscanner.finding.findAll
 import io.hildebrandt.slopscanner.page.PageFormat
 import io.hildebrandt.slopscanner.page.PageStyle
-import io.hildebrandt.slopscanner.storage.ImportProgress
 import io.hildebrandt.slopscanner.recognition.LinePlace
+import io.hildebrandt.slopscanner.storage.ImportProgress
+import io.hildebrandt.slopscanner.storage.SavedCode
 import okio.Path
 
 /** What the app is currently doing. Pages are counted from 0. */
@@ -44,6 +47,7 @@ data class DocumentPage(
     val isUncertain: Boolean = false,
     val newLines: List<LinePlace> = emptyList(),
     val recognized: String = markdown,
+    val codes: List<SavedCode> = emptyList(),
 ) {
     /** The photo as it was taken. Older scans have only kept the page. */
     val uncut: Path get() = raw ?: original
@@ -67,6 +71,12 @@ data class DocumentState(
 
     /** The name or what the text suggests. Null if there is neither. */
     val title: String? = name ?: documentTitle(markdown, kind)
+
+    /** What can be called, written to, opened or visited. */
+    val findings: List<Finding> by lazy { findAll(markdown) }
+
+    /** The QR codes of all pages. Both pages of an open book have the same ones, because they come from the same photo. */
+    val codes: List<SavedCode> by lazy { pages.flatMap { it.codes }.distinctBy { it.content } }
 
     /** The paper for a newly formatted document. */
     val paperFormat: PageFormat get() = style.format ?: PageFormat.A4

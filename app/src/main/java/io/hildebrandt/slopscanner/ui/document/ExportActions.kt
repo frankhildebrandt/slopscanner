@@ -72,7 +72,7 @@ fun rememberExportActions(title: String, document: OpenDocument, snackbar: Snack
             saveDialog.launch(SaveRequest(name, format))
         },
         share = { format ->
-            launchExport { context.startActivity(exporter.createShareIntent(document.export(name, format), format)) }
+            launchExport { context.startActivity(exporter.createShareIntent(document.export(name, format), format.mimeType)) }
         },
         print = { document.state.value.let { printer.print(name, it.markdown, it.paperFormat) } },
     )

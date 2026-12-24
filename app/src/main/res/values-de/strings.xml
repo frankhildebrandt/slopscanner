@@ -29,6 +29,7 @@
     <!-- Document -->
     <string name="tab_pages">Seiten</string>
     <string name="tab_text">Text</string>
+    <string name="tab_findings">Daten</string>
     <string name="tab_rebuilt">Nachbau</string>
     <string name="rebuilding">Seite wird nachgebaut …</string>
     <string name="tab_photo">Foto</string>
@@ -141,4 +142,16 @@
     <string name="save_or_print">Als PDF speichern oder drucken</string>
     <string name="saved">Gespeichert</string>
     <string name="export_failed">Der Export ist fehlgeschlagen.</string>
+
+    <!-- Findings -->
+    <string name="bank_account">Bankkonto</string>
+    <string name="call">Anrufen</string>
+    <string name="no_findings">Hier wurden keine QR-Codes, Telefonnummern, E-Mail-Adressen, Websites, Anschriften oder Bankkonten gefunden.</string>
+    <string name="open_code">QR-Code · Öffnen</string>
+    <string name="open_website">Website öffnen</string>
+    <string name="qr_code">QR-Code</string>
+    <string name="share_code">QR-Code teilen</string>
+    <string name="show_on_map">Auf der Karte zeigen</string>
+    <string name="write_email">E-Mail schreiben</string>
+    <string name="no_app">Dafür gibt es keine App auf dem Gerät.</string>
 </resources>

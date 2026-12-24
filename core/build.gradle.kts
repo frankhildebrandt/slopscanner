@@ -46,6 +46,7 @@ kotlin {
         androidMain.dependencies {
             implementation(libs.androidx.core)
             implementation(libs.coroutines.play.services)
+            implementation(libs.mlkit.barcode)
             implementation(libs.mlkit.text)
         }
     }
