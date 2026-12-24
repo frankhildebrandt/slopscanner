@@ -5,27 +5,14 @@ struct PagePager: View {
     @Bindable var model: DocumentModel
 
     var body: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            LazyHStack(spacing: 0) {
-                ForEach(Array(model.state.pages.enumerated()), id: \.element.original) { index, page in
-                    PageContent(model: model, index: index, page: page)
-                        .containerRelativeFrame([.horizontal, .vertical])
-                }
+        TabView(selection: $model.openPage) {
+            ForEach(Array(model.state.pages.enumerated()), id: \.element.original) { index, page in
+                PageContent(model: model, index: index, page: page).tag(index)
             }
-            .scrollTargetLayout()
         }
-        .scrollTargetBehavior(.paging)
-        .scrollPosition(id: shownPage)
+        .tabViewStyle(.page(indexDisplayMode: .never))
         .scrollDisabled(!model.state.isIdle)
         .animation(.default, value: model.openPage)
-    }
-
-    private var shownPage: Binding<FilePath?> {
-        Binding {
-            model.state.pages.indices.contains(model.openPage) ? model.state.pages[model.openPage].original : nil
-        } set: { original in
-            if let index = model.state.pages.firstIndex(where: { $0.original == original }) { model.openPage = index }
-        }
     }
 }
 

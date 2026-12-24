@@ -8,9 +8,9 @@ struct ExportSheet: View {
     var body: some View {
         NavigationStack {
             List {
-                row(.file(.ORIGINAL_PDF), "doc.richtext", .originalPdf, .originalPdfDescription)
+                row(.file(.ORIGINAL_PDF), "doc.viewfinder", .originalPdf, .originalPdfDescription)
                 row(.file(.REBUILT_PDF), "doc.richtext", .rebuiltPdf, .rebuiltPdfDescription)
-                row(.formattedPdf, "doc.richtext", .formattedPdf, .formattedPdfDescription)
+                row(.formattedPdf, "textformat", .formattedPdf, .formattedPdfDescription)
                 row(.file(.WORD), "doc.text", .word, .wordDescription)
                 HStack {
                     row(.file(.MARKDOWN), "text.alignleft", .markdown, .markdownDescription)
@@ -20,7 +20,7 @@ struct ExportSheet: View {
             .navigationTitle(Text(.export))
             .navigationBarTitleDisplayMode(.inline)
         }
-        .presentationDetents([.medium, .large])
+        .presentationDetents([.fraction(0.65), .large])
     }
 
     private func row(
@@ -32,6 +32,7 @@ struct ExportSheet: View {
                     Text(title).foregroundStyle(Color.primary)
                     Text(description).font(.subheadline).foregroundStyle(Color.muted)
                 }
+                .multilineTextAlignment(.leading)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .contentShape(.rect)
             } icon: {

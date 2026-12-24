@@ -10,7 +10,7 @@ struct DocumentOverview: View {
     @Bindable var model: DocumentModel
     let onDelete: () -> Void
     @State private var tab = OverviewTab.pages
-    @State private var textOffset: CGFloat = 0
+    @State private var text = HtmlPage()
     @State private var isExporting = false
     @State private var exporter = DocumentExporter()
 
@@ -45,7 +45,7 @@ struct DocumentOverview: View {
         } else {
             switch tab {
             case .pages: PageGrid(model: model)
-            case .text: DocumentText(model: model, offset: $textOffset)
+            case .text: DocumentText(model: model, text: text)
             }
         }
     }

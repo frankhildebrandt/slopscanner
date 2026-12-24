@@ -5,7 +5,7 @@ import SwiftUI
 /// the printed page number, which is needed to quote from a book.
 struct DocumentText: View {
     let model: DocumentModel
-    @Binding var offset: CGFloat
+    let text: HtmlPage
 
     var body: some View {
         let state = model.state
@@ -16,7 +16,7 @@ struct DocumentText: View {
                 if state.isIdle, let page = state.pages.firstIndex(where: \.isUncertain) {
                     AccurateSuggestion { model.readAccurately(page) }
                 }
-                HtmlView(html: html(state.pages), offset: $offset, onPage: edit, onBlock: model.compare)
+                HtmlView(html: html(state.pages), page: text, onPage: edit, onBlock: model.compare)
             }
         }
     }

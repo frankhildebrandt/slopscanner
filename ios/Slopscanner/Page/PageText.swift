@@ -6,7 +6,7 @@ struct PageText: View {
     let model: DocumentModel
     let index: Int
     let page: DocumentPage
-    @State private var offset: CGFloat = 0
+    @State private var text = HtmlPage()
 
     var body: some View {
         VStack(spacing: 0) {
@@ -14,7 +14,7 @@ struct PageText: View {
             if page.markdown.allSatisfy(\.isWhitespace), !page.isUncertain {
                 Text(.noText).padding(24).frame(maxHeight: .infinity, alignment: .top)
             } else {
-                HtmlView(html: html, offset: $offset, onBlock: model.compare)
+                HtmlView(html: html, page: text, onBlock: model.compare)
             }
         }
     }
