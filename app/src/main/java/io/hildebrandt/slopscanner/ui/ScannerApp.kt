@@ -16,7 +16,7 @@ import io.hildebrandt.slopscanner.ui.library.LibraryViewModel
 
 /** Shows the list of scans or the one that is open. */
 @Composable
-fun ScannerApp(library: LibraryViewModel = viewModel()) {
+fun ScannerApp(library: LibraryViewModel) {
     val openScanId by library.openScanId.collectAsStateWithLifecycle()
     val scanId = openScanId
     if (scanId == null) {

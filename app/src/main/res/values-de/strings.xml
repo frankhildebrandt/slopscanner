@@ -24,7 +24,7 @@
     <string name="clear">Leeren</string>
     <string name="nothing_found">Kein Scan enthält diese Wörter.</string>
     <string name="language">Sprache</string>
-    <string name="import_failed">Die Fotos konnten nicht geladen werden.</string>
+    <string name="import_failed">Die Seiten konnten nicht geladen werden.</string>
 
     <!-- Document -->
     <string name="tab_pages">Seiten</string>

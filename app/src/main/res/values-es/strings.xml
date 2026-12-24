@@ -25,7 +25,7 @@
     <string name="clear">Borrar</string>
     <string name="nothing_found">Ningún escaneo contiene estas palabras.</string>
     <string name="language">Idioma</string>
-    <string name="import_failed">No se pudieron cargar las fotos.</string>
+    <string name="import_failed">No se pudieron cargar las páginas.</string>
 
     <!-- Document -->
     <string name="tab_pages">Páginas</string>

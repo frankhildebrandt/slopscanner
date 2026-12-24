@@ -1,6 +1,7 @@
 package io.hildebrandt.slopscanner.ui.library
 
 import android.app.Application
+import android.net.Uri
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -13,6 +14,7 @@ import io.hildebrandt.slopscanner.storage.ImportProgress
 import io.hildebrandt.slopscanner.storage.NewPages
 import io.hildebrandt.slopscanner.storage.ScanMatch
 import io.hildebrandt.slopscanner.storage.search
+import io.hildebrandt.slopscanner.storage.toNewPages
 import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -60,10 +62,15 @@ class LibraryViewModel(application: Application, private val savedState: SavedSt
     val importState: StateFlow<ImportState> = _importState.asStateFlow()
 
     /** Saves the pages as a new scan and opens it. */
-    fun import(pages: NewPages) {
+    fun import(pages: NewPages) = importPages { pages }
+
+    /** Makes a new scan out of photos and PDFs from another app. */
+    fun importFiles(files: List<Uri>) = importPages { app.contentResolver.toNewPages(files) }
+
+    private fun importPages(findPages: suspend () -> NewPages) {
         viewModelScope.launch {
             _importState.value = try {
-                open(app.pageImporter.create(pages) { _importState.value = ImportState.Running(it) })
+                open(app.pageImporter.create(findPages()) { _importState.value = ImportState.Running(it) })
                 ImportState.Idle
             } catch (_: IOException) {
                 ImportState.Failed

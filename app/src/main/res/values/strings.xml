@@ -26,7 +26,7 @@
     <string name="clear">Clear</string>
     <string name="nothing_found">No scan contains these words.</string>
     <string name="language">Language</string>
-    <string name="import_failed">The photos could not be loaded.</string>
+    <string name="import_failed">The pages could not be loaded.</string>
 
     <!-- Document -->
     <string name="tab_pages">Pages</string>
