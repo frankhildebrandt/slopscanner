@@ -38,11 +38,11 @@ private class ColumnPair(
 
 /**
  * Puts the text of a page with several columns in the order in which it is read. The recognizer sometimes
- * joins two lines next to each other. Such lines are cut. Other pages stay as they are.
+ * joins two lines next to each other. Such lines are cut. Returns null for a page without columns.
  */
-fun sortColumns(blocks: List<List<TextLine>>): List<List<TextLine>> {
+fun sortColumns(blocks: List<List<TextLine>>): List<List<TextLine>>? {
     val parts = blocks.flatten().sortedBy { it.centerY }.separateColumns()
-    if (parts.size == 1) return blocks
+    if (parts.size == 1) return null
     val blockOf = blocks.withIndex().flatMap { (index, block) -> block.flatMap { it.words }.map { it to index } }.toMap()
     return parts.flatMapIndexed { column, lines ->
         lines.map { TextLine(it.words, it.centerY, it.height, column) }.toBlocks { blockOf[it.words.first()] }

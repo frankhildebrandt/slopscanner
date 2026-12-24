@@ -24,12 +24,24 @@ class TableDetectorTest {
         assertEquals(emptyList<Any>(), tables(address))
     }
 
+    @Test
+    fun `text beside a table does not cut it`() {
+        val address = TextLine(listOf(word("50668 Köln", -400, 16)), 16, HEIGHT)
+        assertEquals(listOf(nights), tables(nights.flatMapIndexed { row, cells -> row(cells, y = row * 32) } + address))
+    }
+
+    @Test
+    fun `one cell of a row may be a long description`() {
+        val items = List(2) { listOf("0$it.03.", "Übernachtung im Doppelzimmer mit Frühstück", "1", "124,00") }
+        assertEquals(listOf(items), tables(items.flatMapIndexed { row, cells -> row(cells, y = row * 32, width = 600) }))
+    }
+
     private fun tables(lines: List<TextLine>) = findTables(lines).map { it.rows }
 
     /** Every cell stands [slope] pixels higher than the one before it. */
-    private fun row(cells: List<String>, y: Int, slope: Int = 0) = cells.mapIndexed { column, text ->
+    private fun row(cells: List<String>, y: Int, slope: Int = 0, width: Int = 300) = cells.mapIndexed { column, text ->
         val centerY = y - column * slope
-        TextLine(listOf(word(text, column * 300, centerY)), centerY, HEIGHT)
+        TextLine(listOf(word(text, column * width, centerY)), centerY, HEIGHT)
     }
 
     private fun word(text: String, x: Int, y: Int) = Word(text, Box(x, y - HEIGHT / 2, x + text.length * 12, y + HEIGHT / 2))

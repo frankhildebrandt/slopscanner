@@ -4,6 +4,9 @@ import kotlin.math.abs
 
 private const val MAX_CELL_LENGTH = 30
 
+/** One cell out of this many may be longer, because it describes what the others are about. */
+private const val CELLS_PER_DESCRIPTION = 3
+
 /** The narrowest gap between two cells, relative to the line height and to the width of a letter. */
 private const val CELL_GAP_HEIGHTS = 1.2
 private const val CELL_GAP_LETTERS = 2.2
@@ -23,6 +26,9 @@ class TableCell(val words: List<Word>, val line: TextLine) {
 class TableRow(val cells: List<TableCell>) {
     val column: Int = cells.first().line.column
     val centerY: Double = cells.map { it.line.centerY }.average()
+
+    fun isBeside(other: TableRow): Boolean =
+        cells.last().right < other.cells.first().left || cells.first().left > other.cells.last().right
 }
 
 /**
@@ -43,7 +49,8 @@ fun findRows(lines: List<TextLine>): List<TableRow> {
     return rows.map { TableRow(it) }.sortedWith(compareBy({ it.column }, { it.centerY }))
 }
 
-fun TableRow.isTableRow(): Boolean = cells.size > 1 && cells.all { it.text.length <= MAX_CELL_LENGTH }
+fun TableRow.isTableRow(): Boolean =
+    cells.size > 1 && cells.count { it.text.length > MAX_CELL_LENGTH } * CELLS_PER_DESCRIPTION <= cells.size
 
 private fun TableCell.distanceTo(other: TableCell): Int = abs(line.centerY - other.line.centerY)
 

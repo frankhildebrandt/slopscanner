@@ -1,7 +1,7 @@
 package io.hildebrandt.slopscanner.recognition
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertSame
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 private const val ROWS = 10
@@ -15,7 +15,7 @@ class PageColumnsTest {
         val title = line("a title above both of the columns", x = 120, row = -2)
         val rows = List(ROWS) { listOf(left(it), right(it)) }
 
-        val sorted = sortColumns(listOf(listOf(title)) + rows)
+        val sorted = sortColumns(listOf(listOf(title)) + rows).orEmpty()
 
         assertEquals(listOf(title.text) + texts(::left) + texts(::right), sorted.flatten().map { it.text })
         assertEquals(listOf(0, 1, 2), sorted.flatten().map { it.column }.distinct())
@@ -26,21 +26,21 @@ class PageColumnsTest {
         val rows = List(ROWS) { listOf(left(it), right(it)) }
         val joined = TextLine(left(ROWS).words + right(ROWS).words, left(ROWS).centerY, LINE_HEIGHT)
 
-        val sorted = sortColumns(rows + listOf(listOf(joined)))
+        val sorted = sortColumns(rows + listOf(listOf(joined))).orEmpty()
 
         assertEquals(texts(::left, ROWS + 1) + texts(::right, ROWS + 1), sorted.flatten().map { it.text })
     }
 
     @Test
-    fun `text without columns stays as it is`() {
+    fun `text that reaches from side to side has no columns`() {
         val blocks = listOf(List(2 * ROWS) { line("every line of this text reaches from side to side", x = it % 3, row = it) })
-        assertSame(blocks, sortColumns(blocks))
+        assertNull(sortColumns(blocks))
     }
 
     @Test
     fun `the cells of a table are no columns`() {
         val blocks = List(2 * ROWS) { listOf(line("an item with a long name", x = 0, row = it), line("12,50", x = RIGHT_COLUMN, row = it)) }
-        assertSame(blocks, sortColumns(blocks))
+        assertNull(sortColumns(blocks))
     }
 
     private fun left(row: Int) = line("left column has row ${'a' + row}", x = 0, row)

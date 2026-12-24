@@ -41,7 +41,7 @@ class PhotoReader {
     /** Reads the text of a page for good, in the right order and with its emphasis and all of its hyphens. */
     suspend fun read(photo: Bitmap): PageReading = withContext(Dispatchers.Default) {
         val reading = locate(photo)
-        val blocks = sortColumns(reading.blocks).map { lines -> lines.map { it.withHyphen(photo) } }
+        val blocks = (sortColumns(reading.blocks) ?: reading.blocks.sortRows()).map { lines -> lines.map { it.withHyphen(photo) } }
         val detector = EmphasisDetector(photo.measureInks(blocks.flatten().flatMap { it.words }))
         reading.copy(blocks = blocks.map { lines -> lines.map { it.with(detector.detect(it.words)) } })
     }

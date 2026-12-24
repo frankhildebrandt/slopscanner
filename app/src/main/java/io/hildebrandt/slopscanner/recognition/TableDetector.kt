@@ -10,9 +10,10 @@ private const val MAX_ROW_GAP = 2.2
 /** A table and the lines it was built from. The first row is the header. */
 class DetectedTable(val rows: List<List<String>>, val lines: Set<TextLine>, val words: List<Word>)
 
-/** Finds table rows that follow each other without any other text in between. */
+/** Finds table rows that follow each other without any other text in between. Text beside them does not matter. */
 fun findTables(lines: List<TextLine>): List<DetectedTable> =
     findRows(lines)
+        .withoutTextBesideTables()
         .splitWhere { above, below -> above.isTableRow() != below.isTableRow() }
         .filter { it.first().isTableRow() }
         .flatMap { it.splitAtGaps() }
@@ -32,6 +33,13 @@ fun wordsInReadingOrder(blocks: List<List<TextLine>>): List<Word> {
             else -> emptyList()
         }
     }
+}
+
+/** Leaves out lines like those of an address that has a list of dates next to it. */
+private fun List<TableRow>.withoutTextBesideTables(): List<TableRow> = filterIndexed { index, row ->
+    val above = subList(0, index).lastOrNull { it.isTableRow() }
+    val below = subList(index + 1, size).firstOrNull { it.isTableRow() }
+    row.isTableRow() || above == null || below == null || !row.isBeside(above) || !row.isBeside(below)
 }
 
 private fun List<TableRow>.splitAtGaps(): List<List<TableRow>> {
