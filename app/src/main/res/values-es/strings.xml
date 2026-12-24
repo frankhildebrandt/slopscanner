@@ -20,6 +20,10 @@
     <string name="tab_original">Original</string>
     <string name="version_scan">Escaneo</string>
     <string name="version_raw">Foto</string>
+    <string name="search">Buscar</string>
+    <string name="search_hint">Título o texto</string>
+    <string name="clear">Borrar</string>
+    <string name="nothing_found">Ningún escaneo contiene estas palabras.</string>
     <string name="language">Idioma</string>
     <string name="import_failed">No se pudieron cargar las fotos.</string>
 

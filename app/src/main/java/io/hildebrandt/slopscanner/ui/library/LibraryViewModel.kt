@@ -1,22 +1,33 @@
 package io.hildebrandt.slopscanner.ui.library
 
 import android.app.Application
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import io.hildebrandt.slopscanner.ScannerApplication
 import io.hildebrandt.slopscanner.storage.ImportProgress
 import io.hildebrandt.slopscanner.storage.NewPages
-import io.hildebrandt.slopscanner.storage.Scan
+import io.hildebrandt.slopscanner.storage.ScanMatch
+import io.hildebrandt.slopscanner.storage.search
 import java.io.IOException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 private const val OPEN_SCAN_KEY = "openScan"
+private const val OPEN_PAGE_KEY = "openPage"
 private const val STOP_TIMEOUT_MS = 5_000L
 
 /** What happens to new pages. */
@@ -30,11 +41,20 @@ class LibraryViewModel(application: Application, private val savedState: SavedSt
     AndroidViewModel(application) {
     private val app = application as ScannerApplication
 
-    /** All scans, or null while they are being loaded. */
-    val scans: StateFlow<List<Scan>?> =
-        app.scans.scans.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
+    /** What to look for in all scans. Null as long as the user does not search. */
+    var query by mutableStateOf<String?>(null)
+
+    /** The scans that fit the query, or null while they are being loaded. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val matches: StateFlow<List<ScanMatch>?> = combine(app.scans.scans, snapshotFlow { query.orEmpty() }, ::Pair)
+        .mapLatest { (scans, query) -> scans.search(query) }
+        .flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
 
     val openScanId: StateFlow<String?> = savedState.getStateFlow(OPEN_SCAN_KEY, null)
+
+    /** The page to show first, or null for all of them. */
+    val openPage: Int? get() = savedState[OPEN_PAGE_KEY]
 
     private val _importState = MutableStateFlow<ImportState>(ImportState.Idle)
     val importState: StateFlow<ImportState> = _importState.asStateFlow()
@@ -55,7 +75,8 @@ class LibraryViewModel(application: Application, private val savedState: SavedSt
         _importState.value = ImportState.Idle
     }
 
-    fun open(id: String) {
+    fun open(id: String, page: Int? = null) {
+        savedState[OPEN_PAGE_KEY] = page
         savedState[OPEN_SCAN_KEY] = id
     }
 

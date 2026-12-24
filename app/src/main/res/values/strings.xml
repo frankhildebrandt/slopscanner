@@ -21,6 +21,10 @@
     <string name="tab_original">Original</string>
     <string name="version_scan">Scan</string>
     <string name="version_raw">Photo</string>
+    <string name="search">Search</string>
+    <string name="search_hint">Title or text</string>
+    <string name="clear">Clear</string>
+    <string name="nothing_found">No scan contains these words.</string>
     <string name="language">Language</string>
     <string name="import_failed">The photos could not be loaded.</string>
 

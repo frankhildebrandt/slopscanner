@@ -3,30 +3,28 @@ package io.hildebrandt.slopscanner.ui.library
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.hildebrandt.slopscanner.R
 import io.hildebrandt.slopscanner.storage.NewPages
-import io.hildebrandt.slopscanner.storage.Scan
+import io.hildebrandt.slopscanner.storage.ScanMatch
 import io.hildebrandt.slopscanner.ui.ActionBar
 import io.hildebrandt.slopscanner.ui.ImportView
 import io.hildebrandt.slopscanner.ui.MainAction
@@ -34,11 +32,10 @@ import io.hildebrandt.slopscanner.ui.SecondAction
 import io.hildebrandt.slopscanner.ui.rememberDocumentScanner
 import io.hildebrandt.slopscanner.ui.rememberPhotoPicker
 
-/** The start screen: all scans and the two ways to add one. */
-@OptIn(ExperimentalMaterial3Api::class)
+/** The start screen: all scans, a search for them and the two ways to add one. */
 @Composable
 fun LibraryScreen(viewModel: LibraryViewModel) {
-    val scans by viewModel.scans.collectAsStateWithLifecycle()
+    val matches by viewModel.matches.collectAsStateWithLifecycle()
     val importState by viewModel.importState.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     val failureMessage = stringResource(R.string.import_failed)
@@ -51,22 +48,15 @@ fun LibraryScreen(viewModel: LibraryViewModel) {
     }
 
     Scaffold(
-        topBar = { TopAppBar(title = { AppName() }, actions = { LanguageAction() }) },
+        topBar = { LibraryBar(viewModel.query, onQuery = { viewModel.query = it }) },
         bottomBar = { AddScanBar(enabled = importState !is ImportState.Running, viewModel::import) },
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
         Column(Modifier.padding(padding)) {
             val state = importState
-            if (state is ImportState.Running) ImportView(state.progress) else scans?.let { ScanList(it, viewModel::open) }
+            if (state is ImportState.Running) ImportView(state.progress)
+            else matches?.let { ScanList(it, isSearch = !viewModel.query.isNullOrBlank(), viewModel::open) }
         }
-    }
-}
-
-@Composable
-private fun AppName() {
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Bookmark()
-        Text(stringResource(R.string.app_name), fontWeight = FontWeight.Bold)
     }
 }
 
@@ -81,9 +71,9 @@ private fun AddScanBar(enabled: Boolean, onPages: (NewPages) -> Unit) {
 }
 
 @Composable
-private fun ScanList(scans: List<Scan>, onOpen: (String) -> Unit) {
-    if (scans.isEmpty()) {
-        EmptyLibrary()
+private fun ScanList(matches: List<ScanMatch>, isSearch: Boolean, onOpen: (id: String, page: Int?) -> Unit) {
+    if (matches.isEmpty()) {
+        if (isSearch) NothingFound() else EmptyLibrary()
         return
     }
     LazyColumn(
@@ -91,6 +81,16 @@ private fun ScanList(scans: List<Scan>, onOpen: (String) -> Unit) {
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        items(scans, key = { it.id }) { ScanItem(it, onClick = { onOpen(it.id) }) }
+        items(matches, key = { it.scan.id }) { ScanItem(it, onClick = { onOpen(it.scan.id, it.excerpt?.index) }) }
     }
+}
+
+@Composable
+private fun NothingFound() {
+    Text(
+        stringResource(R.string.nothing_found),
+        modifier = Modifier.fillMaxWidth().padding(40.dp),
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        textAlign = TextAlign.Center,
+    )
 }

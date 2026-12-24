@@ -18,11 +18,16 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import io.hildebrandt.slopscanner.R
+import io.hildebrandt.slopscanner.storage.Excerpt
 import io.hildebrandt.slopscanner.storage.Scan
+import io.hildebrandt.slopscanner.storage.ScanMatch
 import io.hildebrandt.slopscanner.ui.rememberPhoto
 import java.io.File
 import java.time.ZoneId
@@ -34,8 +39,10 @@ private const val THUMBNAIL_SAMPLE_SIZE = 8
 private val dateFormat =
     DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT).withZone(ZoneId.systemDefault())
 
+/** A scan with what was found in it. */
 @Composable
-fun ScanItem(scan: Scan, onClick: () -> Unit) {
+fun ScanItem(match: ScanMatch, onClick: () -> Unit) {
+    val scan = match.scan
     ListItem(
         headlineContent = {
             Text(
@@ -45,7 +52,7 @@ fun ScanItem(scan: Scan, onClick: () -> Unit) {
                 overflow = TextOverflow.Ellipsis,
             )
         },
-        supportingContent = { ScanDetails(scan) },
+        supportingContent = { if (match.excerpt == null) ScanDetails(scan) else ExcerptText(match.excerpt) },
         leadingContent = { Thumbnail(scan.pages.first().photo) },
         modifier = Modifier.clip(MaterialTheme.shapes.large).clickable(onClick = onClick),
         colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
@@ -56,6 +63,21 @@ fun ScanItem(scan: Scan, onClick: () -> Unit) {
 private fun ScanDetails(scan: Scan) {
     val pages = pluralStringResource(R.plurals.page_count, scan.pages.size, scan.pages.size)
     Text("${dateFormat.format(scan.createdAt)} · $pages")
+}
+
+/** The words that were searched for stand out. */
+@Composable
+private fun ExcerptText(excerpt: Excerpt) {
+    val hit = SpanStyle(color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+    val page = stringResource(R.string.page_number, excerpt.index + 1)
+    val text = buildAnnotatedString {
+        append("$page:")
+        excerpt.words.forEachIndexed { index, word ->
+            append(' ')
+            if (index in excerpt.hits) withStyle(hit) { append(word) } else append(word)
+        }
+    }
+    Text(text, maxLines = 2, overflow = TextOverflow.Ellipsis)
 }
 
 /** Shows the top of the page, because a letterhead or a heading tells documents apart best. */

@@ -13,14 +13,14 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.hildebrandt.slopscanner.document.BlockPlace
 import io.hildebrandt.slopscanner.model.ModelState
 
-/** Shows one scan: all of its pages or the one that has been opened. */
+/** Shows one scan: all of its pages or the one that has been opened, which is the [startPage] at first. */
 @Composable
-fun DocumentScreen(viewModel: DocumentViewModel, onClose: () -> Unit, onDelete: () -> Unit) {
+fun DocumentScreen(viewModel: DocumentViewModel, startPage: Int?, onClose: () -> Unit, onDelete: () -> Unit) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val modelState by viewModel.modelState.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     val overview = rememberSaveableStateHolder()
-    var openPage by rememberSaveable { mutableStateOf<Int?>(null) }
+    var openPage by rememberSaveable { mutableStateOf(startPage) }
     var view by rememberSaveable { mutableStateOf(PageView.PHOTO) }
     var comparedPlace by rememberSaveable { mutableStateOf<String?>(null) }
     var pageForModel by rememberSaveable { mutableStateOf<Int?>(null) }

@@ -28,6 +28,7 @@ fun ScannerApp(library: LibraryViewModel = viewModel()) {
         CompositionLocalProvider(LocalViewModelStoreOwner provides rememberViewModelStoreOwner()) {
             DocumentScreen(
                 viewModel = viewModel { DocumentViewModel.create(scanId, this) },
+                startPage = library.openPage,
                 onClose = library::close,
                 onDelete = { library.delete(scanId) },
             )
