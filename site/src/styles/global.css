@@ -1,3 +1,10 @@
+/* How far the light has moved over a scene, in percent of its width. A little more than 100 to leave it. */
+@property --light {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 110;
+}
+
 /* The colors are those of the app: green to tap, cream like paper, and orange for the bookmark and the light that reads. */
 :root {
   color-scheme: light dark;

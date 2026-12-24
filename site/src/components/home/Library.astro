@@ -1,0 +1,254 @@
+---
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import book from '../../assets/samples/book-scan.jpg';
+import books from '../../assets/samples/books-scan.jpg';
+import invoice from '../../assets/samples/invoice-scan.jpg';
+import receipt from '../../assets/samples/receipt-scan.jpg';
+import recipe from '../../assets/samples/recipe-scan.jpg';
+import reminder from '../../assets/samples/reminder-scan.jpg';
+import searchScreen from '../../assets/screenshots/search.png';
+import library from '../../data/library.json';
+import { link } from '../../lib/site';
+import Shot from '../Shot.astro';
+
+/** The list of the app to try out, with search and filter over the texts, titles and tags that the app has found. */
+const thumbs: Record<string, ImageMetadata> = { book, books, invoice, receipt, recipe, reminder };
+const kinds = ['Beleg', 'Buch', 'Rezept', 'Brief'];
+const examples = ['zimt', 'frühstück', 'ungeziefer', 'muster 14.03.2026'];
+---
+
+<section class="library">
+  <div class="wrap">
+    <div class="intro">
+      <h2>Such ein Wort. Ordner brauchst du keine.</h2>
+      <p>
+        Sechs Dokumente, die Slopscanner gelesen, benannt und mit Tags versehen hat. Diese Liste sucht wie die App: in jedem gelesenen
+        Wort, egal ob groß oder klein, mit oder ohne Akzent.
+      </p>
+      <p class="examples">
+        Probier: {examples.map((word) => <button type="button">{word}</button>)}
+      </p>
+      <p>
+        Belege, Bücher, Rezepte und Briefe erkennt die App am Text. Was nicht sicher ist, bleibt ohne Tag, und falsche änderst du mit
+        einem Tipp. <a href={link('docs/suchen-und-filtern/')}>Suchen und filtern</a>
+      </p>
+      <div class="shot"><Shot src={searchScreen} alt="Dieselbe Suche in der App: „frühstück“ findet die Hotelrechnung und das Buch." part={{ from: 5, to: 40 }} /></div>
+    </div>
+    <div class="list">
+      <input type="search" placeholder="Titel und Text durchsuchen" aria-label="Titel und Text durchsuchen" autocomplete="off" />
+      <p class="kinds">{kinds.map((kind) => <button type="button" aria-pressed="false">{kind}</button>)}</p>
+      <ul>
+        {
+          library.map(({ title, kind, thumb, pages }) => (
+            <li data-kind={kind} data-pages={JSON.stringify(pages)}>
+              <Image src={thumbs[thumb]!} width={64} height={88} fit="cover" position="top" alt="" />
+              <div>
+                <h3>{title}</h3>
+                <p>
+                  {pages.length} {pages.length === 1 ? 'Seite' : 'Seiten'} · {kind}
+                </p>
+                <p class="hit" hidden />
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="count" role="status"></p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { search, type Hit } from '../../lib/search';
+
+  const section = document.querySelector<HTMLElement>('.library')!;
+  const field = section.querySelector('input')!;
+  const count = section.querySelector('.count')!;
+  const kinds = section.querySelectorAll<HTMLButtonElement>('.kinds button');
+  const items = Array.from(section.querySelectorAll<HTMLElement>('li'), (element) => ({
+    element,
+    kind: element.dataset.kind!,
+    title: element.querySelector('h3')!.textContent,
+    hit: element.querySelector<HTMLElement>('.hit')!,
+    pages: JSON.parse(element.dataset.pages!) as string[],
+  }));
+
+  const mark = (text: string): HTMLElement => {
+    const element = document.createElement('mark');
+    element.textContent = text;
+    return element;
+  };
+
+  const show = (line: HTMLElement, hit: Hit | boolean) => {
+    line.hidden = typeof hit === 'boolean';
+    if (typeof hit !== 'boolean') line.replaceChildren(`Seite ${hit.page}: ${hit.before}`, mark(hit.match), hit.after);
+  };
+
+  const update = () => {
+    const kind = section.querySelector('[aria-pressed="true"]')?.textContent;
+    const query = field.value.trim();
+    for (const item of items) {
+      const hit = search(item.title, item.pages, query);
+      item.element.hidden = hit === false || (kind !== undefined && kind !== item.kind);
+      show(item.hit, query !== '' && hit);
+    }
+    const found = items.filter(({ element }) => !element.hidden).length;
+    count.textContent = found === 0 ? 'Nichts gefunden.' : `${found} von ${items.length} Dokumenten`;
+  };
+
+  field.addEventListener('input', update);
+  section.querySelector('.examples')!.addEventListener('click', ({ target }) => {
+    if (!(target instanceof HTMLButtonElement)) return;
+    field.value = target.textContent;
+    update();
+  });
+  section.querySelector('.kinds')!.addEventListener('click', ({ target }) => {
+    if (!(target instanceof HTMLButtonElement)) return;
+    kinds.forEach((button) => button.setAttribute('aria-pressed', String(button === target && button.ariaPressed !== 'true')));
+    update();
+  });
+  update();
+</script>
+
+<style>
+  section {
+    margin-top: var(--section);
+    padding-block: calc(var(--section) * 0.7);
+    background: var(--surface);
+  }
+
+  .wrap {
+    display: grid;
+    gap: 2.5rem clamp(2rem, 6vw, 5rem);
+  }
+
+  .intro {
+    display: grid;
+    align-content: start;
+    gap: 1.25rem;
+  }
+
+  .examples {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  button {
+    min-height: 2.5rem;
+    padding: 0.35rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: 0.6rem;
+    background: var(--paper);
+    color: inherit;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  button:hover {
+    border-color: var(--green);
+  }
+
+  button[aria-pressed='true'] {
+    border-color: transparent;
+    background: var(--chip);
+    color: var(--on-chip);
+  }
+
+  .shot {
+    max-width: 20rem;
+  }
+
+  .list {
+    min-width: 0;
+    padding: clamp(1rem, 3vw, 1.75rem);
+    border: 1px solid var(--line);
+    border-radius: 1.5rem;
+    background: var(--paper);
+  }
+
+  .list > ul {
+    min-height: 34rem;
+  }
+
+  input {
+    width: 100%;
+    padding: 0.8rem 1.1rem;
+    border: 1px solid var(--line);
+    border-radius: 0.75rem;
+    background: var(--sheet);
+    color: inherit;
+    font: inherit;
+  }
+
+  .kinds {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-block: 0.9rem 1rem;
+  }
+
+  ul {
+    display: grid;
+    align-content: start;
+    gap: 0.6rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: grid;
+    grid-template-columns: 3rem minmax(0, 1fr);
+    gap: 1rem;
+    align-items: center;
+    padding: 0.7rem 1rem;
+    border-radius: 0.75rem;
+    background: var(--surface);
+  }
+
+  [hidden] {
+    display: none;
+  }
+
+  li :global(img) {
+    display: block;
+    width: 3rem;
+    height: 4.1rem;
+  }
+
+  h3 {
+    font-family: var(--text);
+    font-size: 1.05rem;
+    letter-spacing: 0;
+  }
+
+  li p,
+  .count {
+    color: var(--ink-soft);
+    font-size: 0.95rem;
+    line-height: 1.45;
+  }
+
+  .hit {
+    overflow-wrap: anywhere;
+  }
+
+  mark {
+    background: none;
+    color: var(--green);
+    font-weight: 700;
+  }
+
+  .count {
+    margin-top: 0.9rem;
+  }
+
+  @media (min-width: 56rem) {
+    .wrap {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    }
+  }
+</style>

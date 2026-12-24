@@ -1,0 +1,215 @@
+---
+import { Image } from 'astro:assets';
+import page from '../../assets/samples/recipe-cut.jpg';
+import { recipe } from '../../data/recipe';
+import { link } from '../../lib/site';
+
+/** The comparison of the app to try out: a tap on the text shows the place in the photo. Three places were misread. */
+const LEFT_EDGE = 8;
+const MAX_ZOOM = 3;
+const mistakes = recipe.filter(({ truth }) => truth).length;
+const lines = recipe.map((line) => ({ ...line, zoom: Math.min(MAX_ZOOM, 100 / (line.end + 4 - LEFT_EDGE)).toFixed(2) }));
+const [first] = lines;
+---
+
+<section class="wrap mistakes">
+  <div class="intro">
+    <h2>Die App hat sich dreimal verlesen. Findest du die Stellen?</h2>
+    <p>
+      Das Rezept hier ist genau so, wie Slopscanner es aus dem Foto gelesen hat. Tippe auf eine Zeile, und du siehst dieselbe
+      Stelle im Foto. Genau so prüfst du Text in der App, und berichtigen kannst du ihn dort auch gleich.
+    </p>
+    <div class="compare">
+      <div class="glass" style={`--y: ${first.y}; --zoom: ${first.zoom}`}>
+        <Image src={page} width={1400} alt="Das Foto des Rezepts, vergrößert an der gewählten Zeile" />
+      </div>
+      <p class="answer" role="status">Tippe auf eine Zeile im Text.</p>
+      <p class="score" aria-hidden="true">{Array.from({ length: mistakes }, () => <span />)}</p>
+    </div>
+    <p class="more">
+      Für Handschrift und schwer lesbare Seiten gibt es <a href={link('docs/handschrift/')}>„Genau lesen“</a> mit einem Sprachmodell
+      auf dem Gerät. Mehr dazu: <a href={link('docs/text-pruefen/')}>Text prüfen und korrigieren</a>
+    </p>
+  </div>
+  <ul class="read">
+    {
+      lines.map(({ text, as: Tag = 'span', y, zoom, truth }) => (
+        <li>
+          <button type="button" class={Tag} data-y={y} data-zoom={zoom} data-truth={truth}>
+            {text}
+          </button>
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<script>
+  const section = document.querySelector<HTMLElement>('.mistakes')!;
+  const glass = section.querySelector<HTMLElement>('.glass')!;
+  const answer = section.querySelector<HTMLElement>('.answer')!;
+  const marks = section.querySelectorAll('.score span');
+
+  const judge = ({ classList, dataset: { truth } }: HTMLElement): string => {
+    if (!truth) return 'Hier stimmen Foto und Text überein.';
+    classList.add('found');
+    const found = section.querySelectorAll('.found').length;
+    marks.forEach((mark, index) => mark.classList.toggle('on', index < found));
+    const rest = found === marks.length ? 'Damit hast du alle drei gefunden.' : `${found} von ${marks.length} gefunden.`;
+    return `Verlesen: Auf dem Papier steht „${truth}“. ${rest}`;
+  };
+
+  section.querySelector('.read')!.addEventListener('click', ({ target }) => {
+    const line = (target as HTMLElement).closest('button');
+    if (!line) return;
+    section.querySelector('[aria-current]')?.removeAttribute('aria-current');
+    line.setAttribute('aria-current', 'true');
+    glass.style.setProperty('--y', line.dataset.y!);
+    glass.style.setProperty('--zoom', line.dataset.zoom!);
+    answer.textContent = judge(line);
+  });
+</script>
+
+<style>
+  section {
+    display: grid;
+    gap: 1.25rem clamp(2rem, 6vw, 5rem);
+    padding-top: var(--section);
+  }
+
+  .intro {
+    display: contents;
+  }
+
+  .compare {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding-block: 0.75rem;
+    background: var(--paper);
+  }
+
+  .more {
+    order: 1;
+  }
+
+  .glass {
+    position: relative;
+    height: clamp(6.5rem, 26vw, 9.5rem);
+    overflow: hidden;
+    border-radius: 0.75rem;
+    background: #8f8673;
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+
+  .glass::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(rgb(20 12 8 / 0.5), transparent 34% 66%, rgb(20 12 8 / 0.5));
+  }
+
+  .glass :global(img) {
+    position: absolute;
+    top: 50%;
+    left: calc(var(--zoom) * -8%);
+    width: calc(var(--zoom) * 100%);
+    max-width: none;
+    height: auto;
+    translate: 0 calc(var(--y) * -1%);
+    transition: 0.55s cubic-bezier(0.3, 0, 0.15, 1);
+    transition-property: left, width, translate;
+  }
+
+  .answer {
+    min-height: 3.2em;
+    margin-top: 0.75rem;
+    font-weight: 600;
+  }
+
+  .score {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .score span {
+    width: 1.1rem;
+    height: 1.8rem;
+    background: var(--line);
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 76%, 0 100%);
+  }
+
+  .score .on {
+    background: var(--orange);
+  }
+
+  .read {
+    align-self: start;
+    padding: clamp(1.25rem, 4vw, 2.5rem);
+    list-style: none;
+    background: var(--sheet);
+    border: 1px solid var(--line);
+  }
+
+  button {
+    display: block;
+    width: 100%;
+    padding: 0.3rem 0.6rem;
+    border: 0;
+    border-left: 3px solid transparent;
+    background: none;
+    color: inherit;
+    font: inherit;
+    line-height: 1.45;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  button:hover {
+    background: var(--surface);
+  }
+
+  button[aria-current] {
+    border-color: var(--orange);
+    background: var(--surface);
+  }
+
+  .found {
+    text-decoration: underline wavy var(--orange);
+    text-underline-offset: 0.25em;
+  }
+
+  .h3,
+  .h4 {
+    font-weight: 700;
+  }
+
+  .h3 {
+    font-size: 1.7rem;
+  }
+
+  .h4 {
+    margin-top: 0.75rem;
+    font-size: 1.25rem;
+  }
+
+  .em {
+    font-style: italic;
+  }
+
+  @media (min-width: 56rem) {
+    section {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+
+    .intro {
+      display: grid;
+      align-content: start;
+      gap: 1.25rem;
+    }
+
+    .compare {
+      position: static;
+    }
+  }
+</style>

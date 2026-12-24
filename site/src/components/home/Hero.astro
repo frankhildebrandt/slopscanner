@@ -1,59 +1,214 @@
 ---
+import { Image } from 'astro:assets';
+import desk from '../../assets/scene/desk.jpg';
 import { downloads } from '../../data/downloads';
+import { SCENE_WIDTH, papers } from '../../data/scene';
+import { projection } from '../../lib/perspective';
 import { link } from '../../lib/site';
 import Button from '../Button.astro';
-import PhotoReveal from '../PhotoReveal.astro';
 
-/** What the app does, where to get it, and one page before and after. */
+/**
+ * The photo of a desk, and over it what the app made of the papers. A light moves over it once: behind it the desk is gone,
+ * and each paper goes from its place in the photo to its place as a scan. After that the light can be moved by hand.
+ */
 const [latest] = downloads;
+const sheets = papers.map(({ name, scan, alt, corners, left, top, width }) => {
+  const height = (width * scan.height) / scan.width;
+  const share = (value: number) => `${(value / SCENE_WIDTH) * 100}cqw`;
+  return {
+    name,
+    scan,
+    alt,
+    style: {
+      ...projection({ left, top, width, height }, corners),
+      '--passed': Math.max(...corners.map(([x]) => x)) / 10,
+      left: share(left),
+      top: share(top),
+      width: share(width),
+    },
+  };
+});
 ---
 
-<section>
-  <div class="wrap">
-    <div class="text">
-      <h1>Vom Foto bleibt nur das Papier.</h1>
-      <p class="lead">
-        Slopscanner ist eine Android-App für Rezepte, Buchseiten und Rechnungen. Sie schneidet die Seite aus dem Foto, zieht sie
-        gerade und liest den Text, direkt auf deinem Gerät.
-      </p>
-      <div class="actions">
-        <Button href={link('download/')} onBand>Version {latest.version} herunterladen</Button>
-        <a href={link('docs/')}>Anleitung lesen</a>
-      </div>
-      <p class="needs">Für Android 12 oder neuer mit 64-Bit-ARM. Kostenlos und quelloffen.</p>
-    </div>
-    <PhotoReveal />
+<section class="hero">
+  <div class="scene">
+    <Image class="desk" src={desk} widths={[900, 1600, 2600]} sizes="(min-width: 64rem) 100vw, 175vw" loading="eager" fetchpriority="high" alt="Ein Schreibtisch von oben. Eine Rechnung, ein Rezept und ein Kassenbon liegen schräg darauf." />
+    <ul>
+      {
+        sheets.map(({ name, scan, alt, style }) => (
+          <li style={style}>
+            <Image src={scan} width={420} densities={[1, 2]} loading="eager" alt={alt} />
+            <span>{name}</span>
+          </li>
+        ))
+      }
+    </ul>
+    <span class="light"></span>
   </div>
+  <div class="wrap">
+    <h1>Vom Foto bleibt nur das Papier.</h1>
+    <p class="lead">
+      Slopscanner ist eine Android-App für Rezepte, Buchseiten und Rechnungen. Sie schneidet die Seite aus dem Foto, zieht sie gerade
+      und liest den Text, direkt auf deinem Gerät.
+    </p>
+    <div class="actions">
+      <Button href={link('download/')} onBand>Version {latest.version} herunterladen</Button>
+      <a href={link('docs/')}>Anleitung lesen</a>
+    </div>
+    <p class="needs">Für Android 12 oder neuer mit 64-Bit-ARM. Kostenlos und quelloffen.</p>
+  </div>
+  <label>
+    <span>Foto</span>
+    <input type="range" min="36" max="110" value="110" aria-label="Wie weit das Licht den Tisch gescannt hat" />
+    <span>Scan</span>
+  </label>
 </section>
 
+<script>
+  const hero = document.querySelector<HTMLElement>('.hero')!;
+  const light = hero.querySelector('input')!;
+  light.addEventListener('input', () => {
+    hero.style.animation = 'none';
+    hero.style.setProperty('--light', light.value);
+  });
+</script>
+
 <style>
-  section {
+  @keyframes scan {
+    from {
+      --light: 0;
+    }
+  }
+
+  @keyframes appear {
+    from {
+      opacity: 0;
+    }
+  }
+
+  .hero {
+    --wait: 1s;
+    --pass: 4s;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
     background: var(--band);
     color: var(--on-band);
+    animation: scan var(--pass) var(--wait) cubic-bezier(0.4, 0.1, 0.4, 1) backwards;
+  }
+
+  .scene {
+    position: relative;
+    container-type: inline-size;
+    overflow: clip;
+    order: 1;
+    flex: none;
+    width: 172%;
+    margin-left: -66%;
+    aspect-ratio: 2;
+  }
+
+  .scene :global(.desk) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  ul {
+    position: absolute;
+    inset: 0;
+    padding: 0;
+    list-style: none;
+    background: var(--band);
+    clip-path: inset(0 calc(100% - var(--light) * 1%) 0 0);
+  }
+
+  li {
+    --unit: tan(atan2(100cqw, 1000px));
+    --scanned: clamp(0, (var(--light) - var(--passed)) / 12, 1);
+    --lies: calc(1 - var(--scanned));
+    position: absolute;
+  }
+
+  li :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    transform-origin: 0 0;
+    transform: matrix3d(
+      calc(1 + var(--lies) * (var(--a) - 1)),
+      calc(var(--lies) * var(--d)),
+      0,
+      calc(var(--lies) * var(--g) / var(--unit)),
+      calc(var(--lies) * var(--b)),
+      calc(1 + var(--lies) * (var(--e) - 1)),
+      0,
+      calc(var(--lies) * var(--h) / var(--unit)),
+      0,
+      0,
+      1,
+      0,
+      calc(var(--lies) * var(--c) * var(--unit)),
+      calc(var(--lies) * var(--f) * var(--unit)),
+      0,
+      1
+    );
+  }
+
+  li span {
+    display: none;
+    margin-top: 0.9rem;
+    font-size: 0.95rem;
+    font-weight: 600;
+    line-height: 1.3;
+    opacity: calc(var(--scanned) * 4 - 3);
+  }
+
+  .light {
+    position: absolute;
+    inset-block: 0;
+    left: calc(var(--light) * 1%);
+    width: 4px;
+    background: var(--orange);
+    pointer-events: none;
+  }
+
+  .light::before {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    left: 100%;
+    width: min(9rem, 12cqw);
+    background: linear-gradient(to right, rgb(255 102 0 / 0.5), transparent);
   }
 
   .wrap {
     display: grid;
-    gap: 3rem var(--gap);
-    align-items: center;
-    padding-block: clamp(2.5rem, 6vw, 4.5rem);
-  }
-
-  .text {
-    display: grid;
     gap: 1.5rem;
+    justify-items: start;
+    padding-block: 2.5rem 2rem;
   }
 
   h1 {
+    --straight: clamp(0, (var(--light) - 4) / 26, 1);
+    --lies: calc(1 - var(--straight));
     max-width: 9em;
-    font-size: clamp(2.6rem, 1.4rem + 5.2vw, 5rem);
+    transform-origin: 0 50%;
+    transform: perspective(50rem) rotateX(calc(var(--lies) * 16deg)) rotateY(calc(var(--lies) * 12deg)) rotateZ(calc(var(--lies) * -5deg));
+    font-size: clamp(2.6rem, 1.4rem + 5vw, 4.4rem);
     line-height: 1.04;
     letter-spacing: -0.025em;
   }
 
-  .lead,
+  .lead {
+    color: var(--on-band);
+  }
+
   .needs {
     color: var(--on-band-soft);
+    font-size: 0.95rem;
   }
 
   .actions {
@@ -68,22 +223,95 @@ const [latest] = downloads;
     color: var(--on-band);
   }
 
-  .actions > a:focus-visible {
+  .hero :is(a, input):focus-visible {
     outline-color: var(--on-band);
   }
 
-  .needs {
-    font-size: 0.95rem;
+  label {
+    order: 2;
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 0 var(--gutter) 1.5rem;
+    font-weight: 600;
+    animation: appear 0.5s calc(var(--wait) + var(--pass)) backwards;
   }
 
-  .wrap > :global(.reveal) {
-    width: min(100%, 22rem);
-    margin-inline: auto;
+  input {
+    flex: 1;
+    min-width: 0;
+    height: 2.75rem;
+    margin: 0;
+    appearance: none;
+    background: linear-gradient(var(--on-band-soft) 0 0) center / 100% 3px no-repeat;
+    cursor: ew-resize;
   }
 
-  @media (min-width: 56rem) {
+  input::-webkit-slider-thumb {
+    appearance: none;
+    width: 1.1rem;
+    height: 2.4rem;
+    border-radius: 0.55rem;
+    background: var(--orange);
+  }
+
+  input::-moz-range-thumb {
+    width: 1.1rem;
+    height: 2.4rem;
+    border: 0;
+    border-radius: 0.55rem;
+    background: var(--orange);
+  }
+
+  @media (min-width: 40rem) {
+    li span {
+      display: block;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .scene {
+      width: min(100%, 90rem);
+      margin-inline: auto;
+    }
+
     .wrap {
-      grid-template-columns: 1fr 22rem;
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      align-content: center;
+      max-width: 90rem;
+      padding-block: 1rem;
+      padding-left: max(var(--gutter), min(50vw, 45rem) - var(--width) / 2);
+      padding-right: calc(min(100vw, 90rem) * 0.62);
+      pointer-events: none;
+    }
+
+    .wrap > * {
+      pointer-events: auto;
+    }
+
+    .lead {
+      font-size: clamp(1rem, 1.25vw, 1.2rem);
+    }
+
+    h1 {
+      font-size: clamp(2.6rem, 4.6vw, 4.15rem);
+    }
+
+    label {
+      position: absolute;
+      z-index: 1;
+      right: max(7%, 50vw - 38.7rem);
+      bottom: 1rem;
+      width: 22rem;
+      padding: 0;
+    }
+  }
+
+  @media (min-width: 91rem) {
+    .scene :global(.desk) {
+      mask-image: linear-gradient(to right, transparent, #000 12% 92%, transparent);
     }
   }
 </style>

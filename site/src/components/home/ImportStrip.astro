@@ -1,0 +1,90 @@
+---
+import { Image } from 'astro:assets';
+import found from '../../assets/samples/import-1.png';
+import straightened from '../../assets/samples/import-2.png';
+import split from '../../assets/samples/import-3.png';
+import whitened from '../../assets/samples/import-4.png';
+import read from '../../assets/samples/import-5.png';
+import { link } from '../../lib/site';
+
+/** What the app shows while it turns the photo of an open book into pages, picture by picture. */
+const frames = [
+  { src: found, title: 'Papier gefunden', text: 'Der orange Rahmen zeigt, was bleibt. Tisch und Buchdeckel fallen weg.' },
+  { src: straightened, title: 'Gerade gerückt', text: 'Schräg oder quer fotografierten Druck dreht die App aufrecht.' },
+  { src: split, title: 'Am Falz geteilt', text: 'Aus der Doppelseite werden zwei Seiten mit geraden Zeilen.' },
+  { src: whitened, title: 'Papier wird weiß', text: 'Schatten verschwinden. Farbe, Graustufen oder Schwarzweiß wählst du.' },
+  { src: read, title: 'Text wird gelesen', text: 'Das Licht wandert über die Seiten, dann ist der Text da.' },
+];
+---
+
+<section>
+  <div class="wrap">
+    <h2>Du siehst zu, wie die Seite sauber wird</h2>
+    <p class="lead">
+      Fünf Augenblicke aus einem Import. Die App zeigt jeden Schritt, während sie arbeitet, und erkennt dabei A3 bis A6, B5, DL,
+      Letter, Legal und gängige Buchformate. Dein Foto bleibt erhalten.
+    </p>
+  </div>
+  <ol tabindex="0" aria-label="Schritte beim Import">
+    {
+      frames.map(({ src, title, text }) => (
+        <li>
+          <Image src={src} width={360} alt="" />
+          <h3>{title}</h3>
+          <p>{text}</p>
+        </li>
+      ))
+    }
+  </ol>
+  <p class="wrap"><a href={link('docs/erster-scan/')}>Der erste Scan</a></p>
+</section>
+
+<style>
+  section {
+    display: grid;
+    gap: 2.5rem;
+    margin-top: var(--section);
+    padding-block: calc(var(--section) * 0.7);
+    background: var(--surface);
+  }
+
+  .lead {
+    margin-top: 1rem;
+  }
+
+  ol {
+    --edge: max(var(--gutter), 50vw - var(--width) / 2);
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(13rem, 1fr);
+    gap: 1.25rem;
+    margin: 0;
+    padding: 0.25rem var(--edge) 1rem;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: var(--edge);
+    list-style: none;
+  }
+
+  li {
+    scroll-snap-align: start;
+    font-size: 1rem;
+  }
+
+  ol :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--line);
+    border-radius: 0.75rem;
+  }
+
+  h3 {
+    margin-block: 1rem 0.4rem;
+  }
+
+  li p {
+    color: var(--ink-soft);
+    line-height: 1.5;
+  }
+</style>
