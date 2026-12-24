@@ -1,0 +1,72 @@
+import ScannerCore
+import UIKit
+
+/// The names of the shared Kotlin core as the rest of the app uses them. No other file has to know its packages.
+typealias Activity = ScannerCore.session.Activity
+typealias BlockPlace = ScannerCore.document.BlockPlace
+typealias Comparison = ScannerCore.session.Comparison
+typealias DocumentKind = ScannerCore.document.DocumentKind
+typealias DocumentPage = ScannerCore.session.DocumentPage
+typealias DocumentSession = ScannerCore.session.DocumentSession
+typealias DocumentState = ScannerCore.session.DocumentState
+typealias Excerpt = ScannerCore.storage.Excerpt
+typealias ExportFormat = ScannerCore.export.ExportFormat
+typealias FilePath = ExportedKotlinPackages.okio.Path
+typealias Fold = ScannerCore.page.Fold
+typealias ImportProgress = ScannerCore.storage.ImportProgress
+typealias LinePlace = ScannerCore.recognition.LinePlace
+typealias NewPages = ScannerCore.storage.NewPages
+typealias Notice = ScannerCore.session.Notice
+typealias OpenDocument = ScannerCore.session.OpenDocument
+typealias PageFormat = ScannerCore.page.PageFormat
+typealias PageLook = ScannerCore.page.PageLook
+typealias PageStyle = ScannerCore.page.PageStyle
+typealias Preparation = ScannerCore.page.Preparation
+typealias PreparationStep = ScannerCore.page.PreparationStep
+typealias Scan = ScannerCore.storage.Scan
+typealias ScanMatch = ScannerCore.storage.ScanMatch
+typealias ScanSelection = ScannerCore.storage.ScanSelection
+typealias Scanner = ScannerCore.session.Scanner
+typealias Sheet = ScannerCore.page.Sheet
+typealias Transcriber = ScannerCore.recognition.Transcriber
+
+extension FilePath {
+    var url: URL { URL(filePath: description) }
+}
+
+extension ScannerCore.page.Photo {
+    var image: UIImage { ScannerCore.page.toImage(self) }
+}
+
+extension [Scan] {
+    /// Finds the scans of a kind that fit the query.
+    func select(kind: DocumentKind?, query: String) -> ScanSelection {
+        ScannerCore.storage.select(self, kind: kind, query: query)
+    }
+}
+
+extension ScanSelection {
+    /// The kinds to choose from. Reading `kinds` itself crashes, see `kindNames` in the shared core.
+    var availableKinds: [DocumentKind] {
+        ScannerCore.storage.getKindNames(self).compactMap { DocumentKind($0) }
+    }
+}
+
+extension NewPages {
+    /// Photos that may show a table around the page, or scans that show `isCropped` paper only.
+    convenience init(photos: [URL], isCropped: Bool) {
+        let sources = photos.map { ScannerCore.recognition.PhotoSource(address: $0.path(percentEncoded: false), page: nil) }
+        self.init(photos: sources, isCropped: isCropped, splitting: ScannerCore.page.Splitting.Automatic.shared)
+    }
+
+    /// Takes PDFs apart into their pages, which show nothing but paper. Fails if one of them is broken or protected.
+    convenience init(files: [URL]) throws {
+        let pdfs = Set(files.filter { $0.pathExtension.lowercased() == "pdf" })
+        let sources = try files.flatMap { file in
+            let path = file.path(percentEncoded: false)
+            return pdfs.contains(file) ? try ScannerCore.recognition.findPdfPages(path: path)
+                : [ScannerCore.recognition.PhotoSource(address: path, page: nil)]
+        }
+        self.init(photos: sources, isCropped: pdfs.count == files.count, splitting: ScannerCore.page.Splitting.Automatic.shared)
+    }
+}

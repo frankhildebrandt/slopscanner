@@ -9,3 +9,6 @@ local.properties
 node_modules/
 site/.astro/
 site/dist/
+ios/*.xcodeproj/
+ios/Slopscanner/Info.plist
+ios/build/

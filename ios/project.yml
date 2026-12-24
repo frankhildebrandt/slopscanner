@@ -1,0 +1,58 @@
+name: Slopscanner
+
+options:
+  bundleIdPrefix: io.hildebrandt
+  developmentLanguage: en
+  deploymentTarget:
+    iOS: "26.0"
+
+packages:
+  LiteRTLM:
+    url: https://github.com/google-ai-edge/LiteRT-LM
+    exactVersion: 0.21.0
+
+settings:
+  SWIFT_VERSION: "5.0"
+  MARKETING_VERSION: 0.5.1
+  CURRENT_PROJECT_VERSION: 1
+
+targets:
+  Slopscanner:
+    type: application
+    platform: iOS
+    sources:
+      - Slopscanner
+      - path: ../app/src/main/assets/fonts
+        type: folder
+        buildPhase: resources
+    dependencies:
+      - package: LiteRTLM
+    preBuildScripts:
+      - name: Build the shared core
+        script: '"$SRCROOT/build-core.sh"'
+        basedOnDependencyAnalysis: false
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: io.hildebrandt.slopscanner
+      TARGETED_DEVICE_FAMILY: "1"
+      ENABLE_USER_SCRIPT_SANDBOXING: false
+      STRING_CATALOG_GENERATE_SYMBOLS: true
+      ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+      ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS: true
+      CODE_SIGN_ENTITLEMENTS: Slopscanner/Slopscanner.entitlements
+    info:
+      path: Slopscanner/Info.plist
+      properties:
+        CFBundleDisplayName: Slopscanner
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleLocalizations: [en, de, es]
+        UIPrefersShowingLanguageSettings: true
+        UILaunchScreen:
+          UIColorName: Background
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        LSSupportsOpeningDocumentsInPlace: false
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: Photo or PDF
+            CFBundleTypeRole: Viewer
+            LSHandlerRank: Alternate
+            LSItemContentTypes: [public.image, com.adobe.pdf]
