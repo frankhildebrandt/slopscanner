@@ -21,6 +21,7 @@ class TableCell(val words: List<Word>, val line: TextLine) {
 
 /** Cells that stand next to each other, from left to right. */
 class TableRow(val cells: List<TableCell>) {
+    val column: Int = cells.first().line.column
     val centerY: Double = cells.map { it.line.centerY }.average()
 }
 
@@ -30,16 +31,16 @@ class TableRow(val cells: List<TableCell>) {
  */
 fun findTableRows(lines: List<TextLine>): List<TableRow> = findRows(lines).filter { it.isTableRow() }
 
-/** All rows from top to bottom, including lines of text that have nothing next to them. */
+/** All rows of one column of the page after the other from top to bottom, including lines of text that have nothing next to them. */
 fun findRows(lines: List<TextLine>): List<TableRow> {
     val rows = mutableListOf<MutableList<TableCell>>()
     for (cell in lines.flatMap { it.toCells() }.sortedBy { it.left }) {
-        val row = rows.filter { it.last().right <= cell.left }
+        val row = rows.filter { it.last().line.column == cell.line.column && it.last().right <= cell.left }
             .minByOrNull { it.last().distanceTo(cell) }
             ?.takeIf { it.last().distanceTo(cell) < ROW_TOLERANCE * cell.line.height }
         if (row != null) row += cell else rows += mutableListOf(cell)
     }
-    return rows.map { TableRow(it) }.sortedBy { it.centerY }
+    return rows.map { TableRow(it) }.sortedWith(compareBy({ it.column }, { it.centerY }))
 }
 
 fun TableRow.isTableRow(): Boolean = cells.size > 1 && cells.all { it.text.length <= MAX_CELL_LENGTH }

@@ -18,11 +18,17 @@ private val LEGAL_FORM = Regex(
 private val CONTACT = Regex("""@|www|https?:|\b(tel|telefon|phone|fax|teléfono|mail|inh|inhaber)\b""", RegexOption.IGNORE_CASE)
 private val RECIPIENT = Regex("""^(herrn?|frau|familie|an|bill to|sold to|mr|mrs|ms|cliente|sr|sra)\b\W*""", RegexOption.IGNORE_CASE)
 
+/** The first line of a table of services. */
+private val TABLE_HEADER = Regex(
+    """^(datum|date|fecha|pos|position|menge|anzahl|leistung|beschreibung|bezeichnung|artikel|description|item|qty|quantity|cantidad|concepto|descripción)\b""",
+    RegexOption.IGNORE_CASE,
+)
+
 /** Finds who has issued a receipt: the first name at its top. The recipient comes later. */
 fun findIssuer(lines: List<String>): String? {
     val top = lines.take(MAX_LINES)
     return top.filterIndexed { index, line -> !RECIPIENT.containsMatchIn(line) && !isRecipientOnly(top.getOrNull(index - 1)) }
-        .filterNot { CONTACT.containsMatchIn(it) || isReceiptWord(it) }
+        .filterNot { CONTACT.containsMatchIn(it) || TABLE_HEADER.containsMatchIn(it) || isReceiptWord(it) }
         .firstNotNullOfOrNull { it.toName() }
 }
 

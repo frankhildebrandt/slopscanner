@@ -59,6 +59,10 @@ class ReceiptTitleTest {
         assertNull(receiptTitle("Herrn\nJonas Weber\nLindenallee 7\n50668 Köln\n\nRechnung Nr. 118\n\n14.03.2026\n\n12,50 €"))
 
     @Test
+    fun `without a letterhead the table is not taken for the issuer`() =
+        assertNull(receiptTitle("## Rechnung 4711\n\n|Datum|Leistung|Betrag|\n|---|---|---|\n|01.03.2026|Übernachtung|90,00 €|"))
+
+    @Test
     fun `other documents are no receipts`() {
         assertNull("reminder", receiptTitle("Stadtwerke\n\nKöln, 2. Mai 2026\n\nunsere Rechnung vom 01.04.2026 über 96,20 € ist noch offen."))
         assertNull("recipe", receiptTitle("# Apfelkuchen\n\n14.03.2026\n\n200 g Mehl"))

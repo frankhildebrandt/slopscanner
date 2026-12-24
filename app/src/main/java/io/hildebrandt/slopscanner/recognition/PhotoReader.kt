@@ -33,12 +33,12 @@ data class PageReading(val size: Box, val blocks: List<List<TextLine>>, val conf
 class PhotoReader {
     private val client by lazy { TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS) }
 
-    /** Reads the text of a page for good, with its emphasis and all of its hyphens. */
+    /** Reads the text of a page for good, in the right order and with its emphasis and all of its hyphens. */
     suspend fun read(photo: Bitmap): PageReading = withContext(Dispatchers.Default) {
         val reading = locate(photo)
-        val blocks = reading.blocks.map { lines -> lines.map { it.withHyphen(photo) } }
+        val blocks = sortColumns(reading.blocks).map { lines -> lines.map { it.withHyphen(photo) } }
         val detector = EmphasisDetector(photo.measureInks(blocks.flatten().flatMap { it.words }))
-        reading.copy(blocks = blocks.map { lines -> lines.map { TextLine(detector.detect(it.words), it.centerY, it.height) } })
+        reading.copy(blocks = blocks.map { lines -> lines.map { it.with(detector.detect(it.words)) } })
     }
 
     /** Finds out where the text is. That is all it takes to straighten a page and faster than reading it for good. */
@@ -71,7 +71,7 @@ class PhotoReader {
     private fun TextLine.withHyphen(photo: Bitmap): TextLine {
         val last = words.last()
         val isMissing = words.size > 1 && last.text.last().isLetter() && photo.hasHyphenAfter(last.box)
-        return if (isMissing) TextLine(words.dropLast(1) + last.copy(text = last.text + "-"), centerY, height) else this
+        return if (isMissing) with(words.dropLast(1) + last.copy(text = last.text + "-")) else this
     }
 
     /** The length of the left edge of the text, whose corners start at the top left and go clockwise. */
