@@ -18,12 +18,13 @@ class PageFlattener(private val reader: PhotoReader) {
         val ratio = maxOf(photo.width, photo.height).toDouble() / minOf(photo.width, photo.height)
         val light = PaperLight.measure(pixels) ?: return@withContext FlatPage(photo, PageShape(ratio, letterHeight = null))
         val page = LitPage(pixels, light)
-        val lines = reader.read(photo).printedLines()
-        val straight = pixels.straighten(lines, page)
-        PaperLight.measure(straight)?.let { straight.cleanMargins(it) }
-        FlatPage(straight.toBitmap(), PageShape(ratio, page.usualLetterHeight(lines)))
+        val reading = reader.read(photo)
+        val straight = pixels.straighten(reading.blocks.flatten(), page)
+        straight.cleanMargins(PaperLight.measure(straight) ?: light)
+        FlatPage(straight.toBitmap(), PageShape(ratio, page.usualLetterHeight(reading.printedLines())))
     }
 
+    /** The size of handwriting tells nothing about the size of the paper. */
     private fun PageReading.printedLines(): List<TextLine> = if (isHandwritten) emptyList() else blocks.flatten()
 
     private fun LitPage.usualLetterHeight(lines: List<TextLine>): Double? =

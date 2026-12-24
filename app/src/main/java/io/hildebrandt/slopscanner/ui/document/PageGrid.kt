@@ -74,10 +74,10 @@ fun PageGrid(state: DocumentState, actions: PageGridActions, modifier: Modifier 
             val isHeld = drag.page == page.original
             PageTile(
                 photo = page.photo,
+                photoModifier = Modifier.readingMarks(state, index),
                 sampleSize = if (isSingle) SINGLE_PAGE_SAMPLE_SIZE else THUMBNAIL_SAMPLE_SIZE,
                 format = state.style.format,
                 number = index + 1,
-                readingPosition = state.readingPosition(index),
                 modifier = (if (state.isIdle) Modifier.dragPage(page.original, drag) else Modifier)
                     .zIndex(if (isHeld) 1f else 0f)
                     .then(if (isHeld) Modifier.heldBy(drag) else Modifier.animateItem())
@@ -95,8 +95,8 @@ private fun PageTile(
     sampleSize: Int,
     format: PageFormat?,
     number: Int,
-    readingPosition: Float?,
     modifier: Modifier,
+    photoModifier: Modifier,
 ) {
     val image = rememberPhoto(photo, sampleSize)
     val label = stringResource(R.string.page_number, number)
@@ -109,8 +109,21 @@ private fun PageTile(
             .fillMaxWidth()
             .shadow(1.dp)
             .border(1.dp, MaterialTheme.colorScheme.outlineVariant)
-        if (image == null) Box(paper.aspectRatio(A4_RATIO)) else PhotoOnSheet(image, format, paper, readingPosition)
+        if (image == null) Box(paper.aspectRatio(A4_RATIO)) else PhotoOnSheet(image, format, paper, photoModifier)
         Text(number.toString(), style = MaterialTheme.typography.labelLarge)
+    }
+}
+
+/** Shows how the page at [index] is being read and what has been found on it. */
+@Composable
+private fun Modifier.readingMarks(state: DocumentState, index: Int): Modifier {
+    val position = state.readingPosition(index)
+    val lines = state.pages[index].newLines
+    return when {
+        position != null -> readingLine(position)
+        lines.isNotEmpty() -> foundLines(lines)
+        state.activity == Activity.ReadingFast(index) -> readingLight()
+        else -> this
     }
 }
 

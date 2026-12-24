@@ -52,7 +52,7 @@ fun ZoomablePhoto(image: ImageBitmap, format: PageFormat?, readingPosition: Floa
                 .padding(16.dp),
             contentAlignment = Alignment.Center,
         ) {
-            PhotoOnSheet(image, format, readingPosition = readingPosition)
+            PhotoOnSheet(image, format, photoModifier = Modifier.readingLine(readingPosition))
         }
     }
 }

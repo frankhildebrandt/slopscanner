@@ -12,7 +12,7 @@ enum class PageFormat(val width: Int, val height: Int, val title: String?, val r
     B5(176, 250, "B5", 3.0),
     DL(99, 210, "DL", 2.0),
     LETTER(216, 279, "Letter", 2.0),
-    LEGAL(216, 356, "Legal", 3.0),
+    LEGAL(216, 356, "Legal", 8.0),
     BOOK_110(110, 178, null, 2.0),
     BOOK_125(125, 190, null, 2.0),
     BOOK_129(129, 198, null, 2.5),

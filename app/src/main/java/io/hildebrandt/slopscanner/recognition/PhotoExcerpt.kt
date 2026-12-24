@@ -54,9 +54,6 @@ private fun List<Box>.withoutStrays(distance: Int): List<Box> {
 
 private val Box.centerY: Int get() = (top + bottom) / 2
 
-private fun List<Box>.enclosing(): Box? =
-    if (isEmpty()) null else Box(minOf { it.left }, minOf { it.top }, maxOf { it.right }, maxOf { it.bottom })
-
 /** The page below the text [before] and above the text [after], or both of them if they stand side by side. */
 private fun Box.between(before: Box?, after: Box?): Box {
     val gap = copy(top = before?.bottom ?: top, bottom = after?.top ?: bottom)

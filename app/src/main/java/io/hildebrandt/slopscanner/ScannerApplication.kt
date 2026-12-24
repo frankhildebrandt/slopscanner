@@ -2,11 +2,12 @@ package io.hildebrandt.slopscanner
 
 import android.app.Application
 import io.hildebrandt.slopscanner.model.ModelInstaller
-import io.hildebrandt.slopscanner.page.PageFlattener
-import io.hildebrandt.slopscanner.page.SpreadSplitter
+import io.hildebrandt.slopscanner.page.PagePreparer
 import io.hildebrandt.slopscanner.recognition.GemmaRecognizer
 import io.hildebrandt.slopscanner.recognition.PhotoLoader
 import io.hildebrandt.slopscanner.recognition.PhotoReader
+import io.hildebrandt.slopscanner.rebuild.Fonts
+import io.hildebrandt.slopscanner.rebuild.PageRebuilder
 import io.hildebrandt.slopscanner.storage.PageImporter
 import io.hildebrandt.slopscanner.storage.ScanStore
 import java.io.File
@@ -23,7 +24,8 @@ class ScannerApplication : Application() {
     val scans by lazy { ScanStore(File(filesDir, "scans")) }
     val photoLoader by lazy { PhotoLoader(contentResolver) }
     val photoReader by lazy { PhotoReader() }
-    val pageImporter by lazy { PageImporter(photoLoader, SpreadSplitter(photoReader), PageFlattener(photoReader), scans) }
+    val pageImporter by lazy { PageImporter(photoLoader, PagePreparer(photoReader), scans) }
+    val pageRebuilder by lazy { PageRebuilder(Fonts(assets)) }
     val installer by lazy { ModelInstaller(this) }
     val gemma by lazy { GemmaRecognizer(installer.modelFile, cacheDir) }
 

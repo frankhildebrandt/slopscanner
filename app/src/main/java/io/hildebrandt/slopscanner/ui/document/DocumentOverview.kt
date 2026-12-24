@@ -22,6 +22,7 @@ import io.hildebrandt.slopscanner.R
 import io.hildebrandt.slopscanner.document.BlockPlace
 import io.hildebrandt.slopscanner.export.ExportFormat
 import io.hildebrandt.slopscanner.ui.IconAction
+import io.hildebrandt.slopscanner.ui.ImportView
 import io.hildebrandt.slopscanner.ui.MainAction
 import io.hildebrandt.slopscanner.ui.SecondAction
 
@@ -86,7 +87,9 @@ fun DocumentOverview(
                 }
             }
             ActivityBar(state.activity, state.pages.size)
-            when (tab) {
+            val activity = state.activity
+            if (activity is Activity.Importing) ImportView(activity.progress)
+            else when (tab) {
                 DocumentTab.PAGES -> {
                     if (state.isIdle) StyleBar(state.style, viewModel::changeStyle)
                     val actions = remember(viewModel) {

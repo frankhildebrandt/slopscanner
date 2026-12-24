@@ -9,6 +9,9 @@ private const val DETAILS_FILE = "scan.properties"
 /** The name of the photo of a new page. Numbers start at 1 and say nothing about the order of the pages. */
 fun photoName(number: Int): String = "%04d.%s".format(number, PHOTO_EXTENSION)
 
+/** The unedited photo that a page was made from. */
+fun File.rawPhoto(): File = resolveSibling("$nameWithoutExtension.raw.$PHOTO_EXTENSION")
+
 /**
  * The files of one scan: a numbered photo per page, once it has been read a text file of the same name,
  * and the details. Edited copies of a photo are named after their look, like 0001.gray.jpg.
@@ -25,7 +28,7 @@ class ScanFolder(private val directory: File) {
 
     fun exists(): Boolean = directory.exists()
 
-    /** The unedited photos in the order of the pages. Pages without a place in the order come last. */
+    /** The clean photos in the order of the pages. Pages without a place in the order come last. */
     fun originals(): List<File> {
         val places = details.order.withIndex().associate { (place, name) -> name to place }
         return photos().sortedWith(compareBy({ places[it.nameWithoutExtension] ?: Int.MAX_VALUE }, { it.name }))
@@ -41,7 +44,10 @@ class ScanFolder(private val directory: File) {
      */
     fun add(photos: List<File>, replaced: List<File>): List<File> {
         val pages = originals()
-        val added = photos.map { photo -> File(directory, photo.name).also { photo.renameTo(it) } }
+        val added = photos.map { photo ->
+            photo.rawPhoto().let { it.renameTo(File(directory, it.name)) }
+            File(directory, photo.name).also { photo.renameTo(it) }
+        }
         val place = pages.indexOfFirst { it in replaced }.takeIf { it >= 0 } ?: pages.size
         saveOrder(pages.take(place) + added + pages.drop(place))
         replaced.forEach(::remove)
@@ -77,6 +83,7 @@ class ScanFolder(private val directory: File) {
             ScanPage(
                 original = original,
                 photo = editedPhoto(original, details.style.look),
+                raw = original.rawPhoto().takeIf(File::exists),
                 markdown = markdown,
                 number = details.numbers[original.nameWithoutExtension],
             )

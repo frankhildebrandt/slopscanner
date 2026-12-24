@@ -30,6 +30,13 @@ class PageLookTest {
     }
 
     @Test
+    fun `pale print becomes darker`() {
+        val page = photograph { x, y -> if (y % 40 < 6 && x in 100..500) Triple(.7f, .7f, .7f) else Triple(1f, 1f, 1f) }
+        page.applyLook(PageLook.COLOR, PaperLight.measure(page))
+        assertTrue(page.at(300, 402).channel(GREEN) < 150)
+    }
+
+    @Test
     fun `a photo that fills the page has no paper`() =
         assertNull(PaperLight.measure(photograph { x, y -> Triple(x % 97 / 97f, y % 89 / 89f, (x + y) % 83 / 83f) }))
 

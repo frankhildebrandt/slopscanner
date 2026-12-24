@@ -10,11 +10,14 @@ private const val DIAGONAL = 43.267
 
 /**
  * The height of a page divided by its width. The edges in a tilted photo are shortened differently, so
- * this follows from how the edges run together (Zhang and He, "Whiteboard scanning", 2007).
+ * this follows from how the edges run together (Zhang and He, "Whiteboard scanning", 2007). The camera was
+ * pointed at the middle of the photo, which has another place if only a part of it is left.
  */
-fun PageCorners.heightToWidth(photoWidth: Int, photoHeight: Int): Double {
+fun PageCorners.heightToWidth(
+    photoWidth: Int, photoHeight: Int, middle: Corner = Corner(photoWidth / 2.0, photoHeight / 2.0),
+): Double {
     val (topLeft, topRight, bottomRight, bottomLeft) =
-        corners.map { doubleArrayOf(it.x - photoWidth / 2.0, it.y - photoHeight / 2.0, 1.0) }
+        corners.map { doubleArrayOf(it.x - middle.x, it.y - middle.y, 1.0) }
     val focalLength = FOCAL_LENGTH / DIAGONAL * hypot(photoWidth.toDouble(), photoHeight.toDouble())
     val diagonal = topLeft cross bottomRight
     val rightDepth = (diagonal dot bottomLeft) / ((topRight cross bottomRight) dot bottomLeft)

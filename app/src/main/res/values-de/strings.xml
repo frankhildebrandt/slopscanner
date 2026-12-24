@@ -11,13 +11,22 @@
         <item quantity="one">%d Seite</item>
         <item quantity="other">%d Seiten</item>
     </plurals>
-    <string name="importing">Seite %1$d von %2$d wird begradigt und aufgehellt …</string>
+    <string name="photo_of">Foto %1$d von %2$d</string>
+    <string name="step_searching">Seite wird gesucht …</string>
+    <string name="step_cutting">Wird zugeschnitten, entzerrt und geglättet …</string>
+    <string name="step_flattening">Zeilen und Licht werden geglättet …</string>
+    <string name="step_done">Saubere Seite</string>
+    <string name="tab_original">Original</string>
+    <string name="version_scan">Scan</string>
+    <string name="version_raw">Foto</string>
     <string name="language">Sprache</string>
     <string name="import_failed">Die Fotos konnten nicht geladen werden.</string>
 
     <!-- Document -->
     <string name="tab_pages">Seiten</string>
     <string name="tab_text">Text</string>
+    <string name="tab_rebuilt">Nachbau</string>
+    <string name="rebuilding">Seite wird nachgebaut …</string>
     <string name="tab_photo">Foto</string>
     <string name="page_of">Seite %1$d von %2$d</string>
     <string name="previous_page">Vorherige Seite</string>
@@ -47,7 +56,9 @@
     <string name="delete_page_description">Foto und Text dieser Seite werden endgültig vom Gerät gelöscht.</string>
     <string name="spreads_split">Doppelseiten wurden geteilt.</string>
     <string name="split_page">Doppelseite trennen</string>
-    <string name="split_hint">Schiebe die Linie auf den Falz. Der Text beider Seiten wird danach neu gelesen.</string>
+    <string name="split_hint">Die App hat den Falz gesucht. Liegt die Linie daneben, zieh die beiden Griffe zurecht.</string>
+    <string name="fold_top">Falz oben</string>
+    <string name="fold_bottom">Falz unten</string>
     <string name="split_here">Hier trennen</string>
     <string name="compare_hint">Tippe auf eine Stelle, um sie mit dem Foto zu vergleichen.</string>
     <string name="compare">Mit dem Foto vergleichen</string>
@@ -93,8 +104,10 @@
     <string name="export">Exportieren</string>
     <string name="share_pdf">PDF teilen</string>
     <string name="creating_pdf">PDF wird erstellt …</string>
-    <string name="original_pdf">PDF: Original</string>
-    <string name="original_pdf_description">Deine Fotos, durchsuchbar durch hinterlegten Text</string>
+    <string name="original_pdf">PDF: Scan</string>
+    <string name="original_pdf_description">Die sauberen Seiten, durchsuchbar durch hinterlegten Text</string>
+    <string name="rebuilt_pdf">PDF: Nachbau</string>
+    <string name="rebuilt_pdf_description">Neu gesetzt mit echter Schrift, alles an seinem Platz</string>
     <string name="formatted_pdf">PDF: Neu formatiert</string>
     <string name="formatted_pdf_description">Der erkannte Text als sauberes Dokument</string>
     <string name="word">Word</string>

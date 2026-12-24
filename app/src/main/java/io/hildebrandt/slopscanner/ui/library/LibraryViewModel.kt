@@ -5,6 +5,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import io.hildebrandt.slopscanner.ScannerApplication
+import io.hildebrandt.slopscanner.storage.ImportProgress
 import io.hildebrandt.slopscanner.storage.NewPages
 import io.hildebrandt.slopscanner.storage.Scan
 import java.io.IOException
@@ -18,10 +19,10 @@ import kotlinx.coroutines.launch
 private const val OPEN_SCAN_KEY = "openScan"
 private const val STOP_TIMEOUT_MS = 5_000L
 
-/** What happens to new pages, which are counted from 0. */
+/** What happens to new pages. */
 sealed interface ImportState {
     data object Idle : ImportState
-    data class Running(val page: Int, val pageCount: Int) : ImportState
+    data class Running(val progress: ImportProgress) : ImportState
     data object Failed : ImportState
 }
 
@@ -42,7 +43,7 @@ class LibraryViewModel(application: Application, private val savedState: SavedSt
     fun import(pages: NewPages) {
         viewModelScope.launch {
             _importState.value = try {
-                open(app.pageImporter.create(pages) { _importState.value = ImportState.Running(it, pages.photos.size) })
+                open(app.pageImporter.create(pages) { _importState.value = ImportState.Running(it) })
                 ImportState.Idle
             } catch (_: IOException) {
                 ImportState.Failed

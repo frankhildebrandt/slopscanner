@@ -4,15 +4,16 @@
 
 Android-App, die fotografierte Dokumente offline in formatierten Text verwandelt.
 
-- **Scannen:** beliebig viele Seiten pro Dokument, automatisch zugeschnitten und entzerrt, auch zerknitterte Kassenbons
-- **Glätten:** Zeilen und Ränder werden gerade, Tischreste und Schatten verschwinden, Papier wird weiß. Farbfotos auf der Seite bleiben farbig. Zur Wahl stehen Farbe, Graustufen, Schwarzweiß und Unbearbeitet.
-- **Format erkennen:** A3 bis A6, B5, DL, Letter, Legal und gängige europäische Buchformate. Das Original-PDF hat genau diese Größe.
+- **Scannen:** beliebig viele Seiten pro Dokument, auch zerknitterte Kassenbons. Beim Aufnehmen ist zu sehen, wie die Seite gefunden, zugeschnitten, entzerrt und gelesen wird.
+- **Saubere Seiten:** Vom Foto bleibt nur das Papier, von oben gesehen. Tisch, Buchdeckel und Nachbarseiten verschwinden, Zeilen und Ränder werden gerade, Papier wird weiß. Farbfotos auf der Seite bleiben farbig. Zur Wahl stehen Farbe, Graustufen, Schwarzweiß und Unbearbeitet. Das Foto bleibt erhalten und lässt sich daneben ansehen.
+- **Format erkennen:** A3 bis A6, B5, DL, Letter, Legal und gängige europäische Buchformate. Das PDF hat genau diese Größe.
 - **Lesen:** Überschriften, fett, kursiv, Listen und Tabellen werden erkannt. Handschrift liest ein lokales Sprachmodell. Eine Linie auf dem Foto zeigt, wie weit es ist.
 - **Bücher:** Doppelseiten werden in zwei Seiten geteilt. Seitenzahlen und Kolumnentitel stehen nicht im Text, Sätze und getrennte Wörter laufen über den Seitenwechsel weiter. Die gedruckte Seitenzahl erscheint als Marke im Text.
 - **Belege:** Rechnungen und Kassenbons heißen von selbst nach Datum und Aussteller, zum Beispiel „2026-03-14 Hotel Adler“. So heißt auch die exportierte Datei. Der Name lässt sich ändern.
 - **Ordnen:** alle Seiten auf einen Blick, auch nachträglich hinzufügen, ersetzen, löschen und durch Halten und Ziehen verschieben. Dokumente lassen sich umbenennen.
 - **Prüfen:** den Text am Stück lesen. Ein Tipp auf einen Absatz oder eine Tabellenzeile zeigt die passende Stelle im Foto, und der Text lässt sich gleich dort korrigieren.
-- **Exportieren:** mit einem Tipp als PDF teilen, oder PDF (Originalfoto mit durchsuchbarem Text oder neu formatiert), Word, Markdown
+- **Nachbauen:** Die Seite wird mit echter Schrift neu gesetzt. Text, Linien, Tabellen und Bilder stehen dort, wo sie auf dem Papier sind.
+- **Exportieren:** mit einem Tipp als PDF teilen, oder als PDF (Scan mit durchsuchbarem Text, Nachbau oder neu formatiert), Word, Markdown
 - **Sprachen:** Deutsch, Englisch, Spanisch
 
 ## Was braucht Internet?
@@ -35,9 +36,10 @@ Voraussetzungen: JDK 17 und Android SDK. Die App läuft ab Android 12 auf 64-Bit
 
 | Paket | Aufgabe |
 | --- | --- |
-| `page` | Doppelseiten teilen, Begradigen, Licht ausgleichen, Papier- und Buchformate |
+| `page` | Seite im Foto finden, Doppelseiten teilen, Begradigen, Licht ausgleichen, Papier- und Buchformate |
 | `recognition` | Zuschnitt, Texterkennung mit ML Kit und Gemma, Layout, Seitenzahlen und Hervorhebungen |
 | `document` | Markdown als gemeinsames Format, Umwandlung in HTML, Word und PDF |
+| `rebuild` | Seiten neu setzen: Schrift, Linien und Bilder erkennen und platzieren |
 | `storage` | Neue Seiten aufnehmen, gespeicherte Scans mit einem Ordner je Dokument |
 | `model` | Download und Prüfung des Sprachmodells |
 | `export` | Speichern, Teilen, Drucken |
@@ -47,9 +49,11 @@ Voraussetzungen: JDK 17 und Android SDK. Die App läuft ab Android 12 auf 64-Bit
 
 - Ein Foto verrät nicht, wie groß ein Blatt ist. Das Format wird aus dem Seitenverhältnis und der Schriftgröße geschätzt und lässt sich mit einem Tipp ändern.
 - Android druckt nur auf Standardgrößen. Das neu formatierte PDF eines Buchs ist deshalb A5 oder B5.
-- Eine Doppelseite wird am Schatten im Falz oder an aufeinanderfolgenden Seitenzahlen erkannt. Fehlt beides, bleibt sie eine Seite und lässt sich in der Fotoansicht von Hand trennen.
+- Eine Doppelseite wird am Schatten im Falz oder an aufeinanderfolgenden Seitenzahlen erkannt. Der Falz darf schräg liegen, die Seiten werden beim Trennen gerade gedreht. Fehlt beides, bleibt sie eine Seite und lässt sich unter „Original“ von Hand trennen: Die App schlägt eine Linie vor, die sich an beiden Enden verschieben lässt.
 - Der Name eines Belegs stammt aus dem erkannten Text. Ist das Datum nicht lesbar, wird die Überschrift genommen.
 - Unsaubere Handschrift wird nicht fehlerfrei gelesen. Vergleiche den Text mit dem Foto.
+- Der Nachbau übernimmt Lesefehler. Bei sehr kleinem oder unscharfem Druck ist der Scan die bessere Wahl. Er nutzt die ähnlichste von fünf Schriften, nicht genau die des Originals.
+- Der Scanner der Google-Play-Dienste liefert schon zugeschnittene Bilder. Als „Foto“ erscheint dann dieses Bild.
 - Fett und kursiv werden nur in gedrucktem Text erkannt.
 
 ## Entwürfe
@@ -59,5 +63,7 @@ Die Boards in [docs/design](docs/design) zeigen, wohin sich die Oberfläche entw
 ## Lizenz
 
 [MIT](LICENSE). Das Sprachmodell Gemma 4 E2B gehört nicht zum Repo und steht unter Apache 2.0.
+
+Die mitgelieferten Schriften Liberation, Carlito und Gelasio stehen unter der [SIL Open Font License](https://openfontlicense.org). Die Lizenztexte liegen in [assets/fonts](app/src/main/assets/fonts).
 
 Created in [T3 Code](https://t3.codes).

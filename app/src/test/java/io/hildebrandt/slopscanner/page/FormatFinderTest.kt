@@ -16,6 +16,16 @@ class FormatFinderTest {
         assertEquals(PageFormat.BOOK_135, findFormat(listOf(PageShape(1.63, 0.0122))))
 
     @Test
+    fun `a slim book in small print is not taken for a legal pad`() {
+        assertEquals(PageFormat.BOOK_135, findFormat(listOf(PageShape(1.66, 0.0088))))
+        assertEquals(PageFormat.LEGAL, findFormat(listOf(PageShape(1.65, 0.0076))))
+    }
+
+    @Test
+    fun `two pages of different shape meet in the middle`() =
+        assertEquals(PageFormat.BOOK_135, findFormat(listOf(PageShape(1.61, 0.0088), PageShape(1.74, 0.0088))))
+
+    @Test
     fun `an inexact page does not change the format of the document`() {
         val pages = listOf(PageShape(1.41, 0.009), PageShape(1.5, 0.014), PageShape(1.4, 0.0095))
         assertEquals(PageFormat.A4, findFormat(pages))

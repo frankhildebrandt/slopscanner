@@ -20,13 +20,14 @@ private const val PAGE_TOLERANCE = 0.003
 private const val MIN_SHIFT = 1.0
 
 /**
- * Straightens a [page] by its text and the edges of the paper. Returns the same page if there is nothing to
- * do. What gets moved in from outside of the page has to be narrow enough to be painted over later.
+ * Straightens a [page] by its text and the edges of the paper. The sides of the text count more than those of the
+ * paper, which may be curled. Returns the same page if there is nothing to do. What gets
+ * moved in from outside of the page has to be narrow enough to be painted over later.
  */
 fun Pixels.straighten(lines: List<TextLine>, page: LitPage): Pixels {
     val tolerance = tolerance(lines)
     val rows = findStraightRows(lines).map { page.baselineOf(it) } + page.horizontalEdges()
-    val columns = findColumns(lines, 2 * tolerance) + page.verticalEdges()
+    val columns = findColumns(lines, 2 * tolerance).let { if (it.sumOf(List<LinePoint>::size) < MIN_POINTS) it + page.verticalEdges() else it }
     val vertical = findBend(rows, width, LINE_DEGREE, LINE_CHANGES, tolerance, MAX_TABLE_DEPTH * height)
     val horizontal = findBend(columns, height, COLUMN_DEGREE, COLUMN_CHANGES, tolerance, MAX_TABLE_DEPTH * width)
     return if (vertical == null && horizontal == null) this else shift(horizontal, vertical)

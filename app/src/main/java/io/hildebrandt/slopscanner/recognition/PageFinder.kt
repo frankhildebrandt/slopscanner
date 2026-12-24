@@ -34,6 +34,9 @@ data class PageCorners(val corners: List<Corner>) {
     val edges: List<Pair<Corner, Corner>> get() = corners.zip(corners.drop(1) + corners.first())
 
     val area: Double get() = abs(edges.sumOf { (a, b) -> a.x * b.y - b.x * a.y }) / 2
+
+    /** The same page in a photo of another size. */
+    operator fun times(scale: Double) = PageCorners(corners.map { it * scale })
 }
 
 /**

@@ -4,6 +4,9 @@ import androidx.core.net.toUri
 import io.hildebrandt.slopscanner.document.MarkdownDocument
 import io.hildebrandt.slopscanner.document.plainWords
 import io.hildebrandt.slopscanner.document.transferEmphasis
+import io.hildebrandt.slopscanner.page.Fold
+import io.hildebrandt.slopscanner.page.suggestFold
+import io.hildebrandt.slopscanner.page.toPixels
 import io.hildebrandt.slopscanner.recognition.PageLayout
 import io.hildebrandt.slopscanner.recognition.PageMargins
 import io.hildebrandt.slopscanner.recognition.PageReading
@@ -40,6 +43,13 @@ class FastReader(private val loader: PhotoLoader, private val reader: PhotoReade
         val reading = readingOf(page)
         if (reading.isHandwritten) return markdown
         return withContext(Dispatchers.Default) { transferEmphasis(markdown, reading.words) }
+    }
+
+    /** Where the photo of an open book is probably best split. */
+    suspend fun suggestFold(page: DocumentPage): Fold {
+        val photo = loader.load(page.uncut.toUri())
+        val lines = reader.read(photo).blocks.flatten()
+        return withContext(Dispatchers.Default) { suggestFold(photo.toPixels(), lines) }
     }
 
     /** Where in the photo an unfinished text ends, from 0 at the top to 1 at the bottom. Null if unknown. */

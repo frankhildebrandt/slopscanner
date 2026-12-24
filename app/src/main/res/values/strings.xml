@@ -13,13 +13,22 @@
         <item quantity="one">%d page</item>
         <item quantity="other">%d pages</item>
     </plurals>
-    <string name="importing">Straightening and brightening page %1$d of %2$d…</string>
+    <string name="photo_of">Photo %1$d of %2$d</string>
+    <string name="step_searching">Looking for the page …</string>
+    <string name="step_cutting">Cutting out, straightening, smoothing …</string>
+    <string name="step_flattening">Smoothing lines and light …</string>
+    <string name="step_done">Clean page</string>
+    <string name="tab_original">Original</string>
+    <string name="version_scan">Scan</string>
+    <string name="version_raw">Photo</string>
     <string name="language">Language</string>
     <string name="import_failed">The photos could not be loaded.</string>
 
     <!-- Document -->
     <string name="tab_pages">Pages</string>
     <string name="tab_text">Text</string>
+    <string name="tab_rebuilt">Rebuilt</string>
+    <string name="rebuilding">Rebuilding the page …</string>
     <string name="tab_photo">Photo</string>
     <string name="page_of">Page %1$d of %2$d</string>
     <string name="previous_page">Previous page</string>
@@ -49,7 +58,9 @@
     <string name="delete_page_description">The photo and the text of this page will be permanently deleted from this device.</string>
     <string name="spreads_split">Open books were split into two pages each.</string>
     <string name="split_page">Split double page</string>
-    <string name="split_hint">Move the line onto the fold. The text of both pages is read again afterwards.</string>
+    <string name="split_hint">The app has looked for the fold. If the line is off, drag its two handles.</string>
+    <string name="fold_top">Top of the fold</string>
+    <string name="fold_bottom">Bottom of the fold</string>
     <string name="split_here">Split here</string>
     <string name="compare_hint">Tap a passage to compare it with the photo.</string>
     <string name="compare">Compare with the photo</string>
@@ -96,8 +107,10 @@
     <string name="export">Export</string>
     <string name="share_pdf">Share PDF</string>
     <string name="creating_pdf">Creating PDF…</string>
-    <string name="original_pdf">PDF: Original</string>
-    <string name="original_pdf_description">Your photos, searchable through hidden text</string>
+    <string name="original_pdf">PDF: Scan</string>
+    <string name="original_pdf_description">The clean pages, searchable through hidden text</string>
+    <string name="rebuilt_pdf">PDF: Rebuilt</string>
+    <string name="rebuilt_pdf_description">Set again with real letters, everything in its place</string>
     <string name="formatted_pdf">PDF: Newly formatted</string>
     <string name="formatted_pdf_description">The recognized text as a clean document</string>
     <string name="word">Word</string>

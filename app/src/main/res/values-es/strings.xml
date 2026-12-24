@@ -12,13 +12,22 @@
         <item quantity="many">%d de páginas</item>
         <item quantity="other">%d páginas</item>
     </plurals>
-    <string name="importing">Enderezando y aclarando la página %1$d de %2$d…</string>
+    <string name="photo_of">Foto %1$d de %2$d</string>
+    <string name="step_searching">Buscando la página …</string>
+    <string name="step_cutting">Recortando, enderezando y alisando …</string>
+    <string name="step_flattening">Alisando las líneas y la luz …</string>
+    <string name="step_done">Página limpia</string>
+    <string name="tab_original">Original</string>
+    <string name="version_scan">Escaneo</string>
+    <string name="version_raw">Foto</string>
     <string name="language">Idioma</string>
     <string name="import_failed">No se pudieron cargar las fotos.</string>
 
     <!-- Document -->
     <string name="tab_pages">Páginas</string>
     <string name="tab_text">Texto</string>
+    <string name="tab_rebuilt">Reconstruida</string>
+    <string name="rebuilding">Reconstruyendo la página …</string>
     <string name="tab_photo">Foto</string>
     <string name="page_of">Página %1$d de %2$d</string>
     <string name="previous_page">Página anterior</string>
@@ -48,7 +57,9 @@
     <string name="delete_page_description">La foto y el texto de esta página se eliminarán definitivamente del dispositivo.</string>
     <string name="spreads_split">Las páginas dobles se han dividido.</string>
     <string name="split_page">Separar página doble</string>
-    <string name="split_hint">Mueve la línea hasta el pliegue. Después se vuelve a leer el texto de ambas páginas.</string>
+    <string name="split_hint">La app ha buscado el pliegue. Si la línea no coincide, arrastra los dos tiradores.</string>
+    <string name="fold_top">Parte superior del pliegue</string>
+    <string name="fold_bottom">Parte inferior del pliegue</string>
     <string name="split_here">Separar aquí</string>
     <string name="compare_hint">Toca un pasaje para compararlo con la foto.</string>
     <string name="compare">Comparar con la foto</string>
@@ -94,8 +105,10 @@
     <string name="export">Exportar</string>
     <string name="share_pdf">Compartir PDF</string>
     <string name="creating_pdf">Creando el PDF…</string>
-    <string name="original_pdf">PDF: Original</string>
-    <string name="original_pdf_description">Tus fotos, con texto oculto para poder buscar</string>
+    <string name="original_pdf">PDF: Escaneo</string>
+    <string name="original_pdf_description">Las páginas limpias, con texto oculto para poder buscar</string>
+    <string name="rebuilt_pdf">PDF: Reconstruido</string>
+    <string name="rebuilt_pdf_description">Compuesto de nuevo con letra real, todo en su sitio</string>
     <string name="formatted_pdf">PDF: Con formato nuevo</string>
     <string name="formatted_pdf_description">El texto reconocido como documento limpio</string>
     <string name="word">Word</string>

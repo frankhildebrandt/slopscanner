@@ -21,12 +21,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import io.hildebrandt.slopscanner.R
 import io.hildebrandt.slopscanner.document.BlockPlace
+import io.hildebrandt.slopscanner.page.Fold
+import io.hildebrandt.slopscanner.rebuild.RebuiltPage
 import io.hildebrandt.slopscanner.storage.NewPages
 import io.hildebrandt.slopscanner.ui.IconAction
+import io.hildebrandt.slopscanner.ui.ImportView
 import io.hildebrandt.slopscanner.ui.SecondAction
 
 /** What an open page shows. */
-enum class PageView { PHOTO, TEXT, EDITOR }
+enum class PageView { PHOTO, TEXT, REBUILT, EDITOR }
 
 /** Shows one page to compare its photo with its text, to correct it, or to replace or delete it. */
 @Composable
@@ -79,10 +82,7 @@ fun PageScreen(
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {
-            PrimaryTabRow(selectedTabIndex = if (view == PageView.PHOTO) 0 else 1) {
-                PageTab(R.string.tab_photo, isSelected = view == PageView.PHOTO) { onOpen(page, PageView.PHOTO) }
-                PageTab(R.string.tab_text, isSelected = view != PageView.PHOTO) { onOpen(page, PageView.TEXT) }
-            }
+            PageTabs(view, onView = { onOpen(page, it) })
             if (state.pages.size > 1) PageBar(page, state.pages.size, onPage = { onOpen(it, view) })
             ActivityBar(state.activity, state.pages.size)
             key(current.original) {
@@ -91,7 +91,9 @@ fun PageScreen(
                     index = page,
                     view = view,
                     onEdit = { viewModel.edit(current.original, it) },
-                    onSplit = { viewModel.splitPage(current.original, it) },
+                    suggestFold = viewModel::suggestFold,
+                    rebuild = viewModel::rebuild,
+                    onSplit = { viewModel.splitPage(current, it) },
                     onCompare = onCompare,
                     onReadAccurately = onReadAccurately,
                 )
@@ -100,9 +102,15 @@ fun PageScreen(
     }
 }
 
+/** The editor belongs to the text. */
 @Composable
-private fun PageTab(label: Int, isSelected: Boolean, onClick: () -> Unit) =
-    Tab(isSelected, onClick, text = { Text(stringResource(label)) })
+private fun PageTabs(view: PageView, onView: (PageView) -> Unit) {
+    val tabs = listOf(PageView.PHOTO to R.string.tab_original, PageView.TEXT to R.string.tab_text, PageView.REBUILT to R.string.tab_rebuilt)
+    val selected = if (view == PageView.EDITOR) PageView.TEXT else view
+    PrimaryTabRow(selectedTabIndex = tabs.indexOfFirst { it.first == selected }) {
+        for ((tab, label) in tabs) Tab(tab == selected, onClick = { onView(tab) }, text = { Text(stringResource(label)) })
+    }
+}
 
 @Composable
 private fun ReplaceAction(isEnabled: Boolean, onPages: (NewPages) -> Unit) {
@@ -113,23 +121,27 @@ private fun ReplaceAction(isEnabled: Boolean, onPages: (NewPages) -> Unit) {
     }
 }
 
-/** While the language model reads, its work takes the place of the old text. */
+/** While new pages are prepared or the language model reads, that work takes the place of the page. */
 @Composable
 private fun PageContent(
     state: DocumentState,
     index: Int,
     view: PageView,
     onEdit: (String) -> Unit,
-    onSplit: (fold: Float) -> Unit,
+    suggestFold: suspend (DocumentPage) -> Fold,
+    rebuild: suspend (DocumentPage) -> RebuiltPage,
+    onSplit: (Fold) -> Unit,
     onCompare: (BlockPlace) -> Unit,
     onReadAccurately: () -> Unit,
 ) {
     val page = state.pages[index]
     val activity = state.activity
     when {
-        view == PageView.PHOTO -> PagePhoto(state, index, onSplit)
+        activity is Activity.Importing -> ImportView(activity.progress)
+        view == PageView.PHOTO -> PagePhoto(state, index, suggestFold, onSplit)
         activity is Activity.ReadingAccurately -> ReadingView(state, activity)
         !state.isIdle -> Unit
+        view == PageView.REBUILT -> RebuiltView(page, state.style, rebuild)
         view == PageView.EDITOR -> MarkdownEditor(page.markdown, onEdit, Modifier.fillMaxSize())
         else -> PageText(page, index, onCompare, onReadAccurately, Modifier.fillMaxSize())
     }

@@ -1,8 +1,10 @@
 package io.hildebrandt.slopscanner.ui.document
 
+import androidx.compose.ui.geometry.Rect
 import io.hildebrandt.slopscanner.document.documentTitle
 import io.hildebrandt.slopscanner.document.joinPages
 import io.hildebrandt.slopscanner.page.PageStyle
+import io.hildebrandt.slopscanner.storage.ImportProgress
 import java.io.File
 
 /** What the app is currently doing. Pages are counted from 0. */
@@ -16,8 +18,8 @@ sealed interface Activity {
      */
     data class ReadingAccurately(val page: Int, val text: String = "", val position: Float? = null) : Activity
 
-    /** New pages are being flattened. The [pageCount] only includes those. */
-    data class Importing(val page: Int, val pageCount: Int) : Activity
+    /** Photos are being turned into new pages. */
+    data class Importing(val progress: ImportProgress) : Activity
 
     data class CreatingPdf(val page: Int) : Activity
 }
@@ -26,16 +28,22 @@ sealed interface Activity {
 enum class Notice { READ_FAILED, TRUNCATED, READ_AGAIN, IMPORT_FAILED, SPREADS_SPLIT }
 
 /**
- * A page and its text. The [original] identifies it, [number] is what is printed on it. [isUncertain] is
- * true if the fast reading probably got it wrong.
+ * A page and its text. The [original] identifies it, [raw] is the photo it was made from, [number] is what is
+ * printed on it. [isUncertain] is true if the fast reading probably got it wrong. The [newLines] of text have just
+ * been found in the photo and are places in it as shares of its size.
  */
 data class DocumentPage(
     val original: File,
     val photo: File,
+    val raw: File?,
     val markdown: String,
     val number: Int? = null,
     val isUncertain: Boolean = false,
-)
+    val newLines: List<Rect> = emptyList(),
+) {
+    /** The photo as it was taken. Older scans have only kept the page. */
+    val uncut: File get() = raw ?: original
+}
 
 /** The [name] is null until the user gives the document one. */
 data class DocumentState(

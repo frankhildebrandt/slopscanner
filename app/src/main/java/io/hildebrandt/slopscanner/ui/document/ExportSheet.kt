@@ -44,6 +44,9 @@ fun ExportSheet(actions: ExportActions, onDismiss: () -> Unit) {
             ExportRow(R.drawable.ic_picture_as_pdf, R.string.original_pdf, R.string.original_pdf_description) {
                 FileActions(ExportFormat.ORIGINAL_PDF)
             }
+            ExportRow(R.drawable.ic_picture_as_pdf, R.string.rebuilt_pdf, R.string.rebuilt_pdf_description) {
+                FileActions(ExportFormat.REBUILT_PDF)
+            }
             ExportRow(R.drawable.ic_picture_as_pdf, R.string.formatted_pdf, R.string.formatted_pdf_description) {
                 IconAction(R.drawable.ic_print, R.string.save_or_print, onClick = closeAnd(actions.print))
             }

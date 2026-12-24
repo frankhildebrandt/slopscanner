@@ -21,9 +21,10 @@ private val LINE_WIDTH = 2.dp
 private val BOOKMARK_SIZE = 24.dp
 private val UNREAD_SHADE = Color.Black.copy(alpha = 0.35f)
 
-/** Marks how far a photo has been read, from 0 at the top to 1 at the bottom, and shades the rest of it. */
+/** Marks how far a photo has been read, from 0 at the top to 1 at the bottom, and shades the rest of it. Does nothing if that is unknown. */
 @Composable
-fun Modifier.readingLine(position: Float): Modifier {
+fun Modifier.readingLine(position: Float?): Modifier {
+    if (position == null) return this
     val animated by animateFloatAsState(position, spring(stiffness = Spring.StiffnessLow))
     val color = MaterialTheme.colorScheme.tertiary
     val bookmark = painterResource(R.drawable.ic_bookmark)

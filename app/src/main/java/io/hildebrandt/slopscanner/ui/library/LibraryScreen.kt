@@ -5,12 +5,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -30,6 +28,7 @@ import io.hildebrandt.slopscanner.R
 import io.hildebrandt.slopscanner.storage.NewPages
 import io.hildebrandt.slopscanner.storage.Scan
 import io.hildebrandt.slopscanner.ui.ActionBar
+import io.hildebrandt.slopscanner.ui.ImportView
 import io.hildebrandt.slopscanner.ui.MainAction
 import io.hildebrandt.slopscanner.ui.SecondAction
 import io.hildebrandt.slopscanner.ui.rememberDocumentScanner
@@ -57,8 +56,8 @@ fun LibraryScreen(viewModel: LibraryViewModel) {
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
         Column(Modifier.padding(padding)) {
-            (importState as? ImportState.Running)?.let { ImportProgress(it) }
-            scans?.let { ScanList(it, viewModel::open) }
+            val state = importState
+            if (state is ImportState.Running) ImportView(state.progress) else scans?.let { ScanList(it, viewModel::open) }
         }
     }
 }
@@ -78,14 +77,6 @@ private fun AddScanBar(enabled: Boolean, onPages: (NewPages) -> Unit) {
     ActionBar {
         SecondAction(R.drawable.ic_photo_library, R.string.gallery, enabled, pick)
         MainAction(R.drawable.ic_document_scanner, R.string.scan, enabled, scan)
-    }
-}
-
-@Composable
-private fun ImportProgress(state: ImportState.Running) {
-    Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(stringResource(R.string.importing, state.page + 1, state.pageCount))
-        LinearProgressIndicator(progress = { (state.page + 0.5f) / state.pageCount }, Modifier.fillMaxWidth())
     }
 }
 

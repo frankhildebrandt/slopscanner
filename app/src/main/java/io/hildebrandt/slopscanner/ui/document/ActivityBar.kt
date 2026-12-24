@@ -14,10 +14,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.hildebrandt.slopscanner.R
 
-/** Tells what is being done with which page. The display stays on, because the language model takes a while. */
+/** Tells what is being done with which page. An import has a view of its own. The display stays on, because the language model takes a while. */
 @Composable
 fun ActivityBar(activity: Activity, pageCount: Int) {
-    if (activity == Activity.Idle || pageCount == 0) return
+    if (activity == Activity.Idle || activity is Activity.Importing || pageCount == 0) return
     Column(
         Modifier.fillMaxWidth().keepScreenOn().padding(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -29,8 +29,7 @@ fun ActivityBar(activity: Activity, pageCount: Int) {
 
 @Composable
 private fun messageOf(activity: Activity, pageCount: Int): String = when (activity) {
-    Activity.Idle -> ""
-    is Activity.Importing -> stringResource(R.string.importing, activity.page + 1, activity.pageCount)
+    Activity.Idle, is Activity.Importing -> ""
     is Activity.ReadingFast -> withPage(R.string.reading_fast, activity.page, pageCount)
     is Activity.CreatingPdf -> withPage(R.string.creating_pdf, activity.page, pageCount)
     is Activity.ReadingAccurately -> withPage(

@@ -5,18 +5,23 @@ import io.hildebrandt.slopscanner.recognition.PhotoReader
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
+/** The photo of one page. The [binding] is where it was cut from the other page, or null if it was not. */
+class PhotoPart(val photo: Bitmap, val binding: Binding? = null)
+
 /** Cuts the photo of an open book into its two pages. */
 class SpreadSplitter(private val reader: PhotoReader) {
-    /** Returns the left and the right page, or just the [photo] if it shows a single one. */
-    suspend fun split(photo: Bitmap): List<Bitmap> = withContext(Dispatchers.Default) {
-        if (photo.width <= photo.height) return@withContext listOf(photo)
-        val fold = findFold(photo.toPixels(), reader.read(photo).blocks.flatten()) ?: return@withContext listOf(photo)
-        photo.cutAt(fold)
+    /** Returns the left and the right page, or just the [photo] if it is not to be split. */
+    suspend fun split(photo: Bitmap, splitting: Splitting): List<PhotoPart> = withContext(Dispatchers.Default) {
+        val fold = when (splitting) {
+            Splitting.Automatic -> findFold(photo)
+            Splitting.Never -> null
+            is Splitting.At -> splitting.fold
+        }
+        if (fold == null) return@withContext listOf(PhotoPart(photo))
+        val (left, right) = photo.cutAt(fold)
+        listOf(PhotoPart(left, Binding.RIGHT), PhotoPart(right, Binding.LEFT))
     }
-}
 
-/** The parts of a photo to the left and to the right of a [fold]. */
-fun Bitmap.cutAt(fold: Int): List<Bitmap> = listOf(
-    Bitmap.createBitmap(this, 0, 0, fold, height),
-    Bitmap.createBitmap(this, fold, 0, width - fold, height),
-)
+    private suspend fun findFold(photo: Bitmap): Fold? =
+        if (photo.width <= photo.height) null else findFold(photo.toPixels(), reader.read(photo).blocks.flatten())
+}

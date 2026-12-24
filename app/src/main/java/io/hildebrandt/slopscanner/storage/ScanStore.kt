@@ -1,6 +1,5 @@
 package io.hildebrandt.slopscanner.storage
 
-import android.graphics.Bitmap
 import io.hildebrandt.slopscanner.page.PageLook
 import io.hildebrandt.slopscanner.page.PageStyle
 import io.hildebrandt.slopscanner.page.renderLook
@@ -27,11 +26,11 @@ class ScanStore(private val directory: File) {
 
     suspend fun find(id: String): Scan? = withContext(Dispatchers.IO) { folderOf(id).load() }
 
-    /** Saves the photos in their order. The scan only appears once all of them have been written. */
-    suspend fun create(photos: Flow<Bitmap>): String {
+    /** Saves the pages in their order. The scan only appears once all of them have been written. */
+    suspend fun create(pages: Flow<NewPage>): String {
         val id = System.currentTimeMillis().toString()
         change(id) {
-            receive(photos, firstNumber = 1)
+            receive(pages, firstNumber = 1)
             directory.mkdirs()
             incoming.renameTo(File(directory, id))
         }
@@ -42,10 +41,10 @@ class ScanStore(private val directory: File) {
      * Adds pages, which take the place of [replaced] or else go to the end, and returns their original
      * photos. Nothing changes until all of them have been written, or if the scan has been deleted by then.
      */
-    suspend fun addPages(id: String, photos: Flow<Bitmap>, replaced: List<File>): List<File> = change(id) { folder ->
-        receive(photos, folder.nextNumber)
+    suspend fun addPages(id: String, pages: Flow<NewPage>, replaced: List<File>): List<File> = change(id) { folder ->
+        receive(pages, folder.nextNumber)
         if (!folder.exists()) return@change emptyList()
-        folder.add(incoming.listFiles().orEmpty().sorted(), replaced)
+        folder.add(ScanFolder(incoming).originals(), replaced)
             .also { folder.renderPhotos(folder.details.style.look) }
     }
 
@@ -90,10 +89,14 @@ class ScanStore(private val directory: File) {
     }
 
     /** Writes new photos to a place where nobody sees them yet. */
-    private suspend fun receive(photos: Flow<Bitmap>, firstNumber: Int) {
+    private suspend fun receive(pages: Flow<NewPage>, firstNumber: Int) {
         incoming.deleteRecursively()
         incoming.mkdirs()
-        photos.collectIndexed { index, photo -> photo.saveTo(File(incoming, photoName(firstNumber + index))) }
+        pages.collectIndexed { index, page ->
+            val original = File(incoming, photoName(firstNumber + index))
+            page.photo.saveTo(original)
+            page.raw.saveTo(original.rawPhoto())
+        }
     }
 
     private fun ScanFolder.renderPhotos(look: PageLook) {

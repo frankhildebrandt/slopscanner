@@ -4,6 +4,7 @@ import io.hildebrandt.slopscanner.page.PageLook
 import io.hildebrandt.slopscanner.page.PageStyle
 import java.io.File
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Rule
@@ -48,6 +49,16 @@ class ScanFolderTest {
         assertEquals(4, folder.nextNumber)
         folder.add(newPhotos(4, 5), replaced = emptyList())
         assertEquals(listOf("0003", "0001", "0002", "0004", "0005"), pages())
+    }
+
+    @Test
+    fun `the unedited photo comes and goes with its page`() {
+        val photos = newPhotos(4, 5)
+        photos.first().rawPhoto().writeText("raw 4")
+        folder.add(photos, replaced = emptyList())
+        assertEquals(listOf(null, null, null, "raw 4", null), folder.load()?.pages?.map { it.raw?.readText() })
+        folder.remove(page(4))
+        assertFalse(page(4).rawPhoto().exists())
     }
 
     @Test

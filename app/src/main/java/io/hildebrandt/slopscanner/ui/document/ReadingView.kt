@@ -25,7 +25,7 @@ fun ReadingView(state: DocumentState, activity: Activity.ReadingAccurately) {
     val image = rememberPhoto(state.pages[activity.page].photo, PHOTO_SAMPLE_SIZE)
     Column(Modifier.fillMaxSize()) {
         Box(Modifier.weight(1f).fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
-            image?.let { PhotoOnSheet(it, state.style.format, Modifier.shadow(1.dp), activity.position) }
+            image?.let { PhotoOnSheet(it, state.style.format, Modifier.shadow(1.dp), Modifier.readingLine(activity.position)) }
         }
         HorizontalDivider()
         GrowingText(activity.text, Modifier.weight(1f).fillMaxWidth())

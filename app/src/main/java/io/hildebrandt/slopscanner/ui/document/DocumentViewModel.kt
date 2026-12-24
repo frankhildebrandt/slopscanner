@@ -13,13 +13,16 @@ import io.hildebrandt.slopscanner.document.SearchablePdf
 import io.hildebrandt.slopscanner.export.ExportFile
 import io.hildebrandt.slopscanner.export.ExportFormat
 import io.hildebrandt.slopscanner.export.createPdfPage
+import io.hildebrandt.slopscanner.export.writeRebuiltPdf
 import io.hildebrandt.slopscanner.model.ModelState
+import io.hildebrandt.slopscanner.page.Fold
 import io.hildebrandt.slopscanner.page.PageFormat
 import io.hildebrandt.slopscanner.page.PageStyle
+import io.hildebrandt.slopscanner.page.Splitting
+import io.hildebrandt.slopscanner.rebuild.RebuiltPage
 import io.hildebrandt.slopscanner.storage.NewPages
 import io.hildebrandt.slopscanner.storage.ScanStore
 import io.hildebrandt.slopscanner.storage.SplitSpreads
-import io.hildebrandt.slopscanner.storage.Splitting
 import java.io.File
 import java.io.IOException
 import kotlinx.coroutines.CancellationException
@@ -41,6 +44,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 private const val STOP_TIMEOUT_MS = 5_000L
+
+private const val SPREAD_FILE = "spread.jpg"
 
 /** Running titles alternate between left and right pages. */
 private const val NEIGHBOUR_DISTANCE = 2
@@ -107,8 +112,8 @@ class DocumentViewModel(private val scanId: String, private val app: ScannerAppl
             accurateReading?.cancelAndJoin()
             replaced.forEach(fastReader::forget)
             val notice = try {
-                app.pageImporter.add(pages, scanId, replaced) { page ->
-                    _state.update { it.copy(activity = Activity.Importing(page, pages.photos.size)) }
+                app.pageImporter.add(pages, scanId, replaced) { progress ->
+                    _state.update { it.copy(activity = Activity.Importing(progress)) }
                 }
                 null
             } catch (_: IOException) {
@@ -119,9 +124,24 @@ class DocumentViewModel(private val scanId: String, private val app: ScannerAppl
         }
     }
 
-    /** Makes two pages out of one that shows an open book. The [fold] is a share of its width. */
-    fun splitPage(original: File, fold: Float) =
-        addPages(NewPages(listOf(original.toUri()), isCropped = true, Splitting.At(fold)), replaced = listOf(original))
+    /** Where the photo of an open book is probably best split. */
+    suspend fun suggestFold(page: DocumentPage): Fold = fastReader.suggestFold(page)
+
+    /** Makes two pages out of one that shows an open book. A copy of its photo is kept to undo that. */
+    fun splitPage(page: DocumentPage, fold: Fold) {
+        viewModelScope.launch {
+            val copy = File(app.cacheDir, SPREAD_FILE)
+            try {
+                withContext(Dispatchers.IO) { page.uncut.copyTo(copy, overwrite = true) }
+                addPages(
+                    NewPages(listOf(copy.toUri()), isCropped = page.raw == null, Splitting.At(fold)),
+                    replaced = listOf(page.original),
+                )
+            } catch (_: IOException) {
+                showNotice(Notice.IMPORT_FAILED)
+            }
+        }
+    }
 
     /** Changes the format or the colors of all pages. The photos follow as soon as they have been edited. */
     fun changeStyle(style: PageStyle) {
@@ -185,23 +205,40 @@ class DocumentViewModel(private val scanId: String, private val app: ScannerAppl
             ExportFormat.MARKDOWN -> markdown.toByteArray()
             ExportFormat.WORD -> withContext(Dispatchers.Default) { DocxWriter.write(markdown, paperFormat) }
             ExportFormat.ORIGINAL_PDF -> createOriginalPdf()
+            ExportFormat.REBUILT_PDF -> createRebuiltPdf()
         }
         return ExportFile(name, format, content)
     }
 
-    /** Pages that have not been read since the document was opened are read now, which can take a while. */
+    /** Sets a page again with real letters where the photo has them. */
+    suspend fun rebuild(page: DocumentPage): RebuiltPage {
+        val reading = fastReader.readingOf(page)
+        return app.pageRebuilder.rebuild(app.photoLoader.load(page.photo.toUri()), state.value.style.look, page.markdown, reading)
+    }
+
     private suspend fun createOriginalPdf(): ByteArray {
-        val document = state.value
-        try {
-            val pages = document.pages.mapIndexed { index, page ->
-                _state.update { it.copy(activity = Activity.CreatingPdf(index)) }
-                val reading = fastReader.readingOf(page)
-                withContext(Dispatchers.IO) { createPdfPage(page.photo, document.style.format, page.markdown, reading) }
-            }
-            return withContext(Dispatchers.IO) { SearchablePdf(pages).write() }
-        } finally {
-            _state.update { it.copy(activity = Activity.Idle) }
+        val format = state.value.style.format
+        val pages = preparePages { page ->
+            val reading = fastReader.readingOf(page)
+            withContext(Dispatchers.IO) { createPdfPage(page.photo, format, page.markdown, reading) }
         }
+        return withContext(Dispatchers.IO) { SearchablePdf(pages).write() }
+    }
+
+    private suspend fun createRebuiltPdf(): ByteArray {
+        val format = state.value.style.format
+        val pages = preparePages(::rebuild)
+        return withContext(Dispatchers.IO) { writeRebuiltPdf(pages, format) }
+    }
+
+    /** Pages that have not been read since the document was opened are read now, which can take a while. */
+    private suspend fun <T> preparePages(prepare: suspend (DocumentPage) -> T): List<T> = try {
+        state.value.pages.mapIndexed { index, page ->
+            _state.update { it.copy(activity = Activity.CreatingPdf(index)) }
+            prepare(page)
+        }
+    } finally {
+        _state.update { it.copy(activity = Activity.Idle) }
     }
 
     /** Shows the saved scan, reads new pages and passes handwriting on to the language model if it is installed. */
@@ -209,7 +246,7 @@ class DocumentViewModel(private val scanId: String, private val app: ScannerAppl
         val scan = app.scans.find(scanId) ?: return
         val uncertain = state.value.pages.filter { it.isUncertain }.map { it.original }.toSet()
         val pages = scan.pages.map {
-            DocumentPage(it.original, it.photo, it.markdown.orEmpty(), it.number, isUncertain = it.original in uncertain)
+            DocumentPage(it.original, it.photo, it.raw, it.markdown.orEmpty(), it.number, it.original in uncertain)
         }
         _state.update { it.copy(name = scan.name, pages = pages, style = scan.style) }
         val unread = scan.pages.indices.filter { scan.pages[it].markdown == null }
@@ -225,7 +262,8 @@ class DocumentViewModel(private val scanId: String, private val app: ScannerAppl
         val pages = state.value.pages
         for (index in unread.withNeighbours(pages.indices)) {
             _state.update { it.copy(activity = Activity.ReadingFast(index)) }
-            fastReader.readingOf(pages[index])
+            val lines = fastReader.readingOf(pages[index]).linePlaces()
+            if (index in unread) _state.update { state -> state.withPage(pages[index].original) { it.copy(newLines = lines) } }
         }
         val margins = fastReader.findMargins(pages)
         for (index in unread) {
