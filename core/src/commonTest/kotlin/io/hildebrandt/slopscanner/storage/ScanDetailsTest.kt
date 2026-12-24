@@ -24,4 +24,13 @@ class ScanDetailsTest {
     @Test
     fun `scans from before there were details stay as they are`() =
         assertEquals(ScanDetails(style = PageStyle(null, PageLook.ORIGINAL)), (newFolder() / "missing").readDetails())
+
+    @Test
+    fun `a damaged number does not keep the scan from being read`() {
+        val file = newFolder() / "scan.properties"
+        for (damaged in listOf("0002", "0002:", "0002:x", ":")) {
+            file.writeText("name=Hotel\nnumbers=0001:4,$damaged")
+            assertEquals(ScanDetails("Hotel", numbers = mapOf("0001" to 4)), file.readDetails(), damaged)
+        }
+    }
 }

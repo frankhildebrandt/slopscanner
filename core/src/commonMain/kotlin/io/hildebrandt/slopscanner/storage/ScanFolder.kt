@@ -82,8 +82,8 @@ class ScanFolder(private val directory: Path) {
     /** Saves the text of a page and what it was when the app [recognized] it. */
     fun saveText(original: Path, markdown: String, recognized: String) {
         if (!files.exists(original)) return
-        files.write(recognizedFile(original)) { writeUtf8(recognized) }
-        files.write(textFile(original)) { writeUtf8(markdown) }
+        recognizedFile(original).replaceText(recognized)
+        textFile(original).replaceText(markdown)
     }
 
     fun saveNumber(original: Path, number: Int) {
@@ -95,7 +95,7 @@ class ScanFolder(private val directory: Path) {
         if (!files.exists(original)) return
         codes.forEachIndexed { index, code -> code.picture.saveTo(codePicture(original, index)) }
         val contents = codes.withIndex().associate { (index, code) -> index.toString() to code.content }
-        files.write(codesFile(original)) { writeUtf8(contents.toProperties()) }
+        codesFile(original).replaceText(contents.toProperties())
     }
 
     private fun loadCodes(original: Path): List<SavedCode>? = codesFile(original).readTextOrNull()?.let { text ->
