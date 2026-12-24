@@ -1,33 +1,50 @@
 package io.hildebrandt.slopscanner.rebuild
 
+import io.hildebrandt.slopscanner.document.editedWords
 import io.hildebrandt.slopscanner.document.endsInSplitWord
+import io.hildebrandt.slopscanner.document.findPlaces
 import io.hildebrandt.slopscanner.document.joinLines
-import io.hildebrandt.slopscanner.document.placeText
-import io.hildebrandt.slopscanner.document.plainWords
+import io.hildebrandt.slopscanner.document.wordsOfBlocks
 import io.hildebrandt.slopscanner.recognition.Box
 import io.hildebrandt.slopscanner.recognition.PageReading
 import io.hildebrandt.slopscanner.recognition.TextLine
 import io.hildebrandt.slopscanner.recognition.Word
 
 /**
- * What to print at the place of each word in the photo. That is the current text with all corrections. Words
- * that it leaves out, like the number of the page, keep what has been recognized.
+ * What to print at the place of each word in the photo: the text with all corrections. The app has left some words out
+ * of what it has [recognized], like the number of the page. They stay. What the user has deleted since then is empty.
  */
-fun textsOfWords(markdown: String, reading: PageReading): Map<Word, String> {
+fun textsOfWords(markdown: String, recognized: String, reading: PageReading): Map<Word, String> {
     val split = reading.blocks.flatMap { it.splitWords() }
     val ends = split.associateBy { it.end }
     val starts = split.associateBy { it.start }
     val joined = reading.words.filter { it !in ends }.map { starts[it]?.joined ?: it }
-    val placed = placeText(plainWords(markdown), joined, reading.size).groupBy({ it.box }, { it.text })
-    return buildMap {
-        for (word in joined) put(word, placed[word.box]?.joinToString(" ") ?: word.text)
+    val placed = placeEdited(markdown, recognized, joined)
+    val texts = buildMap {
+        for (word in joined) put(word, placed[word] ?: word.text)
         for (pair in split) {
             val (start, end) = pair.split(remove(pair.joined) ?: pair.joined.text)
             put(pair.start, start)
             put(pair.end, end)
         }
     }
+    val leftOut = joined.filter { it !in placed }.toSet()
+    return texts + reading.blocks.flatten().filter { it.isDeleted(texts, leftOut) }.flatMap { it.words }.associateWith { "" }
 }
+
+/** The text at the place of each word, except for those that have been left out. */
+private fun placeEdited(markdown: String, recognized: String, photo: List<Word>): Map<Word, String> {
+    if (photo.isEmpty()) return emptyMap()
+    val before = wordsOfBlocks(recognized)
+    return findPlaces(before.flatten(), photo)
+        .zip(editedWords(before, wordsOfBlocks(markdown)))
+        .groupBy({ photo[it.first] }, { it.second })
+        .mapValues { (_, texts) -> texts.filter { it.isNotEmpty() }.joinToString(" ") }
+}
+
+/** The number of a list item has been left out of the text, but goes together with it. */
+private fun TextLine.isDeleted(texts: Map<Word, String>, leftOut: Set<Word>): Boolean =
+    words.filter { it !in leftOut }.let { others -> others.isNotEmpty() && others.all { texts.getValue(it).isEmpty() } }
 
 /** A word that is broken at the end of a line. */
 private class SplitWord(val start: Word, val end: Word) {

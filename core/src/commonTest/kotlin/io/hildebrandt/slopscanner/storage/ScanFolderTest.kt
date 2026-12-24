@@ -57,8 +57,20 @@ class ScanFolderTest {
     }
 
     @Test
+    fun `the recognized text is kept next to the changed one`() {
+        folder.saveText(page(1), "changed", "recognized")
+        assertEquals("changed" to "recognized", folder.load()?.pages?.first()?.run { markdown to recognized })
+    }
+
+    @Test
+    fun `the text of an older scan counts as recognized`() {
+        (directory / "0001.md").writeText("text")
+        assertEquals("text", folder.load()?.pages?.first()?.recognized)
+    }
+
+    @Test
     fun `new pages take the place of the one they replace`() {
-        folder.saveText(page(2), "blurred")
+        folder.saveText(page(2), "blurred", "blurred")
         folder.add(newPhotos(4, 5), replaced = listOf(page(2)))
         assertEquals(listOf("0001", "0004", "0005", "0003"), pages())
         assertEquals(List(4) { null }, folder.load()?.pages?.map { it.markdown })
@@ -73,11 +85,11 @@ class ScanFolderTest {
 
     @Test
     fun `a removed page leaves nothing behind`() {
-        folder.saveText(page(3), "text")
+        folder.saveText(page(3), "text", "text")
         folder.editedPhoto(page(3), PageLook.GRAY).writeText("gray")
         folder.remove(page(3))
         assertEquals(setOf("0001.jpg", "0002.jpg", "scan.properties"), files.list(directory).map { it.name }.toSet())
-        folder.saveText(page(3), "too late")
+        folder.saveText(page(3), "too late", "too late")
         assertEquals(listOf("0001", "0002"), pages())
         assertEquals(3, folder.nextNumber)
     }
@@ -110,7 +122,7 @@ class ScanFolderTest {
 
     @Test
     fun `the title is the name or else comes from the text`() {
-        folder.saveText(page(1), "# Rechnung")
+        folder.saveText(page(1), "# Rechnung", "# Rechnung")
         assertEquals("Rechnung", folder.load()?.title)
         folder.details = folder.details.copy(name = "Hotel Adler")
         assertEquals("Hotel Adler", folder.load()?.title)

@@ -37,6 +37,25 @@ fun matchWords(transcription: List<String>, photo: List<String>): List<Int?> {
     }
 }
 
+/**
+ * Finds the words of an [edited] text in what it was [before]. In contrast to [matchWords], the words that are found
+ * have the same order in both, so a text never gets mixed up.
+ */
+fun alignWords(edited: List<String>, before: List<String>): List<Int?> {
+    val (words, candidates) = edited.map { it.normalized() } to before.map { it.normalized() }
+    val similarities = words.map { word -> DoubleArray(candidates.size) { similarity(word, candidates[it]) } }
+    val best = Array(words.size + 1) { DoubleArray(candidates.size + 1) }
+    fun bestIfMatched(i: Int, j: Int) = if (similarities[i][j] < MIN_SIMILARITY) 0.0 else similarities[i][j] + best[i + 1][j + 1]
+    for (i in words.indices.reversed()) {
+        for (j in candidates.indices.reversed()) best[i][j] = maxOf(best[i + 1][j], best[i][j + 1], bestIfMatched(i, j))
+    }
+    var next = 0
+    return words.indices.map { i ->
+        val match = (next until candidates.size).takeWhile { best[i][it] > best[i + 1][it] }.firstOrNull { best[i][it] == bestIfMatched(i, it) }
+        match?.also { next = it + 1 }
+    }
+}
+
 /** Ignores case and punctuation, unless the word consists of nothing else. */
 private fun String.normalized(): String = lowercase().filter { it.isLetterOrDigit() }.ifEmpty { this }
 

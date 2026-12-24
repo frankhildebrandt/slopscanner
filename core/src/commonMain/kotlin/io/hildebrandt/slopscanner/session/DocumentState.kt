@@ -32,7 +32,7 @@ enum class Notice { READ_FAILED, TRUNCATED, READ_AGAIN, IMPORT_FAILED, SPREADS_S
 
 /**
  * A page and its text. The [original] identifies it, [raw] is the photo it was made from, [number] is what is
- * printed on it. [isUncertain] is true if the fast reading probably got it wrong. The [newLines] of text have just
+ * printed on it. [recognized] is the text before the user changed it. [isUncertain] is true if the fast reading probably got it wrong. The [newLines] of text have just
  * been found in the photo.
  */
 data class DocumentPage(
@@ -43,6 +43,7 @@ data class DocumentPage(
     val number: Int? = null,
     val isUncertain: Boolean = false,
     val newLines: List<LinePlace> = emptyList(),
+    val recognized: String = markdown,
 ) {
     /** The photo as it was taken. Older scans have only kept the page. */
     val uncut: Path get() = raw ?: original

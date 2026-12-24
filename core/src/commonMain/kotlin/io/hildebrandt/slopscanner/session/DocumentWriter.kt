@@ -40,7 +40,7 @@ class DocumentWriter(
 
     private suspend fun setAgain(page: DocumentPage, look: PageLook): RebuiltPage {
         val reading = reader.readingOf(page)
-        return rebuilder.rebuild(loader.load(page.photo), look, page.markdown, reading)
+        return rebuilder.rebuild(loader.load(page.photo), look, page.markdown, page.recognized, reading)
     }
 
     private suspend fun writeOriginal(document: DocumentState, onPage: (Int) -> Unit): ByteArray {

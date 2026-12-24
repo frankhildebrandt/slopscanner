@@ -6,8 +6,9 @@ import io.hildebrandt.slopscanner.recognition.Word
 /** The width of a shorter word is not exact enough to tell its size or its font. */
 const val MIN_LETTERS = 4
 
-/** A word to be printed, as it looks in the photo. */
-class SeenWord(val word: Word, val text: String, val ink: WordInk) {
+/** A word as it looks in the photo and what to [print] in its place, which is something else than its [text] if the user has replaced it. */
+class SeenWord(val word: Word, val text: String, val ink: WordInk, val print: String = text) {
+    val isReplaced: Boolean get() = print != text
     val isLong: Boolean get() = text.length >= MIN_LETTERS
 
     /** What the recognizer has found together with the letters that it has cut off. */
