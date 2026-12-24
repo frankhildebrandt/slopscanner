@@ -7,6 +7,7 @@ import com.google.mlkit.vision.text.Text
 import com.google.mlkit.vision.text.TextRecognition
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions
 import io.hildebrandt.slopscanner.page.parallelMap
+import kotlin.math.abs
 import kotlin.math.hypot
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
@@ -14,6 +15,10 @@ import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
 
 private const val MIN_CONFIDENCE_FOR_PRINT = 0.6f
+
+/** What seems to be text in a drawing is much less certain than the text around it and leans by this many degrees. */
+private const val MAX_CONFIDENCE_OF_DRAWING = 0.35f
+private const val MIN_LEAN_OF_DRAWING = 5
 
 /**
  * The blocks of text on a photo of a certain [size], and how sure the recognizer is about them from 0 to 1. The
@@ -44,8 +49,13 @@ class PhotoReader {
     /** Finds out where the text is. That is all it takes to straighten a page and faster than reading it for good. */
     suspend fun locate(photo: Bitmap): PageReading = withContext(Dispatchers.Default) {
         val text = client.process(InputImage.fromBitmap(photo, 0)).await()
-        val blocks = text.textBlocks.map { block -> block.lines.mapNotNull { it.toTextLine() } }
-        PageReading(Box(0, 0, photo.width, photo.height), blocks, text.meanConfidence(), text.usualAngle())
+        val confidence = text.meanConfidence()
+        val angle = text.usualAngle()
+        val isPrint = confidence >= MIN_CONFIDENCE_FOR_PRINT
+        val blocks = text.textBlocks
+            .map { block -> block.lines.filterNot { isPrint && it.isDrawing(angle) }.mapNotNull { it.toTextLine() } }
+            .filter { it.isNotEmpty() }
+        PageReading(Box(0, 0, photo.width, photo.height), blocks, confidence, angle)
     }
 
     private fun Bitmap.measureInks(words: List<Word>): Map<Word, Ink> =
@@ -61,6 +71,9 @@ class PhotoReader {
         val angles = textBlocks.flatMap { it.lines }.flatMap { line -> List(line.text.length) { line.angle } }.sorted()
         return angles.getOrElse(angles.size / 2) { 0f }
     }
+
+    private fun Text.Line.isDrawing(usualAngle: Float): Boolean =
+        confidence < MAX_CONFIDENCE_OF_DRAWING && abs(angle - usualAngle) > MIN_LEAN_OF_DRAWING
 
     private fun Text.Line.toTextLine(): TextLine? {
         val box = boundingBox ?: return null
