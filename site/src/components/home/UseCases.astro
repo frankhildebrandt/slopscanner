@@ -1,0 +1,99 @@
+---
+import { link } from '../../lib/site';
+
+/** Three people with paper on the table, and what they have afterwards. */
+const cases = [
+  {
+    tag: 'Rezept',
+    title: 'Das Rezept, das nur auf einem Zettel steht',
+    text: 'Gedruckt oder von Hand geschrieben. Die App erkennt es an den Zutaten mit Menge und gibt ihm den Tag „Rezept“. Handschrift liest ein Sprachmodell auf deinem Gerät. Fehlerfrei ist es nicht, deshalb liegt das Foto zum Vergleichen gleich daneben.',
+    results: ['Suche nach „Zimt“, und du landest auf der richtigen Seite.', 'Als Markdown passt es in deine Notizen.'],
+    more: { label: 'Handschrift lesen', path: 'docs/handschrift/' },
+  },
+  {
+    tag: 'Buch',
+    title: 'Ein Kapitel aus einem Buch, das die Bibliothek nicht verleiht',
+    text: 'Fotografiere das Buch aufgeschlagen. Aus jeder Doppelseite werden zwei Seiten, und der Text läuft über den Seitenwechsel weiter.',
+    results: ['Die gedruckte Seitenzahl steht als Marke im Text, damit du richtig zitierst.', 'Als Word-Datei kannst du gleich damit arbeiten.'],
+    more: { label: 'Bücher und Doppelseiten', path: 'docs/buecher/' },
+  },
+  {
+    tag: 'Beleg',
+    title: 'Drei Seiten Hotelrechnung für die Steuer',
+    text: 'Scanne alle Blätter in einem Durchgang. Datum und Aussteller werden zum Namen des Dokuments und der Datei.',
+    results: ['Die Datei heißt „2026-03-14 Hotel Adler.pdf“.', 'Das PDF ist durchsuchbar und hat die Größe des Papiers.'],
+    more: { label: 'Belege und Tags', path: 'docs/belege-und-tags/' },
+  },
+];
+---
+
+<section class="wrap" aria-labelledby="wofuer">
+  <h2 id="wofuer">Wofür du es brauchen kannst</h2>
+  <ul class="cases">
+    {
+      cases.map(({ tag, title, text, results, more }) => (
+        <li>
+          <p class="tag">
+            <span class="chip">{tag}</span>
+          </p>
+          <div>
+            <h3>{title}</h3>
+            <p>{text}</p>
+          </div>
+          <div class="results">
+            <ul>
+              {results.map((result) => (
+                <li>{result}</li>
+              ))}
+            </ul>
+            <a href={link(more.path)}>{more.label}</a>
+          </div>
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<style>
+  section {
+    padding-top: var(--section);
+  }
+
+  ul {
+    padding: 0;
+    list-style: none;
+  }
+
+  .cases {
+    margin-top: 2.5rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .cases > li {
+    display: grid;
+    gap: 1rem var(--gap);
+    padding-block: 2rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  h3 {
+    margin-bottom: 0.6rem;
+  }
+
+  .results {
+    display: grid;
+    align-content: start;
+    gap: 0.75rem;
+    color: var(--ink-soft);
+  }
+
+  .results li + li {
+    margin-top: 0.5rem;
+  }
+
+  @media (min-width: 60rem) {
+    .cases > li {
+      grid-template-columns: 6rem 1.4fr 1fr;
+    }
+  }
+</style>

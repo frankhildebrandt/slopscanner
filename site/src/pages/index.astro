@@ -1,0 +1,90 @@
+---
+import compare from '../assets/screenshots/compare.png';
+import exportSheet from '../assets/screenshots/export.png';
+import importProgress from '../assets/screenshots/import-progress.png';
+import rebuilt from '../assets/screenshots/page-rebuilt.png';
+import text from '../assets/screenshots/text.png';
+import BooksAndReceipts from '../components/home/BooksAndReceipts.astro';
+import Feature from '../components/home/Feature.astro';
+import Finding from '../components/home/Finding.astro';
+import Hero from '../components/home/Hero.astro';
+import Offline from '../components/home/Offline.astro';
+import Status from '../components/home/Status.astro';
+import UseCases from '../components/home/UseCases.astro';
+import Shot from '../components/Shot.astro';
+import Page from '../layouts/Page.astro';
+import { link } from '../lib/site';
+---
+
+<Page
+  title="Slopscanner: Dokumente scannen und lesen, offline auf Android"
+  description="Android-App, die fotografierte Dokumente in saubere Seiten und formatierten Text verwandelt. Das Lesen läuft auf dem Gerät. Kostenlos und quelloffen."
+>
+  <Hero />
+  <UseCases />
+
+  <Feature title="Saubere Seiten aus schiefen Fotos" flip>
+    <p>
+      Slopscanner sucht das Papier im Foto, schneidet Tisch und Buchdeckel weg und zeigt dir dabei, was es tut. Zeilen und Ränder
+      werden gerade, graues Papier wird weiß.
+    </p>
+    <ul>
+      <li>Quer oder kopfüber fotografierter Druck wird aufrecht gedreht.</li>
+      <li>A3 bis A6, B5, DL, Letter, Legal und gängige Buchformate werden erkannt. Das PDF hat dann genau diese Größe.</li>
+      <li>Du wählst zwischen Farbe, Graustufen, Schwarzweiß und Unbearbeitet.</li>
+      <li>Dein Foto bleibt erhalten.</li>
+    </ul>
+    <p><a href={link('docs/erster-scan/')}>Der erste Scan</a></p>
+    <Shot
+      slot="shots"
+      src={importProgress}
+      alt="Beim Import: Auf dem Foto eines aufgeschlagenen Buchs ist die gefundene Doppelseite orange umrandet."
+      part={{ from: 5, to: 78 }}
+    />
+  </Feature>
+
+  <Finding />
+
+  <BooksAndReceipts />
+
+  <Feature title="Lesefehler findest du im Foto" shaded>
+    <p>
+      Die App erkennt Überschriften, fett, kursiv, Listen, Tabellen und Spalten. Tippe auf eine Stelle im Text, und sie zeigt dir den
+      passenden Ausschnitt aus dem Foto. Berichtigen kannst du gleich dort, bei Tabellen Zelle für Zelle.
+    </p>
+    <p>Für Handschrift und schwer lesbare Seiten gibt es „Genau lesen“ mit einem Sprachmodell auf dem Gerät.</p>
+    <p><a href={link('docs/text-pruefen/')}>Text prüfen und korrigieren</a></p>
+    <Fragment slot="shots">
+      <Shot src={text} alt="Der gelesene Text eines Rezepts mit Überschriften, kursiver Zeile und Zutaten." />
+      <Shot src={compare} alt="Mit dem Foto vergleichen: links Ausschnitte einer Tabellenzeile aus dem Foto, rechts der gelesene Text in Feldern." />
+    </Fragment>
+  </Feature>
+
+  <Feature title="Nachbau: dieselbe Seite, neu gesetzt" flip>
+    <p>
+      Hier ist kein Foto mehr zu sehen. Die App hat die Rechnung mit echter Schrift neu gesetzt, und Text, Linien, Tabellen und Bilder
+      stehen dort, wo sie auf dem Papier sind.
+    </p>
+    <p>
+      Sie nimmt dafür die ähnlichste von fünf Schriften, und Lesefehler übernimmt sie mit. Bei sehr kleinem oder unscharfem Druck ist
+      der Scan die bessere Wahl.
+    </p>
+    <Shot slot="shots" src={rebuilt} alt="Die Hotelrechnung im Tab Nachbau, mit echter Schrift und Linien neu gesetzt." part={{ from: 5, to: 88 }} />
+  </Feature>
+
+  <Feature title="PDF, Word oder Markdown">
+    <ul>
+      <li><strong>PDF: Scan</strong> – die sauberen Seiten mit durchsuchbarem Text</li>
+      <li><strong>PDF: Nachbau</strong> – neu gesetzt, alles an seinem Platz</li>
+      <li><strong>PDF: Neu formatiert</strong> – der Text als schlichtes Dokument</li>
+      <li><strong>Word</strong> – zum Weiterbearbeiten</li>
+      <li><strong>Markdown</strong> – für deine Notizen, zum Beispiel in Obsidian</li>
+    </ul>
+    <p>Dateien heißen wie das Dokument. Speichern, teilen, drucken oder kopieren: Alles liegt hinter „Exportieren“.</p>
+    <p><a href={link('docs/exportieren/')}>Exportieren und teilen</a></p>
+    <Shot slot="shots" src={exportSheet} alt="Die Liste „Exportieren“ mit drei Arten von PDF, Word und Markdown." part={{ from: 40.5, to: 97 }} />
+  </Feature>
+
+  <Offline />
+  <Status />
+</Page>

@@ -1,0 +1,101 @@
+---
+import library from '../../assets/screenshots/library-dark.png';
+import { link } from '../../lib/site';
+import Shot from '../Shot.astro';
+
+/** What stays on the device and the two things that are downloaded. */
+---
+
+<section>
+  <div class="wrap">
+    <div class="text">
+      <h2>Deine Fotos bleiben auf deinem Gerät</h2>
+      <p>
+        Zuschneiden, Lesen, Sortieren und Suchen laufen ohne Internet. Es gibt kein Konto und keine Cloud. Ein Dokument verlässt
+        dein Gerät erst, wenn du es teilst.
+      </p>
+      <h3>Zwei Dinge werden je einmal geladen</h3>
+      <dl>
+        <div>
+          <dt>Das Scanner-Modul der Google-Play-Dienste</dt>
+          <dd>beim ersten „Scannen“. Der Import aus der Galerie geht auch ohne.</dd>
+        </div>
+        <div>
+          <dt>Das Sprachmodell Gemma 4 E2B</dt>
+          <dd>für „Genau lesen“, also Handschrift und schwierige Seiten. Es ist 2,5 GB groß und kommt nur über WLAN.</dd>
+        </div>
+      </dl>
+      <p>Weil nichts in der Cloud liegt, gibt es dort auch keine Sicherung. <a href={link('docs/grenzen-und-fragen/')}>Grenzen und Fragen</a></p>
+    </div>
+    <div class="shot"><Shot src={library} alt="Die Startseite im dunklen Design mit sechs Dokumenten." part={{ from: 0, to: 78 }} /></div>
+  </div>
+</section>
+
+<style>
+  section {
+    margin-top: var(--section);
+    background: var(--band);
+    color: var(--on-band);
+  }
+
+  .wrap {
+    display: grid;
+    gap: 2.5rem var(--gap);
+    align-items: end;
+    padding-top: calc(var(--section) * 0.7);
+  }
+
+  .text {
+    display: grid;
+    gap: 1.1rem;
+    max-width: 36rem;
+  }
+
+  h3 {
+    margin-top: 0.75rem;
+  }
+
+  dl {
+    display: grid;
+    gap: 1rem;
+  }
+
+  dt {
+    font-weight: 700;
+  }
+
+  dd {
+    margin: 0;
+    color: var(--on-band-soft);
+  }
+
+  a {
+    color: var(--on-band);
+  }
+
+  a:focus-visible {
+    outline-color: var(--on-band);
+  }
+
+  .shot {
+    width: min(100%, 19rem);
+    margin-inline: auto;
+  }
+
+  .shot > :global(.shot) {
+    border-bottom: 0;
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+  }
+
+  @media (min-width: 56rem) {
+    .wrap {
+      grid-template-columns: 1fr 19rem;
+    }
+
+    .text {
+      align-self: center;
+      padding-bottom: calc(var(--section) * 0.7);
+    }
+  }
+</style>

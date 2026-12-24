@@ -1,0 +1,85 @@
+---
+import book from '../../assets/screenshots/document-book.png';
+import invoice from '../../assets/screenshots/document-invoice.png';
+import { link } from '../../lib/site';
+import Shot from '../Shot.astro';
+
+/** The two kinds of documents that the app does the most for, side by side. */
+const part = { from: 5, to: 89 };
+---
+
+<section class="wrap">
+  <article>
+    <div>
+      <h2>Bücher werden Seite für Seite lesbar</h2>
+      <p>
+        Eine Doppelseite wird am Falz geteilt. Seitenzahlen und Kolumnentitel stehen nicht im Text, und getrennte Wörter sind wieder
+        ganz.
+      </p>
+      <p>Findet die App den Falz nicht, legst du die Trennlinie selbst.</p>
+      <p><a href={link('docs/buecher/')}>Bücher und Doppelseiten</a></p>
+    </div>
+    <Shot src={book} alt="Vier Buchseiten aus „Die Verwandlung“ in der Übersicht, mit dem Tag Buch und dem Format A5." part={part} />
+  </article>
+  <article>
+    <div>
+      <h2>Rechnungen benennen sich selbst</h2>
+      <p>
+        Datum und Aussteller stehen im Text, also macht die App daraus den Namen: <span class="name">„2026-03-14</span> Hotel Adler“. Ist
+        das Datum nicht lesbar, nimmt sie die Überschrift.
+      </p>
+      <p>Mit „PDF teilen“ gehen alle Seiten in einem Tipp weiter.</p>
+      <p><a href={link('docs/belege-und-tags/')}>Belege und Tags</a></p>
+    </div>
+    <Shot src={invoice} alt="Eine Hotelrechnung mit drei Seiten, von der App „2026-03-14 Hotel Adler“ genannt." part={part} />
+  </article>
+</section>
+
+<style>
+  section {
+    display: grid;
+    gap: var(--section) var(--gap);
+    margin-top: var(--section);
+  }
+
+  article {
+    display: grid;
+    gap: 1.75rem;
+  }
+
+  article > :global(.shot) {
+    max-width: 21rem;
+    margin-inline: auto;
+  }
+
+  article > div {
+    display: grid;
+    align-content: start;
+    gap: 1rem;
+  }
+
+  h2 {
+    font-size: 1.6rem;
+  }
+
+  .name {
+    white-space: nowrap;
+  }
+
+  @media (min-width: 40rem) {
+    article {
+      grid-template-columns: 15.5rem minmax(0, 1fr);
+      align-items: center;
+    }
+
+    article > :global(.shot) {
+      order: -1;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    section {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

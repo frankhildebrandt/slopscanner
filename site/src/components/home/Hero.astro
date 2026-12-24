@@ -1,0 +1,89 @@
+---
+import { downloads } from '../../data/downloads';
+import { link } from '../../lib/site';
+import Button from '../Button.astro';
+import PhotoReveal from '../PhotoReveal.astro';
+
+/** What the app does, where to get it, and one page before and after. */
+const [latest] = downloads;
+---
+
+<section>
+  <div class="wrap">
+    <div class="text">
+      <h1>Vom Foto bleibt nur das Papier.</h1>
+      <p class="lead">
+        Slopscanner ist eine Android-App für Rezepte, Buchseiten und Rechnungen. Sie schneidet die Seite aus dem Foto, zieht sie
+        gerade und liest den Text, direkt auf deinem Gerät.
+      </p>
+      <div class="actions">
+        <Button href={link('download/')} onBand>Version {latest.version} herunterladen</Button>
+        <a href={link('docs/')}>Anleitung lesen</a>
+      </div>
+      <p class="needs">Für Android 12 oder neuer mit 64-Bit-ARM. Kostenlos und quelloffen.</p>
+    </div>
+    <PhotoReveal />
+  </div>
+</section>
+
+<style>
+  section {
+    background: var(--band);
+    color: var(--on-band);
+  }
+
+  .wrap {
+    display: grid;
+    gap: 3rem var(--gap);
+    align-items: center;
+    padding-block: clamp(2.5rem, 6vw, 4.5rem);
+  }
+
+  .text {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  h1 {
+    max-width: 9em;
+    font-size: clamp(2.6rem, 1.4rem + 5.2vw, 5rem);
+    line-height: 1.04;
+    letter-spacing: -0.025em;
+  }
+
+  .lead,
+  .needs {
+    color: var(--on-band-soft);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.75rem;
+    margin-top: 0.5rem;
+  }
+
+  .actions > a:last-child {
+    color: var(--on-band);
+  }
+
+  .actions > a:focus-visible {
+    outline-color: var(--on-band);
+  }
+
+  .needs {
+    font-size: 0.95rem;
+  }
+
+  .wrap > :global(.reveal) {
+    width: min(100%, 22rem);
+    margin-inline: auto;
+  }
+
+  @media (min-width: 56rem) {
+    .wrap {
+      grid-template-columns: 1fr 22rem;
+    }
+  }
+</style>

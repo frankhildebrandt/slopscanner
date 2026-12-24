@@ -1,0 +1,40 @@
+---
+import { downloads } from '../../data/downloads';
+import { ISSUES, link } from '../../lib/site';
+import Button from '../Button.astro';
+
+/** How far the app is, right before the download. */
+const [latest] = downloads;
+---
+
+<section class="wrap">
+  <h2>Was du vorher wissen solltest</h2>
+  <p>
+    Slopscanner ist jung. Bisher wurde die App nur im Emulator getestet, noch nicht auf echten Geräten. Sie steht nicht im Play Store,
+    du installierst sie als APK-Datei. Wenn etwas nicht klappt, <a href={ISSUES}>schreib es auf GitHub</a>.
+  </p>
+  <p class="actions">
+    <Button href={link('download/')}>Version {latest.version} herunterladen</Button>
+    <a href={link('docs/installation/')}>So installierst du die App</a>
+  </p>
+</section>
+
+<style>
+  section {
+    display: grid;
+    gap: 1.25rem;
+    padding-top: var(--section);
+  }
+
+  section > * {
+    max-width: 40rem;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.75rem;
+    margin-top: 0.75rem;
+  }
+</style>

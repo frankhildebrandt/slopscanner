@@ -1,0 +1,91 @@
+---
+interface Props {
+  title: string;
+  /** Puts the pictures to the left of the text where there is room for both. */
+  flip?: boolean;
+  /** Gives the section the color that the app uses for its bars. */
+  shaded?: boolean;
+}
+
+/** A section with text next to one or two screenshots, which go into the slot "shots". */
+const { title, flip = false, shaded = false } = Astro.props;
+---
+
+<section class:list={{ flip, shaded }}>
+  <div class="wrap">
+    <div class="text">
+      <h2>{title}</h2>
+      <slot />
+    </div>
+    <div class="shots"><slot name="shots" /></div>
+  </div>
+</section>
+
+<style>
+  section {
+    margin-top: var(--section);
+  }
+
+  .shaded {
+    padding-block: calc(var(--section) * 0.7);
+    background: var(--surface);
+  }
+
+  .wrap {
+    display: grid;
+    gap: 2.25rem var(--gap);
+    align-items: center;
+  }
+
+  .text {
+    display: grid;
+    gap: 1.1rem;
+    max-width: 34rem;
+  }
+
+  .text > :global(:is(ul, ol)) {
+    padding-left: 1.2rem;
+  }
+
+  .text :global(li + li) {
+    margin-top: 0.4rem;
+  }
+
+  .text :global(li::marker) {
+    color: var(--green);
+  }
+
+  .text :global(strong) {
+    font-weight: 700;
+  }
+
+  .shots {
+    display: flex;
+    gap: clamp(0.75rem, 2vw, 1.5rem);
+    justify-content: center;
+  }
+
+  .shots > :global(*) {
+    flex: 0 1 21rem;
+    min-width: 0;
+  }
+
+  @media (min-width: 56rem) {
+    .wrap {
+      grid-template-columns: minmax(0, 34rem) minmax(0, 1fr);
+    }
+
+    .shots {
+      justify-content: end;
+    }
+
+    .flip .wrap {
+      grid-template-columns: 21rem minmax(0, 1fr);
+      column-gap: calc(var(--gap) * 1.75);
+    }
+
+    .flip .shots {
+      order: -1;
+    }
+  }
+</style>

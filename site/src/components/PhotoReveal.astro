@@ -1,0 +1,124 @@
+---
+import { Image } from 'astro:assets';
+import photo from '../assets/screenshots/page-photo.png';
+import scan from '../assets/screenshots/page-scan.png';
+
+/**
+ * A page and the photo it was made from, with a light between them that can be moved. The scan is on the left,
+ * where the switch of the app says so as well.
+ */
+---
+
+<figure class="reveal">
+  <div class="screens">
+    <Image src={scan} width={400} loading="eager" alt="Der Scan: eine Hotelrechnung, gerade, weiß und ohne Tisch und Schatten." />
+    <Image
+      class="photo"
+      src={photo}
+      width={400}
+      loading="eager"
+      fetchpriority="high"
+      alt="Das Foto: Dieselbe Rechnung liegt schräg auf einem Holztisch, ein Schatten fällt über die Ecke."
+    />
+    <span class="light"></span>
+    <input type="range" min="0" max="100" value="50" aria-label="Wie viel vom Scan zu sehen ist, in Prozent" />
+  </div>
+  <figcaption>Links der Scan, rechts das Foto. Zieh am Strich.</figcaption>
+</figure>
+
+<script>
+  for (const range of document.querySelectorAll<HTMLInputElement>('.reveal input')) {
+    range.addEventListener('input', () => range.parentElement?.style.setProperty('--split', `${range.value}%`));
+  }
+</script>
+
+<style>
+  @property --split {
+    syntax: '<percentage>';
+    inherits: true;
+    initial-value: 50%;
+  }
+
+  @keyframes scan {
+    from {
+      --split: 0%;
+    }
+  }
+
+  figcaption {
+    margin-top: 0.9rem;
+    text-align: center;
+    font-size: 0.95rem;
+    color: var(--on-band-soft);
+  }
+
+  .screens {
+    position: relative;
+    overflow: hidden;
+    border-radius: 1.5rem;
+    animation: scan 1.8s 0.3s cubic-bezier(0.3, 0, 0.2, 1) backwards;
+  }
+
+  .screens :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .screens :global(.photo) {
+    position: absolute;
+    inset: 0;
+    clip-path: inset(0 0 0 var(--split));
+  }
+
+  .light {
+    position: absolute;
+    inset-block: 0;
+    left: var(--split);
+    width: 4px;
+    translate: -50%;
+    background: var(--orange);
+  }
+
+  .light::before {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    left: 100%;
+    width: 4rem;
+    background: linear-gradient(to right, rgb(255 102 0 / 0.4), transparent);
+  }
+
+  .light::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 1.1rem;
+    height: 2.6rem;
+    translate: -50% -50%;
+    border-radius: 0.55rem;
+    background: var(--orange);
+  }
+
+  input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: ew-resize;
+    touch-action: pan-y;
+  }
+
+  input::-webkit-slider-thumb {
+    width: 2.75rem;
+    height: 100vh;
+  }
+
+  .screens:has(input:focus-visible) {
+    outline: 3px solid var(--on-band);
+    outline-offset: 4px;
+  }
+</style>
