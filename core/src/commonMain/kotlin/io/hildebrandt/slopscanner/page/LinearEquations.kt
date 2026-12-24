@@ -13,6 +13,14 @@ class LinearEquations(private val size: Int) {
         }
     }
 
+    /** For an observation that depends on just a few factors: the [terms] belong to those with these [indices]. */
+    fun add(indices: IntArray, terms: DoubleArray, value: Double, weight: Double) {
+        for ((place, row) in indices.withIndex()) {
+            for ((other, column) in indices.withIndex()) rows[row][column] += weight * terms[place] * terms[other]
+            rows[row][size] += weight * terms[place] * value
+        }
+    }
+
     /** The [damping] keeps factors small that the observations say little about. */
     fun solve(damping: Double): DoubleArray {
         for (index in 0 until size) rows[index][index] += damping
@@ -25,12 +33,19 @@ fun solveByElimination(rows: Array<DoubleArray>): DoubleArray {
     for (index in rows.indices) {
         val pivot = (index until rows.size).maxBy { abs(rows[it][index]) }
         rows[index] = rows[pivot].also { rows[pivot] = rows[index] }
-        for (other in rows.indices) if (other != index) rows.eliminate(index, other)
+        for (other in index + 1 until rows.size) rows.eliminate(index, other)
     }
-    return DoubleArray(rows.size) { rows[it][rows.size] / rows[it][it] }
+    val factors = DoubleArray(rows.size)
+    for (index in rows.indices.reversed()) {
+        val known = (index + 1 until rows.size).sumOf { rows[index][it] * factors[it] }
+        factors[index] = (rows[index][rows.size] - known) / rows[index][index]
+    }
+    return factors
 }
 
+/** There is nothing to do for the many zeros in a large system in which few factors depend on each other. */
 private fun Array<DoubleArray>.eliminate(pivot: Int, row: Int) {
+    if (this[row][pivot] == 0.0) return
     val factor = this[row][pivot] / this[pivot][pivot]
     for (column in pivot..size) this[row][column] -= factor * this[pivot][column]
 }

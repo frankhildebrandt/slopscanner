@@ -49,18 +49,18 @@ class PagePreparer(private val reader: PhotoReader) {
     private val flattener = PageFlattener()
 
     /**
-     * The photo of a page that [isCropped] shows nothing but paper. Every step is reported before it is taken, except
-     * for the cleaning, whose result is already known by then.
+     * The photo of a page that [isCropped] shows nothing but paper. If it [followsLines], everything that looks like a line
+     * gets straight. Every step is reported before it is taken, except for the cleaning, whose result is already known by then.
      */
     suspend fun prepare(
-        photo: Photo, isCropped: Boolean, splitting: Splitting, onStep: suspend (Preparation) -> Unit,
+        photo: Photo, isCropped: Boolean, splitting: Splitting, followsLines: Boolean, onStep: suspend (Preparation) -> Unit,
     ): List<CleanPage> {
         suspend fun cutOut(cut: PageCut, image: Photo): Photo {
             onStep(Preparation(PreparationStep.CUTTING, image.smallCopy(), outline = cut.corners * image.previewScale))
             return withContext(Dispatchers.Default) { cut.cutOut(image) }
         }
 
-        suspend fun flatten(paper: Photo, reading: PageReading): FlatPage = flattener.flatten(paper, reading) {
+        suspend fun flatten(paper: Photo, reading: PageReading): FlatPage = flattener.flatten(paper, reading, followsLines) {
             onStep(Preparation(PreparationStep.SMOOTHING, paper.smallCopy(), shifts = it))
         }
 

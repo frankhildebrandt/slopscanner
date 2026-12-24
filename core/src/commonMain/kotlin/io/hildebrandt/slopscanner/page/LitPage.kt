@@ -8,6 +8,7 @@ private const val MIN_PAPER = 0.8f
 
 /** Anything darker than this share of the paper is ink. */
 private const val MAX_INK = 0.6f
+private const val MAX_RULE = 0.82f
 
 enum class Side { TOP, BOTTOM, LEFT, RIGHT }
 
@@ -43,8 +44,13 @@ class LitPage(private val page: Pixels, light: PaperLight) {
         for (distance in 0 until depth) index(side, position, distance).let { page.colors[it] = paper[it] }
     }
 
-    fun isInk(x: Int, y: Int): Boolean =
-        page.colors[y * width + x].channel(GREEN) < MAX_INK * paper[y * width + x].channel(GREEN)
+    fun isInk(x: Int, y: Int): Boolean = isDarker(x, y, MAX_INK)
+
+    /** Printed lines may be gray or thinner than a pixel. */
+    fun isRule(x: Int, y: Int): Boolean = isDarker(x, y, MAX_RULE)
+
+    private fun isDarker(x: Int, y: Int, share: Float): Boolean =
+        page.colors[y * width + x].channel(GREEN) < share * paper[y * width + x].channel(GREEN)
 
     private fun isPaper(index: Int): Boolean =
         CHANNELS.all { page.colors[index].channel(it) >= MIN_PAPER * paper[index].channel(it) }

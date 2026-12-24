@@ -43,6 +43,22 @@ fun ConfirmDialog(
     )
 }
 
+/** Asks before all pages are made once more, because changes to their text will be lost. */
+@Composable
+fun RemakeDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) =
+    ConfirmDialog(R.string.remake_pages_title, R.string.remake_pages_description, R.string.remake_pages, onConfirm, onDismiss)
+
+/** Explains what straightening the lines is good for. If it [isOn] already, the pages are just made once more without it. */
+@Composable
+fun FollowLinesDialog(isOn: Boolean, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    if (isOn) ConfirmDialog(
+        R.string.straighten_lines_off_title, R.string.remake_pages_description, R.string.remake_pages, onConfirm, onDismiss,
+    )
+    else ConfirmDialog(
+        R.string.straighten_lines_title, R.string.straighten_lines_description, R.string.straighten_lines, onConfirm, onDismiss,
+    )
+}
+
 /** Asks for the name of the document, which is also the name of exported files. The current one is selected. */
 @Composable
 fun RenameDialog(name: String, onRename: (String) -> Unit, onDismiss: () -> Unit) {

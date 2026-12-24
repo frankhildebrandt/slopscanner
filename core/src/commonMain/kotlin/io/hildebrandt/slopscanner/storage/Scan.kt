@@ -23,13 +23,17 @@ data class ScanPage(
     val recognized: String? = markdown,
 )
 
-/** A saved document of at least one page. The [name] and the [chosenKind] are null until the user sets them. */
+/**
+ * A saved document of at least one page. The [name] and the [chosenKind] are null until the user sets them. If it
+ * [followsLines], its pages are warped until everything that looks like a line is straight.
+ */
 data class Scan(
     val id: String,
     val name: String?,
     val style: PageStyle,
     val pages: List<ScanPage>,
     val chosenKind: DocumentKind? = null,
+    val followsLines: Boolean = false,
 ) {
     val createdAt: Instant = Instant.fromEpochMilliseconds(id.toLong())
 

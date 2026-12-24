@@ -12,7 +12,7 @@ class ScanDetailsTest {
     fun `details survive being saved`() {
         val file = newFolder() / "scan.properties"
         val all = listOf(
-            ScanDetails("Hotel „Zur Mühle“ = 50 %", listOf("0002", "0001"), mapOf("0002" to 43), PageStyle(PageFormat.BOOK_125, PageLook.GRAY), DocumentKind.LETTER),
+            ScanDetails("Hotel „Zur Mühle“ = 50 %", listOf("0002", "0001"), mapOf("0002" to 43), PageStyle(PageFormat.BOOK_125, PageLook.GRAY), DocumentKind.LETTER, followsLines = true),
             ScanDetails(name = null, style = PageStyle(null, PageLook.COLOR)),
         )
         for (details in all) {

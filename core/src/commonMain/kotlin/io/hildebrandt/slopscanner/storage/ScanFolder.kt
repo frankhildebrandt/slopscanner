@@ -100,7 +100,7 @@ class ScanFolder(private val directory: Path) {
                 recognized = recognizedFile(original).readTextOrNull() ?: markdown,
             )
         }
-        return Scan(directory.name, details.name, details.style, pages, details.kind)
+        return Scan(directory.name, details.name, details.style, pages, details.kind, details.followsLines)
     }
 
     private fun photos(): List<Path> =
