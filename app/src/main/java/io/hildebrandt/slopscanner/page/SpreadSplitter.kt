@@ -11,9 +11,12 @@ class SpreadSplitter(private val reader: PhotoReader) {
     suspend fun split(photo: Bitmap): List<Bitmap> = withContext(Dispatchers.Default) {
         if (photo.width <= photo.height) return@withContext listOf(photo)
         val fold = findFold(photo.toPixels(), reader.read(photo).blocks.flatten()) ?: return@withContext listOf(photo)
-        listOf(
-            Bitmap.createBitmap(photo, 0, 0, fold, photo.height),
-            Bitmap.createBitmap(photo, fold, 0, photo.width - fold, photo.height),
-        )
+        photo.cutAt(fold)
     }
 }
+
+/** The parts of a photo to the left and to the right of a [fold]. */
+fun Bitmap.cutAt(fold: Int): List<Bitmap> = listOf(
+    Bitmap.createBitmap(this, 0, 0, fold, height),
+    Bitmap.createBitmap(this, fold, 0, width - fold, height),
+)

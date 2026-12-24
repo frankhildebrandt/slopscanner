@@ -10,8 +10,11 @@ sealed interface Activity {
     data object Idle : Activity
     data class ReadingFast(val page: Int = 0) : Activity
 
-    /** [text] grows while the language model writes. It is empty while the model is still starting. */
-    data class ReadingAccurately(val page: Int, val text: String = "") : Activity
+    /**
+     * [text] grows while the language model writes. It is empty while the model is still starting. The
+     * [position] is where in the photo it ends, from 0 at the top to 1 at the bottom, or null if unknown.
+     */
+    data class ReadingAccurately(val page: Int, val text: String = "", val position: Float? = null) : Activity
 
     /** New pages are being flattened. The [pageCount] only includes those. */
     data class Importing(val page: Int, val pageCount: Int) : Activity
@@ -49,6 +52,10 @@ data class DocumentState(
     val title: String? = name ?: documentTitle(markdown)
 
     val isIdle: Boolean get() = activity == Activity.Idle
+
+    /** How far the language model has read the page with this [index], if it is reading that one. */
+    fun readingPosition(index: Int): Float? =
+        (activity as? Activity.ReadingAccurately)?.takeIf { it.page == index }?.position
 
     fun withPage(original: File, change: (DocumentPage) -> DocumentPage): DocumentState =
         copy(pages = pages.map { if (it.original == original) change(it) else it })

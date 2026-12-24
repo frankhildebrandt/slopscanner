@@ -48,6 +48,9 @@
     <string name="delete_page_title">Delete page?</string>
     <string name="delete_page_description">The photo and the text of this page will be permanently deleted from this device.</string>
     <string name="spreads_split">Open books were split into two pages each.</string>
+    <string name="split_page">Split double page</string>
+    <string name="split_hint">Move the line onto the fold. The text of both pages is read again afterwards.</string>
+    <string name="split_here">Split here</string>
     <string name="compare_hint">Tap a passage to compare it with the photo.</string>
     <string name="compare">Compare with the photo</string>
     <string name="move_forward">Move one page forward</string>

@@ -19,6 +19,7 @@ import io.hildebrandt.slopscanner.page.PageStyle
 import io.hildebrandt.slopscanner.storage.NewPages
 import io.hildebrandt.slopscanner.storage.ScanStore
 import io.hildebrandt.slopscanner.storage.SplitSpreads
+import io.hildebrandt.slopscanner.storage.Splitting
 import java.io.File
 import java.io.IOException
 import kotlinx.coroutines.CancellationException
@@ -29,6 +30,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.lastOrNull
 import kotlinx.coroutines.flow.onEach
@@ -117,6 +119,10 @@ class DocumentViewModel(private val scanId: String, private val app: ScannerAppl
         }
     }
 
+    /** Makes two pages out of one that shows an open book. The [fold] is a share of its width. */
+    fun splitPage(original: File, fold: Float) =
+        addPages(NewPages(listOf(original.toUri()), isCropped = true, Splitting.At(fold)), replaced = listOf(original))
+
     /** Changes the format or the colors of all pages. The photos follow as soon as they have been edited. */
     fun changeStyle(style: PageStyle) {
         _state.update { it.copy(style = style) }
@@ -158,7 +164,7 @@ class DocumentViewModel(private val scanId: String, private val app: ScannerAppl
     fun undo() {
         val spreads = splitSpreads
         if (state.value.notice == Notice.SPREADS_SPLIT && spreads != null) {
-            addPages(spreads.photos.copy(splitsSpreads = false), spreads.originals)
+            addPages(spreads.photos.copy(splitting = Splitting.Never), spreads.originals)
         } else {
             pagesBeforeReading.forEach { edit(it.original, it.markdown) }
         }
@@ -232,13 +238,18 @@ class DocumentViewModel(private val scanId: String, private val app: ScannerAppl
         }
     }
 
-    /** Returns true if the text of the page did not fit. */
+    /**
+     * Returns true if the text of the page did not fit. The model may write faster than its place in the photo
+     * can be found, so only the latest text counts.
+     */
     private suspend fun transcribe(index: Int): Boolean {
         _state.update { it.copy(activity = Activity.ReadingAccurately(index)) }
         val page = state.value.pages[index]
         val result = app.gemma.recognize(app.photoLoader.load(page.photo.toUri()))
+            .conflate()
             .onEach { recognized ->
-                _state.update { it.copy(activity = Activity.ReadingAccurately(index, recognized.markdown)) }
+                val position = fastReader.findPosition(page, recognized.markdown)
+                _state.update { it.copy(activity = Activity.ReadingAccurately(index, recognized.markdown, position)) }
             }
             .lastOrNull() ?: return false
         edit(page.original, fastReader.addEmphasis(page, result.markdown))

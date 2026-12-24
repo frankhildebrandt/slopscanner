@@ -7,20 +7,29 @@ import io.hildebrandt.slopscanner.page.PageLook
 import io.hildebrandt.slopscanner.page.PageShape
 import io.hildebrandt.slopscanner.page.PageStyle
 import io.hildebrandt.slopscanner.page.SpreadSplitter
+import io.hildebrandt.slopscanner.page.cutAt
 import io.hildebrandt.slopscanner.page.findFormat
 import io.hildebrandt.slopscanner.recognition.PhotoLoader
 import io.hildebrandt.slopscanner.recognition.cropToPage
 import java.io.File
+import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 
-/**
- * Photos of new pages. [isCropped] is true if they already show nothing but the paper. Photos of open books
- * are only divided into two pages if [splitsSpreads] is true.
- */
-data class NewPages(val photos: List<Uri>, val isCropped: Boolean, val splitsSpreads: Boolean = true)
+/** Whether a photo of an open book becomes two pages. */
+sealed interface Splitting {
+    /** If the photo clearly shows one. */
+    data object Automatic : Splitting
+    data object Never : Splitting
 
-/** The pages that were made from [photos], some of which showed an open book. */
+    /** In any case. The [fold] is a share of the width of the photo. */
+    data class At(val fold: Float) : Splitting
+}
+
+/** Photos of new pages. [isCropped] is true if they already show nothing but the paper. */
+data class NewPages(val photos: List<Uri>, val isCropped: Boolean, val splitting: Splitting = Splitting.Automatic)
+
+/** The pages that were made from [photos], some of which seemed to show an open book. */
 class SplitSpreads(val photos: NewPages, val originals: List<File>)
 
 /** Turns photos into flat pages and saves them. Tells which photo it is working on, counted from 0. */
@@ -63,7 +72,8 @@ class PageImporter(
     private inner class Import(val pages: NewPages, private val onPhoto: (Int) -> Unit) {
         private val shapes = mutableListOf<PageShape>()
 
-        val hasSplit: Boolean get() = shapes.size > pages.photos.size
+        /** Only what the app has decided on its own. */
+        val hasSplit: Boolean get() = pages.splitting == Splitting.Automatic && shapes.size > pages.photos.size
 
         fun findFormat() = findFormat(shapes)
 
@@ -80,6 +90,10 @@ class PageImporter(
 
         private suspend fun crop(photo: Bitmap) = if (pages.isCropped) photo else cropToPage(photo)
 
-        private suspend fun split(photo: Bitmap) = if (pages.splitsSpreads) splitter.split(photo) else listOf(photo)
+        private suspend fun split(photo: Bitmap): List<Bitmap> = when (val splitting = pages.splitting) {
+            Splitting.Automatic -> splitter.split(photo)
+            Splitting.Never -> listOf(photo)
+            is Splitting.At -> photo.cutAt((photo.width * splitting.fold).roundToInt())
+        }
     }
 }

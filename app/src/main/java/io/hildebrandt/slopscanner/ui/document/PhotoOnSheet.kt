@@ -17,9 +17,12 @@ import io.hildebrandt.slopscanner.R
 import io.hildebrandt.slopscanner.page.PageFormat
 import io.hildebrandt.slopscanner.page.Sheet
 
-/** Shows the photo on paper of the given [format], just like it will be exported. */
+/**
+ * Shows the photo on paper of the given [format], just like it will be exported. While it is being read, a
+ * line marks the [readingPosition].
+ */
 @Composable
-fun PhotoOnSheet(image: ImageBitmap, format: PageFormat?, modifier: Modifier = Modifier) {
+fun PhotoOnSheet(image: ImageBitmap, format: PageFormat?, modifier: Modifier = Modifier, readingPosition: Float? = null) {
     val sheet = Sheet.of(format, image.width, image.height)
     Box(
         modifier = modifier.aspectRatio((sheet.width / sheet.height).toFloat()).background(Color.White),
@@ -30,7 +33,8 @@ fun PhotoOnSheet(image: ImageBitmap, format: PageFormat?, modifier: Modifier = M
             contentDescription = stringResource(R.string.tab_photo),
             modifier = Modifier
                 .fillMaxWidth((sheet.photoWidth / sheet.width).toFloat())
-                .fillMaxHeight((sheet.photoHeight / sheet.height).toFloat()),
+                .fillMaxHeight((sheet.photoHeight / sheet.height).toFloat())
+                .then(readingPosition?.let { Modifier.readingLine(it) } ?: Modifier),
             contentScale = ContentScale.FillBounds,
         )
     }

@@ -2,6 +2,7 @@ package io.hildebrandt.slopscanner.ui.document
 
 import androidx.core.net.toUri
 import io.hildebrandt.slopscanner.document.MarkdownDocument
+import io.hildebrandt.slopscanner.document.plainWords
 import io.hildebrandt.slopscanner.document.transferEmphasis
 import io.hildebrandt.slopscanner.recognition.PageLayout
 import io.hildebrandt.slopscanner.recognition.PageMargins
@@ -9,6 +10,7 @@ import io.hildebrandt.slopscanner.recognition.PageReading
 import io.hildebrandt.slopscanner.recognition.PhotoLoader
 import io.hildebrandt.slopscanner.recognition.PhotoReader
 import io.hildebrandt.slopscanner.recognition.findMargins
+import io.hildebrandt.slopscanner.recognition.findReadingPosition
 import io.hildebrandt.slopscanner.recognition.restoreSpanishMarks
 import java.io.File
 import kotlinx.coroutines.Dispatchers
@@ -38,6 +40,12 @@ class FastReader(private val loader: PhotoLoader, private val reader: PhotoReade
         val reading = readingOf(page)
         if (reading.isHandwritten) return markdown
         return withContext(Dispatchers.Default) { transferEmphasis(markdown, reading.words) }
+    }
+
+    /** Where in the photo an unfinished text ends, from 0 at the top to 1 at the bottom. Null if unknown. */
+    suspend fun findPosition(page: DocumentPage, markdown: String): Float? {
+        val reading = readingOf(page)
+        return withContext(Dispatchers.Default) { findReadingPosition(plainWords(markdown), reading) }
     }
 
     /** Has to be called when a page is deleted, because a new one may get the same file. */

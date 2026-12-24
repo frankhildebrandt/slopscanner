@@ -77,6 +77,7 @@ fun PageGrid(state: DocumentState, actions: PageGridActions, modifier: Modifier 
                 sampleSize = if (isSingle) SINGLE_PAGE_SAMPLE_SIZE else THUMBNAIL_SAMPLE_SIZE,
                 format = state.style.format,
                 number = index + 1,
+                readingPosition = state.readingPosition(index),
                 modifier = (if (state.isIdle) Modifier.dragPage(page.original, drag) else Modifier)
                     .zIndex(if (isHeld) 1f else 0f)
                     .then(if (isHeld) Modifier.heldBy(drag) else Modifier.animateItem())
@@ -89,7 +90,14 @@ fun PageGrid(state: DocumentState, actions: PageGridActions, modifier: Modifier 
 }
 
 @Composable
-private fun PageTile(photo: File, sampleSize: Int, format: PageFormat?, number: Int, modifier: Modifier) {
+private fun PageTile(
+    photo: File,
+    sampleSize: Int,
+    format: PageFormat?,
+    number: Int,
+    readingPosition: Float?,
+    modifier: Modifier,
+) {
     val image = rememberPhoto(photo, sampleSize)
     val label = stringResource(R.string.page_number, number)
     Column(
@@ -101,7 +109,7 @@ private fun PageTile(photo: File, sampleSize: Int, format: PageFormat?, number: 
             .fillMaxWidth()
             .shadow(1.dp)
             .border(1.dp, MaterialTheme.colorScheme.outlineVariant)
-        if (image == null) Box(paper.aspectRatio(A4_RATIO)) else PhotoOnSheet(image, format, paper)
+        if (image == null) Box(paper.aspectRatio(A4_RATIO)) else PhotoOnSheet(image, format, paper, readingPosition)
         Text(number.toString(), style = MaterialTheme.typography.labelLarge)
     }
 }

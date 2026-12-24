@@ -18,18 +18,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import io.hildebrandt.slopscanner.page.PageFormat
-import io.hildebrandt.slopscanner.ui.rememberPhoto
-import java.io.File
 
 private const val MAX_SCALE = 6f
 
 /** Shows a page on paper of the given [format], which can be moved and enlarged with two fingers. */
 @Composable
-fun ZoomablePhoto(file: File, format: PageFormat?, modifier: Modifier = Modifier) {
-    val image = rememberPhoto(file) ?: return
+fun ZoomablePhoto(image: ImageBitmap, format: PageFormat?, readingPosition: Float?, modifier: Modifier = Modifier) {
     var scale by remember { mutableFloatStateOf(1f) }
     var offset by remember { mutableStateOf(Offset.Zero) }
 
@@ -54,7 +52,7 @@ fun ZoomablePhoto(file: File, format: PageFormat?, modifier: Modifier = Modifier
                 .padding(16.dp),
             contentAlignment = Alignment.Center,
         ) {
-            PhotoOnSheet(image, format)
+            PhotoOnSheet(image, format, readingPosition = readingPosition)
         }
     }
 }

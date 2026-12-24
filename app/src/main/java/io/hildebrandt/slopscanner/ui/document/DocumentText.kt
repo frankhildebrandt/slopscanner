@@ -24,7 +24,7 @@ fun DocumentText(
 ) {
     val activity = state.activity
     if (activity is Activity.ReadingAccurately) {
-        GrowingText(activity.text, Modifier.fillMaxSize())
+        ReadingView(state, activity)
         return
     }
     val resources = LocalResources.current

@@ -4,13 +4,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.keepScreenOn
 import androidx.compose.ui.res.stringResource
@@ -47,12 +44,4 @@ private fun messageOf(activity: Activity, pageCount: Int): String = when (activi
 private fun withPage(message: Int, page: Int, pageCount: Int): String {
     val text = stringResource(message)
     return if (pageCount == 1) text else "$text · " + stringResource(R.string.page_of, page + 1, pageCount)
-}
-
-/** Shows the text while it is being written and follows its end. */
-@Composable
-fun GrowingText(text: String, modifier: Modifier = Modifier) {
-    val scroll = rememberScrollState()
-    LaunchedEffect(text) { scroll.scrollTo(scroll.maxValue) }
-    Text(text, modifier.verticalScroll(scroll).padding(16.dp))
 }
