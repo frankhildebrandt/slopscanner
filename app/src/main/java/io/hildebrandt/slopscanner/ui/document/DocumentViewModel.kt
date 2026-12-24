@@ -106,15 +106,23 @@ class DocumentViewModel(private val scanId: String, private val app: ScannerAppl
     }
 
     /** Adds pages at the end or in place of [replaced] and reads them. */
-    fun addPages(pages: NewPages, replaced: List<File> = emptyList()) {
+    fun addPages(pages: NewPages, replaced: List<File> = emptyList()) = changePages(replaced) {
+        app.pageImporter.add(pages, scanId, replaced) { progress ->
+            _state.update { it.copy(activity = Activity.Importing(progress)) }
+        }
+    }
+
+    /** Turns a page to the right by 90 degrees and reads it again. */
+    fun turnPage(original: File) = changePages(listOf(original)) { app.pageImporter.turn(scanId, original) }
+
+    /** Lets a [change] put new pages in place of [replaced] and reads them. */
+    private fun changePages(replaced: List<File>, change: suspend () -> Unit) {
         app.scope.launch {
             opening.join()
             accurateReading?.cancelAndJoin()
             replaced.forEach(fastReader::forget)
             val notice = try {
-                app.pageImporter.add(pages, scanId, replaced) { progress ->
-                    _state.update { it.copy(activity = Activity.Importing(progress)) }
-                }
+                change()
                 null
             } catch (_: IOException) {
                 Notice.IMPORT_FAILED

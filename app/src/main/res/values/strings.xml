@@ -36,6 +36,7 @@
     <string name="back">Back</string>
     <string name="edit">Edit</string>
     <string name="done">Done</string>
+    <string name="more">More options</string>
     <string name="cancel">Cancel</string>
     <string name="undo">Undo</string>
     <string name="rename">Rename</string>
@@ -52,6 +53,7 @@
     <string name="page_number">Page %1$d</string>
     <string name="edit_page">Page %1$d · Edit</string>
     <string name="add_page">Add page</string>
+    <string name="turn_page">Turn right</string>
     <string name="replace_page">Replace page</string>
     <string name="delete_page">Delete page</string>
     <string name="delete_page_title">Delete page?</string>

@@ -95,7 +95,7 @@ class ScanStore(private val directory: File) {
         pages.collectIndexed { index, page ->
             val original = File(incoming, photoName(firstNumber + index))
             page.photo.saveTo(original)
-            page.raw.saveTo(original.rawPhoto())
+            page.raw?.saveTo(original.rawPhoto())
         }
     }
 

@@ -2,6 +2,7 @@ package io.hildebrandt.slopscanner.storage
 
 import android.graphics.Bitmap
 import android.net.Uri
+import androidx.core.net.toUri
 import io.hildebrandt.slopscanner.page.PageLook
 import io.hildebrandt.slopscanner.page.PagePreparer
 import io.hildebrandt.slopscanner.page.PageShape
@@ -21,8 +22,8 @@ data class NewPages(val photos: List<Uri>, val isCropped: Boolean, val splitting
 /** The pages that were made from [photos], some of which showed an open book. */
 class SplitSpreads(val photos: NewPages, val originals: List<File>)
 
-/** A clean page and the photo it was made from. */
-class NewPage(val photo: Bitmap, val raw: Bitmap)
+/** A clean page and the photo it was made from, if that is known. */
+class NewPage(val photo: Bitmap, val raw: Bitmap?)
 
 /** What is being done to one of several photos, which are counted from 0. */
 class ImportProgress(val photo: Int, val photoCount: Int, val preparation: Preparation)
@@ -52,8 +53,19 @@ class PageImporter(private val loader: PhotoLoader, private val preparer: PagePr
         rememberSplit(scanId, import, originals)
     }
 
+    /** Turns a page to the right by 90 degrees. That makes it a new page, which has yet to be read. */
+    suspend fun turn(scanId: String, original: File) {
+        val turned = flow {
+            val raw = original.rawPhoto().takeIf(File::exists)
+            emit(NewPage(loadTurned(original), raw?.let { loadTurned(it) }))
+        }
+        scans.addPages(scanId, turned, replaced = listOf(original))
+    }
+
     /** What the last import split, but only once. It can be undone by adding the photos again. */
     fun takeSplit(scanId: String): SplitSpreads? = splits.remove(scanId)
+
+    private suspend fun loadTurned(photo: File): Bitmap = loader.load(photo.toUri()).turned(1)
 
     private fun rememberSplit(scanId: String, import: Import, originals: List<File>) {
         if (import.hasSplit) splits[scanId] = SplitSpreads(import.pages, originals)

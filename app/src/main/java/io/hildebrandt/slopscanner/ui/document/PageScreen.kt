@@ -1,6 +1,5 @@
 package io.hildebrandt.slopscanner.ui.document
 
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
@@ -13,7 +12,6 @@ import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -23,7 +21,6 @@ import io.hildebrandt.slopscanner.R
 import io.hildebrandt.slopscanner.document.BlockPlace
 import io.hildebrandt.slopscanner.page.Fold
 import io.hildebrandt.slopscanner.rebuild.RebuiltPage
-import io.hildebrandt.slopscanner.storage.NewPages
 import io.hildebrandt.slopscanner.ui.IconAction
 import io.hildebrandt.slopscanner.ui.ImportView
 import io.hildebrandt.slopscanner.ui.SecondAction
@@ -31,7 +28,7 @@ import io.hildebrandt.slopscanner.ui.SecondAction
 /** What an open page shows. */
 enum class PageView { PHOTO, TEXT, REBUILT, EDITOR }
 
-/** Shows one page to compare its photo with its text, to correct it, or to replace or delete it. */
+/** Shows one page to compare its photo with its text, to correct it, or to turn, replace or delete it. */
 @Composable
 fun PageScreen(
     viewModel: DocumentViewModel,
@@ -65,10 +62,12 @@ fun PageScreen(
                     IconAction(R.drawable.ic_check, R.string.done) { onOpen(page, PageView.TEXT) }
                 } else {
                     IconAction(R.drawable.ic_edit, R.string.edit, state.isIdle) { onOpen(page, PageView.EDITOR) }
-                    ReplaceAction(state.isIdle) { viewModel.addPages(it, replaced = listOf(current.original)) }
-                    if (state.pages.size > 1) {
-                        IconAction(R.drawable.ic_delete, R.string.delete_page, state.isIdle) { isDeleting = true }
-                    }
+                    PageMenu(
+                        isEnabled = state.isIdle,
+                        onTurn = { viewModel.turnPage(current.original) },
+                        onReplace = { viewModel.addPages(it, replaced = listOf(current.original)) },
+                        onDelete = if (state.pages.size > 1) ({ isDeleting = true }) else null,
+                    )
                 }
             }
         },
@@ -110,15 +109,6 @@ private fun PageTabs(view: PageView, onView: (PageView) -> Unit) {
     val selected = if (view == PageView.EDITOR) PageView.TEXT else view
     PrimaryTabRow(selectedTabIndex = tabs.indexOfFirst { it.first == selected }) {
         for ((tab, label) in tabs) Tab(tab == selected, onClick = { onView(tab) }, text = { Text(stringResource(label)) })
-    }
-}
-
-@Composable
-private fun ReplaceAction(isEnabled: Boolean, onPages: (NewPages) -> Unit) {
-    var isMenuOpen by rememberSaveable { mutableStateOf(false) }
-    Box {
-        IconAction(R.drawable.ic_swap, R.string.replace_page, isEnabled) { isMenuOpen = true }
-        PageSourceMenu(isMenuOpen, onDismiss = { isMenuOpen = false }, onPages)
     }
 }
 
