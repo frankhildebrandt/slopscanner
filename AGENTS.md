@@ -15,7 +15,7 @@ Vor jedem Commit am Kern beide Seiten testen und beide Apps bauen:
 ./gradlew :core:testAndroidHostTest :core:iosSimulatorArm64Test :app:assembleDebug
 ```
 
-Der Build der iOS-App steht in der [README](README.md#ios). Testbilder sind immer synthetisch, nie echte Dokumente.
+Der Build und die Tests der iOS-App stehen in der [README](README.md#ios). [SlopscannerTests](ios/SlopscannerTests) prüft nur, was es allein in Swift gibt. Testbilder sind immer synthetisch, nie echte Dokumente.
 
 ## Wo steht was?
 

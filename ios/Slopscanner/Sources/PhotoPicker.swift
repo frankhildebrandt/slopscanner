@@ -46,17 +46,3 @@ private struct PickedPhoto: Transferable {
         }
     }
 }
-
-extension URL {
-    /// Photos that are on their way into the app. They are kept until its next start, because undoing needs them.
-    private static let newPhotos = temporaryDirectory.appending(path: "photos", directoryHint: .isDirectory)
-
-    static func newPhoto(type: String) -> URL {
-        try? FileManager.default.createDirectory(at: newPhotos, withIntermediateDirectories: true)
-        return newPhotos.appending(path: UUID().uuidString).appendingPathExtension(type)
-    }
-
-    static func deleteOldPhotos() {
-        try? FileManager.default.removeItem(at: newPhotos)
-    }
-}

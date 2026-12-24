@@ -49,7 +49,7 @@ final class LibraryModel {
 
     /// Makes a new scan out of photos and PDFs from another app.
     func importFiles(_ files: [URL]) {
-        Task { await importPages { try NewPages(files: files) } }
+        Task { await importPages { try NewPages(files: files.map { try $0.movedToNewPhotos() }) } }
     }
 
     func delete(_ id: String) {
