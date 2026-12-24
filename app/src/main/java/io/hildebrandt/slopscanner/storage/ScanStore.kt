@@ -2,6 +2,7 @@ package io.hildebrandt.slopscanner.storage
 
 import io.hildebrandt.slopscanner.page.PageLook
 import io.hildebrandt.slopscanner.page.PageStyle
+import io.hildebrandt.slopscanner.page.parallelMap
 import io.hildebrandt.slopscanner.page.renderLook
 import io.hildebrandt.slopscanner.page.saveTo
 import java.io.File
@@ -107,7 +108,7 @@ class ScanStore(private val directory: File) {
     }
 
     private suspend fun loadAll() = withContext(Dispatchers.IO) {
-        cache.value = directory.listFiles().orEmpty().mapNotNull { ScanFolder(it).load() }.newestFirst()
+        cache.value = directory.listFiles().orEmpty().asList().parallelMap { ScanFolder(it).load() }.filterNotNull().newestFirst()
     }
 
     private fun folderOf(id: String) = ScanFolder(File(directory, id))
