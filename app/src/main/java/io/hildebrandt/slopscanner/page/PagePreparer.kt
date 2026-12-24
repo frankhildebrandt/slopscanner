@@ -29,16 +29,19 @@ sealed interface Splitting {
     data class At(val fold: Fold) : Splitting
 }
 
+/** A page as if it came from a scanner. The photo had to be turned to the right by 90 degrees so many [quarters]. */
+class CleanPage(val photo: Bitmap, val shape: PageShape, val quarters: Int)
+
 /** Turns a photo into clean pages: nothing but the paper, seen from straight above, flat and evenly lit. */
 class PagePreparer(private val reader: PhotoReader) {
     private val splitter = SpreadSplitter(reader)
-    private val flattener = PageFlattener(reader)
+    private val flattener = PageFlattener()
 
     /**
      * The photo of a page that [isCropped] shows nothing but paper. Every step is reported before it is taken,
      * except for the flattening of a page that has just been cut out, because one can still watch that.
      */
-    suspend fun prepare(photo: Bitmap, isCropped: Boolean, splitting: Splitting, onStep: (Preparation) -> Unit): List<FlatPage> {
+    suspend fun prepare(photo: Bitmap, isCropped: Boolean, splitting: Splitting, onStep: (Preparation) -> Unit): List<CleanPage> {
         suspend fun show(step: PreparationStep, image: Bitmap, outline: PageCorners? = null) =
             onStep(Preparation(step, image.smallCopy(), outline?.times(image.previewScale)))
 
@@ -52,10 +55,13 @@ class PagePreparer(private val reader: PhotoReader) {
         val paper = if (cut == null) photo else cutOut(cut, photo)
         val isPaper = isCropped || cut != null
         return splitter.split(paper, splitting).map { part ->
-            val bookCut = if (part.binding == null && isPaper) null
-            else findBookPageCut(part.photo, reader.locate(part.photo), part.binding, isPaper)
+            val reading = part.reading ?: reader.locate(part.photo)
+            val bookCut = if (part.binding == null && isPaper) null else findBookPageCut(part.photo, reading, part.binding, isPaper)
             if (bookCut == null) show(PreparationStep.FLATTENING, part.photo)
-            flattener.flatten(if (bookCut == null) part.photo else cutOut(bookCut, part.photo)).also { onStep(Preparation(PreparationStep.DONE, it.photo.brightCopy())) }
+            val page = if (bookCut == null) flattener.flatten(part.photo, reading)
+            else cutOut(bookCut, part.photo).let { flattener.flatten(it, reader.locate(it)) }
+            onStep(Preparation(PreparationStep.DONE, page.photo.brightCopy()))
+            CleanPage(page.photo, page.shape, part.quarters)
         }
     }
 }

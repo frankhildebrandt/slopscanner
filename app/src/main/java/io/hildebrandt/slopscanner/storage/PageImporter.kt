@@ -10,6 +10,7 @@ import io.hildebrandt.slopscanner.page.Preparation
 import io.hildebrandt.slopscanner.page.Splitting
 import io.hildebrandt.slopscanner.page.findFormat
 import io.hildebrandt.slopscanner.recognition.PhotoLoader
+import io.hildebrandt.slopscanner.recognition.turned
 import java.io.File
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
@@ -73,7 +74,7 @@ class PageImporter(private val loader: PhotoLoader, private val preparer: PagePr
                 }
                 for (page in cleanPages) {
                     shapes += page.shape
-                    emit(NewPage(page.photo, photo))
+                    emit(NewPage(page.photo, photo.turned(page.quarters)))
                 }
             }
         }

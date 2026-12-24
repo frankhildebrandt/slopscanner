@@ -15,8 +15,11 @@ import kotlinx.coroutines.withContext
 
 private const val MIN_CONFIDENCE_FOR_PRINT = 0.6f
 
-/** The blocks of text on a photo of a certain [size], and how sure the recognizer is about them from 0 to 1. */
-data class PageReading(val size: Box, val blocks: List<List<TextLine>>, private val confidence: Float) {
+/**
+ * The blocks of text on a photo of a certain [size], and how sure the recognizer is about them from 0 to 1. The
+ * [angle] is how far most of the text is turned to the right, in degrees.
+ */
+data class PageReading(val size: Box, val blocks: List<List<TextLine>>, val confidence: Float, val angle: Float = 0f) {
     val words: List<Word> by lazy { wordsInReadingOrder(blocks) }
 
     /** The part of the photo that has text. Null if there is none. */
@@ -42,7 +45,7 @@ class PhotoReader {
     suspend fun locate(photo: Bitmap): PageReading = withContext(Dispatchers.Default) {
         val text = client.process(InputImage.fromBitmap(photo, 0)).await()
         val blocks = text.textBlocks.map { block -> block.lines.mapNotNull { it.toTextLine() } }
-        PageReading(Box(0, 0, photo.width, photo.height), blocks, text.meanConfidence())
+        PageReading(Box(0, 0, photo.width, photo.height), blocks, text.meanConfidence(), text.usualAngle())
     }
 
     private fun Bitmap.measureInks(words: List<Word>): Map<Word, Ink> =
@@ -51,6 +54,12 @@ class PhotoReader {
     private fun Text.meanConfidence(): Float {
         val confidences = textBlocks.flatMap { it.lines }.flatMap { it.elements }.map { it.confidence }
         return if (confidences.isEmpty()) 0f else confidences.average().toFloat()
+    }
+
+    /** Long lines count more than short ones. */
+    private fun Text.usualAngle(): Float {
+        val angles = textBlocks.flatMap { it.lines }.flatMap { line -> List(line.text.length) { line.angle } }.sorted()
+        return angles.getOrElse(angles.size / 2) { 0f }
     }
 
     private fun Text.Line.toTextLine(): TextLine? {
