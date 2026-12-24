@@ -3,7 +3,8 @@ package io.hildebrandt.slopscanner.page
 /** The distance in pixels between places at which the shift is calculated. In between it is interpolated. */
 private const val STEP = 16
 
-private val OUTSIDE = opaqueColor(0, 0, 0)
+/** What a photo does not show looks like a dark table. */
+internal val OUTSIDE = opaqueColor(0, 0, 0)
 
 /** Takes every pixel from where the [bend] has moved it to. Outside of the page it is black, like a table. */
 fun Pixels.straightened(bend: PageBend): Pixels {
