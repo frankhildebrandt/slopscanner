@@ -34,7 +34,6 @@ import okio.IOException
 import okio.Path
 import okio.SYSTEM
 
-
 private const val SPREAD_FILE = "spread.jpg"
 private const val EXPORT_FOLDER = "shared"
 
@@ -75,10 +74,10 @@ class OpenDocument(private val scanId: String, private val app: Scanner, private
      * Finds a block in the photo of its page. Null if the text has changed and the block is gone.
      * Waits for the pages, because the app may have been restarted while the user was comparing.
      */
-    suspend fun compare(place: BlockPlace): Comparison? {
-        val page = state.first { it.pages.isNotEmpty() }.pages.getOrNull(place.page) ?: return null
+    suspend fun compare(place: BlockPlace): Comparison? = onMain {
+        val page = state.first { it.pages.isNotEmpty() }.pages.getOrNull(place.page) ?: return@onMain null
         val reading = fastReader.readingOf(page)
-        return withContext(Dispatchers.Default) { compare(page, place.block, reading) }
+        withContext(Dispatchers.Default) { compare(page, place.block, reading) }
     }
 
     /** Replaces the text of a block. */
@@ -124,7 +123,7 @@ class OpenDocument(private val scanId: String, private val app: Scanner, private
     }
 
     /** Where the photo of an open book is probably best split. */
-    suspend fun suggestFold(page: DocumentPage): Fold = fastReader.suggestFold(page)
+    suspend fun suggestFold(page: DocumentPage): Fold = onMain { fastReader.suggestFold(page) }
 
     /** Makes two pages out of one that shows an open book. A copy of its photo is kept to undo that. */
     fun splitPage(page: DocumentPage, fold: Fold) {
@@ -199,7 +198,9 @@ class OpenDocument(private val scanId: String, private val app: Scanner, private
 
     /** Writes the document to a file, which replaces the one from the last export. Its [name] has no extension. */
     @Throws(IOException::class, CancellationException::class)
-    suspend fun export(name: String, format: ExportFormat): Path = try {
+    suspend fun export(name: String, format: ExportFormat): Path = onMain { writeFile(name, format) }
+
+    private suspend fun writeFile(name: String, format: ExportFormat): Path = try {
         val content = writer.write(state.value, format) { page -> _state.update { it.copy(activity = Activity.CreatingPdf(page)) } }
         withContext(Dispatchers.IO) { writeExport("$name.${format.extension}", content) }
     } finally {
@@ -214,7 +215,7 @@ class OpenDocument(private val scanId: String, private val app: Scanner, private
     }
 
     /** Shows how a page looks once it is set again with real letters where the photo has them. */
-    suspend fun rebuild(page: DocumentPage): Photo = writer.rebuild(page, state.value.style.look)
+    suspend fun rebuild(page: DocumentPage): Photo = onMain { writer.rebuild(page, state.value.style.look) }
 
     /** Shows the saved scan, reads new pages and passes handwriting on to the language model if it is installed. */
     private suspend fun showAndRead() {
@@ -269,6 +270,9 @@ class OpenDocument(private val scanId: String, private val app: Scanner, private
         _state.update { state -> state.withPage(page.original) { it.copy(isUncertain = false) } }
         return result.truncated
     }
+
+    /** Swift does not call from the main thread, on which everything about the document has to happen. */
+    private suspend fun <T> onMain(action: suspend () -> T): T = withContext(Dispatchers.Main.immediate) { action() }
 
     private fun showNotice(notice: Notice) = _state.update { it.copy(notice = notice) }
 
