@@ -47,6 +47,7 @@ targets:
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleLocalizations: [en, de, es]
         UIPrefersShowingLanguageSettings: true
+        NSCameraUsageDescription: Slopscanner uses the camera to scan pages. The photos stay on your device.
         UILaunchScreen:
           UIColorName: Background
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]

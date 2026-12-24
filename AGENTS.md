@@ -51,3 +51,4 @@ Android-Pfade ohne `core` beginnen bei `app/src/main/java/io/hildebrandt/slopsca
 - Listen von Enum-Werten stürzen in Swift ab. Übergib stattdessen Namen, wie in `KindNames.kt`.
 - Standardwerte von Parametern gibt es in Swift nicht.
 - Vision braucht einen gestarteten Simulator. Tests, die echte Fotos lesen, laufen deshalb nicht mit `iosSimulatorArm64Test`.
+- Der Simulator hat keine Kamera. Was sie betrifft, muss auf ein echtes iPhone. Jeder neue Zugriff auf geschützte Daten braucht eine Begründung in `ios/project.yml` und `InfoPlist.xcstrings`, sonst beendet iOS die App.
