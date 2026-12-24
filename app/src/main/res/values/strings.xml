@@ -15,9 +15,9 @@
     </plurals>
     <string name="photo_of">Photo %1$d of %2$d</string>
     <string name="step_searching">Looking for the page …</string>
-    <string name="step_cutting">Cutting out, straightening, smoothing …</string>
-    <string name="step_flattening">Smoothing lines and light …</string>
-    <string name="step_done">Clean page</string>
+    <string name="step_cutting">Straightening the page …</string>
+    <string name="step_smoothing">Smoothing lines and margins …</string>
+    <string name="step_cleaning">Cleaning the paper …</string>
     <string name="tab_original">Original</string>
     <string name="version_scan">Scan</string>
     <string name="version_raw">Photo</string>

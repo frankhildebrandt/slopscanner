@@ -21,16 +21,16 @@ class PageRemaker(private val loader: PhotoLoader, private val preparer: PagePre
      * Replaces all pages whose photo is known. They keep their order and have yet to be read. Pages without a
      * photo stay as they are.
      */
-    suspend fun remake(scanId: String, onProgress: (ImportProgress) -> Unit) {
+    suspend fun remake(scanId: String, onProgress: (ImportProgress) -> Unit) = showSteps(onProgress) { show ->
         val photos = withContext(Dispatchers.IO) { scans.find(scanId)?.pages.orEmpty().groupByPhoto() }
         photos.forEachIndexed { index, pages ->
-            val remade = remake(pages) { onProgress(ImportProgress(index, photos.size, it)) }
+            val remade = remake(pages) { show(ImportProgress(index, photos.size, it)) }
             if (remade != null) scans.addPages(scanId, remade.asFlow(), replaced = pages.map { it.original })
         }
     }
 
     /** Returns null if the photo shows more than the page, because the other half of an open book has been deleted. */
-    private suspend fun remake(pages: List<ScanPage>, onStep: (Preparation) -> Unit): List<NewPage>? {
+    private suspend fun remake(pages: List<ScanPage>, onStep: suspend (Preparation) -> Unit): List<NewPage>? {
         val raw = loader.load(checkNotNull(pages.first().raw))
         val old = loader.load(pages.first().original)
         val wasCropped = raw.width == old.width && raw.height == old.height

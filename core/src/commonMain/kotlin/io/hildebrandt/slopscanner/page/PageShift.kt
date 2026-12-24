@@ -5,10 +5,10 @@ private const val STEP = 16
 
 private val OUTSIDE = opaqueColor(0, 0, 0)
 
-/** Takes every pixel from where the bends have moved it to. Outside of the page it is black, like a table. */
-fun Pixels.shift(horizontal: Bend?, vertical: Bend?): Pixels {
-    val shiftX = ShiftMap(this) { x, y -> horizontal?.at(y, x) ?: 0.0 }
-    val shiftY = ShiftMap(this) { x, y -> vertical?.at(x, y) ?: 0.0 }
+/** Takes every pixel from where the [bend] has moved it to. Outside of the page it is black, like a table. */
+fun Pixels.straightened(bend: PageBend): Pixels {
+    val shiftX = ShiftMap(this, bend::shiftX)
+    val shiftY = ShiftMap(this, bend::shiftY)
     val shifted = IntArray(colors.size)
     parallelRows(height) { rows ->
         for (y in rows) for (x in 0 until width) shifted[y * width + x] = colorAt(x + shiftX.at(x, y), y + shiftY.at(x, y))

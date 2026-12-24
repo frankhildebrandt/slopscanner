@@ -13,9 +13,9 @@
     </plurals>
     <string name="photo_of">Foto %1$d von %2$d</string>
     <string name="step_searching">Seite wird gesucht …</string>
-    <string name="step_cutting">Wird zugeschnitten, entzerrt und geglättet …</string>
-    <string name="step_flattening">Zeilen und Licht werden geglättet …</string>
-    <string name="step_done">Saubere Seite</string>
+    <string name="step_cutting">Wird ausgerichtet …</string>
+    <string name="step_smoothing">Zeilen und Ränder werden geglättet …</string>
+    <string name="step_cleaning">Papier wird aufbereitet …</string>
     <string name="tab_original">Original</string>
     <string name="version_scan">Scan</string>
     <string name="version_raw">Foto</string>

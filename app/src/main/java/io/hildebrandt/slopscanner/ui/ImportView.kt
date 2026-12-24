@@ -19,7 +19,7 @@ import io.hildebrandt.slopscanner.R
 import io.hildebrandt.slopscanner.page.PreparationStep
 import io.hildebrandt.slopscanner.storage.ImportProgress
 
-/** Shows how a photo is turned into a clean page: where the page was found, how it is straightened and the result. */
+/** Shows how a photo is turned into a clean page: how the page is found, cut out, smoothed and cleaned. */
 @Composable
 fun ImportView(progress: ImportProgress, modifier: Modifier = Modifier) {
     val preparation = progress.preparation
@@ -43,6 +43,6 @@ private val PreparationStep.message: Int
     get() = when (this) {
         PreparationStep.SEARCHING -> R.string.step_searching
         PreparationStep.CUTTING -> R.string.step_cutting
-        PreparationStep.FLATTENING -> R.string.step_flattening
-        PreparationStep.DONE -> R.string.step_done
+        PreparationStep.SMOOTHING -> R.string.step_smoothing
+        PreparationStep.CLEANING -> R.string.step_cleaning
     }

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Shows how a photo is turned into a clean page: where the page was found, how it is straightened and the result.
+/// Shows how a photo is turned into a clean page: how the page is found, cut out, smoothed and cleaned.
 struct ImportView: View {
     let progress: ImportProgress
 
@@ -36,8 +36,8 @@ private extension PreparationStep {
         switch self {
         case .SEARCHING: .stepSearching
         case .CUTTING: .stepCutting
-        case .FLATTENING: .stepFlattening
-        case .DONE: .stepDone
+        case .SMOOTHING: .stepSmoothing
+        case .CLEANING: .stepCleaning
         }
     }
 }

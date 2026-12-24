@@ -27,6 +27,7 @@ typealias Scan = ScannerCore.storage.Scan
 typealias ScanMatch = ScannerCore.storage.ScanMatch
 typealias ScanSelection = ScannerCore.storage.ScanSelection
 typealias Scanner = ScannerCore.session.Scanner
+typealias ShiftGrid = ScannerCore.page.ShiftGrid
 typealias Sheet = ScannerCore.page.Sheet
 typealias Transcriber = ScannerCore.recognition.Transcriber
 

@@ -2,6 +2,7 @@ package io.hildebrandt.slopscanner.page
 
 import io.hildebrandt.slopscanner.recognition.PageCorners
 import io.hildebrandt.slopscanner.recognition.PageCut
+import io.hildebrandt.slopscanner.recognition.PageReading
 import io.hildebrandt.slopscanner.recognition.PhotoReader
 import io.hildebrandt.slopscanner.recognition.findBookPageCut
 import io.hildebrandt.slopscanner.recognition.findPageCut
@@ -12,10 +13,19 @@ import kotlinx.coroutines.withContext
 private const val PREVIEW_EDGE = 1200.0
 
 /** What is being done to a photo to turn it into a clean page. */
-enum class PreparationStep { SEARCHING, CUTTING, FLATTENING, DONE }
+enum class PreparationStep { SEARCHING, CUTTING, SMOOTHING, CLEANING }
 
-/** A photo on its way to a clean page. The [outline] is the part of the [image] that is being cut out. */
-class Preparation(val step: PreparationStep, val image: Photo, val outline: PageCorners? = null)
+/**
+ * A photo on its way to a clean page. In the current [step] the part of the [image] within the [outline] is cut out, or
+ * what is off by the [shifts] is moved into place, or it gets as clean as the [result].
+ */
+class Preparation(
+    val step: PreparationStep,
+    val image: Photo,
+    val outline: PageCorners? = null,
+    val shifts: ShiftGrid? = null,
+    val result: Photo? = null,
+)
 
 /** Whether a photo of an open book becomes two pages. */
 sealed interface Splitting {
@@ -39,29 +49,32 @@ class PagePreparer(private val reader: PhotoReader) {
     private val flattener = PageFlattener()
 
     /**
-     * The photo of a page that [isCropped] shows nothing but paper. Every step is reported before it is taken,
-     * except for the flattening of a page that has just been cut out, because one can still watch that.
+     * The photo of a page that [isCropped] shows nothing but paper. Every step is reported before it is taken, except
+     * for the cleaning, whose result is already known by then.
      */
-    suspend fun prepare(photo: Photo, isCropped: Boolean, splitting: Splitting, onStep: (Preparation) -> Unit): List<CleanPage> {
-        suspend fun show(step: PreparationStep, image: Photo, outline: PageCorners? = null) =
-            onStep(Preparation(step, image.smallCopy(), outline?.times(image.previewScale)))
-
+    suspend fun prepare(
+        photo: Photo, isCropped: Boolean, splitting: Splitting, onStep: suspend (Preparation) -> Unit,
+    ): List<CleanPage> {
         suspend fun cutOut(cut: PageCut, image: Photo): Photo {
-            show(PreparationStep.CUTTING, image, cut.corners)
+            onStep(Preparation(PreparationStep.CUTTING, image.smallCopy(), outline = cut.corners * image.previewScale))
             return withContext(Dispatchers.Default) { cut.cutOut(image) }
         }
 
-        show(PreparationStep.SEARCHING, photo)
+        suspend fun flatten(paper: Photo, reading: PageReading): FlatPage = flattener.flatten(paper, reading) {
+            onStep(Preparation(PreparationStep.SMOOTHING, paper.smallCopy(), shifts = it))
+        }
+
+        onStep(Preparation(PreparationStep.SEARCHING, photo.smallCopy()))
         val cut = if (isCropped || splitting is Splitting.At) null else findPageCut(photo)
         val paper = if (cut == null) photo else cutOut(cut, photo)
         val isPaper = isCropped || cut != null
         return splitter.split(paper, splitting).map { part ->
             val reading = part.reading ?: reader.locate(part.photo)
             val bookCut = if (part.binding == null && isPaper) null else findBookPageCut(part.photo, reading, part.binding, isPaper)
-            if (bookCut == null) show(PreparationStep.FLATTENING, part.photo)
-            val page = if (bookCut == null) flattener.flatten(part.photo, reading)
-            else cutOut(bookCut, part.photo).let { flattener.flatten(it, reader.locate(it)) }
-            onStep(Preparation(PreparationStep.DONE, page.photo.brightCopy()))
+            val page = if (bookCut == null) flatten(part.photo, reading)
+            else cutOut(bookCut, part.photo).let { flatten(it, reader.locate(it)) }
+            val preview = page.photo.smallCopy()
+            onStep(Preparation(PreparationStep.CLEANING, preview, result = preview.brightCopy()))
             CleanPage(page.photo, page.shape, part.quarters)
         }
     }
@@ -74,8 +87,6 @@ private suspend fun Photo.smallCopy(): Photo = withContext(Dispatchers.Default) 
 }
 
 /** What the page will look like in the end. */
-private suspend fun Photo.brightCopy(): Photo = smallCopy().let { copy ->
-    withContext(Dispatchers.Default) {
-        copy.toPixels().also { it.applyLook(PageLook.COLOR, PaperLight.measure(it)) }.toPhoto()
-    }
+private suspend fun Photo.brightCopy(): Photo = withContext(Dispatchers.Default) {
+    toPixels().also { it.applyLook(PageLook.COLOR, PaperLight.measure(it)) }.toPhoto()
 }
