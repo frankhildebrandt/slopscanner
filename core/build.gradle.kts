@@ -1,4 +1,5 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.jetbrains.kotlin.gradle.swiftexport.ExperimentalSwiftExportDsl
 
 plugins {
     alias(libs.plugins.android.library)
@@ -18,11 +19,19 @@ kotlin {
     iosArm64()
     iosSimulatorArm64()
 
+    export {
+        @OptIn(ExperimentalSwiftExportDsl::class)
+        swift {
+            moduleName = "ScannerCore"
+            rootPackage = "io.hildebrandt.slopscanner"
+        }
+    }
+
     compilerOptions { freeCompilerArgs.add("-Xexpect-actual-classes") }
 
     sourceSets {
         commonMain.dependencies {
-            api(libs.okio)
+            implementation(libs.okio)
             implementation(libs.commonmark)
             implementation(libs.commonmark.tables)
             implementation(libs.coroutines.core)
