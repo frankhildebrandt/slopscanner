@@ -85,15 +85,16 @@ fun PageScreen(
             PageTabs(view, onView = { onOpen(page, it) })
             if (state.pages.size > 1) PageBar(page, state.pages.size, onPage = { onOpen(it, view) })
             ActivityBar(state.activity, state.pages.size)
-            key(current.original) {
+            PagePager(state, page, isEditing, onPage = { onOpen(it, view) }) { index ->
+                val shown = state.pages[index]
                 PageContent(
                     state = state,
-                    index = page,
+                    index = index,
                     view = view,
-                    onEdit = { viewModel.edit(current.original, it) },
+                    onEdit = { viewModel.edit(shown.original, it) },
                     suggestFold = viewModel::suggestFold,
                     rebuild = viewModel::rebuild,
-                    onSplit = { viewModel.splitPage(current, it) },
+                    onSplit = { viewModel.splitPage(shown, it) },
                     onCompare = onCompare,
                     onReadAccurately = onReadAccurately,
                 )
