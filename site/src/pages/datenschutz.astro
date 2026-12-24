@@ -1,0 +1,57 @@
+---
+import Page from '../layouts/Page.astro';
+import { ISSUES, MODEL } from '../lib/site';
+import '../styles/prose.css';
+---
+
+<Page title="Datenschutz" description="Slopscanner erhebt keine Daten. Fotos, Scans und Text bleiben auf deinem Gerät.">
+  <div class="wrap">
+    <h1>Datenschutz</h1>
+    <p class="lead">Slopscanner erhebt keine Daten. Fotos, Scans und Text bleiben auf deinem Gerät.</p>
+    <div class="prose">
+      <h2>Die App</h2>
+      <ul>
+        <li>Es gibt kein Konto, keine Werbung und keine Statistik.</li>
+        <li>
+          Die App selbst schickt keine Fehlerberichte. Auf dem iPhone kann Apple uns Absturzberichte ohne deinen Namen zeigen, wenn du das in den
+          Einstellungen des Systems erlaubt hast.
+        </li>
+        <li>Die Kamera nimmt nur Seiten auf, wenn du „Scannen“ wählst. Aus der Galerie bekommt die App nur, was du auswählst.</li>
+        <li>Seiten werden auf dem Gerät gelesen, auch Handschrift. Kein Dokument wird dafür verschickt.</li>
+        <li>Deine Scans liegen nur im Speicher der App und gehören nicht zur Sicherung des Geräts. Löschst du die App, sind auch sie gelöscht.</li>
+        <li>Teilst oder exportierst du ein Dokument, bestimmst du, wohin es geht.</li>
+      </ul>
+
+      <h2>Was aus dem Internet geladen wird</h2>
+      <ul>
+        <li>
+          Für „Genau lesen“ lädst du einmal ein <a href={MODEL}>Sprachmodell von Hugging Face</a>. Dabei erfährt Hugging Face wie bei jedem
+          Download deine IP-Adresse. Die App fragt vorher.
+        </li>
+        <li>Auf Android laden die Google-Play-Dienste beim ersten „Scannen“ ihr Scanner-Modul.</li>
+      </ul>
+
+      <h2>Diese Website</h2>
+      <p>
+        Sie setzt keine Cookies, zählt keine Besuche und lädt nichts von anderen Servern nach. Ausgeliefert wird sie von GitHub Pages. GitHub
+        speichert dabei IP-Adressen, um den Dienst zu schützen.
+      </p>
+
+      <h2>Verantwortlich</h2>
+      <p>
+        Frank Hildebrandt, Privatperson. Slopscanner ist kostenlos und Open Source. Fragen zum Datenschutz gehen an
+        <a href="mailto:frank@hildebrandt.io">frank@hildebrandt.io</a>, alles andere in die <a href={ISSUES}>Issues auf GitHub</a>. Die Issues sind
+        öffentlich, schreib dort also nichts Privates hinein.
+      </p>
+
+      <div lang="en">
+        <h2>Privacy in short</h2>
+        <p>
+          Slopscanner collects no data. Photos, scans and text stay on your device: no account, no ads, no analytics. The only download is an
+          optional language model from Hugging Face, which sees your IP address when you start it. You decide where exported documents go.
+          Questions: <a href="mailto:frank@hildebrandt.io">frank@hildebrandt.io</a>.
+        </p>
+      </div>
+    </div>
+  </div>
+</Page>
