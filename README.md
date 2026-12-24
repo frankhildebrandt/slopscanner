@@ -11,6 +11,7 @@ App für Android und iPhone, die fotografierte Dokumente offline in formatierten
 - **Lesen:** Überschriften, fett, kursiv, Listen, Tabellen und mehrere Spalten werden erkannt. Handschrift liest ein lokales Sprachmodell. Eine Linie auf dem Foto zeigt, wie weit es ist.
 - **Bücher:** Doppelseiten werden in zwei Seiten geteilt. Seitenzahlen und Kolumnentitel stehen nicht im Text, Sätze und getrennte Wörter laufen über den Seitenwechsel weiter. Die gedruckte Seitenzahl erscheint als Marke im Text.
 - **Belege:** Rechnungen und Kassenbons heißen von selbst nach Datum und Aussteller, zum Beispiel „2026-03-14 Hotel Adler“. So heißt auch die exportierte Datei. Der Name lässt sich ändern.
+- **Daten:** Telefonnummern, E-Mail-Adressen, Websites, Anschriften und Bankkonten stehen in einem eigenen Reiter. Ein Tipp ruft an, schreibt eine E-Mail, öffnet die Website oder zeigt den Ort auf der Karte. Alles lässt sich einzeln kopieren. QR-Codes werden ausgeschnitten und gespeichert, ihr Inhalt steht daneben.
 - **Ordnen:** alle Seiten auf einen Blick, auch nachträglich hinzufügen, drehen, ersetzen, löschen und durch Halten und Ziehen verschieben. Dokumente lassen sich umbenennen.
 - **Tags:** Belege, Bücher, Rezepte und Briefe werden am Text erkannt und lassen sich in der Liste filtern. Was nicht sicher ist, bleibt ohne Tag. Ein Tipp im Dokument ändert den Tag.
 - **Suchen:** in Titel und Text aller Scans, ohne auf Groß- und Kleinschreibung oder Akzente zu achten. Ein Tipp öffnet gleich die passende Seite.
@@ -72,6 +73,7 @@ Der Kern besteht aus diesen Paketen:
 | `page` | Seite im Foto finden, Doppelseiten teilen, Begradigen, Licht ausgleichen, Papier- und Buchformate |
 | `recognition` | Zuschnitt, Texterkennung mit ML Kit oder Vision, Layout, Seitenzahlen und Hervorhebungen |
 | `document` | Markdown als gemeinsames Format, Umwandlung in HTML, Word und PDF |
+| `finding` | Telefonnummern, Adressen und anderes finden, womit man direkt etwas tun kann |
 | `rebuild` | Seiten neu setzen: Schrift, Linien und Bilder erkennen und platzieren |
 | `storage` | Neue Seiten aufnehmen, gespeicherte Scans mit einem Ordner je Dokument |
 | `session` | Ein offenes Dokument lesen, vergleichen und ändern |
@@ -85,6 +87,8 @@ Der Kern besteht aus diesen Paketen:
 - Die Richtung von Handschrift ist nicht sicher zu erkennen. Solche Seiten dreht man über das Menü der Seite.
 - Der Name eines Belegs stammt aus dem erkannten Text. Ist das Datum nicht lesbar, wird die Überschrift genommen.
 - Ein Buch wird an gedruckten Seitenzahlen ab 10 erkannt, ein Rezept an mindestens drei Zutaten mit Menge. Andere Seiten bekommen den Tag von Hand.
+- Eine Anschrift wird nur gefunden, wenn auf Straße und Hausnummer gleich Postleitzahl und Ort folgen. Faxnummern werden ausgelassen. Ein verlesenes Bankkonto fällt durch seine Prüfziffern auf und fehlt dann.
+- QR-Codes werden im ganzen Foto gesucht, also auch neben der Seite. In älteren Scans sucht die App beim nächsten Öffnen.
 - Unsaubere Handschrift wird nicht fehlerfrei gelesen. Vergleiche den Text mit dem Foto.
 - Der Nachbau übernimmt Lesefehler. Bei sehr kleinem oder unscharfem Druck ist der Scan die bessere Wahl. Er nutzt die ähnlichste von fünf Schriften, nicht genau die des Originals. Für neuen Text ist nur so viel Platz wie auf dem Papier, längere Einfügungen überdecken sich.
 - Wurde ein Text mit Version 0.6.0 oder älter geändert, steht das Gelöschte weiter im Nachbau, bis die Seite neu gelesen wird.

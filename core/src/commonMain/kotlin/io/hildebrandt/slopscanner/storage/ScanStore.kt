@@ -66,6 +66,10 @@ class ScanStore(private val directory: Path) {
     suspend fun saveNumber(id: String, original: Path, number: Int) =
         changeExisting(id) { it.saveNumber(original, number) }
 
+    /** Saves the codes that were found on a page. An empty list is remembered as well. */
+    suspend fun saveCodes(id: String, original: Path, codes: List<NewCode>) =
+        changeExisting(id) { it.saveCodes(original, codes) }
+
     /** Null brings back the title from the text. */
     suspend fun saveName(id: String, name: String?) =
         changeExisting(id) { it.details = it.details.copy(name = name) }

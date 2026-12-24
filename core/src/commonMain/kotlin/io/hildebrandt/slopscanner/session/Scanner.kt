@@ -4,6 +4,7 @@ import io.hildebrandt.slopscanner.page.PagePreparer
 import io.hildebrandt.slopscanner.rebuild.Fonts
 import io.hildebrandt.slopscanner.rebuild.PagePrinter
 import io.hildebrandt.slopscanner.rebuild.PageRebuilder
+import io.hildebrandt.slopscanner.recognition.CodeLocator
 import io.hildebrandt.slopscanner.recognition.LanguageModel
 import io.hildebrandt.slopscanner.recognition.PhotoLoader
 import io.hildebrandt.slopscanner.recognition.PhotoReader
@@ -20,6 +21,7 @@ import okio.Path
 class Platform(
     val photoLoader: PhotoLoader,
     val textLocator: TextLocator,
+    val codeLocator: CodeLocator,
     val fonts: Fonts,
     val printer: PagePrinter,
     val languageModel: LanguageModel,

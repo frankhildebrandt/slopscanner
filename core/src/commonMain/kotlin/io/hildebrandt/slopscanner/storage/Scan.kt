@@ -4,15 +4,23 @@ import io.hildebrandt.slopscanner.document.DocumentKind
 import io.hildebrandt.slopscanner.document.documentTitle
 import io.hildebrandt.slopscanner.document.joinPages
 import io.hildebrandt.slopscanner.document.kindOf
+import io.hildebrandt.slopscanner.finding.codeLink
 import io.hildebrandt.slopscanner.page.PageStyle
 import kotlin.time.Instant
 import okio.Path
+
+/** A QR code with its [content] and a [picture] of it that can be scanned again. */
+data class SavedCode(val content: String, val picture: Path) {
+    /** What the code opens. Null if it holds something else. */
+    val link: String? get() = codeLink(content)
+}
 
 /**
  * One photographed page. The [original] shows it flat and in its own colors. It never changes and identifies
  * the page. [photo] is what it looks like in the current style, [raw] what the camera saw. Older scans do not
  * have that. [markdown] is null until the photo has been read for the first time. [recognized] is the same text before
- * the user changed it. The [number] is the one that is printed on the page, if there is any.
+ * the user changed it. The [number] is the one that is printed on the page, if there is any. [codes] is null until
+ * the photo has been searched for them.
  */
 data class ScanPage(
     val original: Path,
@@ -21,6 +29,7 @@ data class ScanPage(
     val markdown: String?,
     val number: Int?,
     val recognized: String? = markdown,
+    val codes: List<SavedCode>? = null,
 )
 
 /**

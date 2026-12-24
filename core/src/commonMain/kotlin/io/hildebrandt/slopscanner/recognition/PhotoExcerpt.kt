@@ -60,7 +60,7 @@ private fun Box.between(before: Box?, after: Box?): Box {
     return if (gap.top < gap.bottom) gap else listOfNotNull(before, after).enclosing()!!.copy(left = left, right = right)
 }
 
-private fun Box.padded(padding: Int) = Box(left - padding, top - padding, right + padding, bottom + padding)
+internal fun Box.padded(padding: Int) = Box(left - padding, top - padding, right + padding, bottom + padding)
 
-private fun Box.within(outer: Box) =
+internal fun Box.within(outer: Box) =
     Box(maxOf(left, outer.left), maxOf(top, outer.top), minOf(right, outer.right), minOf(bottom, outer.bottom))

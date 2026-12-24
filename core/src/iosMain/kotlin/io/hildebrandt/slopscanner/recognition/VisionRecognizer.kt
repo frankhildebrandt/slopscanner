@@ -72,7 +72,7 @@ internal class VisionRecognizer {
 }
 
 /** Vision tells places as shares of an image, seen from the bottom left. */
-private class Corners(private val width: Int, private val height: Int) {
+internal class Corners(private val width: Int, private val height: Int) {
     /** The corners in pixels, clockwise from the top left of the text. */
     fun of(place: VNRectangleObservation): List<Corner> =
         listOf(place.topLeft, place.topRight, place.bottomRight, place.bottomLeft).map { it.toCorner() }

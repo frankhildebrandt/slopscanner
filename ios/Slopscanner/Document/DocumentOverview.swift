@@ -3,9 +3,10 @@ import SwiftUI
 private enum OverviewTab {
     case pages
     case text
+    case findings
 }
 
-/// Shows the whole document, either all pages or the text from beginning to end.
+/// Shows the whole document: all pages, the text from beginning to end, or what can be done with it.
 struct DocumentOverview: View {
     @Bindable var model: DocumentModel
     let onDelete: () -> Void
@@ -19,6 +20,7 @@ struct DocumentOverview: View {
             Picker(selection: $tab) {
                 Text(.tabPages).tag(OverviewTab.pages)
                 Text(.tabText).tag(OverviewTab.text)
+                Text(.tabFindings).tag(OverviewTab.findings)
             } label: { EmptyView() }
             .pickerStyle(.segmented)
             .padding(.horizontal, 16)
@@ -46,6 +48,7 @@ struct DocumentOverview: View {
             switch tab {
             case .pages: PageGrid(model: model)
             case .text: DocumentText(model: model, text: text)
+            case .findings: FindingsList(state: model.state)
             }
         }
     }

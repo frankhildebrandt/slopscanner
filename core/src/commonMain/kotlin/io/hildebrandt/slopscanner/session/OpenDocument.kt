@@ -7,10 +7,13 @@ import io.hildebrandt.slopscanner.page.Fold
 import io.hildebrandt.slopscanner.page.PageStyle
 import io.hildebrandt.slopscanner.page.Photo
 import io.hildebrandt.slopscanner.page.Splitting
+import io.hildebrandt.slopscanner.recognition.cutOut
 import io.hildebrandt.slopscanner.recognition.linePlaces
 import io.hildebrandt.slopscanner.recognition.toSource
 import io.hildebrandt.slopscanner.storage.ImportProgress
+import io.hildebrandt.slopscanner.storage.NewCode
 import io.hildebrandt.slopscanner.storage.NewPages
+import io.hildebrandt.slopscanner.storage.ScanPage
 import io.hildebrandt.slopscanner.storage.ScanStore
 import io.hildebrandt.slopscanner.storage.SplitSpreads
 import kotlinx.coroutines.CancellationException
@@ -244,11 +247,15 @@ class OpenDocument(private val scanId: String, private val app: Scanner, private
         val scan = app.scans.find(scanId) ?: return
         val uncertain = state.value.pages.filter { it.isUncertain }.map { it.original }.toSet()
         val pages = scan.pages.map {
-            DocumentPage(it.original, it.photo, it.raw, it.markdown.orEmpty(), it.number, it.original in uncertain, recognized = it.recognized.orEmpty())
+            DocumentPage(
+                it.original, it.photo, it.raw, it.markdown.orEmpty(), it.number, it.original in uncertain,
+                recognized = it.recognized.orEmpty(), codes = it.codes.orEmpty(),
+            )
         }
         _state.update { it.copy(name = scan.name, chosenKind = scan.chosenKind, pages = pages, style = scan.style, followsLines = scan.followsLines) }
         val unread = scan.pages.indices.filter { scan.pages[it].markdown == null }
         readFast(unread)
+        scan.pages.filter { it.codes == null }.forEach { findCodes(it) }
         app.pageImporter.takeSplit(scanId)?.let { splitSpreads = it; showNotice(Notice.SPREADS_SPLIT) }
         _state.update { it.copy(activity = Activity.Idle) }
         val difficult = unread.firstOrNull { state.value.pages[it].isUncertain }
@@ -272,6 +279,20 @@ class OpenDocument(private val scanId: String, private val app: Scanner, private
             val isUncertain = fastReader.readingOf(page).isHandwritten
             _state.update { state -> state.withPage(page.original) { it.copy(number = number, isUncertain = isUncertain) } }
         }
+    }
+
+    /**
+     * Looks for codes in the photo as it was taken, because straightening a page can bend them until nothing can read
+     * them. If that fails, it is tried again the next time the document is opened.
+     */
+    private suspend fun findCodes(page: ScanPage) {
+        val photo = loader.load(page.raw ?: page.original)
+        val codes = withContext(Dispatchers.Default) {
+            app.platform.codeLocator.locate(photo)?.map { NewCode(it.content, photo.cutOut(it)) }
+        } ?: return
+        app.scans.saveCodes(scanId, page.original, codes)
+        val saved = app.scans.find(scanId)?.pages?.find { it.original == page.original }?.codes.orEmpty()
+        _state.update { state -> state.withPage(page.original) { it.copy(codes = saved) } }
     }
 
     /**

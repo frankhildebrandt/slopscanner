@@ -28,11 +28,13 @@ import io.hildebrandt.slopscanner.ui.ImportView
 import io.hildebrandt.slopscanner.ui.MainAction
 import io.hildebrandt.slopscanner.ui.SecondAction
 
-private enum class DocumentTab(@StringRes val label: Int) { PAGES(R.string.tab_pages), TEXT(R.string.tab_text) }
+private enum class DocumentTab(@StringRes val label: Int) {
+    PAGES(R.string.tab_pages), TEXT(R.string.tab_text), FINDINGS(R.string.tab_findings)
+}
 
 private enum class Dialog { EXPORT, RENAME, REMAKE, FOLLOW_LINES, DELETE }
 
-/** Shows the whole document, either all pages or the text from beginning to end. */
+/** Shows the whole document: all pages, the text from beginning to end, or what can be done with it. */
 @Composable
 fun DocumentOverview(
     document: OpenDocument,
@@ -115,6 +117,7 @@ fun DocumentOverview(
                     if (state.pages.isNotEmpty()) PageGrid(state, actions, Modifier.fillMaxSize())
                 }
                 DocumentTab.TEXT -> DocumentText(state, onEdit = { onOpen(it, PageView.EDITOR) }, onCompare, onReadAccurately)
+                DocumentTab.FINDINGS -> FindingsList(state, rememberFindingActions(snackbar))
             }
         }
     }
