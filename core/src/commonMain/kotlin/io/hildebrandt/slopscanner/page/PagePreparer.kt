@@ -25,6 +25,9 @@ sealed interface Splitting {
 
     /** In any case. The fold is a place in the photo as it was taken. */
     data class At(val fold: Fold) : Splitting
+
+    /** The photo is upright and shows one or two pages, as is known from the last time they were made. */
+    data class Known(val pageCount: Int) : Splitting
 }
 
 /** A page as if it came from a scanner. The photo had to be turned to the right by 90 degrees so many [quarters]. */

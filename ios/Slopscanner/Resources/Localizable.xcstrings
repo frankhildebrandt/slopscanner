@@ -1854,6 +1854,75 @@
         }
       }
     },
+    "remake_pages" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Process again"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neu verarbeiten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volver a procesar"
+          }
+        }
+      }
+    },
+    "remake_pages_description" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The app makes all pages once more from the saved photos and reads them again. Your changes to the text will be lost."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die App macht alle Seiten noch einmal aus den gespeicherten Fotos und liest sie neu. Deine Änderungen am Text gehen dabei verloren."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La app vuelve a crear todas las páginas a partir de las fotos guardadas y las lee de nuevo. Se perderán tus cambios en el texto."
+          }
+        }
+      }
+    },
+    "remake_pages_title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Process pages again?"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seiten neu verarbeiten?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Volver a procesar las páginas?"
+          }
+        }
+      }
+    },
     "rename" : {
       "extractionState" : "manual",
       "localizations" : {

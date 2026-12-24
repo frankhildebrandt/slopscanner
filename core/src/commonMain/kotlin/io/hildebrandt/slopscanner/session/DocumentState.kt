@@ -69,6 +69,9 @@ data class DocumentState(
     /** The paper for a newly formatted document. */
     val paperFormat: PageFormat get() = style.format ?: PageFormat.A4
 
+    /** Whether at least one page can be made once more from its photo. */
+    val canRemakePages: Boolean get() = pages.any { it.raw != null }
+
     val isIdle: Boolean get() = activity == Activity.Idle
 
     /** How far the language model has read the page with this [index], if it is reading that one. */

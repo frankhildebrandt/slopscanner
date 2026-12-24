@@ -24,14 +24,13 @@ import io.hildebrandt.slopscanner.export.ExportFormat
 import io.hildebrandt.slopscanner.session.Activity
 import io.hildebrandt.slopscanner.session.DocumentState
 import io.hildebrandt.slopscanner.session.OpenDocument
-import io.hildebrandt.slopscanner.ui.IconAction
 import io.hildebrandt.slopscanner.ui.ImportView
 import io.hildebrandt.slopscanner.ui.MainAction
 import io.hildebrandt.slopscanner.ui.SecondAction
 
 private enum class DocumentTab(@StringRes val label: Int) { PAGES(R.string.tab_pages), TEXT(R.string.tab_text) }
 
-private enum class Dialog { EXPORT, RENAME, DELETE }
+private enum class Dialog { EXPORT, RENAME, REMAKE, DELETE }
 
 /** Shows the whole document, either all pages or the text from beginning to end. */
 @Composable
@@ -57,10 +56,18 @@ fun DocumentOverview(
             onRename = { dialog = null; document.rename(it) },
             onDismiss = { dialog = null },
         )
-        Dialog.DELETE -> DeleteDialog(
+        Dialog.REMAKE -> ConfirmDialog(
+            title = R.string.remake_pages_title,
+            description = R.string.remake_pages_description,
+            action = R.string.remake_pages,
+            onConfirm = { dialog = null; document.remakePages() },
+            onDismiss = { dialog = null },
+        )
+        Dialog.DELETE -> ConfirmDialog(
             title = R.string.delete_title,
             description = R.string.delete_description,
-            onDelete = onDelete,
+            action = R.string.delete,
+            onConfirm = onDelete,
             onDismiss = { dialog = null },
         )
         null -> Unit
@@ -69,8 +76,12 @@ fun DocumentOverview(
     Scaffold(
         topBar = {
             DocumentTopBar(title, onClose) {
-                IconAction(R.drawable.ic_edit, R.string.rename, enabled = state.isIdle) { dialog = Dialog.RENAME }
-                IconAction(R.drawable.ic_delete, R.string.delete, enabled = state.isIdle) { dialog = Dialog.DELETE }
+                DocumentMenu(
+                    isEnabled = state.isIdle,
+                    onRename = { dialog = Dialog.RENAME },
+                    onRemake = { dialog = Dialog.REMAKE }.takeIf { state.canRemakePages },
+                    onDelete = { dialog = Dialog.DELETE },
+                )
             }
         },
         bottomBar = {

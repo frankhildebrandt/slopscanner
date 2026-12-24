@@ -9,6 +9,7 @@ import io.hildebrandt.slopscanner.page.Photo
 import io.hildebrandt.slopscanner.page.Splitting
 import io.hildebrandt.slopscanner.recognition.linePlaces
 import io.hildebrandt.slopscanner.recognition.toSource
+import io.hildebrandt.slopscanner.storage.ImportProgress
 import io.hildebrandt.slopscanner.storage.NewPages
 import io.hildebrandt.slopscanner.storage.ScanStore
 import io.hildebrandt.slopscanner.storage.SplitSpreads
@@ -97,13 +98,16 @@ class OpenDocument(private val scanId: String, private val app: Scanner, private
 
     /** Adds pages at the end or in place of [replaced] and reads them. */
     fun addPages(pages: NewPages, replaced: List<Path> = emptyList()) = changePages(replaced) {
-        app.pageImporter.add(pages, scanId, replaced) { progress ->
-            _state.update { it.copy(activity = Activity.Importing(progress)) }
-        }
+        app.pageImporter.add(pages, scanId, replaced, ::showProgress)
     }
 
     /** Turns a page to the right by 90 degrees and reads it again. */
     fun turnPage(original: Path) = changePages(listOf(original)) { app.pageImporter.turn(scanId, original) }
+
+    /** Makes all pages once more from their photos and reads them again. Changes to their text are lost. */
+    fun remakePages() = changePages(state.value.pages.map { it.original }) { app.pageRemaker.remake(scanId, ::showProgress) }
+
+    private fun showProgress(progress: ImportProgress) = _state.update { it.copy(activity = Activity.Importing(progress)) }
 
     /** Lets a [change] put new pages in place of [replaced] and reads them. */
     private fun changePages(replaced: List<Path>, change: suspend () -> Unit) {

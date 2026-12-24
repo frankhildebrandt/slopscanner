@@ -50,10 +50,11 @@ fun PageScreen(
     var isDeleting by rememberSaveable { mutableStateOf(false) }
 
     if (isDeleting) {
-        DeleteDialog(
+        ConfirmDialog(
             title = R.string.delete_page_title,
             description = R.string.delete_page_description,
-            onDelete = { isDeleting = false; onClose(); document.deletePage(current.original) },
+            action = R.string.delete,
+            onConfirm = { isDeleting = false; onClose(); document.deletePage(current.original) },
             onDismiss = { isDeleting = false },
         )
     }

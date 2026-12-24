@@ -9,6 +9,7 @@ import io.hildebrandt.slopscanner.recognition.PhotoLoader
 import io.hildebrandt.slopscanner.recognition.PhotoReader
 import io.hildebrandt.slopscanner.recognition.TextLocator
 import io.hildebrandt.slopscanner.storage.PageImporter
+import io.hildebrandt.slopscanner.storage.PageRemaker
 import io.hildebrandt.slopscanner.storage.ScanStore
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -31,6 +32,8 @@ class Scanner(files: Path, val cache: Path, val platform: Platform) {
 
     val scans = ScanStore(files / "scans")
     val photoReader = PhotoReader(platform.textLocator)
-    val pageImporter = PageImporter(platform.photoLoader, PagePreparer(photoReader), scans)
+    private val pagePreparer = PagePreparer(photoReader)
+    val pageImporter = PageImporter(platform.photoLoader, pagePreparer, scans)
+    val pageRemaker = PageRemaker(platform.photoLoader, pagePreparer, scans)
     val pageRebuilder = PageRebuilder(platform.fonts)
 }

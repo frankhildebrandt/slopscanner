@@ -17,12 +17,22 @@ class PhotoPart(val photo: Photo, val reading: PageReading?, val binding: Bindin
 class SpreadSplitter(private val reader: PhotoReader) {
     /** Returns the left and the right page, or just the photo if it is not to be split. */
     suspend fun split(photo: Photo, splitting: Splitting): List<PhotoPart> = withContext(Dispatchers.Default) {
-        if (splitting is Splitting.At) return@withContext photo.splitAt(splitting.fold)
-        val page = reader.locateUpright(photo)
-        val fold = if (splitting == Splitting.Automatic) page.findFold() else null
-        if (fold == null) listOf(PhotoPart(page.photo, page.reading, quarters = page.quarters))
-        else page.photo.splitAt(fold, page.quarters)
+        when (splitting) {
+            Splitting.Automatic -> reader.locateUpright(photo).let { it.splitAt(it.findFold()) }
+            Splitting.Never -> reader.locateUpright(photo).splitAt(fold = null)
+            is Splitting.At -> photo.splitAt(splitting.fold)
+            is Splitting.Known -> photo.splitInto(splitting.pageCount)
+        }
     }
+
+    private suspend fun Photo.splitInto(pageCount: Int): List<PhotoPart> {
+        val reading = reader.locate(this)
+        return if (pageCount == 1) listOf(PhotoPart(this, reading))
+        else splitAt(suggestFold(toPixels(), reading.blocks.flatten()))
+    }
+
+    private fun ReadPhoto.splitAt(fold: Fold?): List<PhotoPart> =
+        if (fold == null) listOf(PhotoPart(photo, reading, quarters = quarters)) else photo.splitAt(fold, quarters)
 
     private fun Photo.splitAt(fold: Fold, quarters: Int = 0): List<PhotoPart> {
         val (left, right) = cutAt(fold)

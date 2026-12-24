@@ -25,18 +25,20 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.TextFieldValue
 import io.hildebrandt.slopscanner.R
 
+/** Asks before something is lost for good. The button to go on says what will be done: the [action]. */
 @Composable
-fun DeleteDialog(
+fun ConfirmDialog(
     @StringRes title: Int,
     @StringRes description: Int,
-    onDelete: () -> Unit,
+    @StringRes action: Int,
+    onConfirm: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(title)) },
         text = { Text(stringResource(description)) },
-        confirmButton = { TextButton(onClick = onDelete) { Text(stringResource(R.string.delete)) } },
+        confirmButton = { TextButton(onClick = onConfirm) { Text(stringResource(action)) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
 }
