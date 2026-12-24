@@ -13,6 +13,7 @@ class DetectedTable(val rows: List<List<String>>, val lines: Set<TextLine>, val 
 /** Finds table rows that follow each other without any other text in between. Text beside them does not matter. */
 fun findTables(lines: List<TextLine>): List<DetectedTable> =
     findRows(lines)
+        .splitOffTextBesideRows()
         .withoutTextBesideTables()
         .splitWhere { above, below -> above.isTableRow() != below.isTableRow() }
         .filter { it.first().isTableRow() }
@@ -33,6 +34,18 @@ fun wordsInReadingOrder(blocks: List<List<TextLine>>): List<Word> {
             else -> emptyList()
         }
     }
+}
+
+/**
+ * A line of an address can be as high as a row of the table next to it. It goes on in the lines around it, and the
+ * other rows of the table have nothing in its place.
+ */
+private fun List<TableRow>.splitOffTextBesideRows(): List<TableRow> = flatMapIndexed { index, row ->
+    val first = row.cells.first()
+    val around = listOfNotNull(getOrNull(index - 1), getOrNull(index + 1))
+    val tableRows = listOfNotNull(subList(0, index).lastOrNull { it.isTableRow() }, subList(index + 1, size).firstOrNull { it.isTableRow() })
+    val isText = row.cells.size > 2 && around.any { it.cells.size == 1 && it.hasColumnOf(first) } && tableRows.none { it.hasColumnOf(first) }
+    if (isText) listOf(TableRow(listOf(first)), TableRow(row.cells.drop(1))) else listOf(row)
 }
 
 /** Leaves out lines like those of an address that has a list of dates next to it. */

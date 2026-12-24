@@ -31,6 +31,12 @@ class TableDetectorTest {
     }
 
     @Test
+    fun `a line of an address that is as high as a row is no cell of it`() {
+        val address = List(3) { line -> (line * 20 - 28).let { y -> TextLine(listOf(word("Allee 7", -400, y)), y, HEIGHT) } }
+        assertEquals(listOf(nights), tables(nights.flatMapIndexed { row, cells -> row(cells, y = row * 32) } + address))
+    }
+
+    @Test
     fun `one cell of a row may be a long description`() {
         val items = List(2) { listOf("0$it.03.", "Übernachtung im Doppelzimmer mit Frühstück", "1", "124,00") }
         assertEquals(listOf(items), tables(items.flatMapIndexed { row, cells -> row(cells, y = row * 32, width = 600) }))

@@ -20,6 +20,8 @@ class TableCell(val words: List<Word>, val line: TextLine) {
     val right: Int = words.last().box.right
     val center: Int = (left + right) / 2
     val text: String = words.joinToString(" ") { it.text }
+
+    fun sharesColumnWith(other: TableCell): Boolean = left <= other.right && right >= other.left
 }
 
 /** Cells that stand next to each other, from left to right. */
@@ -29,6 +31,8 @@ class TableRow(val cells: List<TableCell>) {
 
     fun isBeside(other: TableRow): Boolean =
         cells.last().right < other.cells.first().left || cells.first().left > other.cells.last().right
+
+    fun hasColumnOf(cell: TableCell): Boolean = cells.any { it.sharesColumnWith(cell) }
 }
 
 /**
