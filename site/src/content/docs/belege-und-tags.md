@@ -18,8 +18,6 @@ Der Name stammt aus dem erkannten Text. Ist das Datum nicht lesbar, nimmt die Ap
 
 Auch zerknitterte Kassenbons werden ausgeschnitten.
 
-> Bei Rechnungen mit Tabellen können einzelne Zeilen des erkannten Texts hinter der Tabelle landen. Zum Ablegen nimmst du deshalb am besten „PDF teilen“. Das ist der Scan selbst, und der ist davon nicht betroffen.
-
 ## Welche Tags es gibt
 
 | Tag | Woran die App ihn erkennt |

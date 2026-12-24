@@ -10,7 +10,7 @@ order: 10
 - **Jede Handschrift lesen.** Unsaubere Handschrift wird nicht fehlerfrei erkannt. Auch ihre Richtung ist nicht sicher zu erkennen, solche Seiten drehst du über das Menü der Seite.
 - **Jede Doppelseite erkennen.** Ohne Schatten im Falz und ohne Seitenzahlen bleibt sie eine Seite. Du kannst sie [von Hand trennen](../buecher/).
 - **Jedes Dokument einsortieren.** Was nicht sicher ist, bleibt „Ohne Tag“.
-- **Jede Tabelle in Reihe lesen.** Bei Rechnungen mit Tabellen können einzelne Zeilen des erkannten Texts hinter der Tabelle landen. „PDF: Scan“ ist davon nicht betroffen, dort bleibt alles an seinem Platz.
+- **Fehlerfrei lesen.** Auch bei gedrucktem Text gehen einzelne Zeichen daneben, vor allem kleine Ziffern in Tabellen. [Vergleiche wichtige Stellen mit dem Foto](../text-pruefen/). „PDF: Scan“ zeigt immer die Seite selbst.
 - **Schriften genau nachbauen.** Der Nachbau nutzt die ähnlichste von fünf Schriften und übernimmt Lesefehler.
 - **Beliebige Formate drucken.** Android druckt nur auf Standardgrößen.
 

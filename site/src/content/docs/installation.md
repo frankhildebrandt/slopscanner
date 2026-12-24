@@ -29,13 +29,13 @@ Wie die Einträge genau heißen, hängt vom Hersteller deines Geräts ab.
 Auf der [Download-Seite](../../download/) steht zu jeder Version eine SHA-256-Prüfsumme. Am Computer kannst du sie vergleichen:
 
 ```sh
-shasum -a 256 slopscanner-0.5.0.apk        # macOS und Linux
-Get-FileHash slopscanner-0.5.0.apk         # Windows PowerShell
+shasum -a 256 slopscanner-0.5.1.apk        # macOS und Linux
+Get-FileHash slopscanner-0.5.1.apk         # Windows PowerShell
 ```
 
 ## Auf eine neue Version aktualisieren
 
-Lade die neue APK und öffne sie. Sie wird über die alte installiert, auch von 0.1.0 auf 0.5.0. Lösche die alte App nicht vorher, denn mit ihr verschwinden auch deine Scans.
+Lade die neue APK und öffne sie. Sie wird über die alte installiert. Lösche die alte App nicht vorher, denn mit ihr verschwinden auch deine Scans.
 
 ## Die Sprache ändern
 

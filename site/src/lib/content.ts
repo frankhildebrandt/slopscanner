@@ -5,4 +5,4 @@ export const getDocs = async () => (await getCollection('docs')).sort((a, b) => 
 
 /** The release notes, the newest first. */
 export const getReleases = async () =>
-  (await getCollection('releases')).sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+  (await getCollection('releases')).sort((a, b) => b.data.version.localeCompare(a.data.version, 'en', { numeric: true }));
