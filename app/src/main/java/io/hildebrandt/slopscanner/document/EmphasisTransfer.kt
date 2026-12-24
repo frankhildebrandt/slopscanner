@@ -34,7 +34,9 @@ fun transferEmphasis(markdown: String, photo: List<Word>): String {
 
 /** The words of a Markdown document without any markup, in reading order. */
 fun plainWords(markdown: String): List<String> =
-    MarkdownDocument.parse(markdown).textNodes().flatMap { it.literal.words() }
+    MarkdownDocument.parse(markdown).plainWords()
+
+fun Node.plainWords(): List<String> = textNodes().flatMap { it.literal.words() }
 
 private data class StyledText(val text: String, val emphasis: Emphasis)
 

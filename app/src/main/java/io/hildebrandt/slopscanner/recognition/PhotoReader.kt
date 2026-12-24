@@ -16,7 +16,7 @@ private const val MIN_CONFIDENCE_FOR_PRINT = 0.6f
 
 /** The blocks of text on a photo of a certain [size], and how sure the recognizer is about them from 0 to 1. */
 class PageReading(val size: Box, val blocks: List<List<TextLine>>, confidence: Float) {
-    val words: List<Word> get() = blocks.flatten().flatMap { it.words }
+    val words: List<Word> by lazy { wordsInReadingOrder(blocks) }
 
     /** The recognizer only knows print, so it is unsure about handwriting. */
     val isHandwritten = confidence < MIN_CONFIDENCE_FOR_PRINT

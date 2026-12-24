@@ -8,7 +8,7 @@ private const val MIN_ROWS = 2
 private const val MAX_ROW_GAP = 2.2
 
 /** A table and the lines it was built from. The first row is the header. */
-class DetectedTable(val rows: List<List<String>>, val lines: Set<TextLine>)
+class DetectedTable(val rows: List<List<String>>, val lines: Set<TextLine>, val words: List<Word>)
 
 /** Finds table rows that follow each other without any other text in between. */
 fun findTables(lines: List<TextLine>): List<DetectedTable> =
@@ -18,6 +18,21 @@ fun findTables(lines: List<TextLine>): List<DetectedTable> =
         .flatMap { it.splitAtGaps() }
         .filter { it.size >= MIN_ROWS }
         .map { it.toTable() }
+
+/** The words in the order in which they end up in the text: line by line, and tables row by row. */
+fun wordsInReadingOrder(blocks: List<List<TextLine>>): List<Word> {
+    val lines = blocks.flatten()
+    val tables = findTables(lines)
+    val finished = mutableSetOf<DetectedTable>()
+    return lines.flatMap { line ->
+        val table = tables.find { line in it.lines }
+        when {
+            table == null -> line.words
+            finished.add(table) -> table.words
+            else -> emptyList()
+        }
+    }
+}
 
 private fun List<TableRow>.splitAtGaps(): List<List<TableRow>> {
     val distances = zipWithNext { above, below -> below.centerY - above.centerY }.sorted()
@@ -41,5 +56,6 @@ private fun List<TableRow>.toTable(): DetectedTable {
         val cells = row.cells.groupBy { cell -> columns.indices.minBy { abs(columns[it] - cell.center) } }
         columns.indices.map { column -> cells[column].orEmpty().joinToString(" ") { it.text } }
     }
-    return DetectedTable(rows, flatMap { it.cells }.mapTo(mutableSetOf()) { it.line })
+    val cells = flatMap { it.cells }
+    return DetectedTable(rows, cells.mapTo(mutableSetOf()) { it.line }, cells.flatMap { it.words })
 }

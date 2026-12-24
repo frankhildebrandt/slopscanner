@@ -10,6 +10,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.hildebrandt.slopscanner.document.BlockPlace
 import io.hildebrandt.slopscanner.model.ModelState
 
 /** Shows one scan: all of its pages or the one that has been opened. */
@@ -21,11 +22,16 @@ fun DocumentScreen(viewModel: DocumentViewModel, onClose: () -> Unit, onDelete: 
     val overview = rememberSaveableStateHolder()
     var openPage by rememberSaveable { mutableStateOf<Int?>(null) }
     var view by rememberSaveable { mutableStateOf(PageView.PHOTO) }
+    var comparedPlace by rememberSaveable { mutableStateOf<String?>(null) }
     var pageForModel by rememberSaveable { mutableStateOf<Int?>(null) }
 
     fun open(page: Int, newView: PageView) {
         view = newView
         openPage = page
+    }
+
+    fun compare(place: BlockPlace) {
+        comparedPlace = place.toString()
     }
 
     fun readAccurately(page: Int) {
@@ -44,10 +50,19 @@ fun DocumentScreen(viewModel: DocumentViewModel, onClose: () -> Unit, onDelete: 
         )
     }
 
+    comparedPlace?.let(BlockPlace::parse)?.let { place ->
+        CompareSheet(
+            place = place,
+            load = viewModel::compare,
+            onSave = { comparison, parts -> viewModel.edit(comparison, parts) },
+            onDismiss = { comparedPlace = null },
+        )
+    }
+
     val page = openPage?.takeIf { it in state.pages.indices }
     if (page == null) {
         overview.SaveableStateProvider("overview") {
-            DocumentOverview(viewModel, state, snackbar, ::open, ::readAccurately, onClose, onDelete)
+            DocumentOverview(viewModel, state, snackbar, ::open, ::compare, ::readAccurately, onClose, onDelete)
         }
     } else {
         BackHandler { openPage = null }
@@ -58,6 +73,7 @@ fun DocumentScreen(viewModel: DocumentViewModel, onClose: () -> Unit, onDelete: 
             view = view,
             snackbar = snackbar,
             onOpen = ::open,
+            onCompare = ::compare,
             onReadAccurately = { view = PageView.TEXT; readAccurately(page) },
             onClose = { openPage = null },
         )

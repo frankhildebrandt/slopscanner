@@ -20,6 +20,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import io.hildebrandt.slopscanner.R
+import io.hildebrandt.slopscanner.document.BlockPlace
 import io.hildebrandt.slopscanner.storage.NewPages
 import io.hildebrandt.slopscanner.ui.IconAction
 
@@ -35,6 +36,7 @@ fun PageScreen(
     view: PageView,
     snackbar: SnackbarHostState,
     onOpen: (page: Int, view: PageView) -> Unit,
+    onCompare: (BlockPlace) -> Unit,
     onReadAccurately: () -> Unit,
     onClose: () -> Unit,
 ) {
@@ -83,7 +85,7 @@ fun PageScreen(
             if (state.pages.size > 1) PageBar(page, state.pages.size, onPage = { onOpen(it, view) })
             ActivityBar(state.activity, state.pages.size)
             key(current.original) {
-                PageContent(state, current, view, onEdit = { viewModel.edit(current.original, it) }, onReadAccurately)
+                PageContent(state, page, view, onEdit = { viewModel.edit(current.original, it) }, onCompare, onReadAccurately)
             }
         }
     }
@@ -106,17 +108,19 @@ private fun ReplaceAction(isEnabled: Boolean, onPages: (NewPages) -> Unit) {
 @Composable
 private fun PageContent(
     state: DocumentState,
-    page: DocumentPage,
+    index: Int,
     view: PageView,
     onEdit: (String) -> Unit,
+    onCompare: (BlockPlace) -> Unit,
     onReadAccurately: () -> Unit,
 ) {
+    val page = state.pages[index]
     val activity = state.activity
     when {
         view == PageView.PHOTO -> ZoomablePhoto(page.photo, state.style.format, Modifier.fillMaxSize())
         activity is Activity.ReadingAccurately -> GrowingText(activity.text, Modifier.fillMaxSize())
         !state.isIdle -> Unit
         view == PageView.EDITOR -> MarkdownEditor(page.markdown, onEdit, Modifier.fillMaxSize())
-        else -> PageText(page, onReadAccurately, Modifier.fillMaxSize())
+        else -> PageText(page, index, onCompare, onReadAccurately, Modifier.fillMaxSize())
     }
 }

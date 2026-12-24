@@ -11,7 +11,7 @@ Android-App, die fotografierte Dokumente offline in formatierten Text verwandelt
 - **Bücher:** Doppelseiten werden in zwei Seiten geteilt. Seitenzahlen und Kolumnentitel stehen nicht im Text, Sätze und getrennte Wörter laufen über den Seitenwechsel weiter. Die gedruckte Seitenzahl erscheint als Marke im Text.
 - **Belege:** Rechnungen und Kassenbons heißen von selbst nach Datum und Aussteller, zum Beispiel „2026-03-14 Hotel Adler“. So heißt auch die exportierte Datei. Der Name lässt sich ändern.
 - **Ordnen:** alle Seiten auf einen Blick, auch nachträglich hinzufügen, ersetzen, löschen und durch Halten und Ziehen verschieben. Dokumente lassen sich umbenennen.
-- **Prüfen:** den Text am Stück lesen, einzelne Seiten mit ihrem Foto vergleichen und korrigieren
+- **Prüfen:** den Text am Stück lesen. Ein Tipp auf einen Absatz oder eine Tabellenzeile zeigt die passende Stelle im Foto, und der Text lässt sich gleich dort korrigieren.
 - **Exportieren:** mit einem Tipp als PDF teilen, oder PDF (Originalfoto mit durchsuchbarem Text oder neu formatiert), Word, Markdown
 - **Sprachen:** Deutsch, Englisch, Spanisch
 

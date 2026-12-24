@@ -1,5 +1,6 @@
 package io.hildebrandt.slopscanner.ui.document
 
+import android.annotation.SuppressLint
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -12,22 +13,28 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.viewinterop.AndroidView
+import io.hildebrandt.slopscanner.document.BLOCK_LINK_SCHEME
+import io.hildebrandt.slopscanner.document.BlockPlace
 import io.hildebrandt.slopscanner.document.PAGE_LINK_SCHEME
 
 /**
- * Shows formatted text and comes back to where it was scrolled to. Links to pages are passed on, all
- * others do nothing. Nothing is loaded from the network.
+ * Shows formatted text and comes back to where it was scrolled to. Links to pages and blocks are passed on,
+ * all others do nothing. Nothing is loaded from the network, and the only script is the one of the app,
+ * because HTML in the text of a page is escaped.
  */
+@SuppressLint("SetJavaScriptEnabled")
 @Composable
-fun HtmlView(html: String, modifier: Modifier = Modifier, onPage: (Int) -> Unit = {}) {
+fun HtmlView(html: String, modifier: Modifier = Modifier, onPage: (Int) -> Unit = {}, onBlock: (BlockPlace) -> Unit = {}) {
     val scroll = rememberSaveable { mutableIntStateOf(0) }
     val currentOnPage by rememberUpdatedState(onPage)
+    val currentOnBlock by rememberUpdatedState(onBlock)
     AndroidView(
         modifier = modifier.clipToBounds(),
         factory = { context ->
             WebView(context).apply {
                 settings.blockNetworkLoads = true
-                webViewClient = PageLinkClient(scroll) { currentOnPage(it) }
+                settings.javaScriptEnabled = true
+                webViewClient = LinkClient(scroll, { currentOnPage(it) }, { currentOnBlock(it) })
             }
         },
         update = { view ->
@@ -41,9 +48,17 @@ fun HtmlView(html: String, modifier: Modifier = Modifier, onPage: (Int) -> Unit 
 }
 
 /** Only follows the scrolling while a document is shown, because loading one resets it. */
-private class PageLinkClient(private val scroll: MutableIntState, private val onPage: (Int) -> Unit) : WebViewClient() {
+private class LinkClient(
+    private val scroll: MutableIntState,
+    private val onPage: (Int) -> Unit,
+    private val onBlock: (BlockPlace) -> Unit,
+) : WebViewClient() {
     override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
-        if (request.url.scheme == PAGE_LINK_SCHEME) onPage(request.url.schemeSpecificPart.toInt())
+        val target = request.url.schemeSpecificPart
+        when (request.url.scheme) {
+            PAGE_LINK_SCHEME -> onPage(target.toInt())
+            BLOCK_LINK_SCHEME -> onBlock(BlockPlace.parse(target))
+        }
         return true
     }
 

@@ -7,6 +7,7 @@ import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.AP
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.CreationExtras
 import io.hildebrandt.slopscanner.ScannerApplication
+import io.hildebrandt.slopscanner.document.BlockPlace
 import io.hildebrandt.slopscanner.document.DocxWriter
 import io.hildebrandt.slopscanner.document.SearchablePdf
 import io.hildebrandt.slopscanner.export.ExportFile
@@ -28,6 +29,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.lastOrNull
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
@@ -70,6 +72,20 @@ class DocumentViewModel(private val scanId: String, private val app: ScannerAppl
         _state.update { state -> state.withPage(original) { it.copy(markdown = markdown) } }
         save { saveText(scanId, original, markdown) }
     }
+
+    /**
+     * Finds a block in the photo of its page. Null if the text has changed and the block is gone.
+     * Waits for the pages, because the app may have been restarted while the user was comparing.
+     */
+    suspend fun compare(place: BlockPlace): Comparison? {
+        val page = state.first { it.pages.isNotEmpty() }.pages.getOrNull(place.page) ?: return null
+        val reading = fastReader.readingOf(page)
+        return withContext(Dispatchers.Default) { compare(page, place.block, reading) }
+    }
+
+    /** Replaces the text of a block. */
+    fun edit(comparison: Comparison, parts: List<String>) =
+        edit(comparison.page.original, comparison.block.replaceIn(comparison.page.markdown, parts))
 
     fun movePage(from: Int, to: Int) {
         val order = _state.updateAndGet { it.withPageMoved(from, to) }.pages.map { it.original }

@@ -19,6 +19,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import io.hildebrandt.slopscanner.R
+import io.hildebrandt.slopscanner.document.BlockPlace
 import io.hildebrandt.slopscanner.export.ExportFormat
 import io.hildebrandt.slopscanner.ui.IconAction
 
@@ -33,6 +34,7 @@ fun DocumentOverview(
     state: DocumentState,
     snackbar: SnackbarHostState,
     onOpen: (page: Int, view: PageView) -> Unit,
+    onCompare: (BlockPlace) -> Unit,
     onReadAccurately: (page: Int) -> Unit,
     onClose: () -> Unit,
     onDelete: () -> Unit,
@@ -90,7 +92,7 @@ fun DocumentOverview(
                     }
                     if (state.pages.isNotEmpty()) PageGrid(state, actions, Modifier.fillMaxSize())
                 }
-                DocumentTab.TEXT -> DocumentText(state, onEdit = { onOpen(it, PageView.EDITOR) }, onReadAccurately)
+                DocumentTab.TEXT -> DocumentText(state, onEdit = { onOpen(it, PageView.EDITOR) }, onCompare, onReadAccurately)
             }
         }
     }
