@@ -63,6 +63,11 @@
     <string name="remake_pages">Neu verarbeiten</string>
     <string name="remake_pages_title">Seiten neu verarbeiten?</string>
     <string name="remake_pages_description">Die App macht alle Seiten noch einmal aus den gespeicherten Fotos und liest sie neu. Deine Änderungen am Text gehen dabei verloren.</string>
+    <string name="straighten_lines">Linien gerade ziehen</string>
+    <string name="straighten_lines_title">Linien gerade ziehen?</string>
+    <string name="straighten_lines_description">Für geknicktes oder zerknittertes Papier: Die App verzerrt alle Seiten so, dass Textzeilen und gedruckte Linien gerade werden, und liest sie neu. Deine Änderungen am Text gehen dabei verloren. Absichtlich gebogene oder schräge Schrift kann danach falsch aussehen.</string>
+    <string name="straighten_lines_off_title">Linien nicht mehr gerade ziehen?</string>
+    <string name="turned_on">Eingeschaltet</string>
     <string name="spreads_split">Doppelseiten wurden geteilt.</string>
     <string name="split_page">Doppelseite trennen</string>
     <string name="split_hint">Die App hat den Falz gesucht. Liegt die Linie daneben, zieh die beiden Griffe zurecht.</string>

@@ -33,9 +33,9 @@ class Bend private constructor(
     private val factors: DoubleArray,
     private val along: ClosedRange<Double>,
     private val across: ClosedRange<Double>,
-) {
+) : Shift {
     /** The deviation in pixels. Outside of the known lines it stays the same as at their end. */
-    fun at(along: Double, across: Double): Double {
+    override fun at(along: Double, across: Double): Double {
         val terms = shape.terms(along.coerceIn(this.along) / scale, across.coerceIn(this.across) / scale)
         return terms.indices.sumOf { terms[it] * factors[it] } * scale
     }

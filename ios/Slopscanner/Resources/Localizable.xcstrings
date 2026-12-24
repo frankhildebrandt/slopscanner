@@ -2406,6 +2406,98 @@
         }
       }
     },
+    "straighten_lines" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Straighten lines"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Linien gerade ziehen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enderezar líneas"
+          }
+        }
+      }
+    },
+    "straighten_lines_description" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For creased or crumpled paper: the app warps all pages until lines of text and printed lines are straight, and reads them again. Your changes to the text will be lost. Text that is meant to be curved or slanted may look wrong afterwards."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für geknicktes oder zerknittertes Papier: Die App verzerrt alle Seiten so, dass Textzeilen und gedruckte Linien gerade werden, und liest sie neu. Deine Änderungen am Text gehen dabei verloren. Absichtlich gebogene oder schräge Schrift kann danach falsch aussehen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para papel doblado o arrugado: la app deforma todas las páginas hasta que las líneas de texto y las líneas impresas quedan rectas, y las lee de nuevo. Se perderán tus cambios en el texto. El texto curvo o inclinado a propósito puede quedar mal."
+          }
+        }
+      }
+    },
+    "straighten_lines_off_title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop straightening lines?"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Linien nicht mehr gerade ziehen?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Dejar de enderezar las líneas?"
+          }
+        }
+      }
+    },
+    "straighten_lines_title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Straighten lines?"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Linien gerade ziehen?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Enderezar las líneas?"
+          }
+        }
+      }
+    },
     "suggestion_description" : {
       "extractionState" : "manual",
       "localizations" : {

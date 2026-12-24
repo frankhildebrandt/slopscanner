@@ -7,13 +7,18 @@ struct DocumentMenu: View {
     @State private var name = ""
     @State private var isRenaming = false
     @State private var isRemaking = false
+    @State private var isFollowingLines = false
     @State private var isDeleting = false
+
+    /// Turned on, every line of text and every printed line is straightened. Turned off, the pages are just made once more.
+    private var followsLines: Bool { model.state.followsLines }
 
     var body: some View {
         Menu {
             Button(.rename, systemImage: "pencil") { name = model.state.title ?? ""; isRenaming = true }
             if model.state.canRemakePages {
                 Button(.remakePages, systemImage: "sparkles") { isRemaking = true }
+                Toggle(.straightenLines, systemImage: "text.justify", isOn: Binding { followsLines } set: { _ in isFollowingLines = true })
             }
             Button(.delete, systemImage: "trash", role: .destructive) { isDeleting = true }
         } label: {
@@ -32,6 +37,14 @@ struct DocumentMenu: View {
             Button(.cancel, role: .cancel) {}
         } message: {
             Text(.remakePagesDescription)
+        }
+        .alert(followsLines ? .straightenLinesOffTitle : .straightenLinesTitle, isPresented: $isFollowingLines) {
+            Button(followsLines ? .remakePages : .straightenLines, role: .destructive) {
+                model.document.followLines(isOn: !followsLines)
+            }
+            Button(.cancel, role: .cancel) {}
+        } message: {
+            Text(followsLines ? .remakePagesDescription : .straightenLinesDescription)
         }
         .alert(.deleteTitle, isPresented: $isDeleting) {
             Button(.delete, role: .destructive, action: onDelete)

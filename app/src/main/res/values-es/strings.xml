@@ -64,6 +64,11 @@
     <string name="remake_pages">Volver a procesar</string>
     <string name="remake_pages_title">¿Volver a procesar las páginas?</string>
     <string name="remake_pages_description">La app vuelve a crear todas las páginas a partir de las fotos guardadas y las lee de nuevo. Se perderán tus cambios en el texto.</string>
+    <string name="straighten_lines">Enderezar líneas</string>
+    <string name="straighten_lines_title">¿Enderezar las líneas?</string>
+    <string name="straighten_lines_description">Para papel doblado o arrugado: la app deforma todas las páginas hasta que las líneas de texto y las líneas impresas quedan rectas, y las lee de nuevo. Se perderán tus cambios en el texto. El texto curvo o inclinado a propósito puede quedar mal.</string>
+    <string name="straighten_lines_off_title">¿Dejar de enderezar las líneas?</string>
+    <string name="turned_on">Activado</string>
     <string name="spreads_split">Las páginas dobles se han dividido.</string>
     <string name="split_page">Separar página doble</string>
     <string name="split_hint">La app ha buscado el pliegue. Si la línea no coincide, arrastra los dos tiradores.</string>

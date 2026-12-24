@@ -30,7 +30,7 @@ import io.hildebrandt.slopscanner.ui.SecondAction
 
 private enum class DocumentTab(@StringRes val label: Int) { PAGES(R.string.tab_pages), TEXT(R.string.tab_text) }
 
-private enum class Dialog { EXPORT, RENAME, REMAKE, DELETE }
+private enum class Dialog { EXPORT, RENAME, REMAKE, FOLLOW_LINES, DELETE }
 
 /** Shows the whole document, either all pages or the text from beginning to end. */
 @Composable
@@ -56,11 +56,13 @@ fun DocumentOverview(
             onRename = { dialog = null; document.rename(it) },
             onDismiss = { dialog = null },
         )
-        Dialog.REMAKE -> ConfirmDialog(
-            title = R.string.remake_pages_title,
-            description = R.string.remake_pages_description,
-            action = R.string.remake_pages,
+        Dialog.REMAKE -> RemakeDialog(
             onConfirm = { dialog = null; document.remakePages() },
+            onDismiss = { dialog = null },
+        )
+        Dialog.FOLLOW_LINES -> FollowLinesDialog(
+            isOn = state.followsLines,
+            onConfirm = { dialog = null; document.followLines(!state.followsLines) },
             onDismiss = { dialog = null },
         )
         Dialog.DELETE -> ConfirmDialog(
@@ -77,9 +79,10 @@ fun DocumentOverview(
         topBar = {
             DocumentTopBar(title, onClose) {
                 DocumentMenu(
-                    isEnabled = state.isIdle,
+                    state,
                     onRename = { dialog = Dialog.RENAME },
-                    onRemake = { dialog = Dialog.REMAKE }.takeIf { state.canRemakePages },
+                    onRemake = { dialog = Dialog.REMAKE },
+                    onFollowLines = { dialog = Dialog.FOLLOW_LINES },
                     onDelete = { dialog = Dialog.DELETE },
                 )
             }

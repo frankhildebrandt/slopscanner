@@ -65,6 +65,11 @@
     <string name="remake_pages">Process again</string>
     <string name="remake_pages_title">Process pages again?</string>
     <string name="remake_pages_description">The app makes all pages once more from the saved photos and reads them again. Your changes to the text will be lost.</string>
+    <string name="straighten_lines">Straighten lines</string>
+    <string name="straighten_lines_title">Straighten lines?</string>
+    <string name="straighten_lines_description">For creased or crumpled paper: the app warps all pages until lines of text and printed lines are straight, and reads them again. Your changes to the text will be lost. Text that is meant to be curved or slanted may look wrong afterwards.</string>
+    <string name="straighten_lines_off_title">Stop straightening lines?</string>
+    <string name="turned_on">On</string>
     <string name="spreads_split">Open books were split into two pages each.</string>
     <string name="split_page">Split double page</string>
     <string name="split_hint">The app has looked for the fold. If the line is off, drag its two handles.</string>

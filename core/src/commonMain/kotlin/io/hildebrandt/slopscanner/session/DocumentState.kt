@@ -49,12 +49,13 @@ data class DocumentPage(
     val uncut: Path get() = raw ?: original
 }
 
-/** The [name] and the [chosenKind] are null until the user sets them. */
+/** The [name] and the [chosenKind] are null until the user sets them. If it [followsLines], even crumpled pages get flat. */
 data class DocumentState(
     val name: String? = null,
     val chosenKind: DocumentKind? = null,
     val pages: List<DocumentPage> = emptyList(),
     val style: PageStyle = PageStyle(),
+    val followsLines: Boolean = false,
     val activity: Activity = Activity.ReadingFast(),
     val notice: Notice? = null,
 ) {

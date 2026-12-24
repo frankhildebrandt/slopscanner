@@ -112,7 +112,18 @@ class OpenDocument(private val scanId: String, private val app: Scanner, private
     fun turnPage(original: Path) = changePages(listOf(original)) { app.pageImporter.turn(scanId, original) }
 
     /** Makes all pages once more from their photos and reads them again. Changes to their text are lost. */
-    fun remakePages() = changePages(state.value.pages.map { it.original }) { app.pageRemaker.remake(scanId, ::showProgress) }
+    fun remakePages() = changeAllPages { app.pageRemaker.remake(scanId, ::showProgress) }
+
+    /**
+     * Turns on or off that every line of text and every printed line is straightened on its own, and makes all pages
+     * once more to match. Changes to their text are lost.
+     */
+    fun followLines(isOn: Boolean) = changeAllPages {
+        app.scans.saveFollowsLines(scanId, isOn)
+        app.pageRemaker.remake(scanId, ::showProgress)
+    }
+
+    private fun changeAllPages(change: suspend () -> Unit) = changePages(state.value.pages.map { it.original }, change)
 
     private fun showProgress(progress: ImportProgress) = _state.update { it.copy(activity = Activity.Importing(progress)) }
 
@@ -235,7 +246,7 @@ class OpenDocument(private val scanId: String, private val app: Scanner, private
         val pages = scan.pages.map {
             DocumentPage(it.original, it.photo, it.raw, it.markdown.orEmpty(), it.number, it.original in uncertain, recognized = it.recognized.orEmpty())
         }
-        _state.update { it.copy(name = scan.name, chosenKind = scan.chosenKind, pages = pages, style = scan.style) }
+        _state.update { it.copy(name = scan.name, chosenKind = scan.chosenKind, pages = pages, style = scan.style, followsLines = scan.followsLines) }
         val unread = scan.pages.indices.filter { scan.pages[it].markdown == null }
         readFast(unread)
         app.pageImporter.takeSplit(scanId)?.let { splitSpreads = it; showNotice(Notice.SPREADS_SPLIT) }

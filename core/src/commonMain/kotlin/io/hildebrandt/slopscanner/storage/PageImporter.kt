@@ -31,7 +31,7 @@ class PageImporter(private val loader: PhotoLoader, private val preparer: PagePr
 
     /** Creates a scan in the format that suits all of its pages and returns its id. */
     suspend fun create(pages: NewPages, onProgress: (ImportProgress) -> Unit): String = showSteps(onProgress) { show ->
-        val import = Import(pages, show)
+        val import = Import(pages, followsLines = false, show)
         val id = scans.create(import.cleanPages())
         scans.saveStyle(id, PageStyle(import.findFormat(), PageLook.COLOR))
         rememberSplit(id, import, scans.find(id)?.pages.orEmpty().map { it.original })
@@ -43,7 +43,7 @@ class PageImporter(private val loader: PhotoLoader, private val preparer: PagePr
      * unless none of the old pages are left.
      */
     suspend fun add(pages: NewPages, scanId: String, replaced: List<Path>, onProgress: (ImportProgress) -> Unit) = showSteps(onProgress) { show ->
-        val import = Import(pages, show)
+        val import = Import(pages, scans.find(scanId)?.followsLines == true, show)
         val originals = scans.addPages(scanId, import.cleanPages(), replaced)
         val scan = scans.find(scanId) ?: return@showSteps
         if (scan.pages.size == originals.size) scans.saveStyle(scanId, scan.style.copy(format = import.findFormat()))
@@ -68,7 +68,9 @@ class PageImporter(private val loader: PhotoLoader, private val preparer: PagePr
         if (import.hasSplit) splits[scanId] = SplitSpreads(import.pages, originals)
     }
 
-    private inner class Import(val pages: NewPages, private val show: suspend (ImportProgress) -> Unit) {
+    private inner class Import(
+        val pages: NewPages, private val followsLines: Boolean, private val show: suspend (ImportProgress) -> Unit,
+    ) {
         private val shapes = mutableListOf<PageShape>()
 
         val hasSplit: Boolean get() = shapes.size > pages.photos.size
@@ -78,7 +80,7 @@ class PageImporter(private val loader: PhotoLoader, private val preparer: PagePr
         fun cleanPages(): Flow<NewPage> = flow {
             pages.photos.forEachIndexed { index, source ->
                 val photo = loader.load(source)
-                val cleanPages = preparer.prepare(photo, pages.isCropped, pages.splitting) {
+                val cleanPages = preparer.prepare(photo, pages.isCropped, pages.splitting, followsLines) {
                     show(ImportProgress(index, pages.photos.size, it))
                 }
                 for (page in cleanPages) {

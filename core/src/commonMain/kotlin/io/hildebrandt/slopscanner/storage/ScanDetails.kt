@@ -14,12 +14,14 @@ private const val NUMBERS_KEY = "numbers"
 private const val FORMAT_KEY = "format"
 private const val LOOK_KEY = "look"
 private const val KIND_KEY = "kind"
+private const val FOLLOWS_LINES_KEY = "followsLines"
 private const val SEPARATOR = ","
 private const val NUMBER_SEPARATOR = ":"
 
 /**
  * Everything about a scan that its photos and texts do not tell. The [order] lists the names of the pages,
  * [numbers] has the numbers that are printed on them. The [kind] is null until the user chooses one.
+ * If it [followsLines], its pages are warped until everything that looks like a line is straight.
  */
 data class ScanDetails(
     val name: String? = null,
@@ -27,6 +29,7 @@ data class ScanDetails(
     val numbers: Map<String, Int> = emptyMap(),
     val style: PageStyle = PageStyle(),
     val kind: DocumentKind? = null,
+    val followsLines: Boolean = false,
 )
 
 fun Path.writeDetails(details: ScanDetails) {
@@ -37,6 +40,7 @@ fun Path.writeDetails(details: ScanDetails) {
         details.style.format?.let { put(FORMAT_KEY, it.name) }
         put(LOOK_KEY, details.style.look.name)
         details.kind?.let { put(KIND_KEY, it.name) }
+        if (details.followsLines) put(FOLLOWS_LINES_KEY, true.toString())
     }
     FileSystem.SYSTEM.write(this) { writeUtf8(properties.toProperties()) }
 }
@@ -56,6 +60,7 @@ fun Path.readDetails(): ScanDetails {
             look = PageLook.entries.find { it.name == properties[LOOK_KEY] } ?: PageLook.ORIGINAL,
         ),
         kind = DocumentKind.entries.find { it.name == properties[KIND_KEY] },
+        followsLines = properties[FOLLOWS_LINES_KEY].toBoolean(),
     )
 }
 
