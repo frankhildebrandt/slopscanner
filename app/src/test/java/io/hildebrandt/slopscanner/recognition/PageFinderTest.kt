@@ -17,7 +17,7 @@ class PageFinderTest {
     fun `finds the corners of a tilted page`() {
         val page = checkNotNull(findPage(photo { x, y -> if (isOnTiltedPage(x, y)) PAPER else TABLE }))
         val expected = listOf(Corner(60.0, 40.0), Corner(258.7, 59.9), Corner(238.8, 357.9), Corner(40.1, 338.0))
-        expected.zip(page.corners).forEach { (corner, found) -> assertEquals(0.0, corner.distanceTo(found), 2.0) }
+        expected.zip(page.outline.corners).forEach { (corner, found) -> assertEquals(0.0, corner.distanceTo(found), 2.0) }
     }
 
     @Test
@@ -41,7 +41,26 @@ class PageFinderTest {
             opaqueColor((red * light).toInt(), (green * light).toInt(), (blue * light).toInt())
         })
         val page = checkNotNull(findPage(photo))
-        assertEquals(0.0, Corner(238.8, 357.9).distanceTo(page.corners[2]), 2.0)
+        assertEquals(0.0, Corner(238.8, 357.9).distanceTo(page.outline.corners[2]), 2.0)
+    }
+
+    @Test
+    fun `finds the smallest rectangle around crumpled paper`() {
+        val page = checkNotNull(findPage(photo { x, y -> if (isOnTornPage(x, y)) PAPER else TABLE }))
+        assertEquals(listOf(true, false), listOf(52 to 42, 150 to 200).map { (x, y) -> page.isTable!![y * WIDTH + x] })
+        val expected = listOf(Corner(50.0, 40.0), Corner(249.0, 40.0), Corner(249.0, 339.0), Corner(50.0, 339.0))
+        expected.zip(page.outline.corners).forEach { (corner, found) -> assertEquals(0.0, corner.distanceTo(found), 3.0) }
+    }
+
+    @Test
+    fun `crumpled paper that fades into a shadow is not cropped`() =
+        assertNull(findPage(photo { x, y -> if (isOnTornPage(x, y)) PAPER - y * 130 / 340 else TABLE }))
+
+    /** Two corners are torn off and the sides are wavy. */
+    private fun isOnTornPage(x: Int, y: Int): Boolean {
+        val wave = if (y / 40 % 2 == 0) 0 else 8
+        val isTornOff = (x - 50) + (y - 40) < 60 || (249 - x) + (339 - y) < 60
+        return x in 50 + wave..249 - wave && y in 40..339 && !isTornOff
     }
 
     private fun photo(pixel: (Int, Int) -> Int) =

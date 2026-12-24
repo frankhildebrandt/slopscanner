@@ -12,8 +12,11 @@ import io.hildebrandt.slopscanner.page.channel
 class Whiteness(val width: Int, val height: Int, private val values: IntArray) {
     operator fun get(index: Int): Int = values[index]
 
-    fun at(x: Double, y: Double): Int? =
-        if (x < 0 || y < 0 || x >= width || y >= height) null else values[y.toInt() * width + x.toInt()]
+    /** Null outside of the photo. */
+    fun at(point: Corner): Int? {
+        val (x, y) = point
+        return if (x < 0 || y < 0 || x >= width || y >= height) null else values[y.toInt() * width + x.toInt()]
+    }
 
     /** The value that best separates a dark from a bright group of pixels (Otsu's method). */
     fun threshold(): Int {
