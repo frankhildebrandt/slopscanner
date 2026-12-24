@@ -15,4 +15,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "Slopscanner"
-include(":app")
+include(":app", ":core")

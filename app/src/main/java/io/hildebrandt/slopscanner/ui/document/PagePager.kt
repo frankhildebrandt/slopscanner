@@ -9,6 +9,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
+import io.hildebrandt.slopscanner.session.DocumentState
 import kotlinx.coroutines.flow.drop
 
 /** Turns the pages by swiping. While the text [isEditing], a finger moves the cursor instead. */
@@ -28,6 +29,6 @@ fun PagePager(
         state = pager,
         modifier = Modifier.fillMaxSize(),
         userScrollEnabled = !isEditing && state.isIdle,
-        key = { state.pages.getOrNull(it)?.original?.path ?: it },
+        key = { state.pages.getOrNull(it)?.original?.toString() ?: it },
     ) { index -> if (index in state.pages.indices) content(index) }
 }

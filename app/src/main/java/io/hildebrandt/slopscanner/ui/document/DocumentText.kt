@@ -10,6 +10,8 @@ import io.hildebrandt.slopscanner.R
 import io.hildebrandt.slopscanner.document.BlockPlace
 import io.hildebrandt.slopscanner.document.PageLabel
 import io.hildebrandt.slopscanner.document.renderPages
+import io.hildebrandt.slopscanner.session.Activity
+import io.hildebrandt.slopscanner.session.DocumentState
 
 /**
  * The text of all pages to read and copy from. Every page begins with a link that opens it for editing and

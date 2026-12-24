@@ -20,7 +20,11 @@ import androidx.compose.ui.res.stringResource
 import io.hildebrandt.slopscanner.R
 import io.hildebrandt.slopscanner.document.BlockPlace
 import io.hildebrandt.slopscanner.page.Fold
-import io.hildebrandt.slopscanner.rebuild.RebuiltPage
+import io.hildebrandt.slopscanner.page.Photo
+import io.hildebrandt.slopscanner.session.Activity
+import io.hildebrandt.slopscanner.session.DocumentPage
+import io.hildebrandt.slopscanner.session.DocumentState
+import io.hildebrandt.slopscanner.session.OpenDocument
 import io.hildebrandt.slopscanner.ui.IconAction
 import io.hildebrandt.slopscanner.ui.ImportView
 import io.hildebrandt.slopscanner.ui.SecondAction
@@ -31,7 +35,7 @@ enum class PageView { PHOTO, TEXT, REBUILT, EDITOR }
 /** Shows one page to compare its photo with its text, to correct it, or to turn, replace or delete it. */
 @Composable
 fun PageScreen(
-    viewModel: DocumentViewModel,
+    document: OpenDocument,
     state: DocumentState,
     page: Int,
     view: PageView,
@@ -49,7 +53,7 @@ fun PageScreen(
         DeleteDialog(
             title = R.string.delete_page_title,
             description = R.string.delete_page_description,
-            onDelete = { isDeleting = false; onClose(); viewModel.deletePage(current.original) },
+            onDelete = { isDeleting = false; onClose(); document.deletePage(current.original) },
             onDismiss = { isDeleting = false },
         )
     }
@@ -64,8 +68,8 @@ fun PageScreen(
                     IconAction(R.drawable.ic_edit, R.string.edit, state.isIdle) { onOpen(page, PageView.EDITOR) }
                     PageMenu(
                         isEnabled = state.isIdle,
-                        onTurn = { viewModel.turnPage(current.original) },
-                        onReplace = { viewModel.addPages(it, replaced = listOf(current.original)) },
+                        onTurn = { document.turnPage(current.original) },
+                        onReplace = { document.addPages(it, replaced = listOf(current.original)) },
                         onDelete = if (state.pages.size > 1) ({ isDeleting = true }) else null,
                     )
                 }
@@ -73,7 +77,7 @@ fun PageScreen(
         },
         bottomBar = {
             if (!isEditing) {
-                DocumentBottomBar(state.activity, onCancel = viewModel::cancelReading) {
+                DocumentBottomBar(state.activity, onCancel = document::cancelReading) {
                     SecondAction(R.drawable.ic_ink_pen, R.string.read_accurately, state.isIdle, onReadAccurately)
                 }
             }
@@ -90,10 +94,10 @@ fun PageScreen(
                     state = state,
                     index = index,
                     view = view,
-                    onEdit = { viewModel.edit(shown.original, it) },
-                    suggestFold = viewModel::suggestFold,
-                    rebuild = viewModel::rebuild,
-                    onSplit = { viewModel.splitPage(shown, it) },
+                    onEdit = { document.edit(shown.original, it) },
+                    suggestFold = document::suggestFold,
+                    rebuild = document::rebuild,
+                    onSplit = { document.splitPage(shown, it) },
                     onCompare = onCompare,
                     onReadAccurately = onReadAccurately,
                 )
@@ -120,7 +124,7 @@ private fun PageContent(
     view: PageView,
     onEdit: (String) -> Unit,
     suggestFold: suspend (DocumentPage) -> Fold,
-    rebuild: suspend (DocumentPage) -> RebuiltPage,
+    rebuild: suspend (DocumentPage) -> Photo,
     onSplit: (Fold) -> Unit,
     onCompare: (BlockPlace) -> Unit,
     onReadAccurately: () -> Unit,

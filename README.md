@@ -30,7 +30,7 @@ Das Lesen läuft immer auf dem Gerät. Nur zwei Dinge werden je einmal geladen:
 Voraussetzungen: JDK 17 und Android SDK. Die App läuft ab Android 12 auf 64-Bit-ARM-Geräten.
 
 ```sh
-./gradlew testDebugUnitTest   # Tests
+./gradlew :core:testAndroidHostTest   # Tests
 ./gradlew installRelease      # auf dem angeschlossenen Gerät installieren
 ```
 

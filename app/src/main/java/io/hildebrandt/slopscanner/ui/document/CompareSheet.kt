@@ -28,6 +28,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.hildebrandt.slopscanner.R
 import io.hildebrandt.slopscanner.document.BlockPlace
+import io.hildebrandt.slopscanner.session.Comparison
 
 /** A longer text is scrolled within its field so that the photo stays visible above the keyboard. */
 private const val MAX_LINES = 10

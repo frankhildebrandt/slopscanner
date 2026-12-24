@@ -21,6 +21,9 @@ import androidx.compose.ui.res.stringResource
 import io.hildebrandt.slopscanner.R
 import io.hildebrandt.slopscanner.document.BlockPlace
 import io.hildebrandt.slopscanner.export.ExportFormat
+import io.hildebrandt.slopscanner.session.Activity
+import io.hildebrandt.slopscanner.session.DocumentState
+import io.hildebrandt.slopscanner.session.OpenDocument
 import io.hildebrandt.slopscanner.ui.IconAction
 import io.hildebrandt.slopscanner.ui.ImportView
 import io.hildebrandt.slopscanner.ui.MainAction
@@ -33,7 +36,7 @@ private enum class Dialog { EXPORT, RENAME, DELETE }
 /** Shows the whole document, either all pages or the text from beginning to end. */
 @Composable
 fun DocumentOverview(
-    viewModel: DocumentViewModel,
+    document: OpenDocument,
     state: DocumentState,
     snackbar: SnackbarHostState,
     onOpen: (page: Int, view: PageView) -> Unit,
@@ -45,13 +48,13 @@ fun DocumentOverview(
     var tab by rememberSaveable { mutableStateOf(DocumentTab.PAGES) }
     var dialog by rememberSaveable { mutableStateOf<Dialog?>(null) }
     val title = state.title ?: stringResource(R.string.untitled)
-    val export = rememberExportActions(title, viewModel, snackbar)
+    val export = rememberExportActions(title, document, snackbar)
 
     when (dialog) {
         Dialog.EXPORT -> ExportSheet(export, onDismiss = { dialog = null })
         Dialog.RENAME -> RenameDialog(
             name = state.title.orEmpty(),
-            onRename = { dialog = null; viewModel.rename(it) },
+            onRename = { dialog = null; document.rename(it) },
             onDismiss = { dialog = null },
         )
         Dialog.DELETE -> DeleteDialog(
@@ -71,7 +74,7 @@ fun DocumentOverview(
             }
         },
         bottomBar = {
-            DocumentBottomBar(state.activity, onCancel = viewModel::cancelReading) {
+            DocumentBottomBar(state.activity, onCancel = document::cancelReading) {
                 SecondAction(R.drawable.ic_download, R.string.export, enabled = state.isIdle) { dialog = Dialog.EXPORT }
                 MainAction(R.drawable.ic_share, R.string.share_pdf, enabled = state.isIdle) {
                     export.share(ExportFormat.ORIGINAL_PDF)
@@ -91,9 +94,9 @@ fun DocumentOverview(
             if (activity is Activity.Importing) ImportView(activity.progress)
             else when (tab) {
                 DocumentTab.PAGES -> {
-                    if (state.isIdle) ChoiceBar(state, viewModel::changeKind, viewModel::changeStyle)
-                    val actions = remember(viewModel) {
-                        PageGridActions({ onOpen(it, PageView.PHOTO) }, viewModel::movePage, viewModel::addPages)
+                    if (state.isIdle) ChoiceBar(state, document::changeKind, document::changeStyle)
+                    val actions = remember(document) {
+                        PageGridActions({ onOpen(it, PageView.PHOTO) }, document::movePage, document::addPages)
                     }
                     if (state.pages.isNotEmpty()) PageGrid(state, actions, Modifier.fillMaxSize())
                 }

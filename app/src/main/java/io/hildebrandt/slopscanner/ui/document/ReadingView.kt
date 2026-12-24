@@ -15,6 +15,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.unit.dp
+import io.hildebrandt.slopscanner.session.Activity
+import io.hildebrandt.slopscanner.session.DocumentState
 import io.hildebrandt.slopscanner.ui.rememberPhoto
 
 private const val PHOTO_SAMPLE_SIZE = 2

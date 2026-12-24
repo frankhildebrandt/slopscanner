@@ -21,6 +21,7 @@ import io.hildebrandt.slopscanner.export.DocumentExporter
 import io.hildebrandt.slopscanner.export.ExportFormat
 import io.hildebrandt.slopscanner.export.PdfPrinter
 import io.hildebrandt.slopscanner.export.SaveRequest
+import io.hildebrandt.slopscanner.session.OpenDocument
 import java.io.IOException
 import kotlinx.coroutines.launch
 
@@ -34,7 +35,7 @@ class ExportActions(
 
 /** Connects the export with the system dialogs. It belongs to the screen, so it outlives the export sheet. */
 @Composable
-fun rememberExportActions(title: String, viewModel: DocumentViewModel, snackbar: SnackbarHostState): ExportActions {
+fun rememberExportActions(title: String, document: OpenDocument, snackbar: SnackbarHostState): ExportActions {
     val context = LocalContext.current
     val clipboard = LocalClipboard.current
     val resources = LocalResources.current
@@ -56,14 +57,14 @@ fun rememberExportActions(title: String, viewModel: DocumentViewModel, snackbar:
     val saveDialog = rememberLauncherForActivityResult(CreateExportFile()) { target ->
         if (target != null) {
             launchExport {
-                exporter.save(viewModel.export(name, savedFormat), target)
+                exporter.save(document.export(name, savedFormat), target)
                 snackbar.showSnackbar(resources.getString(R.string.saved))
             }
         }
     }
     return ExportActions(
         copy = {
-            val clip = ClipData.newPlainText(null, viewModel.state.value.markdown)
+            val clip = ClipData.newPlainText(null, document.state.value.markdown)
             scope.launch { clipboard.setClipEntry(ClipEntry(clip)) }
         },
         save = { format ->
@@ -71,8 +72,8 @@ fun rememberExportActions(title: String, viewModel: DocumentViewModel, snackbar:
             saveDialog.launch(SaveRequest(name, format))
         },
         share = { format ->
-            launchExport { context.startActivity(exporter.createShareIntent(viewModel.export(name, format))) }
+            launchExport { context.startActivity(exporter.createShareIntent(document.export(name, format), format)) }
         },
-        print = { viewModel.state.value.let { printer.print(name, it.markdown, it.paperFormat) } },
+        print = { document.state.value.let { printer.print(name, it.markdown, it.paperFormat) } },
     )
 }

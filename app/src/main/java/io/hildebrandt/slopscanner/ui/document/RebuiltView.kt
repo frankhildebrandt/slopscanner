@@ -16,16 +16,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.hildebrandt.slopscanner.R
 import io.hildebrandt.slopscanner.page.PageStyle
-import io.hildebrandt.slopscanner.rebuild.RebuiltPage
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
+import io.hildebrandt.slopscanner.page.Photo
+import io.hildebrandt.slopscanner.session.DocumentPage
 
 /** Shows the page as it looks when it is set again, which takes a moment. */
 @Composable
-fun RebuiltView(page: DocumentPage, style: PageStyle, rebuild: suspend (DocumentPage) -> RebuiltPage) {
+fun RebuiltView(page: DocumentPage, style: PageStyle, rebuild: suspend (DocumentPage) -> Photo) {
     val image by produceState<ImageBitmap?>(null, page, style.look) {
-        val rebuilt = rebuild(page)
-        value = withContext(Dispatchers.Default) { rebuilt.toBitmap().asImageBitmap() }
+        value = rebuild(page).asImageBitmap()
     }
     when (val rebuilt = image) {
         null -> Rebuilding()

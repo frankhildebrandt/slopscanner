@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import io.hildebrandt.slopscanner.R
+import io.hildebrandt.slopscanner.session.Comparison
 import io.hildebrandt.slopscanner.ui.rememberPhoto
 import kotlin.math.roundToInt
 

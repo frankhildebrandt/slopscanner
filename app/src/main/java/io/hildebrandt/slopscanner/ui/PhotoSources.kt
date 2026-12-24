@@ -19,6 +19,7 @@ import com.google.mlkit.vision.documentscanner.GmsDocumentScannerOptions
 import com.google.mlkit.vision.documentscanner.GmsDocumentScanning
 import com.google.mlkit.vision.documentscanner.GmsDocumentScanningResult
 import io.hildebrandt.slopscanner.storage.NewPages
+import io.hildebrandt.slopscanner.storage.toSource
 import java.io.File
 
 /**
@@ -32,7 +33,7 @@ fun rememberDocumentScanner(onPages: (NewPages) -> Unit): () -> Unit {
     val scanner = rememberLauncherForActivityResult(StartIntentSenderForResult()) { result ->
         if (result.resultCode == Activity.RESULT_OK) {
             val pages = GmsDocumentScanningResult.fromActivityResultIntent(result.data)?.pages.orEmpty()
-            if (pages.isNotEmpty()) onPages(NewPages(pages.map { it.imageUri }, isCropped = true))
+            if (pages.isNotEmpty()) onPages(NewPages(pages.map { it.imageUri.toSource() }, isCropped = true))
         }
     }
     return {
@@ -46,7 +47,7 @@ fun rememberDocumentScanner(onPages: (NewPages) -> Unit): () -> Unit {
 @Composable
 fun rememberPhotoPicker(onPages: (NewPages) -> Unit): () -> Unit {
     val picker = rememberLauncherForActivityResult(PickMultipleVisualMedia()) { photos ->
-        if (photos.isNotEmpty()) onPages(NewPages(photos, isCropped = false))
+        if (photos.isNotEmpty()) onPages(NewPages(photos.map { it.toSource() }, isCropped = false))
     }
     return { picker.launch(PickVisualMediaRequest(ImageOnly, isOrderedSelection = true)) }
 }
@@ -56,7 +57,7 @@ private fun rememberCamera(onPages: (NewPages) -> Unit): () -> Unit {
     val context = LocalContext.current
     val target = remember { cameraFileUri(context) }
     val camera = rememberLauncherForActivityResult(TakePicture()) { taken ->
-        if (taken) onPages(NewPages(listOf(target), isCropped = false))
+        if (taken) onPages(NewPages(listOf(target.toSource()), isCropped = false))
     }
     return { camera.launch(target) }
 }
