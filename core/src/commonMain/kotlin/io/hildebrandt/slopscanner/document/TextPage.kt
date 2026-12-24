@@ -65,10 +65,14 @@ private fun placesOf(document: Node, firstPage: Int): Map<Node, BlockPlace> = bu
 private fun screenPage(hint: String, body: String): String =
     MarkdownDocument.htmlPage("""<p class="hint">$hint</p>$body<script>$FOLLOW_TAPS</script>""", SCREEN_STYLE)
 
-/** Follows the light or dark theme and lets the background of the app shine through. */
+/**
+ * Follows the light or dark theme and lets the background of the app shine through. On iOS, only what has a pointer
+ * can be tapped.
+ */
 private const val SCREEN_STYLE = """
     :root { color-scheme: light dark }
-    body { color: CanvasText; background: transparent }
+    body { color: CanvasText; background: transparent; font-family: system-ui, sans-serif }
+    [data-place] { cursor: pointer }
     blockquote { color: inherit; opacity: .7 }
     .hint { margin: 0 0 16px; font-size: 14px; opacity: .7; user-select: none }
     .page { display: block; margin: 24px 0 8px; padding: 12px 0 4px; border-top: 1px solid; color: inherit;

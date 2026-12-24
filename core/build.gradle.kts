@@ -24,6 +24,7 @@ kotlin {
         swift {
             moduleName = "ScannerCore"
             rootPackage = "io.hildebrandt.slopscanner"
+            xcodeIntegration()
         }
     }
 
