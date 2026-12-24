@@ -15,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -25,10 +26,15 @@ import androidx.compose.ui.unit.dp
 import io.hildebrandt.slopscanner.R
 import io.hildebrandt.slopscanner.page.Fold
 
+private val FoldSaver = listSaver<Fold?, Float>(
+    save = { fold -> fold?.let { listOf(it.top, it.bottom) }.orEmpty() },
+    restore = { (top, bottom) -> Fold(top, bottom) },
+)
+
 /** Lets the user lay a line onto the fold of an open book, starting with a suggestion, and split it there. */
 @Composable
 fun SplitView(image: ImageBitmap, suggestFold: suspend () -> Fold, onSplit: (Fold) -> Unit, onCancel: () -> Unit) {
-    var choice by rememberSaveable { mutableStateOf<Fold?>(null) }
+    var choice by rememberSaveable(stateSaver = FoldSaver) { mutableStateOf<Fold?>(null) }
     LaunchedEffect(Unit) { if (choice == null) choice = suggestFold() }
     BackHandler(onBack = onCancel)
     val fold = choice ?: return

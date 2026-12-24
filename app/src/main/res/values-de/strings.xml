@@ -13,9 +13,9 @@
     </plurals>
     <string name="photo_of">Foto %1$d von %2$d</string>
     <string name="step_searching">Seite wird gesucht …</string>
-    <string name="step_cutting">Wird zugeschnitten, entzerrt und geglättet …</string>
-    <string name="step_flattening">Zeilen und Licht werden geglättet …</string>
-    <string name="step_done">Saubere Seite</string>
+    <string name="step_cutting">Wird ausgerichtet …</string>
+    <string name="step_smoothing">Zeilen und Ränder werden geglättet …</string>
+    <string name="step_cleaning">Papier wird aufbereitet …</string>
     <string name="tab_original">Original</string>
     <string name="version_scan">Scan</string>
     <string name="version_raw">Foto</string>
@@ -60,6 +60,9 @@
     <string name="delete_page">Seite löschen</string>
     <string name="delete_page_title">Seite löschen?</string>
     <string name="delete_page_description">Foto und Text dieser Seite werden endgültig vom Gerät gelöscht.</string>
+    <string name="remake_pages">Neu verarbeiten</string>
+    <string name="remake_pages_title">Seiten neu verarbeiten?</string>
+    <string name="remake_pages_description">Die App macht alle Seiten noch einmal aus den gespeicherten Fotos und liest sie neu. Deine Änderungen am Text gehen dabei verloren.</string>
     <string name="spreads_split">Doppelseiten wurden geteilt.</string>
     <string name="split_page">Doppelseite trennen</string>
     <string name="split_hint">Die App hat den Falz gesucht. Liegt die Linie daneben, zieh die beiden Griffe zurecht.</string>

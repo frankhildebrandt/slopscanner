@@ -17,12 +17,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.ContentDrawScope
-import io.hildebrandt.slopscanner.recognition.PageReading
+import io.hildebrandt.slopscanner.recognition.LinePlace
 
 private const val SWEEP_MS = 1100
 private const val MARK_MS = 900
@@ -32,12 +31,6 @@ private const val MARK_ALPHA = 0.4f
 /** The height of the light, and how long a line takes to be marked, as shares of the page. */
 private const val LIGHT_HEIGHT = 0.18f
 private const val MARK_DELAY = 0.12f
-
-/** Where the lines of text are, as shares of the size of the page. */
-fun PageReading.linePlaces(): List<Rect> = blocks.flatten().map { line ->
-    val (width, height) = size.width.toFloat() to size.height.toFloat()
-    Rect(line.left / width, line.words.minOf { it.box.top } / height, line.right / width, line.words.maxOf { it.box.bottom } / height)
-}
 
 /** A light that wanders down the photo again and again while its text is being looked for. */
 @Composable
@@ -53,7 +46,7 @@ fun Modifier.readingLight(): Modifier {
 
 /** Marks the [lines] of text that have been found one after another, but only once. The marks fade away. */
 @Composable
-fun Modifier.foundLines(lines: List<Rect>): Modifier {
+fun Modifier.foundLines(lines: List<LinePlace>): Modifier {
     var isOver by rememberSaveable { mutableStateOf(false) }
     if (isOver) return this
     val progress = remember { Animatable(0f) }

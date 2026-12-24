@@ -22,6 +22,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.hildebrandt.slopscanner.R
 import io.hildebrandt.slopscanner.page.Fold
+import io.hildebrandt.slopscanner.session.DocumentPage
+import io.hildebrandt.slopscanner.session.DocumentState
 import io.hildebrandt.slopscanner.ui.rememberPhoto
 
 /** The clean page or the photo it was made from. */
@@ -48,9 +50,10 @@ fun PagePhoto(
         return
     }
     Column(Modifier.fillMaxSize()) {
-        if (page.raw != null) VersionSwitch(version, onVersion = { version = it })
-        if (page.raw != null && version == Version.RAW) {
-            rememberPhoto(page.raw)?.let { ZoomablePhoto(it, format = null, readingPosition = null, Modifier.fillMaxSize()) }
+        val raw = page.raw
+        if (raw != null) VersionSwitch(version, onVersion = { version = it })
+        if (raw != null && version == Version.RAW) {
+            rememberPhoto(raw)?.let { ZoomablePhoto(it, format = null, readingPosition = null, Modifier.fillMaxSize()) }
         } else {
             CleanPage(state, index, onSplit = { isSplitting = true })
         }

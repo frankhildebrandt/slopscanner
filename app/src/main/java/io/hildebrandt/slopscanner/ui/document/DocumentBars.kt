@@ -10,6 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import io.hildebrandt.slopscanner.R
+import io.hildebrandt.slopscanner.session.Activity
 import io.hildebrandt.slopscanner.ui.ActionBar
 import io.hildebrandt.slopscanner.ui.IconAction
 

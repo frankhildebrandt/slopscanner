@@ -37,9 +37,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import io.hildebrandt.slopscanner.R
 import io.hildebrandt.slopscanner.page.PageFormat
+import io.hildebrandt.slopscanner.session.Activity
+import io.hildebrandt.slopscanner.session.DocumentState
 import io.hildebrandt.slopscanner.storage.NewPages
 import io.hildebrandt.slopscanner.ui.rememberPhoto
-import java.io.File
+import okio.Path
 
 private const val THUMBNAIL_SAMPLE_SIZE = 4
 private const val SINGLE_PAGE_SAMPLE_SIZE = 2
@@ -70,15 +72,16 @@ fun PageGrid(state: DocumentState, actions: PageGridActions, modifier: Modifier 
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        itemsIndexed(state.pages, key = { _, page -> page.original }) { index, page ->
-            val isHeld = drag.page == page.original
+        itemsIndexed(state.pages, key = { _, page -> page.original.toFile() }) { index, page ->
+            val file = page.original.toFile()
+            val isHeld = drag.page == file
             PageTile(
                 photo = page.photo,
                 photoModifier = Modifier.readingMarks(state, index),
                 sampleSize = if (isSingle) SINGLE_PAGE_SAMPLE_SIZE else THUMBNAIL_SAMPLE_SIZE,
                 format = state.style.format,
                 number = index + 1,
-                modifier = (if (state.isIdle) Modifier.dragPage(page.original, drag) else Modifier)
+                modifier = (if (state.isIdle) Modifier.dragPage(file, drag) else Modifier)
                     .zIndex(if (isHeld) 1f else 0f)
                     .then(if (isHeld) Modifier.heldBy(drag) else Modifier.animateItem())
                     .movable(index, state.pages.lastIndex, isEnabled = state.isIdle, actions.move)
@@ -91,7 +94,7 @@ fun PageGrid(state: DocumentState, actions: PageGridActions, modifier: Modifier 
 
 @Composable
 private fun PageTile(
-    photo: File,
+    photo: Path,
     sampleSize: Int,
     format: PageFormat?,
     number: Int,

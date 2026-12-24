@@ -1,0 +1,27 @@
+package io.hildebrandt.slopscanner.session
+
+import io.hildebrandt.slopscanner.rebuild.BundledFonts
+import io.hildebrandt.slopscanner.rebuild.QuartzPrinter
+import io.hildebrandt.slopscanner.recognition.QuartzPhotoLoader
+import io.hildebrandt.slopscanner.recognition.Transcriber
+import io.hildebrandt.slopscanner.recognition.TranscribingModel
+import io.hildebrandt.slopscanner.recognition.VisionTextLocator
+import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.cancel
+import okio.Path.Companion.toPath
+
+/** Puts the scanner together from the parts for iOS. All folders are given by their paths. */
+fun createScanner(files: String, cache: String, fonts: String, transcriber: Transcriber): Scanner {
+    val bundledFonts = BundledFonts(fonts)
+    val platform = Platform(QuartzPhotoLoader(), VisionTextLocator(), bundledFonts, QuartzPrinter(bundledFonts), TranscribingModel(transcriber))
+    return Scanner(files.toPath(), cache.toPath(), platform)
+}
+
+/** Keeps a document open until its screen is closed. */
+class DocumentSession(scanId: String, scanner: Scanner) {
+    private val scope = MainScope()
+
+    val document = OpenDocument(scanId, scanner, scope)
+
+    fun close() = scope.cancel()
+}

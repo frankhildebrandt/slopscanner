@@ -13,6 +13,7 @@ import androidx.compose.ui.keepScreenOn
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.hildebrandt.slopscanner.R
+import io.hildebrandt.slopscanner.session.Activity
 
 /** Tells what is being done with which page. An import has a view of its own. The display stays on, because the language model takes a while. */
 @Composable

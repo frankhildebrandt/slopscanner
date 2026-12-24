@@ -16,7 +16,8 @@ import io.hildebrandt.slopscanner.model.ModelState
 /** Shows one scan: all of its pages or the one that has been opened, which is the [startPage] at first. */
 @Composable
 fun DocumentScreen(viewModel: DocumentViewModel, startPage: Int?, onClose: () -> Unit, onDelete: () -> Unit) {
-    val state by viewModel.state.collectAsStateWithLifecycle()
+    val document = viewModel.document
+    val state by document.state.collectAsStateWithLifecycle()
     val modelState by viewModel.modelState.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     val overview = rememberSaveableStateHolder()
@@ -35,17 +36,17 @@ fun DocumentScreen(viewModel: DocumentViewModel, startPage: Int?, onClose: () ->
     }
 
     fun readAccurately(page: Int) {
-        if (modelState == ModelState.Ready) viewModel.readAccurately(page) else pageForModel = page
+        if (modelState == ModelState.Ready) document.readAccurately(page) else pageForModel = page
     }
 
-    NoticeEffect(state.notice, snackbar, onUndo = viewModel::undo, onShown = viewModel::noticeShown)
+    NoticeEffect(state.notice, snackbar, onUndo = document::undo, onShown = document::noticeShown)
 
     pageForModel?.let { page ->
         ModelSheet(
             state = modelState,
             onDownload = viewModel::downloadModel,
             onCancelDownload = viewModel::cancelDownload,
-            onRead = { pageForModel = null; viewModel.readAccurately(page) },
+            onRead = { pageForModel = null; document.readAccurately(page) },
             onDismiss = { pageForModel = null },
         )
     }
@@ -53,8 +54,8 @@ fun DocumentScreen(viewModel: DocumentViewModel, startPage: Int?, onClose: () ->
     comparedPlace?.let(BlockPlace::parse)?.let { place ->
         CompareSheet(
             place = place,
-            load = viewModel::compare,
-            onSave = { comparison, parts -> viewModel.edit(comparison, parts) },
+            load = document::compare,
+            onSave = { comparison, parts -> document.edit(comparison, parts) },
             onDismiss = { comparedPlace = null },
         )
     }
@@ -62,12 +63,12 @@ fun DocumentScreen(viewModel: DocumentViewModel, startPage: Int?, onClose: () ->
     val page = openPage?.takeIf { it in state.pages.indices }
     if (page == null) {
         overview.SaveableStateProvider("overview") {
-            DocumentOverview(viewModel, state, snackbar, ::open, ::compare, ::readAccurately, onClose, onDelete)
+            DocumentOverview(document, state, snackbar, ::open, ::compare, ::readAccurately, onClose, onDelete)
         }
     } else {
         BackHandler { openPage = null }
         PageScreen(
-            viewModel = viewModel,
+            document = document,
             state = state,
             page = page,
             view = view,

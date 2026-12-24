@@ -1,0 +1,54 @@
+# Slopscanner: zwei Apps, ein Kern
+
+**Regel: Jede Änderung, die Benutzer sehen, kommt in beide Apps.** Geht das nicht im selben Schritt, steht die Lücke unten bei den Unterschieden.
+
+1. Gehört es in den gemeinsamen Kern [core](core)? Alles, was Daten erzeugt oder verändert, steht dort genau einmal in Kotlin: Seite finden, Begradigen, Layout, Text, Export, Speicher, Ablauf eines offenen Dokuments.
+2. Oberfläche und Systemdienste gibt es zweimal: [app](app) in Kotlin mit Jetpack Compose, [ios](ios) in Swift mit SwiftUI. Dann beide anpassen.
+3. Texte stehen in `app/src/main/res/values*/strings.xml` und `ios/Slopscanner/Resources/Localizable.xcstrings`, immer auf Deutsch, Englisch und Spanisch.
+4. Die Version steht in `app/build.gradle.kts` und `ios/project.yml` und ist gleich.
+
+## Prüfen
+
+Vor jedem Commit am Kern beide Seiten testen und beide Apps bauen:
+
+```sh
+./gradlew :core:testAndroidHostTest :core:iosSimulatorArm64Test :app:assembleDebug
+```
+
+Der Build der iOS-App steht in der [README](README.md#ios). Testbilder sind immer synthetisch, nie echte Dokumente.
+
+## Wo steht was?
+
+| Aufgabe | Android | iOS |
+| --- | --- | --- |
+| Text und Zeilen finden | `core/src/androidMain` ML Kit | `core/src/iosMain` Vision; `BlockFinder` fügt Zeilen zu Absätzen zusammen, das macht ML Kit selbst |
+| Fotos und PDFs laden, Pixel, Schriften, Zeichnen | `core/src/androidMain` Bitmap, Canvas | `core/src/iosMain` Core Graphics, Core Text |
+| Sprachmodell für „Genau lesen“ | `recognition/GemmaRecognizer`, `model` | `Model` |
+| Bibliothek, Suche, Tags | `ui/library` | `Library` |
+| Übersicht, Text, Vergleichen | `ui/document/Document*`, `CompareSheet`, `HtmlView` | `Document` |
+| Eine Seite, Editor, Falz | `ui/document/Page*`, `MarkdownEditor`, `SplitView` | `Page` |
+| Foto mit Zoom, Ablauf beim Import | `ui/ImportView`, `ui/document/Photo*`, `Zoom` | `Photo` |
+| Kamera und Galerie | `ui/PhotoSources` | `Sources` |
+| Teilen, Sichern, Drucken | `export` | `Export` |
+| Farben und Knöpfe | `ui/ScannerColors`, `ui/ActionBar` | `Resources/Assets.xcassets`, `App/Styles` |
+
+Android-Pfade ohne `core` beginnen bei `app/src/main/java/io/hildebrandt/slopscanner`, iOS-Pfade bei `ios/Slopscanner`.
+
+## Gewollte Unterschiede
+
+| Android | iOS | Grund |
+| --- | --- | --- |
+| Material 3 | Liquid Glass, ab iOS 26 | Jede App soll sich auf ihrem System zu Hause fühlen. Ohne ältere Versionen gibt es nur ein Aussehen. |
+| Eigene Knöpfe für Sichern und Drucken | Teilen-Menü | Dort stehen „In Dateien sichern“ und „Drucken“ schon. |
+| Neu formatiertes PDF nur in Standardgrößen | auch in Buchformaten | Nur der Android-Druckdienst hat diese Grenze. |
+| Sprache in der App wählen | Einstellungen des Systems | iOS sieht das dort vor. |
+| Teilen aus anderen Apps, auch mehrere Fotos | eine Datei je Aufruf | Mehrere brauchen eine eigene Share Extension. Mehrere Fotos gehen über „Galerie“. |
+| ML Kit sagt, wie sicher es ist | Vision meldet auch bei falsch gelesener Schrift volle Sicherheit | „Genau lesen“ wird auf iOS seltener von selbst angeboten. Der Knopf auf der Seite ist immer da. |
+
+## Fallen beim Kern auf iOS
+
+- Swift sieht den Kern als Modul `ScannerCore` über den experimentellen Swift-Export von Kotlin. Kurze Namen dafür stehen in `App/Core.swift`.
+- Listen von Enum-Werten stürzen in Swift ab. Übergib stattdessen Namen, wie in `KindNames.kt`.
+- Standardwerte von Parametern gibt es in Swift nicht.
+- Vision braucht einen gestarteten Simulator. Tests, die echte Fotos lesen, laufen deshalb nicht mit `iosSimulatorArm64Test`.
+- Der Simulator hat keine Kamera. Was sie betrifft, muss auf ein echtes iPhone. Jeder neue Zugriff auf geschützte Daten braucht eine Begründung in `ios/project.yml` und `InfoPlist.xcstrings`, sonst beendet iOS die App.

@@ -42,7 +42,7 @@ sealed interface ImportState {
 
 class LibraryViewModel(application: Application, private val savedState: SavedStateHandle) :
     AndroidViewModel(application) {
-    private val app = application as ScannerApplication
+    private val scanner = (application as ScannerApplication).scanner
 
     /** What to look for in all scans. Null as long as the user does not search. */
     var query by mutableStateOf<String?>(null)
@@ -52,7 +52,7 @@ class LibraryViewModel(application: Application, private val savedState: SavedSt
 
     /** The scans that fit the query and the kind, or null while they are being loaded. */
     @OptIn(ExperimentalCoroutinesApi::class)
-    val selection: StateFlow<ScanSelection?> = combine(app.scans.scans, snapshotFlow { kind to query.orEmpty() }, ::Pair)
+    val selection: StateFlow<ScanSelection?> = combine(scanner.scans.scans, snapshotFlow { kind to query.orEmpty() }, ::Pair)
         .mapLatest { (scans, filter) -> scans.select(filter.first, filter.second) }
         .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
@@ -69,14 +69,14 @@ class LibraryViewModel(application: Application, private val savedState: SavedSt
     fun import(pages: NewPages) = importPages { pages }
 
     /** Makes a new scan out of photos and PDFs from another app. */
-    fun importFiles(files: List<Uri>) = importPages { app.contentResolver.toNewPages(files) }
+    fun importFiles(files: List<Uri>) = importPages { getApplication<ScannerApplication>().contentResolver.toNewPages(files) }
 
     /** Shows all kinds again, so that the new scan is not hidden afterwards. */
     private fun importPages(findPages: suspend () -> NewPages) {
         kind = null
         viewModelScope.launch {
             _importState.value = try {
-                open(app.pageImporter.create(findPages()) { _importState.value = ImportState.Running(it) })
+                open(scanner.pageImporter.create(findPages()) { _importState.value = ImportState.Running(it) })
                 ImportState.Idle
             } catch (_: IOException) {
                 ImportState.Failed
@@ -99,6 +99,6 @@ class LibraryViewModel(application: Application, private val savedState: SavedSt
 
     fun delete(id: String) {
         close()
-        app.scope.launch { app.scans.delete(id) }
+        scanner.scope.launch { scanner.scans.delete(id) }
     }
 }

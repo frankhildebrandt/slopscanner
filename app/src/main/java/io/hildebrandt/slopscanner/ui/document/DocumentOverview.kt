@@ -21,19 +21,21 @@ import androidx.compose.ui.res.stringResource
 import io.hildebrandt.slopscanner.R
 import io.hildebrandt.slopscanner.document.BlockPlace
 import io.hildebrandt.slopscanner.export.ExportFormat
-import io.hildebrandt.slopscanner.ui.IconAction
+import io.hildebrandt.slopscanner.session.Activity
+import io.hildebrandt.slopscanner.session.DocumentState
+import io.hildebrandt.slopscanner.session.OpenDocument
 import io.hildebrandt.slopscanner.ui.ImportView
 import io.hildebrandt.slopscanner.ui.MainAction
 import io.hildebrandt.slopscanner.ui.SecondAction
 
 private enum class DocumentTab(@StringRes val label: Int) { PAGES(R.string.tab_pages), TEXT(R.string.tab_text) }
 
-private enum class Dialog { EXPORT, RENAME, DELETE }
+private enum class Dialog { EXPORT, RENAME, REMAKE, DELETE }
 
 /** Shows the whole document, either all pages or the text from beginning to end. */
 @Composable
 fun DocumentOverview(
-    viewModel: DocumentViewModel,
+    document: OpenDocument,
     state: DocumentState,
     snackbar: SnackbarHostState,
     onOpen: (page: Int, view: PageView) -> Unit,
@@ -45,19 +47,27 @@ fun DocumentOverview(
     var tab by rememberSaveable { mutableStateOf(DocumentTab.PAGES) }
     var dialog by rememberSaveable { mutableStateOf<Dialog?>(null) }
     val title = state.title ?: stringResource(R.string.untitled)
-    val export = rememberExportActions(title, viewModel, snackbar)
+    val export = rememberExportActions(title, document, snackbar)
 
     when (dialog) {
         Dialog.EXPORT -> ExportSheet(export, onDismiss = { dialog = null })
         Dialog.RENAME -> RenameDialog(
             name = state.title.orEmpty(),
-            onRename = { dialog = null; viewModel.rename(it) },
+            onRename = { dialog = null; document.rename(it) },
             onDismiss = { dialog = null },
         )
-        Dialog.DELETE -> DeleteDialog(
+        Dialog.REMAKE -> ConfirmDialog(
+            title = R.string.remake_pages_title,
+            description = R.string.remake_pages_description,
+            action = R.string.remake_pages,
+            onConfirm = { dialog = null; document.remakePages() },
+            onDismiss = { dialog = null },
+        )
+        Dialog.DELETE -> ConfirmDialog(
             title = R.string.delete_title,
             description = R.string.delete_description,
-            onDelete = onDelete,
+            action = R.string.delete,
+            onConfirm = onDelete,
             onDismiss = { dialog = null },
         )
         null -> Unit
@@ -66,12 +76,16 @@ fun DocumentOverview(
     Scaffold(
         topBar = {
             DocumentTopBar(title, onClose) {
-                IconAction(R.drawable.ic_edit, R.string.rename, enabled = state.isIdle) { dialog = Dialog.RENAME }
-                IconAction(R.drawable.ic_delete, R.string.delete, enabled = state.isIdle) { dialog = Dialog.DELETE }
+                DocumentMenu(
+                    isEnabled = state.isIdle,
+                    onRename = { dialog = Dialog.RENAME },
+                    onRemake = { dialog = Dialog.REMAKE }.takeIf { state.canRemakePages },
+                    onDelete = { dialog = Dialog.DELETE },
+                )
             }
         },
         bottomBar = {
-            DocumentBottomBar(state.activity, onCancel = viewModel::cancelReading) {
+            DocumentBottomBar(state.activity, onCancel = document::cancelReading) {
                 SecondAction(R.drawable.ic_download, R.string.export, enabled = state.isIdle) { dialog = Dialog.EXPORT }
                 MainAction(R.drawable.ic_share, R.string.share_pdf, enabled = state.isIdle) {
                     export.share(ExportFormat.ORIGINAL_PDF)
@@ -91,9 +105,9 @@ fun DocumentOverview(
             if (activity is Activity.Importing) ImportView(activity.progress)
             else when (tab) {
                 DocumentTab.PAGES -> {
-                    if (state.isIdle) ChoiceBar(state, viewModel::changeKind, viewModel::changeStyle)
-                    val actions = remember(viewModel) {
-                        PageGridActions({ onOpen(it, PageView.PHOTO) }, viewModel::movePage, viewModel::addPages)
+                    if (state.isIdle) ChoiceBar(state, document::changeKind, document::changeStyle)
+                    val actions = remember(document) {
+                        PageGridActions({ onOpen(it, PageView.PHOTO) }, document::movePage, document::addPages)
                     }
                     if (state.pages.isNotEmpty()) PageGrid(state, actions, Modifier.fillMaxSize())
                 }

@@ -31,10 +31,11 @@ import io.hildebrandt.slopscanner.storage.Scan
 import io.hildebrandt.slopscanner.storage.ScanMatch
 import io.hildebrandt.slopscanner.ui.label
 import io.hildebrandt.slopscanner.ui.rememberPhoto
-import java.io.File
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+import kotlin.time.toJavaInstant
+import okio.Path
 
 private const val THUMBNAIL_SAMPLE_SIZE = 8
 
@@ -54,7 +55,7 @@ fun ScanItem(match: ScanMatch, onClick: () -> Unit) {
                 overflow = TextOverflow.Ellipsis,
             )
         },
-        supportingContent = { if (match.excerpt == null) ScanDetails(scan) else ExcerptText(match.excerpt) },
+        supportingContent = { match.excerpt?.let { ExcerptText(it) } ?: ScanDetails(scan) },
         leadingContent = { Thumbnail(scan.pages.first().photo) },
         modifier = Modifier.clip(MaterialTheme.shapes.large).clickable(onClick = onClick),
         colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
@@ -65,7 +66,7 @@ fun ScanItem(match: ScanMatch, onClick: () -> Unit) {
 private fun ScanDetails(scan: Scan) {
     val pages = pluralStringResource(R.plurals.page_count, scan.pages.size, scan.pages.size)
     val kind = if (scan.kind == DocumentKind.OTHER) null else stringResource(scan.kind.label)
-    Text(listOfNotNull(dateFormat.format(scan.createdAt), pages, kind).joinToString(" · "))
+    Text(listOfNotNull(dateFormat.format(scan.createdAt.toJavaInstant()), pages, kind).joinToString(" · "))
 }
 
 /** The words that were searched for stand out. */
@@ -85,7 +86,7 @@ private fun ExcerptText(excerpt: Excerpt) {
 
 /** Shows the top of the page, because a letterhead or a heading tells documents apart best. */
 @Composable
-private fun Thumbnail(photo: File) {
+private fun Thumbnail(photo: Path) {
     val image = rememberPhoto(photo, THUMBNAIL_SAMPLE_SIZE)
     Box(
         Modifier

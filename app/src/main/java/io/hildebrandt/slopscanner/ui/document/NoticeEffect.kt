@@ -7,6 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.res.stringResource
 import io.hildebrandt.slopscanner.R
+import io.hildebrandt.slopscanner.session.Notice
 
 /** Shows a notice once. What the app did on its own can be undone. */
 @Composable

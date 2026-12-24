@@ -15,6 +15,7 @@ import io.hildebrandt.slopscanner.document.DocumentKind
 import io.hildebrandt.slopscanner.page.PageFormat
 import io.hildebrandt.slopscanner.page.PageLook
 import io.hildebrandt.slopscanner.page.PageStyle
+import io.hildebrandt.slopscanner.session.DocumentState
 import io.hildebrandt.slopscanner.ui.label
 
 /** Lets the user correct the kind and the paper size that were recognized and choose the colors. */

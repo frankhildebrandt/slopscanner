@@ -1,0 +1,29 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "NSCameraUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slopscanner uses the camera to scan pages. The photos stay on your device."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slopscanner nutzt die Kamera, um Seiten zu scannen. Die Fotos bleiben auf deinem Gerät."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slopscanner usa la cámara para escanear páginas. Las fotos se quedan en tu dispositivo."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

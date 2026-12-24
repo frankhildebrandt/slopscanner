@@ -13,8 +13,8 @@ android {
         applicationId = "io.hildebrandt.slopscanner"
         minSdk = 31
         targetSdk = 37
-        versionCode = 3
-        versionName = "0.5.1"
+        versionCode = 4
+        versionName = "0.6.0"
         ndk { abiFilters += "arm64-v8a" }
     }
 
@@ -33,18 +33,14 @@ android {
 }
 
 dependencies {
+    implementation(project(":core"))
     implementation(platform(libs.compose.bom))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.core)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
-    implementation(libs.commonmark)
-    implementation(libs.commonmark.tables)
     implementation(libs.compose.material3)
-    implementation(libs.coroutines.play.services)
     implementation(libs.litertlm)
     implementation(libs.mlkit.document.scanner)
-    implementation(libs.mlkit.text)
-
-    testImplementation(libs.junit)
+    implementation(libs.okio)
 }

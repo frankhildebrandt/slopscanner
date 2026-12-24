@@ -15,9 +15,9 @@
     </plurals>
     <string name="photo_of">Photo %1$d of %2$d</string>
     <string name="step_searching">Looking for the page …</string>
-    <string name="step_cutting">Cutting out, straightening, smoothing …</string>
-    <string name="step_flattening">Smoothing lines and light …</string>
-    <string name="step_done">Clean page</string>
+    <string name="step_cutting">Straightening the page …</string>
+    <string name="step_smoothing">Smoothing lines and margins …</string>
+    <string name="step_cleaning">Cleaning the paper …</string>
     <string name="tab_original">Original</string>
     <string name="version_scan">Scan</string>
     <string name="version_raw">Photo</string>
@@ -62,6 +62,9 @@
     <string name="delete_page">Delete page</string>
     <string name="delete_page_title">Delete page?</string>
     <string name="delete_page_description">The photo and the text of this page will be permanently deleted from this device.</string>
+    <string name="remake_pages">Process again</string>
+    <string name="remake_pages_title">Process pages again?</string>
+    <string name="remake_pages_description">The app makes all pages once more from the saved photos and reads them again. Your changes to the text will be lost.</string>
     <string name="spreads_split">Open books were split into two pages each.</string>
     <string name="split_page">Split double page</string>
     <string name="split_hint">The app has looked for the fold. If the line is off, drag its two handles.</string>

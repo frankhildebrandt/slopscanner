@@ -1,0 +1,39 @@
+package io.hildebrandt.slopscanner.session
+
+import io.hildebrandt.slopscanner.page.PagePreparer
+import io.hildebrandt.slopscanner.rebuild.Fonts
+import io.hildebrandt.slopscanner.rebuild.PagePrinter
+import io.hildebrandt.slopscanner.rebuild.PageRebuilder
+import io.hildebrandt.slopscanner.recognition.LanguageModel
+import io.hildebrandt.slopscanner.recognition.PhotoLoader
+import io.hildebrandt.slopscanner.recognition.PhotoReader
+import io.hildebrandt.slopscanner.recognition.TextLocator
+import io.hildebrandt.slopscanner.storage.PageImporter
+import io.hildebrandt.slopscanner.storage.PageRemaker
+import io.hildebrandt.slopscanner.storage.ScanStore
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import okio.Path
+
+/** What every platform does in its own way. */
+class Platform(
+    val photoLoader: PhotoLoader,
+    val textLocator: TextLocator,
+    val fonts: Fonts,
+    val printer: PagePrinter,
+    val languageModel: LanguageModel,
+)
+
+/** Holds the objects that live as long as the app. Scans are kept in [files], and the [cache] may be emptied at any time. */
+class Scanner(files: Path, val cache: Path, val platform: Platform) {
+    /** For work that has to be finished even if the screen that started it is closed. */
+    val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+
+    val scans = ScanStore(files / "scans")
+    val photoReader = PhotoReader(platform.textLocator)
+    private val pagePreparer = PagePreparer(photoReader)
+    val pageImporter = PageImporter(platform.photoLoader, pagePreparer, scans)
+    val pageRemaker = PageRemaker(platform.photoLoader, pagePreparer, scans)
+    val pageRebuilder = PageRebuilder(platform.fonts)
+}

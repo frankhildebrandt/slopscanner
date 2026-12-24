@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.dp
 import io.hildebrandt.slopscanner.R
 import io.hildebrandt.slopscanner.document.BlockPlace
 import io.hildebrandt.slopscanner.document.renderPage
+import io.hildebrandt.slopscanner.session.DocumentPage
 
 /** The formatted text of the page at [index], with the offer to read it again if it is probably wrong. */
 @Composable
