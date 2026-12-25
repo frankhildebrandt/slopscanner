@@ -23,6 +23,7 @@ import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -35,7 +36,9 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import okio.FileSystem
 import okio.IOException
+import okio.SYSTEM
 
 private const val WIDTH = 1000
 private const val HEIGHT = 800
@@ -43,6 +46,7 @@ private const val HEIGHT = 800
 @OptIn(ExperimentalCoroutinesApi::class)
 class OpenRouteTest {
     private val folder = newFolder()
+    private val searches = folder / "route-searches.properties"
     private val origin = GeoPoint(46.6, 8.4).toMap()
     private val truth = Similarity(10 / origin.groundScale, 0.0, origin)
     private val line = List(80) { Corner(100.0 + 10 * it, 400 + 120 * sin(it / 9.0) + 30 * sin(it / 3.1)) }
@@ -71,6 +75,7 @@ class OpenRouteTest {
         assertTrue(found.fitsTrails)
         assertTrue(found.parts.flatMap { it.line }.map { Corner(it.x * WIDTH, it.y * HEIGHT) }.distanceTo(line) < 6)
         assertEquals(1 + names.size + 1, web.requests.size)
+        assertContains(searches.readText(), "count=1")
 
         val file = route.export("Tour", GpxTexts("Tour", "Careful", "Gap"))
         assertEquals("Tour.gpx", file.name)
@@ -84,6 +89,24 @@ class OpenRouteTest {
     }
 
     @Test
+    fun `a found route is there again without a search`() = runTest(timeout = 60.seconds) {
+        val first = OpenRoute(folder / "map.jpg", scanner(FakeWeb { address, _ -> WebAnswer(200, answerTo(address)) }), backgroundScope)
+        taps.forEach(first::tap)
+        first.state.first { it.canSearch }
+        first.search()
+        val found = first.state.first { it.route != null }
+
+        val web = FakeWeb { _, _ -> throw IOException("offline") }
+        val again = OpenRoute(folder / "map.jpg", scanner(web), backgroundScope)
+        assertEquals(found, again.state.first { it.route != null })
+        assertContains(again.export("Tour", GpxTexts("Tour", "Careful", "Gap")).readText(), "<trkpt lat=\"46.")
+        assertEquals(emptyList(), web.requests)
+
+        again.undo()
+        assertEquals(found.line to taps, again.state.first { it.canSearch }.run { line to this.taps })
+    }
+
+    @Test
     fun `without a connection the line stays`() = runTest(timeout = 60.seconds) {
         val route = OpenRoute(folder / "map.jpg", scanner(FakeWeb { _, _ -> throw IOException("offline") }), backgroundScope)
         taps.forEach(route::tap)
@@ -93,6 +116,43 @@ class OpenRouteTest {
         assertEquals(RouteFailure.OFFLINE, state.failure)
         assertTrue(state.canSearch)
         assertFailsWith<IOException> { route.export("Tour", GpxTexts("", "", "")) }
+        assertFalse(FileSystem.SYSTEM.exists(searches), "Nobody has answered, so the search does not count")
+    }
+
+    @Test
+    fun `a search with known names counts once the trails are answered`() = runTest(timeout = 60.seconds) {
+        var isOnline = true
+        val web = FakeWeb { address, _ -> if (isOnline) WebAnswer(200, answerTo(address)) else throw IOException("offline") }
+        val route = OpenRoute(folder / "map.jpg", scanner(web), backgroundScope)
+        taps.forEach(route::tap)
+        route.state.first { it.canSearch }
+        route.search()
+        route.state.first { it.route != null }
+        assertContains(searches.readText(), "count=1")
+
+        isOnline = false
+        route.search()
+        assertEquals(RouteFailure.OFFLINE, route.state.first { it.failure != null }.failure)
+        assertContains(searches.readText(), "count=1")
+
+        isOnline = true
+        web.requests.clear()
+        route.search()
+        route.state.first { it.route != null }
+        assertEquals(2, web.requests.size, "Only the addresses and the trails are asked for")
+        assertContains(searches.readText(), "count=2")
+    }
+
+    @Test
+    fun `after the last search of the day nothing is sent`() = runTest(timeout = 60.seconds) {
+        repeat(SEARCHES_PER_DAY) { DailyLimit(searches).add() }
+        val web = FakeWeb { address, _ -> WebAnswer(200, answerTo(address)) }
+        val route = OpenRoute(folder / "map.jpg", scanner(web), backgroundScope)
+        taps.forEach(route::tap)
+        route.state.first { it.canSearch }
+        route.search()
+        assertEquals(RouteFailure.LIMIT_REACHED, route.state.first { it.failure != null }.failure)
+        assertEquals(emptyList(), web.requests)
     }
 
     @Test

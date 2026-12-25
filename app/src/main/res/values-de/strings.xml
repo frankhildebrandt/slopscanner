@@ -275,7 +275,7 @@
     <string name="route_hint">Tippe auf den Start der Route, dann auf ein paar Stellen der Linie und zuletzt auf das Ziel. Mit zwei Fingern vergrößerst du die Karte und triffst besser.</string>
     <string name="route_tracing">Linie wird verfolgt …</string>
     <string name="route_check_line">Folgt die blaue Linie überall der Route? Wenn nicht, nimm den letzten Tipp zurück und tippe in kürzeren Abständen.</string>
-    <string name="route_sends">Die Suche schickt Ortsnamen aus der Karte und den Bereich um die Route an Dienste von OpenStreetMap, aber nie das Foto.</string>
+    <string name="route_sends">Die Suche schickt Ortsnamen aus der Karte und den Bereich um die Route an freie Dienste mit Daten von OpenStreetMap, aber nie das Foto. Möglich sind %1$d Suchen am Tag.</string>
     <string name="search_route">Route im Netz suchen</string>
     <string name="route_reading">Ortsnamen werden gelesen …</string>
     <string name="route_places">Orte werden gesucht: %1$d von %2$d</string>
@@ -290,6 +290,7 @@
         <item quantity="one">%d Lücke ohne bekannten Weg, gestrichelt</item>
         <item quantity="other">%d Lücken ohne bekannten Weg, gestrichelt</item>
     </plurals>
+    <string name="route_limit_reached">Heute hast du schon %1$d Routen gesucht. Morgen geht es weiter.</string>
     <string name="route_no_names">Rund um die Route sind keine Ortsnamen lesbar.</string>
     <string name="route_not_found">Aus den Namen auf der Karte geht nicht klar genug hervor, wo sie liegt.</string>
     <string name="route_too_large">Die Karte zeigt ein zu großes Gebiet. Versuche es mit einer kürzeren Strecke.</string>
