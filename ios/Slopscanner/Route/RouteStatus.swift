@@ -1,3 +1,4 @@
+import ScannerCore
 import SwiftUI
 
 /// Tells what to do next, what is being done or what was found. It is always as high as its longer texts, so that the photo
@@ -19,7 +20,7 @@ struct RouteStatus: View {
             } else {
                 if let failure = state.failure { Text(failure.message).fontWeight(.semibold).foregroundStyle(.red) }
                 Text(.routeCheckLine)
-                Text(.routeSends).font(.footnote).foregroundStyle(Color.muted)
+                Text(.routeSends(searchesPerDay)).font(.footnote).foregroundStyle(Color.muted)
             }
         }
         .font(.subheadline)
@@ -66,9 +67,12 @@ private extension RouteProgress {
     }
 }
 
+private let searchesPerDay = Int(ScannerCore.route.SEARCHES_PER_DAY)
+
 private extension RouteFailure {
     var message: LocalizedStringResource {
         switch self {
+        case .LIMIT_REACHED: .routeLimitReached(searchesPerDay)
         case .NO_NAMES: .routeNoNames
         case .NOT_FOUND: .routeNotFound
         case .TOO_LARGE: .routeTooLarge
