@@ -304,4 +304,5 @@
     <string name="route_disclaimer_title">Antes de salir</string>
     <string name="route_disclaimer">Esta ruta se ha reconocido automáticamente a partir de una foto y puede ser errónea o incompleta. No te fíes solo de ella durante el camino y presta atención a las señales, los cierres y el tiempo. Solo para uso propio: el original puede estar protegido por derechos de autor.</string>
     <string name="route_credit">La ruta se ha reconstruido con datos de caminos de OpenStreetMap.</string>
+    <string name="route_fix_map">Informar de un error del mapa</string>
 </resources>

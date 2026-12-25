@@ -45,7 +45,7 @@ internal class RouteFinder(
         val names = findPlaces(labels, NominatimSearch(services, addresses.places, cache, pace), show)
         val position = withContext(Dispatchers.Default) { locate(names) } ?: throw RouteException(RouteFailure.NOT_FOUND)
         show(RouteProgress(RouteStep.TRAILS))
-        val trails = OverpassTrails(services, addresses.trails).findTrails(areaAround(line.points, position))
+        val trails = OverpassTrails(services, addresses.trails, addresses.spareTrails).findTrails(areaAround(line.points, position))
         show(RouteProgress(RouteStep.MATCHING))
         withContext(Dispatchers.Default) { matchTrails(line, position, trails) } ?: throw RouteException(RouteFailure.NO_TRAILS)
     } catch (_: IOException) {

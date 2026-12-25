@@ -35,8 +35,8 @@ Aufnehmen und Lesen laufen immer auf dem Gerät. Nur das Sprachmodell [Gemma 4 E
 Die Suche nach einer Wanderroute braucht jedes Mal Internet. Sie verbindet sich erst, wenn du auf „Route im Netz suchen“ tippst, und schickt nie das Foto. Weil freie Dienste antworten, sind auf jedem Gerät höchstens 5 Suchen am Tag möglich:
 
 - An [Nominatim](https://nominatim.openstreetmap.org) gehen bis zu 20 kurze Texte rund um die Route, die wie Ortsnamen aussehen, höchstens einer pro Sekunde.
-- An [Overpass bei Private.coffee](https://overpass.private.coffee) gehen die Grenzen des Gebiets um die Route.
-- Von GitHub kommt vorher [route-services.properties](route-services.properties) aus `main`. Damit lassen sich die beiden Dienste ohne neue Version austauschen. Fehlt die Datei oder steht dort keine gültige `https`-Adresse, bleiben die eingebauten.
+- An [Overpass bei Private.coffee](https://overpass.private.coffee) gehen die Grenzen des Gebiets um die Route. Ist der Server ausgelastet, fragt die App stattdessen einmal bei [overpass-api.de](https://overpass-api.de) vom FOSSGIS e. V. nach.
+- Von GitHub kommt vorher [route-services.properties](route-services.properties) aus `main`. Damit lassen sich die Dienste ohne neue Version austauschen. Fehlt die Datei oder steht dort keine gültige `https`-Adresse, bleiben die eingebauten.
 
 Als User-Agent schickt die App ihren Namen und die Adresse dieses Repos, damit die Betreiber sich melden können. Jede GPX-Datei nennt OpenStreetMap und die [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) als Quelle der Wegedaten.
 

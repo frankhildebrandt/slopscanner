@@ -305,4 +305,5 @@
     <string name="route_disclaimer_title">Before you set off</string>
     <string name="route_disclaimer">This route was recognized automatically from a photo and may be wrong or incomplete. Do not rely on it alone on the way, and pay attention to signposts, closures and the weather. For your own use only: the original may be protected by copyright.</string>
     <string name="route_credit">The route was reconstructed with trail data from OpenStreetMap.</string>
+    <string name="route_fix_map">Report a map error</string>
 </resources>
