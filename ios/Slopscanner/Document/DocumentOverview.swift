@@ -1,37 +1,16 @@
 import SwiftUI
 
-private enum OverviewTab: CaseIterable {
-    case pages
-    case text
-    case rebuilt
-    case findings
-    case summary
-
-    var label: LocalizedStringResource {
-        switch self {
-        case .pages: .tabPages
-        case .text: .tabText
-        case .rebuilt: .tabRebuilt
-        case .findings: .tabFindings
-        case .summary: .tabSummary
-        }
-    }
-}
-
-/// Shows the whole document: all pages, the text from beginning to end, how it looks set again, what can be done with
-/// it, or a summary.
+/// Shows the whole document: its pages and what is known about it, the text from beginning to end, or how it looks set again.
 struct DocumentOverview: View {
     @Bindable var model: DocumentModel
     let onDelete: () -> Void
-    @State private var tab = OverviewTab.pages
-    @State private var text = HtmlPage()
     @State private var isExporting = false
     @State private var exporter = DocumentExporter()
 
     var body: some View {
         VStack(spacing: 0) {
-            Picker(selection: $tab) {
-                ForEach(OverviewTab.allCases, id: \.self) { Text($0.label) }
+            Picker(selection: $model.tab) {
+                ForEach(DocumentTab.allCases, id: \.self) { Text($0.label) }
             } label: { EmptyView() }
             .pickerStyle(.segmented)
             .padding(.horizontal, 16)
@@ -56,12 +35,24 @@ struct DocumentOverview: View {
         if let progress = model.state.activity.importProgress {
             ImportView(progress: progress)
         } else {
-            switch tab {
-            case .pages: PageGrid(model: model)
-            case .text: DocumentText(model: model, text: text)
+            switch model.tab {
+            case .pages: pages
+            case .text: DocumentText(model: model)
             case .rebuilt: DocumentRebuilt(model: model)
-            case .findings: FindingsList(state: model.state)
-            case .summary: DocumentSummary(model: model)
+            }
+        }
+    }
+
+    /// The pages first, and below them what is known about the document. Nothing is there before the pages have been loaded.
+    private var pages: some View {
+        ScrollView {
+            if !model.state.pages.isEmpty {
+                VStack(spacing: 12) {
+                    PageStripHeader(model: model)
+                    PageStrip(model: model)
+                    SectionList(model: model).padding(.horizontal, 16)
+                }
+                .padding(.vertical, 8)
             }
         }
     }

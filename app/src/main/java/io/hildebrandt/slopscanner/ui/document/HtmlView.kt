@@ -16,19 +16,30 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.viewinterop.AndroidView
 import io.hildebrandt.slopscanner.document.BLOCK_LINK_SCHEME
 import io.hildebrandt.slopscanner.document.BlockPlace
+import io.hildebrandt.slopscanner.document.EDIT_LINK_SCHEME
 import io.hildebrandt.slopscanner.document.PAGE_LINK_SCHEME
+import io.hildebrandt.slopscanner.document.scrollToPage
 
 /**
- * Shows formatted text and comes back to where it was scrolled to. Links to pages and blocks are passed on,
- * all others do nothing. Nothing is loaded from the network, and the only script is the one of the app,
+ * Shows formatted text and comes back to where it was scrolled to, unless it is to begin at the [startPage], which is
+ * [onStarted] then. Links to pages and blocks are passed on, all others do nothing. Nothing is loaded from the network, and the only script is the one of the app,
  * because HTML in the text of a page is escaped.
  */
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
-fun HtmlView(html: String, modifier: Modifier = Modifier, onPage: (Int) -> Unit = {}, onBlock: (BlockPlace) -> Unit = {}) {
+fun HtmlView(
+    html: String,
+    modifier: Modifier = Modifier,
+    startPage: Int? = null,
+    onStarted: () -> Unit = {},
+    onPage: (Int) -> Unit = {},
+    onEdit: (page: Int) -> Unit = {},
+    onBlock: (BlockPlace) -> Unit = {},
+) {
     val scroll = rememberSaveable { mutableIntStateOf(0) }
-    val currentOnPage by rememberUpdatedState(onPage)
-    val currentOnBlock by rememberUpdatedState(onBlock)
+    val links by rememberUpdatedState(HtmlLinks(onPage, onEdit, onBlock))
+    val currentStartPage by rememberUpdatedState(startPage)
+    val currentOnStarted by rememberUpdatedState(onStarted)
     AndroidView(
         modifier = modifier.clipToBounds(),
         factory = { context ->
@@ -36,7 +47,7 @@ fun HtmlView(html: String, modifier: Modifier = Modifier, onPage: (Int) -> Unit 
                 setBackgroundColor(Color.TRANSPARENT)
                 settings.blockNetworkLoads = true
                 settings.javaScriptEnabled = true
-                webViewClient = LinkClient(scroll, { currentOnPage(it) }, { currentOnBlock(it) })
+                webViewClient = HtmlClient(scroll, { links }, { currentStartPage?.also { currentOnStarted() } })
             }
         },
         update = { view ->
@@ -49,17 +60,20 @@ fun HtmlView(html: String, modifier: Modifier = Modifier, onPage: (Int) -> Unit 
     )
 }
 
+private class HtmlLinks(val onPage: (Int) -> Unit, val onEdit: (page: Int) -> Unit, val onBlock: (BlockPlace) -> Unit)
+
 /** Only follows the scrolling while a document is shown, because loading one resets it. */
-private class LinkClient(
+private class HtmlClient(
     private val scroll: MutableIntState,
-    private val onPage: (Int) -> Unit,
-    private val onBlock: (BlockPlace) -> Unit,
+    private val links: () -> HtmlLinks,
+    private val takeStartPage: () -> Int?,
 ) : WebViewClient() {
     override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
         val target = request.url.schemeSpecificPart
         when (request.url.scheme) {
-            PAGE_LINK_SCHEME -> onPage(target.toInt())
-            BLOCK_LINK_SCHEME -> onBlock(BlockPlace.parse(target))
+            PAGE_LINK_SCHEME -> links().onPage(target.toInt())
+            EDIT_LINK_SCHEME -> links().onEdit(target.toInt())
+            BLOCK_LINK_SCHEME -> links().onBlock(BlockPlace.parse(target))
         }
         return true
     }
@@ -67,5 +81,9 @@ private class LinkClient(
     override fun onPageCommitVisible(view: WebView, url: String) {
         view.scrollTo(0, scroll.intValue)
         view.setOnScrollChangeListener { _, _, y, _, _ -> scroll.intValue = y }
+    }
+
+    override fun onPageFinished(view: WebView, url: String) {
+        takeStartPage()?.let { view.evaluateJavascript(scrollToPage(it), null) }
     }
 }

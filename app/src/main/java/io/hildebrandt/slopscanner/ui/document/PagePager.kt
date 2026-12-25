@@ -12,13 +12,13 @@ import androidx.compose.ui.Modifier
 import io.hildebrandt.slopscanner.session.DocumentState
 import kotlinx.coroutines.flow.drop
 
-/** Turns the pages by swiping. While the text [isEditing], a finger moves the cursor instead. */
+/** Turns the pages by swiping. */
 @Composable
 fun PagePager(
     state: DocumentState,
     page: Int,
-    isEditing: Boolean,
     onPage: (Int) -> Unit,
+    modifier: Modifier = Modifier,
     content: @Composable (page: Int) -> Unit,
 ) {
     val pager = rememberPagerState(initialPage = page) { state.pages.size }
@@ -27,8 +27,8 @@ fun PagePager(
     LaunchedEffect(pager) { snapshotFlow { pager.settledPage }.drop(1).collect { currentOnPage(it) } }
     HorizontalPager(
         state = pager,
-        modifier = Modifier.fillMaxSize(),
-        userScrollEnabled = !isEditing && state.isIdle,
+        modifier = modifier.fillMaxSize(),
+        userScrollEnabled = state.isIdle,
         key = { state.pages.getOrNull(it)?.original?.toString() ?: it },
     ) { index -> if (index in state.pages.indices) content(index) }
 }

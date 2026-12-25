@@ -17,9 +17,8 @@
     <string name="step_cutting">Enderezando la página …</string>
     <string name="step_smoothing">Alisando líneas y márgenes …</string>
     <string name="step_cleaning">Limpiando el papel …</string>
-    <string name="tab_original">Original</string>
     <string name="version_scan">Escaneo</string>
-    <string name="version_raw">Foto</string>
+    <string name="original">Original</string>
     <string name="search">Buscar</string>
     <string name="search_hint">Título o texto</string>
     <string name="clear">Borrar</string>
@@ -31,8 +30,10 @@
     <!-- Document -->
     <string name="tab_pages">Páginas</string>
     <string name="tab_text">Texto</string>
-    <string name="tab_findings">Datos</string>
     <string name="tab_rebuilt">Reconstruida</string>
+    <string name="choice_kind">Etiqueta</string>
+    <string name="choice_format">Formato de papel</string>
+    <string name="choice_look">Aspecto</string>
     <string name="rebuilding">Reconstruyendo la página …</string>
     <string name="tab_photo">Foto</string>
     <string name="page_of">Página %1$d de %2$d</string>
@@ -56,8 +57,8 @@
 
     <!-- Pages -->
     <string name="page_number">Página %1$d</string>
-    <string name="edit_page">Página %1$d · Editar</string>
     <string name="add_page">Añadir página</string>
+    <string name="arrange">Ordenar</string>
     <string name="turn_page">Girar a la derecha</string>
     <string name="turn_page_title">¿Girar la página?</string>
     <string name="corrections_lost">La app volverá a leer la página. Se perderán tus cambios en el texto.</string>
@@ -109,7 +110,6 @@
     <string name="read_again">Texto leído de nuevo. Conviene compararlo con la foto.</string>
     <string name="reading_failed">No se pudo leer el texto con precisión.</string>
     <string name="truncated">Una página era demasiado larga y falta texto al final. Escanéala en dos partes.</string>
-    <string name="no_text">No se encontró texto en esta página.</string>
     <string name="suggestion_title">¿Escrito a mano o difícil de leer?</string>
     <string name="suggestion_description">Es probable que el texto aún tenga errores. La lectura precisa tarda más, pero también entiende la escritura a mano.</string>
 
@@ -152,6 +152,8 @@
     <string name="bank_account">Cuenta bancaria</string>
     <string name="call">Llamar</string>
     <string name="no_findings">No se encontraron códigos QR, teléfonos, correos, sitios web, direcciones ni cuentas bancarias.</string>
+    <string name="findings">Datos encontrados</string>
+    <string name="no_findings_short">No se encontró nada</string>
     <string name="open_code">Código QR · Abrir</string>
     <string name="open_website">Abrir sitio web</string>
     <string name="qr_code">Código QR</string>
@@ -161,9 +163,11 @@
     <string name="no_app">Ninguna aplicación puede abrir esto.</string>
 
     <!-- Summary -->
-    <string name="tab_summary">Resumen</string>
     <string name="summarizing">Escribiendo el resumen…</string>
     <string name="part_of">Parte %1$d de %2$d</string>
+    <string name="summary">Resumen</string>
+    <string name="summary_missing">Aún no escrito</string>
+    <string name="summary_old">Desactualizado</string>
     <string name="summary_hint">Escrito por un modelo de lenguaje. Comprueba lo importante en el texto.</string>
     <string name="summary_outdated">El texto ha cambiado desde que se escribió este resumen.</string>
     <string name="summarize">Resumir</string>

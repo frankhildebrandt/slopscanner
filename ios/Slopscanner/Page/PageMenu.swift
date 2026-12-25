@@ -30,7 +30,7 @@ struct PageMenu: View {
         .alert(.deletePageTitle, isPresented: $isDeleting) {
             Button(.delete, role: .destructive) {
                 let original = page.original
-                model.isPageOpen = false
+                model.destination = nil
                 model.document.deletePage(original: original)
             }
             Button(.cancel, role: .cancel) {}

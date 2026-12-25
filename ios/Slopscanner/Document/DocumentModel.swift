@@ -2,11 +2,34 @@ import Foundation
 import Observation
 import ScannerCore
 
-/// What an open page shows.
-enum PageTab: CaseIterable {
-    case photo
+/// The ways to look at the whole document.
+enum DocumentTab: CaseIterable {
+    case pages
     case text
     case rebuilt
+
+    var label: LocalizedStringResource {
+        switch self {
+        case .pages: .tabPages
+        case .text: .tabText
+        case .rebuilt: .tabRebuilt
+        }
+    }
+}
+
+/// What can be opened from the overview.
+enum DocumentDestination: Hashable {
+    case page
+    case findings
+    case summary
+}
+
+/// What an open page looks like: cleaned up or set again.
+enum PageImage {
+    case scan
+    case rebuilt
+
+    var label: LocalizedStringResource { self == .scan ? .versionScan : .tabRebuilt }
 }
 
 /// Keeps a document open and follows it. What the user looks at is kept here, too, because both screens share it.
@@ -15,10 +38,13 @@ enum PageTab: CaseIterable {
 final class DocumentModel {
     let installer: ModelInstaller
     private(set) var state: DocumentState
-    var isPageOpen = false
+    let text = HtmlPage()
+    var tab = DocumentTab.pages
+    var destination: DocumentDestination?
     var openPage = 0
-    var tab = PageTab.photo
+    var image = PageImage.scan
     var isEditing = false
+    var isArranging = false
     var comparedPlace: BlockPlace?
     var pageForModel: Int?
     var markedPages: Set<FilePath> = []
@@ -32,7 +58,7 @@ final class DocumentModel {
         installer = services.installer
         session = DocumentSession(scanId: scan.id, scanner: services.scanner)
         state = session.document.state.value
-        if let page = scan.page { show(page: page, tab: .photo) }
+        if let page = scan.page { show(page: page) }
         follow()
     }
 
@@ -43,20 +69,29 @@ final class DocumentModel {
         ScreenLock.hold(false)
     }
 
-    func show(page: Int, tab: PageTab, isEditing: Bool = false) {
+    func show(page: Int, as image: PageImage = .scan) {
         openPage = page
-        self.tab = tab
-        self.isEditing = isEditing
-        isPageOpen = true
+        self.image = image
+        isArranging = false
+        destination = .page
+    }
+
+    func edit(page: Int) {
+        guard state.isIdle else { return }
+        openPage = page
+        isEditing = true
     }
 
     func compare(_ place: BlockPlace) {
         if state.isIdle { comparedPlace = place }
     }
 
-    /// Asks for the language model first if it is not there yet.
+    /// Shows the text of the page while it is being written. Asks for the language model first if it is not there yet.
     func readAccurately(_ page: Int) {
-        if installer.state == .ready { document.readAccurately(page: Int32(page)) } else { pageForModel = page }
+        guard installer.state == .ready else { return pageForModel = page }
+        document.readAccurately(page: Int32(page))
+        tab = .text
+        destination = nil
     }
 
     private func follow() {

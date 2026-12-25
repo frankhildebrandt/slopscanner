@@ -16,9 +16,8 @@
     <string name="step_cutting">Wird ausgerichtet …</string>
     <string name="step_smoothing">Zeilen und Ränder werden geglättet …</string>
     <string name="step_cleaning">Papier wird aufbereitet …</string>
-    <string name="tab_original">Original</string>
     <string name="version_scan">Scan</string>
-    <string name="version_raw">Foto</string>
+    <string name="original">Original</string>
     <string name="search">Suchen</string>
     <string name="search_hint">Titel oder Text</string>
     <string name="clear">Leeren</string>
@@ -30,8 +29,10 @@
     <!-- Document -->
     <string name="tab_pages">Seiten</string>
     <string name="tab_text">Text</string>
-    <string name="tab_findings">Daten</string>
     <string name="tab_rebuilt">Nachbau</string>
+    <string name="choice_kind">Tag</string>
+    <string name="choice_format">Papierformat</string>
+    <string name="choice_look">Darstellung</string>
     <string name="rebuilding">Seite wird nachgebaut …</string>
     <string name="tab_photo">Foto</string>
     <string name="page_of">Seite %1$d von %2$d</string>
@@ -55,8 +56,8 @@
 
     <!-- Pages -->
     <string name="page_number">Seite %1$d</string>
-    <string name="edit_page">Seite %1$d · Bearbeiten</string>
     <string name="add_page">Seite hinzufügen</string>
+    <string name="arrange">Ordnen</string>
     <string name="turn_page">Nach rechts drehen</string>
     <string name="turn_page_title">Seite drehen?</string>
     <string name="corrections_lost">Die App liest die Seite danach neu. Deine Änderungen am Text gehen dabei verloren.</string>
@@ -108,7 +109,6 @@
     <string name="read_again">Text neu gelesen. Vergleiche ihn am besten mit dem Foto.</string>
     <string name="reading_failed">Der Text konnte nicht genau gelesen werden.</string>
     <string name="truncated">Eine Seite war zu lang, am Ende fehlt Text. Scanne sie in zwei Teilen.</string>
-    <string name="no_text">Auf dieser Seite wurde kein Text gefunden.</string>
     <string name="suggestion_title">Handschrift oder schwer lesbar?</string>
     <string name="suggestion_description">Der Text ist wahrscheinlich noch fehlerhaft. Genaues Lesen dauert länger, versteht aber auch Handschrift.</string>
 
@@ -151,6 +151,8 @@
     <string name="bank_account">Bankkonto</string>
     <string name="call">Anrufen</string>
     <string name="no_findings">Hier wurden keine QR-Codes, Telefonnummern, E-Mail-Adressen, Websites, Anschriften oder Bankkonten gefunden.</string>
+    <string name="findings">Gefundene Daten</string>
+    <string name="no_findings_short">Nichts gefunden</string>
     <string name="open_code">QR-Code · Öffnen</string>
     <string name="open_website">Website öffnen</string>
     <string name="qr_code">QR-Code</string>
@@ -160,9 +162,11 @@
     <string name="no_app">Dafür gibt es keine App auf dem Gerät.</string>
 
     <!-- Summary -->
-    <string name="tab_summary">Zusammenfassung</string>
     <string name="summarizing">Zusammenfassung wird geschrieben …</string>
     <string name="part_of">Teil %1$d von %2$d</string>
+    <string name="summary">Zusammenfassung</string>
+    <string name="summary_missing">Noch nicht erstellt</string>
+    <string name="summary_old">Veraltet</string>
     <string name="summary_hint">Von einem Sprachmodell geschrieben. Prüfe Wichtiges im Text.</string>
     <string name="summary_outdated">Der Text hat sich seit dieser Zusammenfassung geändert.</string>
     <string name="summarize">Zusammenfassen</string>

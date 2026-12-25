@@ -18,9 +18,8 @@
     <string name="step_cutting">Straightening the page …</string>
     <string name="step_smoothing">Smoothing lines and margins …</string>
     <string name="step_cleaning">Cleaning the paper …</string>
-    <string name="tab_original">Original</string>
     <string name="version_scan">Scan</string>
-    <string name="version_raw">Photo</string>
+    <string name="original">Original</string>
     <string name="search">Search</string>
     <string name="search_hint">Title or text</string>
     <string name="clear">Clear</string>
@@ -32,8 +31,10 @@
     <!-- Document -->
     <string name="tab_pages">Pages</string>
     <string name="tab_text">Text</string>
-    <string name="tab_findings">Details</string>
     <string name="tab_rebuilt">Rebuilt</string>
+    <string name="choice_kind">Tag</string>
+    <string name="choice_format">Paper size</string>
+    <string name="choice_look">Look</string>
     <string name="rebuilding">Rebuilding the page …</string>
     <string name="tab_photo">Photo</string>
     <string name="page_of">Page %1$d of %2$d</string>
@@ -57,8 +58,8 @@
 
     <!-- Pages -->
     <string name="page_number">Page %1$d</string>
-    <string name="edit_page">Page %1$d · Edit</string>
     <string name="add_page">Add page</string>
+    <string name="arrange">Arrange</string>
     <string name="turn_page">Turn right</string>
     <string name="turn_page_title">Turn page?</string>
     <string name="corrections_lost">The app will read the page again. Your changes to the text will be lost.</string>
@@ -111,7 +112,6 @@
     <string name="read_again">Text read again. It is best to compare it with the photo.</string>
     <string name="reading_failed">The text could not be read accurately.</string>
     <string name="truncated">A page was too long, text is missing at the end. Scan it in two parts.</string>
-    <string name="no_text">No text was found on this page.</string>
     <string name="suggestion_title">Handwriting or hard to read?</string>
     <string name="suggestion_description">The text probably still has mistakes. Reading accurately takes longer, but also understands handwriting.</string>
 
@@ -154,6 +154,8 @@
     <string name="bank_account">Bank account</string>
     <string name="call">Call</string>
     <string name="no_findings">No QR codes, phone numbers, email addresses, websites, postal addresses or bank accounts were found.</string>
+    <string name="findings">Found details</string>
+    <string name="no_findings_short">Nothing found</string>
     <string name="open_code">QR code · Open</string>
     <string name="open_website">Open website</string>
     <string name="qr_code">QR code</string>
@@ -163,9 +165,11 @@
     <string name="no_app">No app can open this.</string>
 
     <!-- Summary -->
-    <string name="tab_summary">Summary</string>
     <string name="summarizing">Writing the summary…</string>
     <string name="part_of">Part %1$d of %2$d</string>
+    <string name="summary">Summary</string>
+    <string name="summary_missing">Not written yet</string>
+    <string name="summary_old">Outdated</string>
     <string name="summary_hint">Written by a language model. Check important details in the text.</string>
     <string name="summary_outdated">The text has changed since this summary was written.</string>
     <string name="summarize">Summarize</string>

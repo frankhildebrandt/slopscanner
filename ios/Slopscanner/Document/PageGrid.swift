@@ -1,8 +1,27 @@
 import SwiftUI
 
-/// All pages in their order. They can be opened, dragged to another place and added to. A single page is shown large.
+/// Shows all pages at once to put them in another order.
+struct ArrangeSheet: View {
+    let model: DocumentModel
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            ZStack {
+                if let progress = model.state.activity.importProgress { ImportView(progress: progress) } else { PageGrid(model: model) }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(Color.background)
+            .navigationTitle(Text(.arrange))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button(.done) { dismiss() } } }
+        }
+    }
+}
+
+/// All pages in their order. They can be opened, dragged to another place and added to.
 struct PageGrid: View {
-    @Bindable var model: DocumentModel
+    let model: DocumentModel
     @State private var draggedPage: FilePath?
     @State private var source: PageSource?
 
@@ -10,28 +29,22 @@ struct PageGrid: View {
 
     var body: some View {
         ScrollView {
-            if state.isIdle { ChoiceBar(state: state, document: model.document) }
-            LazyVGrid(columns: columns, spacing: 16) {
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 144), spacing: 16)], spacing: 16) {
                 ForEach(Array(state.pages.enumerated()), id: \.element.original) { index, page in
                     tile(index, page)
                 }
             }
             .padding(.horizontal, 16)
+            .padding(.top, 8)
             .animation(.default, value: state.pages.map(\.original))
             if !state.pages.isEmpty { addPages }
         }
         .pageSource($source) { model.document.addPages(pages: $0, replaced: []) }
     }
 
-    private var columns: [GridItem] {
-        state.pages.count == 1 ? [GridItem()] : [GridItem(.adaptive(minimum: 144), spacing: 16)]
-    }
-
     private func tile(_ index: Int, _ page: DocumentPage) -> some View {
-        Button { model.show(page: index, tab: .photo) } label: {
-            PageTile(photo: page.photo, format: state.style.format, number: index + 1, isLarge: state.pages.count == 1) {
-                ReadingMarks(state: state, index: index, markedPages: $model.markedPages)
-            }
+        Button { model.show(page: index) } label: {
+            PageTile(model: model, index: index, page: page)
         }
         .buttonStyle(.plain)
         .onDrag {
