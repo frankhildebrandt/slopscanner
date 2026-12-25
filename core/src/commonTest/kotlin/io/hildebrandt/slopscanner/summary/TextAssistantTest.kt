@@ -50,6 +50,22 @@ class TextAssistantTest {
     }
 
     @Test
+    fun `parts that do not help are left out of the notes`() = runTest {
+        val text = LONG_TEXT + "It is due tomorrow."
+        val model = Model { question ->
+            ModelAnswer(if ("due tomorrow" in question) "tomorrow" else if (LONG_TEXT.lines().first() in question) "-" else "answer")
+        }
+        assertEquals("answer", TextAssistant(model).answer("When?", text, LANGUAGE) {})
+        assertTrue(model.questions.last().endsWith("Text:\ntomorrow"))
+    }
+
+    @Test
+    fun `a long text without anything that helps is still answered`() = runTest {
+        val model = Model { question -> ModelAnswer(if ("one part" in question) "-" else "not found") }
+        assertEquals("not found", TextAssistant(model).answer("When?", LONG_TEXT, LANGUAGE) {})
+    }
+
+    @Test
     fun `an answer without an end or without a text is not a summary`() = runTest {
         for (answer in listOf(ModelAnswer("and and and", truncated = true), ModelAnswer(""))) {
             assertFailsWith<IllegalStateException> { TextAssistant(Model { answer }).summarize("text", LANGUAGE) {} }

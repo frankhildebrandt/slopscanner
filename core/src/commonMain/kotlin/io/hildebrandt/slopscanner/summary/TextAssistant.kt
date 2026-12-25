@@ -21,13 +21,16 @@ class TextAssistant(private val model: LanguageModel) {
     suspend fun answer(question: String, text: String, language: String, onProgress: (WritingProgress) -> Unit): String =
         work(questionTask(question, language), text, onProgress)
 
-    /** A text that is too long is replaced by notes about its parts until it fits. */
+    /**
+     * A text that is too long is replaced by notes about its parts until it fits. Parts that do not help are left out.
+     * If none does, the first one is enough for the model to say so.
+     */
     private suspend fun work(task: TextTask, text: String, onProgress: (WritingProgress) -> Unit): String {
         val parts = splitText(text, MAX_TOKENS)
         if (parts.size == 1) return ask(task.whole, parts.single()) { onProgress(WritingProgress(it)) }
         val notes = parts.mapIndexed { index, part ->
             ask(task.part, part) { onProgress(WritingProgress(it, index, parts.size)) }
-        }.joinToString("\n\n")
+        }.filter { it != NOTHING }.joinToString("\n\n").ifEmpty { parts.first() }
         check(notes.length < text.length) { "The notes are longer than the text" }
         return work(task, notes, onProgress)
     }
