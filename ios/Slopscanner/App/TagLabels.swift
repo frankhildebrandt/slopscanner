@@ -60,4 +60,19 @@ extension DocumentTag {
         case .LEGAL: .tagLegal
         }
     }
+
+    var icon: String {
+        switch self {
+        case .RECEIPT, .INVOICE, .REMINDER, .OFFER, .ORDER: "receipt"
+        case .CONTRACT, .CANCELLATION, .FORM, .CERTIFICATE, .MINUTES: "text.document"
+        case .BOOK, .MANUAL: "book.closed"
+        case .RECIPE, .MENU, .RESTAURANT: "fork.knife"
+        case .LETTER, .INVITATION: "envelope.open"
+        case .SHOPPING_LIST, .TODO_LIST: "list.bullet"
+        case .BANK, .TAX, .AUTHORITY: "building.columns"
+        case .TRAVEL, .HIKING: "mappin.and.ellipse"
+        case .TELECOM: "phone"
+        default: "tag"
+        }
+    }
 }

@@ -1,4 +1,4 @@
-package io.hildebrandt.slopscanner.ui.document
+package io.hildebrandt.slopscanner.ui
 
 import android.content.ClipData
 import androidx.compose.material3.SnackbarHostState

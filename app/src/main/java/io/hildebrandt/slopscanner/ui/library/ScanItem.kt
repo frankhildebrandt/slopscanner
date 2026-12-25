@@ -1,21 +1,14 @@
 package io.hildebrandt.slopscanner.ui.library
 
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
@@ -28,13 +21,11 @@ import io.hildebrandt.slopscanner.R
 import io.hildebrandt.slopscanner.storage.Excerpt
 import io.hildebrandt.slopscanner.storage.Scan
 import io.hildebrandt.slopscanner.storage.ScanMatch
-import io.hildebrandt.slopscanner.ui.rememberPhoto
 import io.hildebrandt.slopscanner.ui.tagLabels
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import kotlin.time.toJavaInstant
-import okio.Path
 
 private const val THUMBNAIL_SAMPLE_SIZE = 8
 
@@ -55,7 +46,7 @@ fun ScanItem(match: ScanMatch, onClick: () -> Unit) {
             )
         },
         supportingContent = { match.excerpt?.let { ExcerptText(it) } ?: ScanDetails(scan) },
-        leadingContent = { Thumbnail(scan.pages.first().photo) },
+        leadingContent = { Thumbnail(scan.pages.first().photo, THUMBNAIL_SAMPLE_SIZE, Modifier.size(width = 48.dp, height = 60.dp)) },
         modifier = Modifier.clip(MaterialTheme.shapes.large).clickable(onClick = onClick),
         colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
     )
@@ -81,19 +72,4 @@ private fun ExcerptText(excerpt: Excerpt) {
         }
     }
     Text(text, maxLines = 2, overflow = TextOverflow.Ellipsis)
-}
-
-/** Shows the top of the page, because a letterhead or a heading tells documents apart best. */
-@Composable
-private fun Thumbnail(photo: Path) {
-    val image = rememberPhoto(photo, THUMBNAIL_SAMPLE_SIZE)
-    Box(
-        Modifier
-            .size(width = 48.dp, height = 60.dp)
-            .clip(MaterialTheme.shapes.small)
-            .background(MaterialTheme.colorScheme.surfaceVariant)
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.small),
-    ) {
-        image?.let { Image(it, contentDescription = null, Modifier.fillMaxSize(), Alignment.TopCenter, ContentScale.Crop) }
-    }
 }

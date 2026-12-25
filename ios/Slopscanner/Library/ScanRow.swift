@@ -6,9 +6,9 @@ struct ScanRow: View {
 
     var body: some View {
         HStack(spacing: 16) {
-            Thumbnail(photo: match.scan.pages[0].photo)
+            Thumbnail(photo: match.scan.pages[0].photo, maxEdge: 400, size: CGSize(width: 48, height: 60))
             VStack(alignment: .leading, spacing: 4) {
-                Text(match.scan.title ?? String(localized: .untitled)).fontWeight(.medium).lineLimit(1)
+                Text(verbatim: match.scan.displayTitle).fontWeight(.medium).lineLimit(1)
                 details.font(.subheadline).foregroundStyle(Color.muted).lineLimit(2)
             }
             Spacer(minLength: 0)
@@ -23,23 +23,9 @@ struct ScanRow: View {
     }
 }
 
-/// Shows the top of the page, because a letterhead or a heading tells documents apart best.
-private struct Thumbnail: View {
-    let photo: FilePath
-
-    var body: some View {
-        Color.white
-            .overlay(alignment: .top) { PhotoFile(path: photo, maxEdge: 400) { Image(uiImage: $0).resizable().scaledToFill() } }
-            .frame(width: 48, height: 60)
-            .clipShape(.rect(cornerRadius: 8))
-            .overlay { RoundedRectangle(cornerRadius: 8).stroke(Color.outline) }
-            .accessibilityHidden(true)
-    }
-}
-
 private extension Scan {
     var summary: String {
-        let date = Date(timeIntervalSince1970: TimeInterval(createdAt.epochSeconds)).formatted(date: .abbreviated, time: .shortened)
+        let date = createdOn.formatted(date: .abbreviated, time: .shortened)
         return [date, String(localized: .pageCount(pages.count)), tagList.label].compactMap(\.self).joined(separator: " · ")
     }
 }

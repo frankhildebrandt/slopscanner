@@ -1,5 +1,6 @@
 package io.hildebrandt.slopscanner.ui
 
+import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
@@ -63,4 +64,19 @@ val DocumentTag.label: Int
         DocumentTag.AUTHORITY -> R.string.tag_authority
         DocumentTag.FINE -> R.string.tag_fine
         DocumentTag.LEGAL -> R.string.tag_legal
+    }
+
+@get:DrawableRes
+val DocumentTag.icon: Int
+    get() = when (this) {
+        DocumentTag.RECEIPT, DocumentTag.INVOICE, DocumentTag.REMINDER, DocumentTag.OFFER, DocumentTag.ORDER -> R.drawable.ic_receipt
+        DocumentTag.CONTRACT, DocumentTag.CANCELLATION, DocumentTag.FORM, DocumentTag.CERTIFICATE, DocumentTag.MINUTES -> R.drawable.ic_description
+        DocumentTag.BOOK, DocumentTag.MANUAL -> R.drawable.ic_book
+        DocumentTag.RECIPE, DocumentTag.MENU, DocumentTag.RESTAURANT -> R.drawable.ic_restaurant
+        DocumentTag.LETTER, DocumentTag.INVITATION -> R.drawable.ic_drafts
+        DocumentTag.SHOPPING_LIST, DocumentTag.TODO_LIST -> R.drawable.ic_format_list_bulleted
+        DocumentTag.BANK, DocumentTag.TAX, DocumentTag.AUTHORITY -> R.drawable.ic_account_balance
+        DocumentTag.TRAVEL, DocumentTag.HIKING -> R.drawable.ic_location_on
+        DocumentTag.TELECOM -> R.drawable.ic_call
+        else -> R.drawable.ic_label
     }

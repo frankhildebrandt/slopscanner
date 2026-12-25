@@ -4,7 +4,10 @@ import io.hildebrandt.slopscanner.document.DocumentTag
 import io.hildebrandt.slopscanner.document.documentTitle
 import io.hildebrandt.slopscanner.document.joinPages
 import io.hildebrandt.slopscanner.document.tagsOf
+import io.hildebrandt.slopscanner.finding.Finding
+import io.hildebrandt.slopscanner.finding.FindingKind
 import io.hildebrandt.slopscanner.finding.codeLink
+import io.hildebrandt.slopscanner.finding.findAll
 import io.hildebrandt.slopscanner.page.PageStyle
 import io.hildebrandt.slopscanner.summary.Summary
 import kotlin.time.Instant
@@ -57,4 +60,10 @@ data class Scan(
 
     /** The name or what the text suggests. Null if there is neither. */
     val title: String? = name ?: documentTitle(markdown, tags)
+
+    /** Everything in the text and the QR codes that is of use on its own, without repetitions. */
+    val findings: List<Finding> by lazy { findAll(markdown) + codes.map { Finding(FindingKind.CODE, it.content, it.link) } }
+
+    /** Both pages of an open book have the same ones, because they come from the same photo. */
+    private val codes: List<SavedCode> get() = pages.flatMap { it.codes.orEmpty() }.distinctBy { it.content }
 }

@@ -9,6 +9,8 @@ typealias CaptureGuide = ScannerCore.capture.CaptureGuide
 typealias CaptureHint = ScannerCore.capture.Hint
 typealias CaptureMode = ScannerCore.capture.CaptureMode
 typealias Comparison = ScannerCore.session.Comparison
+typealias DirectoryEntry = ScannerCore.storage.DirectoryEntry
+typealias DirectorySection = ScannerCore.storage.DirectorySection
 typealias DocumentPage = ScannerCore.session.DocumentPage
 typealias DocumentSession = ScannerCore.session.DocumentSession
 typealias DocumentState = ScannerCore.session.DocumentState
@@ -16,6 +18,7 @@ typealias DocumentTag = ScannerCore.document.DocumentTag
 typealias Excerpt = ScannerCore.storage.Excerpt
 typealias ExportFormat = ScannerCore.export.ExportFormat
 typealias FilePath = ExportedKotlinPackages.okio.Path
+typealias Finding = ScannerCore.finding.Finding
 typealias FindingKind = ScannerCore.finding.FindingKind
 typealias Fold = ScannerCore.page.Fold
 typealias Guidance = ScannerCore.capture.Guidance
@@ -24,6 +27,7 @@ typealias LinePlace = ScannerCore.recognition.LinePlace
 typealias NewPages = ScannerCore.storage.NewPages
 typealias Notice = ScannerCore.session.Notice
 typealias OpenDocument = ScannerCore.session.OpenDocument
+typealias Overview = ScannerCore.storage.Overview
 typealias PageFormat = ScannerCore.page.PageFormat
 typealias PageLook = ScannerCore.page.PageLook
 typealias PageStyle = ScannerCore.page.PageStyle
@@ -37,6 +41,7 @@ typealias Scanner = ScannerCore.session.Scanner
 typealias ShiftGrid = ScannerCore.page.ShiftGrid
 typealias Sheet = ScannerCore.page.Sheet
 typealias SummaryProgress = ScannerCore.summary.SummaryProgress
+typealias TagCount = ScannerCore.storage.TagCount
 typealias Transcriber = ScannerCore.recognition.Transcriber
 
 extension FilePath {
@@ -66,6 +71,10 @@ extension [Scan] {
     /// Finds the scans with a tag that fit the query.
     func select(tag: DocumentTag?, query: String) -> ScanSelection {
         ScannerCore.storage.select(self, tag: tag, query: query)
+    }
+
+    func toOverview() -> Overview {
+        ScannerCore.storage.toOverview(self)
     }
 }
 
