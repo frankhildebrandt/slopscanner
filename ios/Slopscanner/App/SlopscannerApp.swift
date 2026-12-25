@@ -16,9 +16,15 @@ struct SlopscannerApp: App {
     var body: some Scene {
         WindowGroup {
             LibraryView(library: library)
-                .onOpenURL { library.importFiles([$0]) }
+                .onOpenURL { $0.isFileURL ? library.importFiles([$0]) : library.importShared() }
         }
-        .onChange(of: phase) { if phase == .background { leave() } }
+        .onChange(of: phase) {
+            switch phase {
+            case .active: library.importShared()
+            case .background: leave()
+            default: break
+            }
+        }
         .backgroundTask(.urlSession(ModelInstaller.sessionId)) { }
     }
 

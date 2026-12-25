@@ -21,7 +21,13 @@ extension URL {
         try? FileManager.default.removeItem(at: inbox)
     }
 
-    /// Takes a file out of the inbox, so that it is deleted like any other new photo.
+    /// The files in this folder by their names.
+    func sortedFiles() throws -> [URL] {
+        try FileManager.default.contentsOfDirectory(at: self, includingPropertiesForKeys: nil)
+            .sorted { $0.lastPathComponent < $1.lastPathComponent }
+    }
+
+    /// Takes a file or a folder that another app has passed on, so that it is deleted like any other new photo.
     func movedToNewPhotos() throws -> URL {
         let photo = URL.newPhoto(type: pathExtension)
         try FileManager.default.moveItem(at: self, to: photo)

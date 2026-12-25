@@ -32,10 +32,11 @@ Der Build und die Tests der iOS-App stehen in der [README](README.md#ios). [Slop
 | Aufnehmen mit Hinweisen, Modus und Licht | `ui/capture`; `LensWatch` liest Licht und Schärfe | `Capture`; Licht und Schärfe in `PageCamera` |
 | Wahl zwischen Kamera und Galerie | `ui/PhotoSources` | `Sources` |
 | Teilen, Sichern, Drucken | `export` | `Export` |
+| Fotos und PDFs aus anderen Apps annehmen | `storage/SharedFiles`, `MainActivity` | `ShareExtension` legt sie in `Shared/SharedFolder` ab, `Library/LibraryModel` holt sie dort. |
 | Farben und Knöpfe | `ui/ScannerColors`, `ui/ActionBar` | `Resources/Assets.xcassets`, `App/Styles` |
 | Zeilen, die es in Bibliothek und Dokument gibt | `ui/FindingItem`, `ui/SectionItem` | `App/FindingRow`, `App/SectionRow` |
 
-Android-Pfade ohne `core` beginnen bei `app/src/main/java/io/hildebrandt/slopscanner`, iOS-Pfade bei `ios/Slopscanner`.
+Android-Pfade ohne `core` beginnen bei `app/src/main/java/io/hildebrandt/slopscanner`, iOS-Pfade bei `ios/Slopscanner`. `ShareExtension` und `Shared` liegen direkt in `ios`.
 
 Der Android-Emulator zeigt mit `-virtualscene-poster wall=blatt.png` ein gemaltes Blatt an der Wand seiner virtuellen Kamera-Szene. Damit lässt sich die Führung beim Aufnehmen ausprobieren.
 
@@ -47,7 +48,7 @@ Der Android-Emulator zeigt mit `-virtualscene-poster wall=blatt.png` ein gemalte
 | Eigene Knöpfe für Sichern und Drucken | Teilen-Menü | Dort stehen „In Dateien sichern“ und „Drucken“ schon. |
 | Neu formatiertes PDF nur in Standardgrößen | auch in Buchformaten | Nur der Android-Druckdienst hat diese Grenze. |
 | Sprache in der App wählen | Einstellungen des Systems | iOS sieht das dort vor. |
-| Teilen aus anderen Apps, auch mehrere Fotos | eine Datei je Aufruf | Mehrere brauchen eine eigene Share Extension. Mehrere Fotos gehen über „Galerie“. |
+| „Öffnen mit“ im Dateimanager | nur „Teilen“ | „Dateien“ bietet dort nur Apps an, die das Original öffnen. Slopscanner arbeitet mit einer Kopie. |
 | Auslösegeräusch spielt die App | spielt iOS von selbst | Dort gehört es fest zur Aufnahme. |
 | ML Kit sagt zu jedem Wort, wie sicher es ist | Vision meldet auch bei falsch gelesener Schrift volle Sicherheit. Unsicher ist ein Wort dort, wenn die ganze Seite und ihre Streifen verschieden gelesen werden. | Beides führt zu denselben Markierungen, aber nicht an genau denselben Stellen. |
 
@@ -58,4 +59,5 @@ Der Android-Emulator zeigt mit `-virtualscene-poster wall=blatt.png` ein gemalte
 - Standardwerte von Parametern gibt es in Swift nicht.
 - Vision braucht einen gestarteten Simulator. Tests, die echte Fotos lesen, laufen deshalb nicht mit `iosSimulatorArm64Test`.
 - Im Simulator findet Vision keine QR-Codes („Could not create inference context“). Zum Ausprobieren hilft dort vorübergehend `revision = 1u` in `VisionCodeLocator`.
+- Eine Share Extension darf nur wenig Speicher belegen, deshalb kennt sie den Kern nicht und reicht Dateien nur weiter. `extensionContext.open` öffnet von dort keine App, `UIWindowScene.open` schon.
 - Der Simulator hat keine Kamera. Was sie betrifft, muss auf ein echtes iPhone. Wann ausgelöst wird, entscheidet aber `CaptureGuide` im Kern, und das prüfen Tests mit gemalten Bildern. Jeder neue Zugriff auf geschützte Daten braucht eine Begründung in `ios/project.yml` und `InfoPlist.xcstrings`, sonst beendet iOS die App.
