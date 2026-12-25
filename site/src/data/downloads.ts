@@ -8,7 +8,7 @@ export interface Download {
 
 /**
  * Every version to download, the newest first. This is the only place to change for a new one.
- * Get the size and the checksum with `stat -f %z <file>` and `shasum -a 256 <file>`.
+ * Get the size and the checksum with `gh release view v<version> --json assets`.
  */
 export const downloads: [Download, ...Download[]] = [
   {

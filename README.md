@@ -38,6 +38,14 @@ Voraussetzungen: JDK 17 und Android SDK. Die App läuft ab Android 12 auf 64-Bit
 ./gradlew installRelease              # auf dem angeschlossenen Gerät installieren
 ```
 
+[android.yml](.github/workflows/android.yml) testet und baut die App bei jedem Pull Request und auf `main`. Eine neue Version entsteht aus einem Tag:
+
+```sh
+git tag v0.7.0 && git push origin v0.7.0
+```
+
+Daraus baut GitHub die signierte APK und legt ein Release als Entwurf an. Text ergänzen, veröffentlichen, danach die [Website](#website) anpassen. Der Schlüssel liegt im Secret `ANDROID_KEYSTORE_BASE64`. Es ist der Debug-Schlüssel, mit dem alle Versionen signiert sind. Mit einem anderen ließe sich die App nicht mehr aktualisieren.
+
 ### iOS
 
 Voraussetzungen: Xcode 27, JDK 17, Android SDK (Gradle braucht es für den gemeinsamen Kern) und zwei Werkzeuge. Die App läuft ab iOS 26, also ab iPhone 11.
