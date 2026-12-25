@@ -11,7 +11,7 @@ struct SectionList: View {
         let doubts = state.doubtfulPlaces
         VStack(spacing: 0) {
             if state.isIdle, let first = doubts.first {
-                row(.doubts, icon: "questionmark.circle") { model.compare(first) } description: {
+                SectionRow(title: .doubts, icon: "questionmark.circle") { model.compare(first) } description: {
                     EmptyView()
                 } count: {
                     Text(doubts.count, format: .number)
@@ -22,13 +22,13 @@ struct SectionList: View {
                 }
                 Divider().padding(.horizontal, 16)
             }
-            row(.findings, icon: "tablecells") { model.destination = .findings } description: {
+            SectionRow(title: .findings, icon: "tablecells") { model.destination = .findings } description: {
                 if found.isEmpty { Text(.noFindings) } else { Text(verbatim: found.joined(separator: ", ")) }
             } count: {
                 if !found.isEmpty { Text(found.count, format: .number).foregroundStyle(Color.muted) }
             }
             Divider().padding(.horizontal, 16)
-            row(.summary, icon: "text.alignleft") { model.destination = .summary } description: {
+            SectionRow(title: .summary, icon: "text.alignleft") { model.destination = .summary } description: {
                 Text(summaryLabel)
             } count: {
                 EmptyView()
@@ -39,28 +39,6 @@ struct SectionList: View {
 
     private var summaryLabel: LocalizedStringResource {
         if state.summary == nil { .summaryMissing } else if state.isSummaryOutdated { .summaryOld } else { .saved }
-    }
-
-    private func row(
-        _ title: LocalizedStringResource, icon: String, action: @escaping () -> Void,
-        @ViewBuilder description: () -> some View, @ViewBuilder count: () -> some View
-    ) -> some View {
-        let (description, count) = (description(), count())
-        return Button(action: action) {
-            HStack(spacing: 14) {
-                Image(systemName: icon).font(.title3).foregroundStyle(Color.accentColor).frame(width: 28)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(title)
-                    description.font(.subheadline).foregroundStyle(Color.muted).lineLimit(1)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                count
-                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Color.muted)
-            }
-            .padding(16)
-            .contentShape(.rect)
-        }
-        .buttonStyle(.plain)
     }
 }
 

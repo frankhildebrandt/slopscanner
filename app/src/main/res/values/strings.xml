@@ -28,6 +28,19 @@
     <string name="import_failed">The pages could not be loaded.</string>
     <string name="save_failed">Your change could not be saved. Check whether there is any free storage.</string>
 
+    <!-- Start screen -->
+    <string name="recent_scans">Latest scans</string>
+    <string name="all_scans">All scans</string>
+    <string name="show_all">Show all</string>
+    <string name="tags">Tags</string>
+    <string name="directory">Directory</string>
+    <string name="phones">Phone numbers</string>
+    <string name="emails">Email addresses</string>
+    <string name="websites">Websites</string>
+    <string name="addresses">Addresses</string>
+    <string name="bank_accounts">Bank accounts</string>
+    <string name="qr_codes">QR codes</string>
+
     <!-- Camera -->
     <string name="capture_manual">Manual</string>
     <string name="capture_auto">Auto</string>

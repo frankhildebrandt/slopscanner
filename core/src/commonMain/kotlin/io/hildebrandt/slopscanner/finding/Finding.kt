@@ -1,9 +1,13 @@
 package io.hildebrandt.slopscanner.finding
 
-enum class FindingKind { PHONE, EMAIL, WEBSITE, ADDRESS, IBAN }
+/** What a [Finding] is. A [CODE] is a QR code. All others are read in the text. */
+enum class FindingKind { PHONE, EMAIL, WEBSITE, ADDRESS, IBAN, CODE }
 
 /** Something in a text that is of use on its own. The [link] opens the app that it is meant for. Null if there is none. */
-data class Finding(val kind: FindingKind, val text: String, val link: String?)
+data class Finding(val kind: FindingKind, val text: String, val link: String?) {
+    /** The same for two spellings of the same thing. */
+    internal val identity: String get() = link?.lowercase() ?: text
+}
 
 /** Finds everything that can be called, written to, opened, visited or paid to, sorted by kind and without repetitions. */
 fun findAll(markdown: String): List<Finding> {
@@ -12,5 +16,5 @@ fun findAll(markdown: String): List<Finding> {
     val phones = lines.flatMap(::findPhones).filter { phone -> ibans.none { phone.text in it.text } }
     val emails = lines.flatMap(::findEmails)
     val websites = lines.flatMap(::findWebsites)
-    return (phones + emails + websites + findAddresses(columnText(markdown)) + ibans).distinctBy { it.link?.lowercase() ?: it.text }
+    return (phones + emails + websites + findAddresses(columnText(markdown)) + ibans).distinctBy { it.identity }
 }
