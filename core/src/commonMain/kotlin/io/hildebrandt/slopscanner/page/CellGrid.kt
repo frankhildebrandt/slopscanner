@@ -60,15 +60,12 @@ private fun Pixels.measureCell(left: Int, top: Int, size: Int): Cell {
         for (x in left until minOf(left + size, width) step SAMPLE_STEP) {
             val color = colors[y * width + x]
             CHANNELS.forEachIndexed { index, channel -> channels[index].add(color.channel(channel)) }
-            brightness.add(color.brightness())
+            brightness.add(color.brightness().toInt())
         }
     }
     val (red, green, blue) = channels.map { it.percentile(PAPER_PERCENTILE) }
     return Cell(red, green, blue, brightness.percentile(INK_PERCENTILE))
 }
-
-private fun Int.brightness(): Int =
-    brightness(channel(RED).toFloat(), channel(GREEN).toFloat(), channel(BLUE).toFloat()).toInt()
 
 private class Histogram {
     private val counts = IntArray(256)

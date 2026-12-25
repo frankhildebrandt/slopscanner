@@ -17,3 +17,5 @@ fun opaqueColor(red: Int, green: Int, blue: Int): Int = 0xFF shl 24 or (red shl 
 
 /** How bright a color appears to the eye. */
 fun brightness(red: Float, green: Float, blue: Float): Float = 0.3f * red + 0.59f * green + 0.11f * blue
+
+fun Int.brightness(): Float = brightness(channel(RED).toFloat(), channel(GREEN).toFloat(), channel(BLUE).toFloat())

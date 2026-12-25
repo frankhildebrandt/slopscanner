@@ -61,9 +61,10 @@ class PagePreparer(private val reader: PhotoReader) {
             return withContext(Dispatchers.Default) { cut.cutOut(image) }
         }
 
-        suspend fun flatten(paper: Photo, reading: PageReading): FlatPage = flattener.flatten(paper, reading, followsLines) {
-            onStep(Preparation(PreparationStep.SMOOTHING, paper.smallCopy(), shifts = it))
-        }
+        suspend fun flatten(paper: Photo, reading: PageReading, binding: Binding?): FlatPage =
+            flattener.flatten(paper, reading, binding, followsLines) {
+                onStep(Preparation(PreparationStep.SMOOTHING, paper.smallCopy(), shifts = it))
+            }
 
         onStep(Preparation(PreparationStep.SEARCHING, photo.smallCopy()))
         val cut = if (isCropped || splitting is Splitting.At) null else findPageCut(photo)
@@ -73,8 +74,8 @@ class PagePreparer(private val reader: PhotoReader) {
         return splitter.split(paper, splitting).map { part ->
             val reading = part.reading ?: reader.locate(part.photo)
             val bookCut = if (part.binding == null && isPaper) null else findBookPageCut(part.photo, reading, part.binding, isPaper)
-            val page = if (bookCut == null) flatten(part.photo, reading)
-            else cutOut(bookCut, part.photo).let { flatten(it, reader.locate(it)) }
+            val page = if (bookCut == null) flatten(part.photo, reading, part.binding)
+            else cutOut(bookCut, part.photo).let { flatten(it, reader.locate(it), part.binding) }
             val preview = page.photo.smallCopy()
             onStep(Preparation(PreparationStep.CLEANING, preview, result = preview.brightCopy()))
             CleanPage(page.photo, page.shape, part.quarters)

@@ -12,15 +12,16 @@ class FlatPage(val photo: Photo, val shape: PageShape)
 class PageFlattener {
     /**
      * A photo that fills the page stays as it is, because there are no lines or paper to go by. If the page is bent,
-     * [onBend] is told so before it is straightened. If it [followsLines], even crumpled paper gets flat.
+     * [onBend] is told so before it is straightened. It is known to be straight at its [binding]. If it [followsLines], even
+     * crumpled paper gets flat.
      */
     suspend fun flatten(
-        photo: Photo, reading: PageReading, followsLines: Boolean, onBend: suspend (ShiftGrid) -> Unit,
+        photo: Photo, reading: PageReading, binding: Binding?, followsLines: Boolean, onBend: suspend (ShiftGrid) -> Unit,
     ): FlatPage = withContext(Dispatchers.Default) {
         val pixels = photo.toPixels()
         val ratio = maxOf(photo.width, photo.height).toDouble() / minOf(photo.width, photo.height)
         val light = PaperLight.measure(pixels) ?: return@withContext FlatPage(photo, PageShape(ratio, letterHeight = null))
-        val page = LitPage(pixels, light)
+        val page = LitPage(pixels, light, binding)
         val lines = reading.blocks.flatten()
         val bend = (if (followsLines) page.findWarp(lines) else null) ?: page.findBend(lines)
         if (bend != null) onBend(bend.toGrid(pixels.width, pixels.height))
