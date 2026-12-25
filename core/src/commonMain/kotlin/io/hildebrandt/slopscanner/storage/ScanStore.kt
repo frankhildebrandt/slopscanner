@@ -6,6 +6,7 @@ import io.hildebrandt.slopscanner.page.PageStyle
 import io.hildebrandt.slopscanner.page.parallelMap
 import io.hildebrandt.slopscanner.page.renderLook
 import io.hildebrandt.slopscanner.page.saveTo
+import io.hildebrandt.slopscanner.summary.Answer
 import io.hildebrandt.slopscanner.summary.Summary
 import kotlin.time.Clock
 import kotlinx.coroutines.Dispatchers
@@ -73,6 +74,9 @@ class ScanStore(private val directory: Path, private val settings: Settings) {
 
     /** Replaces the last summary. */
     suspend fun saveSummary(id: String, summary: Summary) = changeExisting(id) { it.saveSummary(summary) }
+
+    /** Replaces the answer to the last question. */
+    suspend fun saveAnswer(id: String, answer: Answer) = changeExisting(id) { it.saveAnswer(answer) }
 
     /** Null brings back the title from the text. */
     suspend fun saveName(id: String, name: String?) =

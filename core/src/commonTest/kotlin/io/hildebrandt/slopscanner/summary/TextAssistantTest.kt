@@ -5,6 +5,7 @@ import io.hildebrandt.slopscanner.recognition.ModelAnswer
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertTrue
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
@@ -13,34 +14,51 @@ import okio.Path
 /** Too long for a single question. */
 private val LONG_TEXT = "A line of a book.\n".repeat(1000)
 
-class SummarizerTest {
+private const val LANGUAGE = "Spanish"
+
+class TextAssistantTest {
     @Test
     fun `a short text is summarized at once`() = runTest {
         val model = Model { ModelAnswer("summary") }
-        assertEquals("summary", Summarizer(model).summarize("text") {})
+        assertEquals("summary", TextAssistant(model).summarize("text", LANGUAGE) {})
         assertEquals(1, model.questions.size)
     }
 
     @Test
     fun `a long text is summarized from notes about its parts`() = runTest {
         val model = Model { question -> ModelAnswer(if (LONG_TEXT.lines().first() in question) "note" else "summary") }
-        val progress = mutableListOf<SummaryProgress>()
-        assertEquals("summary", Summarizer(model).summarize(LONG_TEXT, progress::add))
+        val progress = mutableListOf<WritingProgress>()
+        assertEquals("summary", TextAssistant(model).summarize(LONG_TEXT, LANGUAGE, progress::add))
         val partCount = model.questions.size - 1
-        assertEquals(List(partCount) { SummaryProgress("note", it, partCount) } + SummaryProgress("summary"), progress)
+        assertEquals(List(partCount) { WritingProgress("note", it, partCount) } + WritingProgress("summary"), progress)
         assertEquals(List(partCount) { "note" }, model.questions.last().lines().filter { it == "note" })
+    }
+
+    @Test
+    fun `everything is written in the given language`() = runTest {
+        val model = Model { question -> ModelAnswer(if (LONG_TEXT.lines().first() in question) "note" else "summary") }
+        TextAssistant(model).summarize(LONG_TEXT, LANGUAGE) {}
+        TextAssistant(model).answer("When?", LONG_TEXT, LANGUAGE) {}
+        assertTrue(model.questions.all { "Write in $LANGUAGE" in it })
+    }
+
+    @Test
+    fun `every part of a long text is read with the question in mind`() = runTest {
+        val model = Model { question -> ModelAnswer(if (LONG_TEXT.lines().first() in question) "note" else "answer") }
+        assertEquals("answer", TextAssistant(model).answer("When is it due?", LONG_TEXT, LANGUAGE) {})
+        assertTrue(model.questions.size > 2 && model.questions.all { "When is it due?" in it })
     }
 
     @Test
     fun `an answer without an end or without a text is not a summary`() = runTest {
         for (answer in listOf(ModelAnswer("and and and", truncated = true), ModelAnswer(""))) {
-            assertFailsWith<IllegalStateException> { Summarizer(Model { answer }).summarize("text") {} }
+            assertFailsWith<IllegalStateException> { TextAssistant(Model { answer }).summarize("text", LANGUAGE) {} }
         }
     }
 
     @Test
     fun `notes that do not get shorter are given up`() = runTest {
-        assertFailsWith<IllegalStateException> { Summarizer(Model { ModelAnswer(LONG_TEXT) }).summarize(LONG_TEXT) {} }
+        assertFailsWith<IllegalStateException> { TextAssistant(Model { ModelAnswer(LONG_TEXT) }).summarize(LONG_TEXT, LANGUAGE) {} }
     }
 }
 

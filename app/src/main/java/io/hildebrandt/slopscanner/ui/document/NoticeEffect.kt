@@ -35,4 +35,5 @@ private val Notice.message: Int
         Notice.SPREADS_SPLIT -> R.string.spreads_split
         Notice.SAVE_FAILED -> R.string.save_failed
         Notice.SUMMARY_FAILED -> R.string.summary_failed
+        Notice.ANSWER_FAILED -> R.string.answer_failed
     }

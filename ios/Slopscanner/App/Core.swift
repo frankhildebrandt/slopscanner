@@ -48,9 +48,9 @@ typealias Scanner = ScannerCore.session.Scanner
 typealias ScannerSettings = ScannerCore.storage.Settings
 typealias ShiftGrid = ScannerCore.page.ShiftGrid
 typealias Sheet = ScannerCore.page.Sheet
-typealias SummaryProgress = ScannerCore.summary.SummaryProgress
 typealias TagCount = ScannerCore.storage.TagCount
 typealias Transcriber = ScannerCore.recognition.Transcriber
+typealias WritingProgress = ScannerCore.summary.WritingProgress
 
 extension FilePath {
     var url: URL { URL(filePath: description) }
@@ -97,6 +97,10 @@ extension Scan {
 
 extension DocumentState {
     var tagList: [DocumentTag] { ScannerCore.storage.getTagNames(self).compactMap { DocumentTag($0) } }
+}
+
+extension OpenDocument {
+    static var maxQuestionLength: Int { Int(ScannerCore.summary.MAX_QUESTION_LENGTH) }
 }
 
 extension NewPages {

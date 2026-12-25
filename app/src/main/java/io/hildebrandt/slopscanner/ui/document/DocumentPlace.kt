@@ -8,7 +8,7 @@ import java.io.Serializable
 enum class DocumentTab(@StringRes val label: Int) { PAGES(R.string.tab_pages), TEXT(R.string.tab_text), REBUILT(R.string.tab_rebuilt) }
 
 /** What has a screen of its own, because it is not needed all the time. */
-enum class DocumentSection(@StringRes val label: Int) { ARRANGE(R.string.arrange), FINDINGS(R.string.findings), SUMMARY(R.string.summary) }
+enum class DocumentSection(@StringRes val label: Int) { ARRANGE(R.string.arrange), FINDINGS(R.string.findings), SUMMARY(R.string.summary), QUESTION(R.string.ask_document) }
 
 /** What an open page looks like: cleaned up or set again. */
 enum class PageImage(@StringRes val label: Int) { SCAN(R.string.version_scan), REBUILT(R.string.tab_rebuilt) }

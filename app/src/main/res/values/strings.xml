@@ -220,6 +220,8 @@
     <string name="suggestion_title">Handwriting or hard to read?</string>
 
     <!-- Language model -->
+    <!-- What the prompts call the language of this file, always in English -->
+    <string name="prompt_language">English</string>
     <string name="model_missing">This needs a language model. It is downloaded once over Wi-Fi (2.5 GB).</string>
     <string name="model_download">Download model</string>
     <string name="model_download_title">Slopscanner language model</string>
@@ -267,11 +269,18 @@
     <string name="summary">Summary</string>
     <string name="summary_missing">Not written yet</string>
     <string name="summary_old">Outdated</string>
-    <string name="summary_outdated">The text has changed since this summary was written.</string>
+    <string name="summary_outdated">This summary may no longer match the text or the language of the app.</string>
     <string name="summarize">Summarize</string>
     <string name="summarize_again">Summarize again</string>
-    <string name="nothing_to_summarize">There is no text to summarize.</string>
+    <string name="no_text">This document has no text.</string>
     <string name="summary_failed">The summary could not be written.</string>
+
+    <!-- Question -->
+    <string name="ask_document">Ask the document</string>
+    <string name="own_question">Your own question or task</string>
+    <string name="ask">Ask</string>
+    <string name="answering">Writing the answer…</string>
+    <string name="answer_failed">The answer could not be finished. Try a narrower question.</string>
 
     <!-- Route -->
     <string name="find_route">Find route</string>

@@ -29,6 +29,7 @@ private struct DocumentSheets: ViewModifier {
                 case .page: PageScreen(model: model)
                 case .findings: SectionScreen(model: model, title: .findings) { FindingsList(state: model.state) }
                 case .summary: SectionScreen(model: model, title: .summary) { DocumentSummary(model: model) }
+                case .question: SectionScreen(model: model, title: .askDocument) { DocumentQuestion(model: model) }
                 }
             }
             .sheet(isPresented: $model.isArranging) { ArrangeSheet(model: model) }

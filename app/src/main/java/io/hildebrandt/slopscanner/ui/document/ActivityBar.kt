@@ -14,6 +14,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.hildebrandt.slopscanner.R
 import io.hildebrandt.slopscanner.session.Activity
+import io.hildebrandt.slopscanner.summary.WritingProgress
 
 /** Tells what is being done with which page or part. An import has a view of its own. The display stays on, because the language model takes a while. */
 @Composable
@@ -39,13 +40,18 @@ private fun messageOf(activity: Activity, pageCount: Int): String = when (activi
         activity.page,
         pageCount,
     )
-    is Activity.Summarizing -> withPlace(
-        if (activity.progress.text.isEmpty()) R.string.starting_model else R.string.summarizing,
-        R.string.part_of,
-        activity.progress.part,
-        activity.progress.partCount,
-    )
+    is Activity.Summarizing -> messageOf(activity.progress, R.string.summarizing)
+    is Activity.Answering -> messageOf(activity.progress, R.string.answering)
 }
+
+/** The [message] only applies once the language model has begun to write. */
+@Composable
+private fun messageOf(progress: WritingProgress, message: Int): String = withPlace(
+    if (progress.text.isEmpty()) R.string.starting_model else message,
+    R.string.part_of,
+    progress.part,
+    progress.partCount,
+)
 
 /** Adds to the [message] which page or part it is about, unless there is only one. */
 @Composable

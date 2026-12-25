@@ -139,6 +139,52 @@
         }
       }
     },
+    "answer_failed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The answer could not be finished. Try a narrower question."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Antwort ist nicht fertig geworden. Versuche es mit einer engeren Frage."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo terminar la respuesta. Prueba con una pregunta más concreta."
+          }
+        }
+      }
+    },
+    "answering" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Writing the answer…"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antwort wird geschrieben …"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribiendo la respuesta…"
+          }
+        }
+      }
+    },
     "arrange" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -158,6 +204,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ordenar"
+          }
+        }
+      }
+    },
+    "ask" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ask"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fragen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preguntar"
+          }
+        }
+      }
+    },
+    "ask_document" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ask the document"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dokument fragen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preguntar al documento"
           }
         }
       }
@@ -2350,6 +2442,29 @@
         }
       }
     },
+    "no_text" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This document has no text."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Dokument hat keinen Text."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este documento no tiene texto."
+          }
+        }
+      }
+    },
     "nothing_found" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2369,29 +2484,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ningún escaneo contiene estas palabras."
-          }
-        }
-      }
-    },
-    "nothing_to_summarize" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "There is no text to summarize."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Es gibt keinen Text zum Zusammenfassen."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No hay texto que resumir."
           }
         }
       }
@@ -2507,6 +2599,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "PDF: Escaneo"
+          }
+        }
+      }
+    },
+    "own_question" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your own question or task"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eigene Frage oder Aufgabe"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu propia pregunta o tarea"
           }
         }
       }
@@ -2786,6 +2901,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Página anterior"
+          }
+        }
+      }
+    },
+    "prompt_language" : {
+      "comment" : "What the prompts call the language, always in English",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "English"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "German"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spanish"
           }
         }
       }
@@ -3969,19 +4108,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The text has changed since this summary was written."
+            "value" : "This summary may no longer match the text or the language of the app."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der Text hat sich seit dieser Zusammenfassung geändert."
+            "value" : "Diese Zusammenfassung passt vielleicht nicht mehr zum Text oder zur Sprache der App."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El texto ha cambiado desde que se escribió este resumen."
+            "value" : "Es posible que este resumen ya no corresponda al texto o al idioma de la aplicación."
           }
         }
       }

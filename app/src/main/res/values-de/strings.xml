@@ -217,6 +217,8 @@
     <string name="suggestion_title">Handschrift oder schwer lesbar?</string>
 
     <!-- Language model -->
+    <!-- What the prompts call the language of this file, always in English -->
+    <string name="prompt_language">German</string>
     <string name="model_missing">Dafür braucht die App ein Sprachmodell. Es wird einmalig über WLAN geladen (2,5 GB).</string>
     <string name="model_download">Modell laden</string>
     <string name="model_download_title">Slopscanner-Sprachmodell</string>
@@ -264,11 +266,18 @@
     <string name="summary">Zusammenfassung</string>
     <string name="summary_missing">Noch nicht erstellt</string>
     <string name="summary_old">Veraltet</string>
-    <string name="summary_outdated">Der Text hat sich seit dieser Zusammenfassung geändert.</string>
+    <string name="summary_outdated">Diese Zusammenfassung passt vielleicht nicht mehr zum Text oder zur Sprache der App.</string>
     <string name="summarize">Zusammenfassen</string>
     <string name="summarize_again">Neu zusammenfassen</string>
-    <string name="nothing_to_summarize">Es gibt keinen Text zum Zusammenfassen.</string>
+    <string name="no_text">Dieses Dokument hat keinen Text.</string>
     <string name="summary_failed">Die Zusammenfassung konnte nicht geschrieben werden.</string>
+
+    <!-- Question -->
+    <string name="ask_document">Dokument fragen</string>
+    <string name="own_question">Eigene Frage oder Aufgabe</string>
+    <string name="ask">Fragen</string>
+    <string name="answering">Antwort wird geschrieben …</string>
+    <string name="answer_failed">Die Antwort ist nicht fertig geworden. Versuche es mit einer engeren Frage.</string>
 
     <!-- Route -->
     <string name="find_route">Route erkennen</string>
