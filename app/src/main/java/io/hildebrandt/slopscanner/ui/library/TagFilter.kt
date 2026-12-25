@@ -12,21 +12,21 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import io.hildebrandt.slopscanner.document.DocumentKind
+import io.hildebrandt.slopscanner.document.DocumentTag
 import io.hildebrandt.slopscanner.ui.label
 
-/** Lets the user see only one of the [kinds]. Another tap on it brings back all scans. */
+/** Lets the user see only the scans with one of the [tags]. Another tap on it brings back all scans. */
 @Composable
-fun KindFilter(kinds: List<DocumentKind>, selected: DocumentKind?, onSelect: (DocumentKind?) -> Unit) {
+fun TagFilter(tags: List<DocumentTag>, selected: DocumentTag?, onSelect: (DocumentTag?) -> Unit) {
     Row(
         modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        for (kind in kinds) {
+        for (tag in tags) {
             FilterChip(
-                selected = kind == selected,
-                onClick = { onSelect(kind.takeIf { it != selected }) },
-                label = { Text(stringResource(kind.label)) },
+                selected = tag == selected,
+                onClick = { onSelect(tag.takeIf { it != selected }) },
+                label = { Text(stringResource(tag.label)) },
             )
         }
     }

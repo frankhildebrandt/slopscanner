@@ -56,7 +56,7 @@ fun LibraryScreen(viewModel: LibraryViewModel) {
             val state = importState
             if (state is ImportState.Running) ImportView(state.progress)
             else selection?.let {
-                KindFilter(it.kinds, it.kind) { kind -> viewModel.kind = kind }
+                TagFilter(it.tags, it.tag) { tag -> viewModel.tag = tag }
                 ScanList(it.matches, isSearch = !viewModel.query.isNullOrBlank(), viewModel::open)
             }
         }

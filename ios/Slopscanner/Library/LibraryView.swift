@@ -28,7 +28,7 @@ struct LibraryView: View {
         if let progress = library.importProgress {
             ImportView(progress: progress)
         } else if let selection = library.selection {
-            ScanList(selection: selection, kind: $library.kind, isSearch: !library.query.isEmpty) { library.path = [$0] }
+            ScanList(selection: selection, tag: $library.tag, isSearch: !library.query.isEmpty) { library.path = [$0] }
                 .searchable(text: $library.query, placement: .navigationBarDrawer(displayMode: .always), prompt: Text(.searchHint))
         }
     }

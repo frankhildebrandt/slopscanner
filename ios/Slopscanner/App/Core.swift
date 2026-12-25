@@ -9,10 +9,10 @@ typealias CaptureGuide = ScannerCore.capture.CaptureGuide
 typealias CaptureHint = ScannerCore.capture.Hint
 typealias CaptureMode = ScannerCore.capture.CaptureMode
 typealias Comparison = ScannerCore.session.Comparison
-typealias DocumentKind = ScannerCore.document.DocumentKind
 typealias DocumentPage = ScannerCore.session.DocumentPage
 typealias DocumentSession = ScannerCore.session.DocumentSession
 typealias DocumentState = ScannerCore.session.DocumentState
+typealias DocumentTag = ScannerCore.document.DocumentTag
 typealias Excerpt = ScannerCore.storage.Excerpt
 typealias ExportFormat = ScannerCore.export.ExportFormat
 typealias FilePath = ExportedKotlinPackages.okio.Path
@@ -63,17 +63,23 @@ extension CameraView {
 }
 
 extension [Scan] {
-    /// Finds the scans of a kind that fit the query.
-    func select(kind: DocumentKind?, query: String) -> ScanSelection {
-        ScannerCore.storage.select(self, kind: kind, query: query)
+    /// Finds the scans with a tag that fit the query.
+    func select(tag: DocumentTag?, query: String) -> ScanSelection {
+        ScannerCore.storage.select(self, tag: tag, query: query)
     }
 }
 
 extension ScanSelection {
-    /// The kinds to choose from. Reading `kinds` itself crashes, see `kindNames` in the shared core.
-    var availableKinds: [DocumentKind] {
-        ScannerCore.storage.getKindNames(self).compactMap { DocumentKind($0) }
-    }
+    /// The tags to choose from. Reading `tags` itself crashes here and below, see `tagNames` in the shared core.
+    var availableTags: [DocumentTag] { ScannerCore.storage.getTagNames(self).compactMap { DocumentTag($0) } }
+}
+
+extension Scan {
+    var tagList: [DocumentTag] { ScannerCore.storage.getTagNames(self).compactMap { DocumentTag($0) } }
+}
+
+extension DocumentState {
+    var tagList: [DocumentTag] { ScannerCore.storage.getTagNames(self).compactMap { DocumentTag($0) } }
 }
 
 extension NewPages {

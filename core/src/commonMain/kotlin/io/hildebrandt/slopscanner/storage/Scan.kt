@@ -1,9 +1,9 @@
 package io.hildebrandt.slopscanner.storage
 
-import io.hildebrandt.slopscanner.document.DocumentKind
+import io.hildebrandt.slopscanner.document.DocumentTag
 import io.hildebrandt.slopscanner.document.documentTitle
 import io.hildebrandt.slopscanner.document.joinPages
-import io.hildebrandt.slopscanner.document.kindOf
+import io.hildebrandt.slopscanner.document.tagsOf
 import io.hildebrandt.slopscanner.finding.codeLink
 import io.hildebrandt.slopscanner.page.PageStyle
 import io.hildebrandt.slopscanner.summary.Summary
@@ -35,7 +35,7 @@ data class ScanPage(
 )
 
 /**
- * A saved document of at least one page. The [name] and the [chosenKind] are null until the user sets them. If it
+ * A saved document of at least one page. The [name] and the [chosenTags] are null until the user sets them. If it
  * [followsLines], its pages are warped until everything that looks like a line is straight. The [summary] is null until
  * the user asks for it.
  */
@@ -44,7 +44,7 @@ data class Scan(
     val name: String?,
     val style: PageStyle,
     val pages: List<ScanPage>,
-    val chosenKind: DocumentKind? = null,
+    val chosenTags: Set<DocumentTag>? = null,
     val followsLines: Boolean = false,
     val summary: Summary? = null,
 ) {
@@ -53,8 +53,8 @@ data class Scan(
     private val markdown = joinPages(pages.mapNotNull { it.markdown })
 
     /** What the user has chosen or else what the text suggests. */
-    val kind: DocumentKind = chosenKind ?: kindOf(markdown, pages.map { it.number })
+    val tags: Set<DocumentTag> = chosenTags ?: tagsOf(markdown, pages.map { it.number })
 
     /** The name or what the text suggests. Null if there is neither. */
-    val title: String? = name ?: documentTitle(markdown, kind)
+    val title: String? = name ?: documentTitle(markdown, tags)
 }

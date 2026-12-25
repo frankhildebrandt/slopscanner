@@ -26,7 +26,7 @@ Der Build und die Tests der iOS-App stehen in der [README](README.md#ios). [Slop
 | Fotos und PDFs laden, Pixel, Schriften, Zeichnen | `core/src/androidMain` Bitmap, Canvas | `core/src/iosMain` Core Graphics, Core Text |
 | Sprachmodell für „Genau lesen“ und Zusammenfassungen | `recognition/GemmaModel`, `model` | `Model` |
 | Bibliothek, Suche, Tags | `ui/library` | `Library` |
-| Übersicht, Text, Nachbau, Daten, Zusammenfassung, Vergleichen | `ui/document/Document*`, `Section*`, `Finding*`, `CompareSheet`, `HtmlView` | `Document` |
+| Übersicht, Tags ändern, Text, Nachbau, Daten, Zusammenfassung, Vergleichen | `ui/document/Document*`, `TagSheet`, `Section*`, `Finding*`, `CompareSheet`, `HtmlView` | `Document` |
 | Eine Seite, Editor, Falz | `ui/document/Page*`, `EditorScreen`, `MarkdownEditor`, `SplitView` | `Page` |
 | Foto mit Zoom, Ablauf beim Import | `ui/ImportView`, `ui/document/Photo*`, `Zoom` | `Photo` |
 | Aufnehmen mit Hinweisen, Modus und Licht | `ui/capture`; `LensWatch` liest Licht und Schärfe | `Capture`; Licht und Schärfe in `PageCamera` |
@@ -53,7 +53,7 @@ Der Android-Emulator zeigt mit `-virtualscene-poster wall=blatt.png` ein gemalte
 ## Fallen beim Kern auf iOS
 
 - Swift sieht den Kern als Modul `ScannerCore` über den experimentellen Swift-Export von Kotlin. Kurze Namen dafür stehen in `App/Core.swift`.
-- Listen von Enum-Werten stürzen in Swift ab. Übergib stattdessen Namen, wie in `KindNames.kt`.
+- Listen von Enum-Werten stürzen in Swift ab. Übergib stattdessen Namen, wie in `TagNames.kt`.
 - Standardwerte von Parametern gibt es in Swift nicht.
 - Vision braucht einen gestarteten Simulator. Tests, die echte Fotos lesen, laufen deshalb nicht mit `iosSimulatorArm64Test`.
 - Im Simulator findet Vision keine QR-Codes („Could not create inference context“). Zum Ausprobieren hilft dort vorübergehend `revision = 1u` in `VisionCodeLocator`.
