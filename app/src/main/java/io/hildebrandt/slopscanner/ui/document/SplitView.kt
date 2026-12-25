@@ -25,6 +25,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.hildebrandt.slopscanner.R
 import io.hildebrandt.slopscanner.page.Fold
+import io.hildebrandt.slopscanner.ui.ConfirmDialog
 
 private val FoldSaver = listSaver<Fold?, Float>(
     save = { fold -> fold?.let { listOf(it.top, it.bottom) }.orEmpty() },

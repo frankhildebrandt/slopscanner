@@ -13,7 +13,7 @@ struct LibraryView: View {
                 .toolbar { LibraryToolbar { showsSettings = true } }
                 .navigationDestination(for: LibraryPlace.self, destination: destination)
         }
-        .sheet(isPresented: $showsSettings) { SettingsView(settings: library.services.scanner.settings) }
+        .sheet(isPresented: $showsSettings) { SettingsView(scanner: library.services.scanner) }
         .pageSource($source, onPages: library.importPages)
         .alert(.importFailed, isPresented: $library.hasImportFailed) {}
         .task { await library.followScans() }

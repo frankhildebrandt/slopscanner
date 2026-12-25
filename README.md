@@ -22,6 +22,7 @@ App für Android und iPhone, die fotografierte Dokumente offline in formatierten
 - **Nachbauen:** Die Seite wird mit echter Schrift neu gesetzt. Text, Linien, Tabellen und Bilder stehen dort, wo sie auf dem Papier sind. Was im Text gelöscht wird, verschwindet auch hier. Alle Seiten stehen untereinander, und „Original“ zeigt zum Vergleich den Scan.
 - **Zusammenfassen:** Die Zusammenfassung sagt in wenigen Sätzen und Stichpunkten, worum es geht. Ein lokales Sprachmodell schreibt sie beim ersten Öffnen in der Sprache des Dokuments. Danach bleibt sie gespeichert. Ändert sich der Text, bietet die App eine neue an.
 - **Exportieren:** mit einem Tipp als PDF teilen, oder als PDF (Scan mit durchsuchbarem Text, Nachbau oder neu formatiert), Word, Markdown
+- **Speicherplatz:** Fotos werden ab Werk ohne Verlust gespeichert. In den Einstellungen steht, wie viel Platz die Dokumente belegen. Dort lassen sich neue Fotos gleich komprimieren und ältere Dokumente nachträglich, zum Beispiel alle, die älter als 30 Tage sind.
 - **Sprachen:** Deutsch, Englisch, Spanisch
 
 ## Was braucht Internet?

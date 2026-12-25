@@ -10,9 +10,10 @@ import androidx.core.graphics.scale
 import io.hildebrandt.slopscanner.recognition.Box
 import io.hildebrandt.slopscanner.recognition.Corner
 import kotlin.math.roundToInt
+import okio.IOException
 import okio.Path
 
-private const val BEST_JPEG = 100
+private const val BEST_QUALITY = 100
 private const val QUARTER = 90f
 private val smooth = Paint(Paint.FILTER_BITMAP_FLAG)
 
@@ -41,8 +42,9 @@ actual fun Photo.draw(photo: Photo, from: List<Corner>, to: List<Corner>) {
     Canvas(this).drawBitmap(photo, matrix, smooth)
 }
 
-actual fun Photo.saveTo(file: Path, quality: PhotoQuality) = file.toFile().outputStream().use {
-    compress(Bitmap.CompressFormat.JPEG, (quality.share * BEST_JPEG).roundToInt(), it)
+actual fun Photo.saveTo(file: Path, isCompressed: Boolean) = file.toFile().outputStream().use {
+    val format = if (isCompressed) Bitmap.CompressFormat.JPEG else Bitmap.CompressFormat.PNG
+    if (!compress(format, (JPEG_QUALITY * BEST_QUALITY).roundToInt(), it)) throw IOException("Cannot write $file")
     it.fd.sync()
 }
 

@@ -41,7 +41,8 @@ import platform.ImageIO.kCGImageSourceCreateThumbnailWithTransform
 import platform.ImageIO.kCGImageSourceThumbnailMaxPixelSize
 import platform.UIKit.UIImage
 
-private const val JPEG_TYPE = "public.jpeg"
+internal const val JPEG_TYPE = "public.jpeg"
+internal const val PNG_TYPE = "public.png"
 private const val BITS = 8
 private const val BYTES_PER_PIXEL = 4
 
@@ -111,11 +112,11 @@ private fun useImageSource(path: String, create: (CGImageSourceRef) -> CGImageRe
     }
 }
 
-/** Writes a JPEG and waits until it is on the disk. */
-internal fun CGImageRef.saveTo(file: Path, quality: Double) {
-    val destination = useUrl(file.toString()) { url -> useString(JPEG_TYPE) { CGImageDestinationCreateWithURL(url, it, 1u, null) } }
+/** Writes an image of this [type] and waits until it is on the disk. */
+internal fun CGImageRef.saveTo(file: Path, type: String) {
+    val destination = useUrl(file.toString()) { url -> useString(type) { CGImageDestinationCreateWithURL(url, it, 1u, null) } }
         ?: throw IOException("Cannot create $file")
-    useDictionary(kCGImageDestinationLossyCompressionQuality to quality) { CGImageDestinationAddImage(destination, this, it) }
+    useDictionary(kCGImageDestinationLossyCompressionQuality to JPEG_QUALITY) { CGImageDestinationAddImage(destination, this, it) }
     val isWritten = CGImageDestinationFinalize(destination)
     CFRelease(destination)
     if (!isWritten) throw IOException("Cannot write $file")

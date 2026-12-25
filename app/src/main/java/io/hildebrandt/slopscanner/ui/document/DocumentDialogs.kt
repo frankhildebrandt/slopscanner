@@ -1,6 +1,5 @@
 package io.hildebrandt.slopscanner.ui.document
 
-import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -24,24 +23,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.TextFieldValue
 import io.hildebrandt.slopscanner.R
-
-/** Asks before something is lost for good. The button to go on says what will be done: the [action]. */
-@Composable
-fun ConfirmDialog(
-    @StringRes title: Int,
-    @StringRes description: Int,
-    @StringRes action: Int,
-    onConfirm: () -> Unit,
-    onDismiss: () -> Unit,
-) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(title)) },
-        text = { Text(stringResource(description)) },
-        confirmButton = { TextButton(onClick = onConfirm) { Text(stringResource(action)) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
-    )
-}
+import io.hildebrandt.slopscanner.ui.ConfirmDialog
 
 /** Asks before all pages are made once more, because changes to their text will be lost. */
 @Composable

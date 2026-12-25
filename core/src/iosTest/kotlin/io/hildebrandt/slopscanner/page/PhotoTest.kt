@@ -44,13 +44,13 @@ class PhotoTest {
     }
 
     @Test
-    fun `in full quality even a line of a single pixel keeps its color`() {
-        val red = opaqueColor(200, 40, 40)
+    fun `without compression every pixel stays the same`() {
+        val colors = IntArray(40 * 30) { opaqueColor(it % 256, it / 40 * 8, it * 7 % 256) }
         val file = FileSystem.SYSTEM_TEMPORARY_DIRECTORY / "photo-${Random.nextLong().toULong()}.jpg"
-        Pixels(40, 30, IntArray(40 * 30) { if (it / 40 == 15) red else PAPER }).toPhoto().saveTo(file, PhotoQuality.FULL)
-        val line = openPhoto(file).colorsIn(Box(0, 15, 40, 16))
+        Pixels(40, 30, colors.copyOf()).toPhoto().saveTo(file, isCompressed = false)
+        val saved = openPhoto(file).toPixels().colors
         FileSystem.SYSTEM.delete(file)
-        assertTrue(line.all { color -> CHANNELS.all { color.channel(it) - red.channel(it) in -5..5 } })
+        assertContentEquals(colors, saved)
     }
 
     private fun corners(width: Double, height: Double) =

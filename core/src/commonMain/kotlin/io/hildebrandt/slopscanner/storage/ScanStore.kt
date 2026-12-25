@@ -92,6 +92,14 @@ class ScanStore(private val directory: Path, private val settings: Settings) {
         it.details = it.details.copy(style = style)
     }
 
+    /** What all scans take on the disk. */
+    suspend fun measure(): StorageUse = withContext(Dispatchers.IO) {
+        StorageUse(files.listOrNull(directory).orEmpty().map { ScanFolder(it).measure() })
+    }
+
+    /** Compresses the photos of a scan. That cannot be undone. */
+    suspend fun compress(id: String) = changeExisting(id) { it.compress() }
+
     suspend fun delete(id: String) {
         change(id) { files.deleteRecursively(directory / id) }
     }
@@ -117,8 +125,8 @@ class ScanStore(private val directory: Path, private val settings: Settings) {
         files.createDirectories(incoming)
         pages.collectIndexed { index, page ->
             val original = incoming / photoName(firstNumber + index)
-            page.photo.saveTo(original, settings.photoQuality)
-            page.raw?.saveTo(original.rawPhoto(), settings.photoQuality)
+            page.photo.saveTo(original, settings.compressesPhotos)
+            page.raw?.saveTo(original.rawPhoto(), settings.compressesPhotos)
         }
     }
 

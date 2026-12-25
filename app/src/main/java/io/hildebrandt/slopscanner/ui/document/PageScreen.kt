@@ -17,6 +17,7 @@ import io.hildebrandt.slopscanner.R
 import io.hildebrandt.slopscanner.session.Activity
 import io.hildebrandt.slopscanner.session.DocumentState
 import io.hildebrandt.slopscanner.session.OpenDocument
+import io.hildebrandt.slopscanner.ui.ConfirmDialog
 import io.hildebrandt.slopscanner.ui.ImportView
 import io.hildebrandt.slopscanner.ui.MainAction
 import io.hildebrandt.slopscanner.ui.SecondAction

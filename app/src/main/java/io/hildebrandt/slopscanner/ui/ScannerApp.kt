@@ -27,7 +27,7 @@ fun ScannerApp(library: LibraryViewModel) {
     val scanId = openScanId
     var showsSettings by rememberSaveable { mutableStateOf(false) }
     if (scanId == null) {
-        if (showsSettings) SettingsScreen(library.settings, onClose = { showsSettings = false })
+        if (showsSettings) SettingsScreen(library.settings, library.photoCompressor, onClose = { showsSettings = false })
         else screens.SaveableStateProvider("library") { LibraryScreen(library, onSettings = { showsSettings = true }) }
         return
     }

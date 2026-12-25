@@ -25,6 +25,7 @@ import io.hildebrandt.slopscanner.export.ExportFormat
 import io.hildebrandt.slopscanner.session.Activity
 import io.hildebrandt.slopscanner.session.DocumentState
 import io.hildebrandt.slopscanner.storage.NewPages
+import io.hildebrandt.slopscanner.ui.ConfirmDialog
 import io.hildebrandt.slopscanner.ui.ImportView
 import io.hildebrandt.slopscanner.ui.MainAction
 import io.hildebrandt.slopscanner.ui.SecondAction

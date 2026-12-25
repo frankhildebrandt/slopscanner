@@ -60,7 +60,9 @@ final class PageCamera: NSObject, @unchecked Sendable {
                     return
                 }
                 onPhoto = continuation
-                let settings = AVCapturePhotoSettings()
+                let settings = AVCapturePhotoSettings(format: [
+                    AVVideoCodecKey: AVVideoCodecType.jpeg, AVVideoCompressionPropertiesKey: [AVVideoQualityKey: 1.0],
+                ])
                 settings.photoQualityPrioritization = .quality
                 photoOutput.capturePhoto(with: settings, delegate: self)
             }
@@ -127,12 +129,12 @@ private extension AVCaptureDevice {
 }
 
 private extension AVCapturePhoto {
-    /// Loses next to nothing. How much space a photo may take is only decided when the scan is saved.
+    /// Loses nothing. How much space a photo may take is only decided when the scan is saved.
     func save(aspect: CGFloat) throws -> URL {
-        guard let image = fileDataRepresentation().flatMap(UIImage.init), let data = image.cut(to: aspect).jpegData(compressionQuality: 1) else {
+        guard let image = fileDataRepresentation().flatMap(UIImage.init), let data = image.cut(to: aspect).pngData() else {
             throw CocoaError(.fileWriteUnknown)
         }
-        let file = URL.newPhoto(type: "jpg")
+        let file = URL.newPhoto(type: "png")
         try data.write(to: file)
         return file
     }
