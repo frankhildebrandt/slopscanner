@@ -1,7 +1,7 @@
 ---
 title: Exportieren und teilen
 description: Dokumente als PDF, Word oder Markdown speichern, teilen, drucken oder kopieren.
-order: 9
+order: 10
 ---
 
 ## Mit einem Tipp als PDF teilen
@@ -10,9 +10,12 @@ order: 9
 
 ## Alle Formate
 
-Tippe unten auf „Exportieren“. Neben jedem Format stehen Knöpfe zum Speichern und Teilen.
+Tippe unten auf „Exportieren“.
 
-![Die Liste der Exportformate](../../assets/screenshots/export.png)
+- **Android:** Neben jedem Format stehen Knöpfe zum Speichern und Teilen.
+- **iPhone:** Ein Tipp auf ein Format öffnet das Teilen-Menü. Dort stehen auch „In Dateien sichern“ und „Drucken“.
+
+![Die Liste der Exportformate auf Android](../../assets/screenshots/export.png)
 
 | Format | Wofür es taugt |
 | --- | --- |
@@ -22,11 +25,11 @@ Tippe unten auf „Exportieren“. Neben jedem Format stehen Knöpfe zum Speiche
 | Word | Zum Weiterbearbeiten. |
 | Markdown | Für Notizen, zum Beispiel in Obsidian. Lässt sich auch kopieren. |
 
-„PDF: Neu formatiert“ öffnet den Druckdialog von Android. Dort speicherst du das Dokument als PDF oder druckst es gleich. Android kennt dabei nur Standardgrößen, deshalb wird ein Buch auf A5 oder B5 gesetzt.
+„PDF: Neu formatiert“ öffnet auf Android den Druckdialog. Dort speicherst du das Dokument als PDF oder druckst es gleich. Android kennt dabei nur Standardgrößen, deshalb wird ein Buch auf A5 oder B5 gesetzt. Auf dem iPhone behält es seine Größe.
 
 ## Scan oder Nachbau?
 
-Der Nachbau übernimmt Lesefehler und nutzt die ähnlichste von fünf Schriften, nicht genau die des Originals. Bei sehr kleinem oder unscharfem Druck ist „PDF: Scan“ die bessere Wahl, ebenso bei Rechnungen. Sieh dir den Nachbau vorher im gleichnamigen Tab der Seite an.
+Der Nachbau übernimmt Lesefehler und nutzt die ähnlichste von fünf Schriften, nicht genau die des Originals. Bei sehr kleinem oder unscharfem Druck ist „PDF: Scan“ die bessere Wahl, ebenso bei Rechnungen. Sieh dir den Nachbau vorher im Dokument unter „Nachbau“ an.
 
 ## Wie die Datei heißt
 

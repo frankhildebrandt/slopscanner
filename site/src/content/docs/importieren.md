@@ -17,7 +17,9 @@ Dieser Weg funktioniert ganz ohne Internet.
 1. Öffne das Foto oder PDF in der anderen App, etwa im E-Mail-Programm, in der Galerie oder im Dateimanager.
 2. Tippe dort auf „Teilen“ und wähle „Slopscanner“.
 
-Du kannst mehrere Dateien auf einmal teilen, auch Fotos und PDFs gemischt. Sie werden zusammen ein neues Dokument. Ein PDF wird dabei in seine Seiten zerlegt. Fotos und PDFs lassen sich auch direkt mit Slopscanner öffnen, wenn dein Gerät „Öffnen mit“ anbietet.
+Du kannst mehrere Dateien auf einmal teilen, auch Fotos und PDFs gemischt. Sie werden zusammen ein neues Dokument. Ein PDF wird dabei in seine Seiten zerlegt.
+
+Auf Android lassen sich Fotos und PDFs auch direkt mit Slopscanner öffnen, wenn dein Gerät „Öffnen mit“ anbietet. Auf dem iPhone gibt es nur „Teilen“. Dort lief es bisher nur im Simulator.
 
 ## Was die App mit den Fotos macht
 
@@ -25,7 +27,7 @@ Du kannst mehrere Dateien auf einmal teilen, auch Fotos und PDFs gemischt. Sie w
 - Sie zieht Zeilen und Ränder gerade, auch wenn ein Brief gefaltet war, und macht das Papier weiß.
 - Quer oder kopfüber fotografierten Druck dreht sie aufrecht.
 
-Dein Foto bleibt dabei erhalten. Öffne eine Seite, bleib auf „Original“ und tippe auf „Foto“, um es zu sehen.
+Dein Foto bleibt dabei erhalten. Öffne eine Seite und tippe auf „Original“, um es zu sehen.
 
 ## Wenn es nicht klappt
 

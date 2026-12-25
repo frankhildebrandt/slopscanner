@@ -1,18 +1,18 @@
 ---
 title: Installieren
-description: So kommt Slopscanner auf dein Android-Gerät, auch wenn die App nicht im Play Store steht.
+description: So kommt Slopscanner auf dein Android-Gerät, und was für das iPhone gilt.
 order: 1
 ---
 
-Slopscanner gibt es als APK-Datei zum Herunterladen, nicht im Play Store. Deshalb musst du Android einmal erlauben, die App zu installieren.
+Für Android gibt es Slopscanner als APK-Datei zum Herunterladen, nicht im Play Store. Deshalb musst du Android einmal erlauben, die App zu installieren. Für das iPhone gibt es die App bisher nur [zum Selbstbauen](#iphone).
 
 ## Was du brauchst
 
 - Android 12 oder neuer
 - ein Gerät mit 64-Bit-ARM-Prozessor
-- für „Genau lesen“ zusätzlich 2,5 GB freien Speicher und WLAN
+- für „Genau lesen“ und Zusammenfassungen zusätzlich 2,5 GB freien Speicher und WLAN
 
-> Bisher wurde die App nur im Emulator getestet. Wenn auf deinem Gerät etwas nicht geht, [melde es auf GitHub](https://github.com/frankhildebrandt/slopscanner/issues).
+> Auf Android wurde die App bisher nur im Emulator getestet. Wenn auf deinem Gerät etwas nicht geht, [melde es auf GitHub](https://github.com/frankhildebrandt/slopscanner/issues).
 
 ## Schritt für Schritt
 
@@ -29,14 +29,20 @@ Wie die Einträge genau heißen, hängt vom Hersteller deines Geräts ab.
 Auf der [Download-Seite](../../download/) steht zu jeder Version eine SHA-256-Prüfsumme. Am Computer kannst du sie vergleichen:
 
 ```sh
-shasum -a 256 slopscanner-0.6.0.apk        # macOS und Linux
-Get-FileHash slopscanner-0.6.0.apk         # Windows PowerShell
+shasum -a 256 slopscanner-0.7.0.apk        # macOS und Linux
+Get-FileHash slopscanner-0.7.0.apk         # Windows PowerShell
 ```
 
 ## Auf eine neue Version aktualisieren
 
 Lade die neue APK und öffne sie. Sie wird über die alte installiert. Lösche die alte App nicht vorher, denn mit ihr verschwinden auch deine Scans.
 
+## iPhone
+
+Im App Store steht Slopscanner noch nicht. Mit einem Mac und Xcode kannst du die App aber selbst bauen und auf dein iPhone bringen. Wie das geht, steht im [Quelltext auf GitHub](https://github.com/frankhildebrandt/slopscanner#ios). Dein iPhone braucht iOS 26 oder neuer, das gibt es ab dem iPhone 11.
+
+Die Anleitung hier gilt für beide Apps. Wo sich etwas unterscheidet, steht es dabei.
+
 ## Die Sprache ändern
 
-Slopscanner spricht Deutsch, Englisch und Spanisch und richtet sich nach deinem System. Ab Android 13 kannst du auf der Startseite oben rechts auf „Sprache“ tippen und für die App eine eigene wählen.
+Slopscanner spricht Deutsch, Englisch und Spanisch und richtet sich nach deinem System. Willst du für die App eine andere Sprache, tippe auf der Startseite auf das Zahnrad und dann auf „Sprache“. Auf Android geht das ab Version 13.

@@ -1,7 +1,7 @@
 ---
 title: Grenzen und Fragen
 description: Was Slopscanner nicht kann, was mit deinen Daten passiert und Antworten auf häufige Fragen.
-order: 10
+order: 11
 ---
 
 ## Was die App nicht kann
@@ -12,7 +12,7 @@ order: 10
 - **Jedes Dokument einsortieren.** Was nicht sicher ist, bleibt „Ohne Tag“.
 - **Fehlerfrei lesen.** Auch bei gedrucktem Text gehen einzelne Zeichen daneben, vor allem kleine Ziffern in Tabellen. [Vergleiche wichtige Stellen mit dem Foto](../text-pruefen/). „PDF: Scan“ zeigt immer die Seite selbst.
 - **Schriften genau nachbauen.** Der Nachbau nutzt die ähnlichste von fünf Schriften und übernimmt Lesefehler.
-- **Beliebige Formate drucken.** Android druckt nur auf Standardgrößen.
+- **Beliebige Formate drucken.** Android druckt nur auf Standardgrößen, das iPhone auch in Buchformaten.
 
 ## Wohin gehen meine Fotos?
 
@@ -20,12 +20,7 @@ Nirgendwohin. Fotos und Text bleiben auf deinem Gerät, bis du sie selbst teilst
 
 ## Wofür braucht die App dann Internet?
 
-Für zwei Dinge, die je einmal geladen werden:
-
-- das Scanner-Modul der Google-Play-Dienste beim ersten „Scannen“
-- das Sprachmodell für „Genau lesen“ (2,5 GB, nur über WLAN)
-
-Willst du beides nicht, importiere Fotos über „Galerie“ und lies ohne Sprachmodell.
+Nur für das Sprachmodell. Es wird einmal geladen (2,5 GB, nur über WLAN), wenn du „Genau lesen“ oder Zusammenfassungen benutzen willst. Alles andere geht ohne.
 
 ## Werden meine Scans gesichert?
 
@@ -40,13 +35,9 @@ Die App speichert Fotos ab Werk ohne jeden Verlust. Brauchst du Platz, tippe auf
 
 Beim Komprimieren verlieren die Fotos etwas Qualität, und das lässt sich nicht rückgängig machen. Der Text bleibt, wie er ist.
 
-## Warum zeigt „Foto“ schon ein zugeschnittenes Bild?
+## Warum steht die App in keinem Store?
 
-Der Scanner der Google-Play-Dienste liefert bereits zugeschnittene Bilder. Dann erscheint dieses Bild als „Foto“. Beim Import über „Galerie“ siehst du dein ganzes Foto.
-
-## Warum steht die App nicht im Play Store?
-
-Es gibt sie bisher nur als APK auf GitHub. Sie ist noch jung und wurde bisher nur im Emulator getestet.
+Sie ist noch jung. Für Android gibt es sie als APK auf GitHub, getestet wurde sie dort nur im Emulator. Die App für das iPhone lief bisher auf einem einzigen Gerät. Du kannst sie [selbst bauen](../installation/#iphone).
 
 ## Was kostet die App?
 
@@ -54,4 +45,4 @@ Nichts. Der Quelltext steht unter der [MIT-Lizenz](https://github.com/frankhilde
 
 ## Wo melde ich einen Fehler?
 
-In den [Issues auf GitHub](https://github.com/frankhildebrandt/slopscanner/issues). Schreib dazu, welches Gerät und welche Android-Version du hast. Die Issues sind öffentlich, lade dort also keine privaten Dokumente hoch.
+In den [Issues auf GitHub](https://github.com/frankhildebrandt/slopscanner/issues). Schreib dazu, welches Gerät und welche Version von Android oder iOS du hast. Die Issues sind öffentlich, lade dort also keine privaten Dokumente hoch.
