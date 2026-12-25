@@ -16,18 +16,18 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.hildebrandt.slopscanner.R
-import io.hildebrandt.slopscanner.document.DocumentKind
+import io.hildebrandt.slopscanner.document.DocumentTag
 import io.hildebrandt.slopscanner.storage.ScanSelection
 
-/** The scans that were found below the kinds to choose from. */
+/** The scans that were found below the tags to choose from. */
 @Composable
 fun ScanList(
     selection: ScanSelection,
     isSearch: Boolean,
-    onKind: (DocumentKind?) -> Unit,
+    onTag: (DocumentTag?) -> Unit,
     onOpen: (id: String, page: Int?) -> Unit,
 ) = Column {
-    KindFilter(selection.kinds, selection.kind, onKind)
+    TagFilter(selection.tags, selection.tag, onTag)
     if (selection.matches.isEmpty()) {
         if (isSearch) NothingFound() else EmptyLibrary()
         return@Column

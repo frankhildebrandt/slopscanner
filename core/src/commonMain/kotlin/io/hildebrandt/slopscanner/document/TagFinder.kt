@@ -21,20 +21,51 @@ private val CLOSING = Regex(
     RegexOption.IGNORE_CASE,
 )
 
-/** What a document is good for. [OTHER] is everything that cannot be told for sure. */
-enum class DocumentKind { RECEIPT, BOOK, RECIPE, LETTER, OTHER }
+/** An invoice refers to them. */
+private val BEFORE_INVOICE = setOf(DocumentTag.OFFER, DocumentTag.ORDER, DocumentTag.DELIVERY)
 
-/** Tells from the text and the [numbers] that are printed on the pages what kind of document it is. */
-fun kindOf(markdown: String, numbers: List<Int?>): DocumentKind {
+/** They may show a total without being a receipt. */
+private val WITH_TOTAL = BEFORE_INVOICE + setOf(
+    DocumentTag.RECEIPT, DocumentTag.INVOICE, DocumentTag.REMINDER, DocumentTag.CONTRACT, DocumentTag.FORM,
+    DocumentTag.BANK, DocumentTag.TAX, DocumentTag.SALARY, DocumentTag.PENSION,
+)
+
+/** Without a total, a document only mentions them. */
+private val ONLY_WITH_TOTAL =
+    setOf(DocumentTag.RECEIPT, DocumentTag.INVOICE, DocumentTag.FUEL, DocumentTag.GROCERIES, DocumentTag.RESTAURANT)
+
+/**
+ * Tells from the text and the [numbers] that are printed on the pages what a document is and what it is about. Whatever
+ * is not sure is left out. Recipes, books and applications touch on many things, so they get no other tags.
+ */
+fun tagsOf(markdown: String, numbers: List<Int?>): Set<DocumentTag> {
     val lines = plainLines(markdown)
-    return when {
-        isRecipe(lines) -> DocumentKind.RECIPE
-        isReceipt(lines) -> DocumentKind.RECEIPT
-        isPartOfBook(numbers) -> DocumentKind.BOOK
-        isLetter(lines) -> DocumentKind.LETTER
-        else -> DocumentKind.OTHER
+    val hasTotal = isReceipt(lines)
+    if (isRecipe(lines)) return setOf(DocumentTag.RECIPE)
+    if (!hasTotal && isPartOfBook(numbers)) return setOf(DocumentTag.BOOK)
+    val named = namedTags(markdown)
+    val tags = when {
+        hasTotal -> tagsWithTotal(named)
+        DocumentTag.APPLICATION in named -> setOf(DocumentTag.APPLICATION)
+        else -> tagsWithoutTotal(named, lines)
     }
+    return tags.inOrder()
 }
+
+private fun tagsWithTotal(named: Set<DocumentTag>): Set<DocumentTag> = when {
+    DocumentTag.INVOICE in named -> named - BEFORE_INVOICE
+    named.any { it in WITH_TOTAL } -> named
+    else -> setOf(DocumentTag.RECEIPT) + named
+}
+
+private fun tagsWithoutTotal(named: Set<DocumentTag>, lines: List<String>): Set<DocumentTag> = buildSet {
+    addAll(named - ONLY_WITH_TOTAL)
+    if (isLetter(lines)) add(DocumentTag.LETTER)
+    if (isShoppingList(lines)) add(DocumentTag.SHOPPING_LIST)
+}
+
+/** The order in which tags are always shown. */
+internal fun Set<DocumentTag>.inOrder(): Set<DocumentTag> = sorted().toSet()
 
 /** Groceries are weighed on receipts and labels as well, but only recipes measure in spoons or have steps. */
 private fun isRecipe(lines: List<String>): Boolean =

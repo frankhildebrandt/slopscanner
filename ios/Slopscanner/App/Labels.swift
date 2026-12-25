@@ -1,18 +1,5 @@
 import Foundation
 
-extension DocumentKind {
-    /// How the user knows a kind of document.
-    var label: LocalizedStringResource {
-        switch self {
-        case .RECEIPT: .kindReceipt
-        case .BOOK: .kindBook
-        case .RECIPE: .kindRecipe
-        case .LETTER: .kindLetter
-        case .OTHER: .kindOther
-        }
-    }
-}
-
 extension PageLook {
     var label: LocalizedStringResource {
         switch self {
@@ -32,18 +19,6 @@ extension PageFormat {
 
 extension DocumentState {
     var displayTitle: String { title ?? String(localized: .untitled) }
-}
-
-extension DocumentKind {
-    var icon: String {
-        switch self {
-        case .RECEIPT: "receipt"
-        case .BOOK: "book.closed"
-        case .RECIPE: "fork.knife"
-        case .LETTER: "envelope.open"
-        case .OTHER: "text.document"
-        }
-    }
 }
 
 extension FindingKind {

@@ -11,10 +11,10 @@ typealias CaptureMode = ScannerCore.capture.CaptureMode
 typealias Comparison = ScannerCore.session.Comparison
 typealias DirectoryEntry = ScannerCore.storage.DirectoryEntry
 typealias DirectorySection = ScannerCore.storage.DirectorySection
-typealias DocumentKind = ScannerCore.document.DocumentKind
 typealias DocumentPage = ScannerCore.session.DocumentPage
 typealias DocumentSession = ScannerCore.session.DocumentSession
 typealias DocumentState = ScannerCore.session.DocumentState
+typealias DocumentTag = ScannerCore.document.DocumentTag
 typealias Excerpt = ScannerCore.storage.Excerpt
 typealias ExportFormat = ScannerCore.export.ExportFormat
 typealias FilePath = ExportedKotlinPackages.okio.Path
@@ -23,7 +23,6 @@ typealias FindingKind = ScannerCore.finding.FindingKind
 typealias Fold = ScannerCore.page.Fold
 typealias Guidance = ScannerCore.capture.Guidance
 typealias ImportProgress = ScannerCore.storage.ImportProgress
-typealias KindCount = ScannerCore.storage.KindCount
 typealias LinePlace = ScannerCore.recognition.LinePlace
 typealias NewPages = ScannerCore.storage.NewPages
 typealias Notice = ScannerCore.session.Notice
@@ -42,6 +41,7 @@ typealias Scanner = ScannerCore.session.Scanner
 typealias ShiftGrid = ScannerCore.page.ShiftGrid
 typealias Sheet = ScannerCore.page.Sheet
 typealias SummaryProgress = ScannerCore.summary.SummaryProgress
+typealias TagCount = ScannerCore.storage.TagCount
 typealias Transcriber = ScannerCore.recognition.Transcriber
 
 extension FilePath {
@@ -68,9 +68,9 @@ extension CameraView {
 }
 
 extension [Scan] {
-    /// Finds the scans of a kind that fit the query.
-    func select(kind: DocumentKind?, query: String) -> ScanSelection {
-        ScannerCore.storage.select(self, kind: kind, query: query)
+    /// Finds the scans with a tag that fit the query.
+    func select(tag: DocumentTag?, query: String) -> ScanSelection {
+        ScannerCore.storage.select(self, tag: tag, query: query)
     }
 
     func toOverview() -> Overview {
@@ -79,10 +79,16 @@ extension [Scan] {
 }
 
 extension ScanSelection {
-    /// The kinds to choose from. Reading `kinds` itself crashes, see `kindNames` in the shared core.
-    var availableKinds: [DocumentKind] {
-        ScannerCore.storage.getKindNames(self).compactMap { DocumentKind($0) }
-    }
+    /// The tags to choose from. Reading `tags` itself crashes here and below, see `tagNames` in the shared core.
+    var availableTags: [DocumentTag] { ScannerCore.storage.getTagNames(self).compactMap { DocumentTag($0) } }
+}
+
+extension Scan {
+    var tagList: [DocumentTag] { ScannerCore.storage.getTagNames(self).compactMap { DocumentTag($0) } }
+}
+
+extension DocumentState {
+    var tagList: [DocumentTag] { ScannerCore.storage.getTagNames(self).compactMap { DocumentTag($0) } }
 }
 
 extension NewPages {

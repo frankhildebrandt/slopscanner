@@ -1,5 +1,7 @@
 package io.hildebrandt.slopscanner.ui.document
 
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -17,6 +19,7 @@ import io.hildebrandt.slopscanner.session.DocumentState
 import io.hildebrandt.slopscanner.session.OpenDocument
 import io.hildebrandt.slopscanner.ui.IconAction
 import io.hildebrandt.slopscanner.ui.MenuItem
+import io.hildebrandt.slopscanner.ui.tagLabels
 
 /** What can be done to the document as a whole. Without photos its pages cannot be made again. */
 @Composable
@@ -30,18 +33,19 @@ fun DocumentMenu(
 ) {
     var isOpen by rememberSaveable { mutableStateOf(false) }
     var openChoice by rememberSaveable { mutableStateOf<DocumentChoice?>(null) }
+    var isTagging by rememberSaveable { mutableStateOf(false) }
     val close = { isOpen = false }
 
     Box {
         IconAction(R.drawable.ic_more_vert, R.string.more, state.isIdle) { isOpen = true }
         DropdownMenu(expanded = isOpen, onDismissRequest = close) {
             MenuItem(R.drawable.ic_edit, R.string.rename) { close(); onRename() }
+            ChoiceItem(R.drawable.ic_label, R.string.tags, tagLabels(state.tags).ifEmpty { stringResource(R.string.no_tag) }) {
+                close()
+                isTagging = true
+            }
             for (choice in DocumentChoice.entries) {
-                DropdownMenuItem(
-                    text = { Text(stringResource(choice.label) + " · " + choice.current(state)) },
-                    onClick = { close(); openChoice = choice },
-                    leadingIcon = { Icon(painterResource(choice.icon), contentDescription = null) },
-                )
+                ChoiceItem(choice.icon, choice.label, choice.current(state)) { close(); openChoice = choice }
             }
             if (state.canRemakePages) {
                 MenuItem(R.drawable.ic_auto_awesome, R.string.remake_pages) { close(); onRemake() }
@@ -51,4 +55,13 @@ fun DocumentMenu(
         }
         ChoiceMenu(openChoice, state, document, onDismiss = { openChoice = null })
     }
+    if (isTagging) TagSheet(state.tags, onToggle = document::toggleTag, onDismiss = { isTagging = false })
 }
+
+/** Something to choose and what is chosen [now]. */
+@Composable
+private fun ChoiceItem(@DrawableRes icon: Int, @StringRes label: Int, now: String, onClick: () -> Unit) = DropdownMenuItem(
+    text = { Text(stringResource(label) + " · " + now) },
+    onClick = onClick,
+    leadingIcon = { Icon(painterResource(icon), contentDescription = null) },
+)

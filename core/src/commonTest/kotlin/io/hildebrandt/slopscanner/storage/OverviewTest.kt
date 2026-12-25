@@ -1,6 +1,6 @@
 package io.hildebrandt.slopscanner.storage
 
-import io.hildebrandt.slopscanner.document.DocumentKind
+import io.hildebrandt.slopscanner.document.DocumentTag
 import io.hildebrandt.slopscanner.finding.FindingKind
 import io.hildebrandt.slopscanner.page.PageStyle
 import kotlin.test.assertEquals
@@ -21,10 +21,17 @@ class OverviewTest {
     }
 
     @Test
-    fun `kinds are counted in their order and scans without one are left out`() = assertEquals(
-        listOf(DocumentKind.RECEIPT to 1, DocumentKind.LETTER to 1),
-        overview.kinds.map { it.kind to it.count },
-    )
+    fun `the most frequent tags come first`() {
+        val scans = listOf(letter, receipt, note, letter.copy(id = "4"))
+        assertEquals(
+            listOf(DocumentTag.LETTER to 2, DocumentTag.RECEIPT to 1, DocumentTag.TRAVEL to 1),
+            scans.toOverview().tags.map { it.tag to it.count },
+        )
+    }
+
+    @Test
+    fun `rare tags do not hide the directory`() =
+        assertEquals(DocumentTag.entries.take(8), listOf(note.copy(chosenTags = DocumentTag.entries.toSet())).toOverview().tags.map { it.tag })
 
     @Test
     fun `the same number in two spellings is one entry that knows both scans`() =
@@ -45,7 +52,7 @@ class OverviewTest {
     @Test
     fun `without scans there is nothing to show`() {
         val empty = emptyList<Scan>().toOverview()
-        assertTrue(empty.recent.isEmpty() && empty.kinds.isEmpty() && empty.directory.isEmpty())
+        assertTrue(empty.recent.isEmpty() && empty.tags.isEmpty() && empty.directory.isEmpty())
     }
 
     private fun scan(id: Int, text: String, vararg codes: SavedCode) = Scan(

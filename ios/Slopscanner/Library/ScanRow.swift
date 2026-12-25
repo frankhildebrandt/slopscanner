@@ -26,8 +26,7 @@ struct ScanRow: View {
 private extension Scan {
     var summary: String {
         let date = createdOn.formatted(date: .abbreviated, time: .shortened)
-        let kindName = kind == .OTHER ? nil : String(localized: kind.label)
-        return [date, String(localized: .pageCount(pages.count)), kindName].compactMap(\.self).joined(separator: " · ")
+        return [date, String(localized: .pageCount(pages.count)), tagList.label].compactMap(\.self).joined(separator: " · ")
     }
 }
 

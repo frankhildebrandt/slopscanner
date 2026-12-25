@@ -17,8 +17,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import io.hildebrandt.slopscanner.document.DocumentKind
-import io.hildebrandt.slopscanner.storage.KindCount
+import io.hildebrandt.slopscanner.document.DocumentTag
+import io.hildebrandt.slopscanner.storage.TagCount
 import io.hildebrandt.slopscanner.ui.icon
 import io.hildebrandt.slopscanner.ui.label
 
@@ -26,32 +26,32 @@ private const val COLUMNS = 2
 
 /** The tags and how many scans have them. */
 @Composable
-fun KindTiles(kinds: List<KindCount>, onOpen: (DocumentKind) -> Unit) = Column(
+fun TagTiles(tags: List<TagCount>, onOpen: (DocumentTag) -> Unit) = Column(
     Modifier.padding(horizontal = 16.dp),
     verticalArrangement = Arrangement.spacedBy(12.dp),
 ) {
-    for (row in kinds.chunked(COLUMNS)) {
+    for (row in tags.chunked(COLUMNS)) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            for (kind in row) KindTile(kind, Modifier.weight(1f), onClick = { onOpen(kind.kind) })
+            for (count in row) TagTile(count, Modifier.weight(1f), onClick = { onOpen(count.tag) })
             if (row.size < COLUMNS) Spacer(Modifier.weight(1f))
         }
     }
 }
 
 @Composable
-private fun KindTile(kind: KindCount, modifier: Modifier, onClick: () -> Unit) = Card(
+private fun TagTile(count: TagCount, modifier: Modifier, onClick: () -> Unit) = Card(
     onClick,
     modifier,
     shape = MaterialTheme.shapes.large,
     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
 ) {
     Row(
-        Modifier.padding(16.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        Modifier.padding(horizontal = 12.dp, vertical = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(painterResource(kind.kind.icon), contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-        Text(stringResource(kind.kind.label), Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Text(kind.count.toString(), style = MaterialTheme.typography.labelLarge)
+        Icon(painterResource(count.tag.icon), contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+        Text(stringResource(count.tag.label), Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(count.count.toString(), style = MaterialTheme.typography.labelLarge)
     }
 }

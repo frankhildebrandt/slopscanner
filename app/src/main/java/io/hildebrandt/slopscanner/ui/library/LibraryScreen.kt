@@ -60,7 +60,7 @@ private fun LibraryContent(viewModel: LibraryViewModel, snackbar: SnackbarHostSt
     val place = viewModel.place
     when {
         viewModel.query != null || place == LibraryPlace.Scans -> selection?.let {
-            ScanList(it, isSearch = !viewModel.query.isNullOrBlank(), onKind = { kind -> viewModel.kind = kind }, viewModel::open)
+            ScanList(it, isSearch = !viewModel.query.isNullOrBlank(), onTag = { tag -> viewModel.tag = tag }, viewModel::open)
         }
         place is LibraryPlace.Directory -> overview?.let {
             DirectoryList(it.entriesOf(place.kind), rememberFindingActions(snackbar), viewModel::open)

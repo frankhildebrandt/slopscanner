@@ -30,7 +30,7 @@ struct LibraryView: View {
     @ViewBuilder
     private var scans: some View {
         if let selection = library.selection {
-            ScanList(selection: selection, kind: $library.kind, isSearch: !library.query.isEmpty, onOpen: library.open)
+            ScanList(selection: selection, tag: $library.tag, isSearch: !library.query.isEmpty, onOpen: library.open)
         }
     }
 

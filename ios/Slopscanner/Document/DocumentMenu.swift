@@ -9,6 +9,7 @@ struct DocumentMenu: View {
     @State private var isRemaking = false
     @State private var isFollowingLines = false
     @State private var isDeleting = false
+    @State private var isTagging = false
 
     /// Turned on, every line of text and every printed line is straightened. Turned off, the pages are just made once more.
     private var followsLines: Bool { model.state.followsLines }
@@ -26,6 +27,7 @@ struct DocumentMenu: View {
             Label(.more, systemImage: "ellipsis")
         }
         .disabled(!model.state.isIdle)
+        .sheet(isPresented: $isTagging) { TagSheet(model: model) }
         .alert(.rename, isPresented: $isRenaming) {
             TextField(text: $name) { Text(.untitled) }
             Button(.save) { model.document.rename(name: name) }
@@ -53,12 +55,15 @@ struct DocumentMenu: View {
         }
     }
 
-    /// Lets the user correct the kind and the paper size that were recognized, or choose the colors.
+    /// Lets the user correct the tags and the paper size that were recognized, or choose the colors.
     @ViewBuilder
     private var choices: some View {
         let state = model.state
         let style = state.style
-        choice(.choiceKind, "tag", current: state.kind, of: DocumentKind.allCases, label: \.label) { model.document.changeKind(kind: $0) }
+        Button { isTagging = true } label: {
+            Label(.tags, systemImage: "tag")
+            Text(verbatim: state.tagList.label ?? String(localized: .noTag))
+        }
         choice(.choiceFormat, "doc", current: style.format, of: [nil] + PageFormat.allCases, label: { $0?.label ?? .formatFree }) {
             model.document.changeStyle(style: PageStyle(format: $0, look: style.look))
         }

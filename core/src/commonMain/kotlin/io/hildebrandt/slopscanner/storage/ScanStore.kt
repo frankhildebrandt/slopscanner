@@ -1,6 +1,6 @@
 package io.hildebrandt.slopscanner.storage
 
-import io.hildebrandt.slopscanner.document.DocumentKind
+import io.hildebrandt.slopscanner.document.DocumentTag
 import io.hildebrandt.slopscanner.page.PageLook
 import io.hildebrandt.slopscanner.page.PageStyle
 import io.hildebrandt.slopscanner.page.parallelMap
@@ -78,9 +78,9 @@ class ScanStore(private val directory: Path) {
     suspend fun saveName(id: String, name: String?) =
         changeExisting(id) { it.details = it.details.copy(name = name) }
 
-    /** From now on the text does not matter for the kind. */
-    suspend fun saveKind(id: String, kind: DocumentKind) =
-        changeExisting(id) { it.details = it.details.copy(kind = kind) }
+    /** From now on the text does not matter for the tags. */
+    suspend fun saveTags(id: String, tags: Set<DocumentTag>) =
+        changeExisting(id) { it.details = it.details.copy(tags = tags) }
 
     /** Only matters for pages that are made from now on. */
     suspend fun saveFollowsLines(id: String, followsLines: Boolean) =

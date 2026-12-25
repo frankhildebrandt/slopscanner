@@ -14,10 +14,10 @@ struct StartView: View {
             StartSection(title: .recentScans) {
                 RecentScans(scans: overview.recent) { library.open(OpenScan(id: $0)) }
             } action: {
-                Button(.showAll) { library.showScans(of: nil) }.font(.subheadline.weight(.medium))
+                Button(.showAll) { library.showScans(with: nil) }.font(.subheadline.weight(.medium))
             }
-            if !overview.kinds.isEmpty {
-                StartSection(title: .tags) { KindTiles(kinds: overview.kinds, onOpen: library.showScans) } action: { EmptyView() }
+            if !overview.tags.isEmpty {
+                StartSection(title: .tags) { TagTiles(tags: overview.tags, onOpen: library.showScans) } action: { EmptyView() }
             }
             if !overview.directory.isEmpty {
                 StartSection(title: .directory) { DirectoryCard(sections: overview.directory, onOpen: library.showDirectory) } action: { EmptyView() }
