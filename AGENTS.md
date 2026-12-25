@@ -22,6 +22,7 @@ Der Build und die Tests der iOS-App stehen in der [README](README.md#ios). [Slop
 | Aufgabe | Android | iOS |
 | --- | --- | --- |
 | Text und Zeilen finden | `core/src/androidMain` ML Kit | `core/src/iosMain` Vision; `BlockFinder` fügt Zeilen zu Absätzen zusammen, das macht ML Kit selbst |
+| Route auf einer Wanderkarte; alles außer Oberfläche und Netzzugriff steht in `route` im Kern | `ui/route`, `route/UrlWebClient` in `core/src/androidMain` | `Route`, `route/SessionWebClient` in `core/src/iosMain` |
 | QR-Codes finden | `recognition/MlKitCodeLocator` in `core/src/androidMain` | `recognition/VisionCodeLocator` in `core/src/iosMain` |
 | Fotos und PDFs laden, Pixel, Schriften, Zeichnen | `core/src/androidMain` Bitmap, Canvas | `core/src/iosMain` Core Graphics, Core Text |
 | Sprachmodell für „Genau lesen“ und Zusammenfassungen | `recognition/GemmaModel`, `model` | `Model` |
@@ -48,6 +49,7 @@ Der Android-Emulator zeigt mit `-virtualscene-poster wall=blatt.png` ein gemalte
 | Material 3 | Liquid Glass, ab iOS 26 | Jede App soll sich auf ihrem System zu Hause fühlen. Ohne ältere Versionen gibt es nur ein Aussehen. |
 | Eigene Knöpfe für Sichern und Drucken | Teilen-Menü | Dort stehen „In Dateien sichern“ und „Drucken“ schon. |
 | Neu formatiertes PDF nur in Standardgrößen | auch in Buchformaten | Nur der Android-Druckdienst hat diese Grenze. |
+| Beim Teilen einer Route geht die Quellenangabe auch als Text mit | steht sie nur in der GPX-Datei | „In Dateien sichern“ würde dort den Text als zweite Datei ablegen. |
 | „Öffnen mit“ im Dateimanager | nur „Teilen“ | „Dateien“ bietet dort nur Apps an, die das Original öffnen. Slopscanner arbeitet mit einer Kopie. |
 | Auslösegeräusch spielt die App | spielt iOS von selbst | Dort gehört es fest zur Aufnahme. |
 | ML Kit sagt zu jedem Wort, wie sicher es ist | Vision meldet auch bei falsch gelesener Schrift volle Sicherheit. Unsicher ist ein Wort dort, wenn die ganze Seite und ihre Streifen verschieden gelesen werden. | Beides führt zu denselben Markierungen, aber nicht an genau denselben Stellen. |

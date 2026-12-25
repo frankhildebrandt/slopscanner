@@ -1,7 +1,7 @@
 ---
 title: Grenzen und Fragen
 description: Was Slopscanner nicht kann, was mit deinen Daten passiert und Antworten auf häufige Fragen.
-order: 10
+order: 11
 ---
 
 ## Was die App nicht kann
@@ -12,11 +12,14 @@ order: 10
 - **Jedes Dokument einsortieren.** Was nicht sicher ist, bleibt „Ohne Tag“.
 - **Fehlerfrei lesen.** Auch bei gedrucktem Text gehen einzelne Zeichen daneben, vor allem kleine Ziffern in Tabellen. [Vergleiche wichtige Stellen mit dem Foto](../text-pruefen/). „PDF: Scan“ zeigt immer die Seite selbst.
 - **Schriften genau nachbauen.** Der Nachbau nutzt die ähnlichste von fünf Schriften und übernimmt Lesefehler.
+- **Eine Route sicher erkennen.** Eine [Route aus einer Wanderkarte](../route-aus-wanderkarte/) kann falsch oder unvollständig sein. Vergleiche sie mit der Karte und verlass dich unterwegs nicht allein darauf.
 - **Beliebige Formate drucken.** Android druckt nur auf Standardgrößen.
 
 ## Wohin gehen meine Fotos?
 
 Nirgendwohin. Fotos und Text bleiben auf deinem Gerät, bis du sie selbst teilst oder exportierst. Das Lesen läuft immer auf dem Gerät, auch mit dem Sprachmodell.
+
+Eine Ausnahme gibt es beim Text, und nur wenn du sie auslöst: „Route im Netz suchen“ schickt Ortsnamen aus einer Karte an Dienste von OpenStreetMap. Das Foto wird auch dabei nie verschickt. [Was genau an wen geht](../route-aus-wanderkarte/#was-wird-verschickt)
 
 ## Wofür braucht die App dann Internet?
 
@@ -26,6 +29,8 @@ Für zwei Dinge, die je einmal geladen werden:
 - das Sprachmodell für „Genau lesen“ (2,5 GB, nur über WLAN)
 
 Willst du beides nicht, importiere Fotos über „Galerie“ und lies ohne Sprachmodell.
+
+Dazu kommt „Route im Netz suchen“. Das braucht bei jeder Suche Internet und verbindet sich erst, wenn du darauf tippst.
 
 ## Werden meine Scans gesichert?
 

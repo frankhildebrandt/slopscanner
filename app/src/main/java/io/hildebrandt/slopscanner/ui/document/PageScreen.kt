@@ -24,7 +24,7 @@ import io.hildebrandt.slopscanner.ui.SecondAction
 
 private enum class PageDialog { TURN, DELETE }
 
-/** Shows the [image] of one page to look at it closely, and to correct, turn, replace or delete the page. */
+/** Shows the [image] of one page to look at it closely, to find a route on it, and to correct, turn, replace or delete it. */
 @Composable
 fun PageScreen(
     document: OpenDocument,
@@ -35,6 +35,7 @@ fun PageScreen(
     onPage: (Int) -> Unit,
     onEdit: () -> Unit,
     onReadAccurately: () -> Unit,
+    onFindRoute: () -> Unit,
     onClose: () -> Unit,
 ) {
     val current = state.pages[page]
@@ -63,6 +64,7 @@ fun PageScreen(
             DocumentTopBar(state.title ?: stringResource(R.string.untitled), onClose) {
                 PageMenu(
                     isEnabled = state.isIdle,
+                    onFindRoute = onFindRoute,
                     onTurn = { if (current.isCorrected) dialog = PageDialog.TURN else document.turnPage(current.original) },
                     onReplace = { document.addPages(it, replaced = listOf(current.original)) },
                     onDelete = if (state.pages.size > 1) ({ dialog = PageDialog.DELETE }) else null,

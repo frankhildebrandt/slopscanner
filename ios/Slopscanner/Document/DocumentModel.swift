@@ -45,6 +45,8 @@ final class DocumentModel {
     var image = PageImage.scan
     var isEditing = false
     var isArranging = false
+    var findsRoute = false
+    private(set) var route: RouteModel?
     var comparedPlace: BlockPlace?
     var pageForModel: Int?
     var markedPages: Set<FilePath> = []
@@ -80,6 +82,13 @@ final class DocumentModel {
         guard state.isIdle else { return }
         openPage = page
         isEditing = true
+    }
+
+    /// Keeps the last search for a route, so that nothing has to be tapped again if the user comes back to its page.
+    func findRoute() {
+        let page = state.pages[openPage]
+        if route?.file != page.original { route = RouteModel(route: document.openRoute(page: page)) }
+        findsRoute = true
     }
 
     func compare(_ place: BlockPlace) {

@@ -3,6 +3,7 @@ package io.hildebrandt.slopscanner.ui
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
@@ -26,16 +27,15 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 
-/** Holds the main actions of a screen within reach of the thumb. */
+/** Holds the main actions of a screen within reach of the thumb, and maybe a [note] below them. */
 @Composable
-fun ActionBar(actions: @Composable RowScope.() -> Unit) {
+fun ActionBar(note: @Composable () -> Unit = {}, actions: @Composable RowScope.() -> Unit) {
     val insets = ScaffoldDefaults.contentWindowInsets.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)
     Surface(color = MaterialTheme.colorScheme.surfaceContainer) {
-        Row(
-            Modifier.fillMaxWidth().windowInsetsPadding(insets).padding(horizontal = 16.dp, vertical = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            content = actions,
-        )
+        Column(Modifier.windowInsetsPadding(insets).padding(horizontal = 16.dp, vertical = 12.dp)) {
+            Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(12.dp), content = actions)
+            note()
+        }
     }
 }
 

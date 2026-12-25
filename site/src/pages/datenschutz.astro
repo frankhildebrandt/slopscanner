@@ -1,6 +1,6 @@
 ---
 import Page from '../layouts/Page.astro';
-import { ISSUES, MODEL } from '../lib/site';
+import { ISSUES, link, MODEL } from '../lib/site';
 import '../styles/prose.css';
 ---
 
@@ -31,6 +31,14 @@ import '../styles/prose.css';
         <li>Auf Android laden die Google-Play-Dienste beim ersten „Scannen“ ihr Scanner-Modul.</li>
       </ul>
 
+      <h2>Was die Suche nach einer Route verschickt</h2>
+      <p>
+        Nur wenn du bei einer Wanderkarte auf „Route im Netz suchen“ tippst, schickt die App kurze Texte aus der Karte, die wie Ortsnamen aussehen,
+        an Nominatim und die Grenzen des Gebiets an Overpass. Beide Dienste gehören zum Umfeld von OpenStreetMap. Ihre Adressen liest die App vorher
+        aus einer Datei bei GitHub. Alle drei erfahren dabei deine IP-Adresse. Das Foto wird nie verschickt.
+        <a href={link('docs/route-aus-wanderkarte/')}>Was genau an wen geht</a>
+      </p>
+
       <h2>Diese Website</h2>
       <p>
         Sie setzt keine Cookies, zählt keine Besuche und lädt nichts von anderen Servern nach. Ausgeliefert wird sie von GitHub Pages. GitHub
@@ -48,7 +56,9 @@ import '../styles/prose.css';
         <h2>Privacy in short</h2>
         <p>
           Slopscanner collects no data. Photos, scans and text stay on your device: no account, no ads, no analytics. The only download is an
-          optional language model from Hugging Face, which sees your IP address when you start it. You decide where exported documents go.
+          optional language model from Hugging Face, which sees your IP address when you start it. If you search for the route on a hiking map,
+          place names from the map and the bounds of the area go to OpenStreetMap services (Nominatim and Overpass), never the photo. Their
+          addresses are read from a file on GitHub. All three see your IP address. You decide where exported documents go.
           Questions: <a href="mailto:frank@hildebrandt.io">frank@hildebrandt.io</a>.
         </p>
       </div>

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Shows the image of one page to look at it closely, and to correct, turn, replace or delete the page.
+/// Shows the image of one page to look at it closely, to find a route on it, and to correct, turn, replace or delete it.
 struct PageScreen: View {
     @Bindable var model: DocumentModel
 

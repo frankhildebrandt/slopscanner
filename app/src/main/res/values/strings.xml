@@ -272,4 +272,36 @@
     <string name="summarize_again">Summarize again</string>
     <string name="nothing_to_summarize">There is no text to summarize.</string>
     <string name="summary_failed">The summary could not be written.</string>
+
+    <!-- Route -->
+    <string name="find_route">Find route</string>
+    <string name="route_hint">Tap the start of the route, then a few places on its line and finally the end. Enlarge the map with two fingers to hit the line.</string>
+    <string name="route_tracing">Following the line …</string>
+    <string name="route_check_line">Does the blue line follow the route everywhere? If not, take back the last tap and tap at shorter distances.</string>
+    <string name="route_sends">The search sends names of places on the map and the area around the route to services of OpenStreetMap, but never the photo.</string>
+    <string name="search_route">Search route online</string>
+    <string name="route_reading">Reading names of places …</string>
+    <string name="route_places">Looking up places: %1$d of %2$d</string>
+    <string name="route_trails">Loading trails …</string>
+    <string name="route_matching">Comparing the line with the trails …</string>
+    <string name="route_fits">%s · fits the trails</string>
+    <string name="route_uncertain">%s · uncertain</string>
+    <string name="route_uncertain_note">The line fits the known trails only in part.</string>
+    <string name="route_check_result">Compare the line with the map before you use it. A trail right next to the correct one is easily mistaken for it.</string>
+    <string name="route_gap">No known trail</string>
+    <plurals name="route_gaps">
+        <item quantity="one">%d gap without a known trail, dashed</item>
+        <item quantity="other">%d gaps without a known trail, dashed</item>
+    </plurals>
+    <string name="route_no_names">There are no readable names of places around the route.</string>
+    <string name="route_not_found">The names on the map do not tell clearly enough where it is.</string>
+    <string name="route_too_large">The map shows too large an area. Try a shorter route.</string>
+    <string name="route_no_trails">No matching trails are known in this area.</string>
+    <string name="route_busy">The service is busy right now. Try again in a few minutes.</string>
+    <string name="route_offline">No connection to the internet. Your line is still there.</string>
+    <string name="route_service_failed">The service did not answer as expected. Try again later.</string>
+    <string name="share_gpx">Share GPX</string>
+    <string name="route_disclaimer_title">Before you set off</string>
+    <string name="route_disclaimer">This route was recognized automatically from a photo and may be wrong or incomplete. Do not rely on it alone on the way, and pay attention to signposts, closures and the weather. For your own use only: the original may be protected by copyright.</string>
+    <string name="route_credit">The route was reconstructed with trail data from OpenStreetMap.</string>
 </resources>
