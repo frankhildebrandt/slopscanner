@@ -5,7 +5,7 @@
 1. Gehört es in den gemeinsamen Kern [core](core)? Alles, was Daten erzeugt oder verändert, steht dort genau einmal in Kotlin: Seite finden, Begradigen, Layout, Text, Export, Speicher, Ablauf eines offenen Dokuments.
 2. Oberfläche und Systemdienste gibt es zweimal: [app](app) in Kotlin mit Jetpack Compose, [ios](ios) in Swift mit SwiftUI. Dann beide anpassen.
 3. Texte stehen in `app/src/main/res/values*/strings.xml` und `ios/Slopscanner/Resources/Localizable.xcstrings`, immer auf Deutsch, Englisch und Spanisch.
-4. Die Version steht in `app/build.gradle.kts` und `ios/project.yml` und ist gleich.
+4. Die Version steht in `app/build.gradle.kts` und `ios/project.yml` und ist gleich. `versionCode` und `CURRENT_PROJECT_VERSION` zählen jeweils für sich weiter.
 
 ## Prüfen
 
@@ -49,7 +49,6 @@ Der Android-Emulator zeigt mit `-virtualscene-poster wall=blatt.png` ein gemalte
 | Material 3 | Liquid Glass, ab iOS 26 | Jede App soll sich auf ihrem System zu Hause fühlen. Ohne ältere Versionen gibt es nur ein Aussehen. |
 | Eigene Knöpfe für Sichern und Drucken | Teilen-Menü | Dort stehen „In Dateien sichern“ und „Drucken“ schon. |
 | Neu formatiertes PDF nur in Standardgrößen | auch in Buchformaten | Nur der Android-Druckdienst hat diese Grenze. |
-| Sprache in der App wählen | Einstellungen des Systems | iOS sieht das dort vor. |
 | Beim Teilen einer Route geht die Quellenangabe auch als Text mit | steht sie nur in der GPX-Datei | „In Dateien sichern“ würde dort den Text als zweite Datei ablegen. |
 | „Öffnen mit“ im Dateimanager | nur „Teilen“ | „Dateien“ bietet dort nur Apps an, die das Original öffnen. Slopscanner arbeitet mit einer Kopie. |
 | Auslösegeräusch spielt die App | spielt iOS von selbst | Dort gehört es fest zur Aufnahme. |

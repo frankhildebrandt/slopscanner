@@ -2,11 +2,13 @@
 
 # Slopscanner
 
-App für Android und iPhone, die fotografierte Dokumente offline in formatierten Text verwandelt. Die iPhone-App ist neu und noch nicht veröffentlicht.
+App für Android und iPhone, die fotografierte Dokumente offline in formatierten Text verwandelt. Für Android gibt es sie als [APK](https://github.com/frankhildebrandt/slopscanner/releases), fürs iPhone bisher nur zum [Selbstbauen](#ios).
 
-- **Scannen:** beliebig viele Seiten pro Dokument, auch zerknitterte Kassenbons. Beim Aufnehmen ist zu sehen, wie die Seite gefunden, zugeschnitten, entzerrt und gelesen wird. Fotos und PDFs lassen sich auch aus anderen Apps teilen.
+Die App ist noch jung: Android wurde bisher nur im Emulator getestet, das iPhone auf einem einzigen Gerät.
+
+- **Scannen:** beliebig viele Seiten pro Dokument, auch zerknitterte Kassenbons. Beim Aufnehmen ist zu sehen, wie die Seite gefunden, zugeschnitten, entzerrt und gelesen wird. Auf Android lassen sich Fotos und PDFs auch aus anderen Apps teilen, auf dem iPhone lief das bisher nur im Simulator.
 - **Assistent beim Aufnehmen:** Die Kamera füllt den ganzen Bildschirm, umrandet die Seite und sagt, was für ein gutes Foto noch fehlt. Über dem Auslöser steht, wie viel sie selbst macht. „Von Hand“: nur der Auslöser. „Auto“: Sie lässt dich so nah herangehen, bis die Seite das Bild füllt, bittet dich bei quer liegenden Seiten, das Gerät zu drehen, und löst aus, sobald du stillhältst. „Vollassistent“: Sie schaltet bei Dunkelheit auch das Licht ein und achtet auf Spiegelungen und schräge Sicht. Bei jedem Foto ist das Auslösegeräusch zu hören, außer das Gerät ist stumm.
-- **Saubere Seiten:** Vom Foto bleibt nur das Papier, von oben gesehen. Tisch, Buchdeckel und Nachbarseiten verschwinden, Zeilen und Ränder werden gerade, auch wenn ein Brief an seinen Falten absteht. Papier wird weiß. Quer oder kopfüber fotografierter Druck wird aufrecht gedreht. Farbfotos auf der Seite bleiben farbig. Zur Wahl stehen Farbe, Graustufen, Schwarzweiß und Unbearbeitet. Beim Ausrichten, Glätten und Aufbereiten kann man zusehen. Das Foto bleibt erhalten, der Knopf „Original“ auf einer Seite zeigt es. Mit „Neu verarbeiten“ bekommen ältere Scans aus ihren Fotos, was die App inzwischen dazugelernt hat.
+- **Saubere Seiten:** Vom Foto bleibt nur das Papier, von oben gesehen. Tisch, Buchdeckel und Nachbarseiten verschwinden, Zeilen und Ränder werden gerade, auch wenn ein Brief an seinen Falten absteht. Papier wird weiß, Karten und farbige Flächen behalten ihren Ton. Quer oder kopfüber fotografierter Druck wird aufrecht gedreht. Farbfotos auf der Seite bleiben farbig. Zur Wahl stehen Farbe, Graustufen, Schwarzweiß und Unbearbeitet. Beim Ausrichten, Glätten und Aufbereiten kann man zusehen. Das Foto bleibt erhalten, der Knopf „Original“ auf einer Seite zeigt es. Mit „Neu verarbeiten“ bekommen ältere Scans aus ihren Fotos, was die App inzwischen dazugelernt hat.
 - **Zerknittertes Papier:** „Linien gerade ziehen“ im Menü eines Dokuments folgt den Rändern des Textes, jeder Zeile und jeder gedruckten Linie und verzerrt die Seite, bis sie gerade sind. Das hilft bei geknickten Belegen, Formularen und Tabellen. Absichtlich gebogene Schrift würde dabei verbogen, deshalb ist es ab Werk aus.
 - **Format erkennen:** A3 bis A6, B5, DL, Letter, Legal und gängige europäische Buchformate. Das PDF hat genau diese Größe.
 - **Lesen:** Überschriften, fett, kursiv, Listen, Tabellen und mehrere Spalten werden erkannt. Handschrift liest ein lokales Sprachmodell. Eine Linie auf dem Foto zeigt, wie weit es ist.
@@ -49,13 +51,13 @@ Voraussetzungen: JDK 17 und Android SDK. Die App läuft ab Android 12 auf 64-Bit
 ./gradlew installRelease              # auf dem angeschlossenen Gerät installieren
 ```
 
-[android.yml](.github/workflows/android.yml) testet und baut die App bei jedem Pull Request und auf `main`. Eine neue Version entsteht aus einem Tag:
+[android.yml](.github/workflows/android.yml) testet und baut die App bei jedem Pull Request und auf `main`. Vor einer neuen Version steigen die Versionsnummern in [build.gradle.kts](app/build.gradle.kts) und [project.yml](ios/project.yml). `versionCode` und `CURRENT_PROJECT_VERSION` müssen größer sein als bei jedem früheren Build. Sind sie in `main`, entsteht die Version aus einem Tag:
 
 ```sh
 git tag v0.7.0 && git push origin v0.7.0
 ```
 
-Daraus baut GitHub die signierte APK und legt ein Release als Entwurf an. Text ergänzen, veröffentlichen, danach die [Website](#website) anpassen. Der Schlüssel liegt im Secret `ANDROID_KEYSTORE_BASE64`. Es ist der Debug-Schlüssel, mit dem alle Versionen signiert sind. Mit einem anderen ließe sich die App nicht mehr aktualisieren.
+Daraus baut GitHub die signierte APK und legt ein Release als Entwurf an. Text ergänzen, veröffentlichen, danach die [Website](#website) anpassen. Sie erscheint gleich nach dem Mergen, deshalb kommt sie erst dran, wenn es die APK zum Herunterladen gibt. Der Schlüssel liegt im Secret `ANDROID_KEYSTORE_BASE64`. Es ist der Debug-Schlüssel, mit dem alle Versionen signiert sind. Mit einem anderen ließe sich die App nicht mehr aktualisieren.
 
 ### iOS
 
@@ -67,7 +69,7 @@ cd ios && xcodegen            # erzeugt Slopscanner.xcodeproj
 open Slopscanner.xcodeproj    # Team unter „Signing“ wählen, dann starten
 ```
 
-Das Team brauchen die beiden Targets `Slopscanner` und `ShareExtension`. Sie tauschen Dateien über die App Group `group.io.hildebrandt.slopscanner` aus.
+Das Team brauchen die beiden Targets `Slopscanner` und `ShareExtension`. Sie tauschen Dateien über die App Group `group.io.hildebrandt.slopscanner` aus. Fehlt sie einer der beiden App-IDs im Entwicklerkonto, lässt sich die App nicht für ein echtes iPhone signieren.
 
 ```sh
 ./gradlew :core:iosSimulatorArm64Test   # Tests des Kerns
@@ -119,7 +121,7 @@ Der Kern besteht aus diesen Paketen:
 - Nicht jeder Lesefehler wird gelb markiert, und manches Markierte ist richtig. Ist sehr viel unsicher, bietet die App stattdessen „Genau lesen“ an. Dessen Text hat keine Markierungen. Ältere Scans bekommen sie erst mit „Neu verarbeiten“.
 - Unsaubere Handschrift wird nicht fehlerfrei gelesen. Vergleiche den Text mit dem Foto.
 - Eine Zusammenfassung kann Fehler enthalten oder Wichtiges auslassen. Lange Dokumente liest das Modell in Teilen, das dauert entsprechend länger.
-- Eine Route kann falsch oder unvollständig sein, auch wenn sie zu den Wegen passt. Zwei Wege, die auf der Karte dicht nebeneinander liegen, kann die App nicht unterscheiden. Sie braucht mindestens drei lesbare Orte und einen festen Maßstab, gezeichnete Übersichten gehen nicht.
+- Eine Route kann falsch oder unvollständig sein, auch wenn sie zu den Wegen passt. Zwei Wege, die auf der Karte dicht nebeneinander liegen, kann die App nicht unterscheiden. Sie braucht mindestens drei lesbare Orte und einen festen Maßstab, gezeichnete Übersichten gehen nicht. Der freie Kartendienst ist zeitweise ausgelastet. Dann hilft es, die Suche kurz darauf zu wiederholen.
 - Der Nachbau übernimmt Lesefehler. Bei sehr kleinem oder unscharfem Druck ist der Scan die bessere Wahl. Er nutzt die ähnlichste von fünf Schriften, nicht genau die des Originals. Für neuen Text ist nur so viel Platz wie auf dem Papier, längere Einfügungen überdecken sich.
 - Wurde ein Text mit Version 0.6.0 oder älter geändert, steht das Gelöschte weiter im Nachbau, bis die Seite neu gelesen wird.
 - Von selbst löst die Kamera nur aus, wenn alle Ränder der Seite zu sehen sind und sich vom Tisch abheben. Weißes Papier auf weißem oder sehr hellgrauem Tisch oder eine einzelne Seite aus einem offenen Buch nimmst du mit dem Auslöser auf.
