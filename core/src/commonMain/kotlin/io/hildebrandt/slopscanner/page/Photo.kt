@@ -40,6 +40,6 @@ expect fun openPhoto(file: Path): Photo
 /** Creates an edited copy of a photo. */
 fun renderLook(photo: Path, look: PageLook, target: Path) {
     val page = openPhoto(photo).toPixels()
-    page.applyLook(look, PaperLight.measure(page))
+    page.applyLook(look, PaperLight.measureWhite(page))
     page.toPhoto().saveTo(target)
 }

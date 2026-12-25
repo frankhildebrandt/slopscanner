@@ -31,7 +31,7 @@ class PageRebuilder(private val fonts: Fonts) {
     suspend fun rebuild(photo: Photo, look: PageLook, markdown: String, recognized: String, reading: PageReading): RebuiltPage =
         withContext(Dispatchers.Default) {
             val page = photo.toPixels()
-            if (look == PageLook.ORIGINAL) page.applyLook(PageLook.COLOR, PaperLight.measure(page) ?: PaperLight.measureUncropped(page))
+            if (look == PageLook.ORIGINAL) page.applyLook(PageLook.COLOR, PaperLight.measureWhite(page) ?: PaperLight.measureUncropped(page))
             val rules = page.takeRules(reading.words.map { it.box }).filterNot { it.isUpright && it.isBesideOf(reading) }
             val texts = textsOfWords(markdown, recognized, reading)
             val textsBefore = textsOfWords(recognized, recognized, reading)

@@ -91,5 +91,5 @@ private suspend fun Photo.smallCopy(): Photo = withContext(Dispatchers.Default) 
 
 /** What the page will look like in the end. */
 private suspend fun Photo.brightCopy(): Photo = withContext(Dispatchers.Default) {
-    toPixels().also { it.applyLook(PageLook.COLOR, PaperLight.measure(it)) }.toPhoto()
+    toPixels().also { it.applyLook(PageLook.COLOR, PaperLight.measureWhite(it)) }.toPhoto()
 }
