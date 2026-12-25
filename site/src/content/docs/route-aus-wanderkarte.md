@@ -17,9 +17,9 @@ Auf einer Wanderkarte, in einem Wanderführer oder auf einer Infotafel ist eine 
 5. Tippe auf „Route im Netz suchen“. Das dauert meist unter einer halben Minute.
 6. Vergleiche das Ergebnis mit der Karte und tippe auf „GPX teilen“.
 
-Bei einem Rundweg tippst du zum Schluss wieder auf den Start. Die Route wird nicht mit dem Scan gespeichert, teile sie also, bevor du sie schließt.
+Bei einem Rundweg tippst du zum Schluss wieder auf den Start.
 
-Die gefundene Route bleibt bei der Seite gespeichert. Wählst du dort wieder „Route erkennen“, siehst du sie sofort und kannst sie auch ohne Internet teilen. Eine neue Suche ersetzt sie, und mit der Seite wird sie gelöscht. Auch „Neu verarbeiten“ entfernt sie.
+Die gefundene Route bleibt bei der Seite gespeichert. Wählst du dort wieder „Route erkennen“, siehst du sie sofort und kannst sie auch ohne Internet teilen. Eine neue Suche ersetzt sie, und mit der Seite wird sie gelöscht. Auch Drehen und „Neu verarbeiten“ entfernen sie.
 
 ## Was das Ergebnis bedeutet
 
@@ -51,7 +51,7 @@ Antworten merkt sich die App auf deinem Gerät, damit sie dasselbe nicht zweimal
 - **„Aus den Namen auf der Karte geht nicht klar genug hervor, wo sie liegt.“** Nimm mehr von der Karte auf. Gezeichnete Übersichten ohne festen Maßstab gehen nicht.
 - **„Die Karte zeigt ein zu großes Gebiet.“** Suche die Route in kürzeren Abschnitten.
 - **„Heute hast du schon 5 Routen gesucht.“** Mehr als 5 Suchen am Tag gehen nicht, damit die kostenlosen Dienste nicht überlastet werden. Es zählt jede Suche, auf die ein Dienst geantwortet hat, auch wenn sie nichts gefunden hat. Ab Mitternacht geht es weiter.
-- **„Der Dienst ist gerade ausgelastet.“** Die Dienste sind kostenlos und werden von Freiwilligen betrieben. Versuche es in ein paar Minuten noch einmal.
+- **„Der Dienst ist gerade ausgelastet.“** Das kommt zeitweise öfter vor, denn die Dienste sind kostenlos und werden von Freiwilligen betrieben. Wiederhole die Suche kurz darauf.
 
 ## Quelle und Rechte
 

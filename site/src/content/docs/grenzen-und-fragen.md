@@ -26,7 +26,7 @@ Eine Ausnahme gibt es beim Text, und nur wenn du sie auslöst: „Route im Netz 
 Für zwei Dinge, die du selbst auslöst:
 
 - das Sprachmodell für „Genau lesen“ und Zusammenfassungen. Es wird einmal geladen (2,5 GB, nur über WLAN).
-- „Route im Netz suchen“ bei einer Wanderkarte. Das braucht jedes Mal Internet.
+- „Route im Netz suchen“ bei einer Wanderkarte. Das braucht jedes Mal Internet und geht höchstens 5-mal am Tag. Eine gefundene Route bleibt danach auch ohne Internet da.
 
 Alles andere geht ohne.
 
