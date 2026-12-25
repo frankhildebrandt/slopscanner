@@ -1,21 +1,7 @@
 package io.hildebrandt.slopscanner.session
 
-import io.hildebrandt.slopscanner.page.PageFormat
-import io.hildebrandt.slopscanner.page.Photo
-import io.hildebrandt.slopscanner.rebuild.Font
-import io.hildebrandt.slopscanner.rebuild.Fonts
-import io.hildebrandt.slopscanner.rebuild.InkBounds
-import io.hildebrandt.slopscanner.rebuild.PagePrinter
-import io.hildebrandt.slopscanner.rebuild.Placement
-import io.hildebrandt.slopscanner.rebuild.RebuiltPage
-import io.hildebrandt.slopscanner.recognition.CodeLocator
 import io.hildebrandt.slopscanner.recognition.LanguageModel
 import io.hildebrandt.slopscanner.recognition.ModelAnswer
-import io.hildebrandt.slopscanner.recognition.PageReading
-import io.hildebrandt.slopscanner.recognition.PhotoLoader
-import io.hildebrandt.slopscanner.recognition.PhotoSource
-import io.hildebrandt.slopscanner.recognition.PlacedCode
-import io.hildebrandt.slopscanner.recognition.TextLocator
 import io.hildebrandt.slopscanner.storage.files
 import io.hildebrandt.slopscanner.storage.newFolder
 import io.hildebrandt.slopscanner.storage.readText
@@ -101,23 +87,6 @@ class OpenDocumentTest {
         val state = document.state.first { it.notice != null && it.isIdle }
         assertEquals(Notice.SUMMARY_FAILED to null, state.notice to state.summary)
     }
-}
-
-/** For documents that have been read already. */
-private object UnusedPlatform : PhotoLoader, TextLocator, CodeLocator, Fonts, PagePrinter, LanguageModel {
-    override val isInstalled = false
-
-    fun create(model: LanguageModel = this) = Platform(this, this, this, this, this, model)
-
-    override suspend fun load(source: PhotoSource): Photo = unused()
-    override suspend fun locate(photo: Photo): Nothing = unused()
-    override fun boundsOf(text: String, font: Font): InkBounds = unused()
-    override fun print(text: String, font: Font, placement: Placement): FloatArray = unused()
-    override fun toPhoto(page: RebuiltPage, scale: Float): Photo = unused()
-    override fun toPdf(pages: List<RebuiltPage>, format: PageFormat?): ByteArray = unused()
-    override fun answer(prompt: String, photo: Path?): Flow<ModelAnswer> = unused()
-
-    private fun unused(): Nothing = error("Not needed in this test")
 }
 
 private class AnsweringModel(private val answer: () -> Flow<ModelAnswer>) : LanguageModel {

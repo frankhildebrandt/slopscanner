@@ -20,6 +20,7 @@ App für Android und iPhone, die fotografierte Dokumente offline in formatierten
 - **Prüfen:** durch die Seiten wischen, mit einem Doppeltipp vergrößern und den Text am Stück lesen. Über jeder Seite im Text führt „Original“ zu ihrem Bild und „Bearbeiten“ zu ihrem Text. Ein Tipp auf einen Absatz oder eine Tabellenzeile zeigt die passende Stelle im Foto, und der Text lässt sich gleich dort korrigieren.
 - **Unsichere Stellen:** Wörter, die vielleicht falsch gelesen wurden, sind im Text gelb markiert. „Stellen prüfen“ führt von einer zur nächsten und zeigt jede neben dem Foto. „Stimmt so“ oder eine Korrektur nimmt die Markierung weg.
 - **Nachbauen:** Die Seite wird mit echter Schrift neu gesetzt. Text, Linien, Tabellen und Bilder stehen dort, wo sie auf dem Papier sind. Was im Text gelöscht wird, verschwindet auch hier. Alle Seiten stehen untereinander, und „Original“ zeigt zum Vergleich den Scan.
+- **Route aus einer Wanderkarte:** Tippe auf einer fotografierten Karte ein paar Stellen der eingezeichneten Route an. Die App verfolgt die Linie, findet heraus, wo die Karte liegt, und legt die Route auf die Wege von OpenStreetMap. Stellen ohne bekannten Weg sind markiert. Das Ergebnis lässt sich als GPX-Datei teilen.
 - **Zusammenfassen:** Die Zusammenfassung sagt in wenigen Sätzen und Stichpunkten, worum es geht. Ein lokales Sprachmodell schreibt sie beim ersten Öffnen in der Sprache des Dokuments. Danach bleibt sie gespeichert. Ändert sich der Text, bietet die App eine neue an.
 - **Exportieren:** mit einem Tipp als PDF teilen, oder als PDF (Scan mit durchsuchbarem Text, Nachbau oder neu formatiert), Word, Markdown
 - **Speicherplatz:** Fotos werden ab Werk ohne Verlust gespeichert. In den Einstellungen steht, wie viel Platz die Dokumente belegen. Dort lassen sich neue Fotos gleich komprimieren und ältere Dokumente nachträglich, zum Beispiel alle, die älter als 30 Tage sind.
@@ -28,6 +29,14 @@ App für Android und iPhone, die fotografierte Dokumente offline in formatierten
 ## Was braucht Internet?
 
 Aufnehmen und Lesen laufen immer auf dem Gerät. Nur das Sprachmodell [Gemma 4 E2B](https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm) für „Genau lesen“ und Zusammenfassungen wird einmal geladen (2,5 GB, nur über WLAN).
+
+Die Suche nach einer Wanderroute braucht jedes Mal Internet. Sie verbindet sich erst, wenn du auf „Route im Netz suchen“ tippst, und schickt nie das Foto:
+
+- An [Nominatim](https://nominatim.openstreetmap.org) gehen bis zu 20 kurze Texte rund um die Route, die wie Ortsnamen aussehen, höchstens einer pro Sekunde.
+- An [Overpass](https://overpass-api.de) gehen die Grenzen des Gebiets um die Route.
+- Von GitHub kommt vorher [route-services.properties](route-services.properties) aus `main`. Damit lassen sich die beiden Dienste ohne neue Version austauschen. Fehlt die Datei oder steht dort keine gültige `https`-Adresse, bleiben die eingebauten.
+
+Als User-Agent schickt die App ihren Namen und die Adresse dieses Repos, damit die Betreiber sich melden können. Jede GPX-Datei nennt OpenStreetMap und die [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) als Quelle der Wegedaten.
 
 ## Bauen
 
@@ -89,6 +98,7 @@ Der Kern besteht aus diesen Paketen:
 | `recognition` | Zuschnitt, Texterkennung mit ML Kit oder Vision, Layout, Seitenzahlen und Hervorhebungen |
 | `document` | Markdown als gemeinsames Format, Umwandlung in HTML, Word und PDF |
 | `finding` | Telefonnummern, Adressen und anderes finden, womit man direkt etwas tun kann |
+| `route` | Route auf einer Wanderkarte verfolgen, auf der Erde wiederfinden und als GPX schreiben |
 | `summary` | Texte jeder Länge mit dem Sprachmodell zusammenfassen |
 | `rebuild` | Seiten neu setzen: Schrift, Linien und Bilder erkennen und platzieren |
 | `storage` | Neue Seiten aufnehmen, gespeicherte Scans mit einem Ordner je Dokument |
@@ -109,6 +119,7 @@ Der Kern besteht aus diesen Paketen:
 - Nicht jeder Lesefehler wird gelb markiert, und manches Markierte ist richtig. Ist sehr viel unsicher, bietet die App stattdessen „Genau lesen“ an. Dessen Text hat keine Markierungen. Ältere Scans bekommen sie erst mit „Neu verarbeiten“.
 - Unsaubere Handschrift wird nicht fehlerfrei gelesen. Vergleiche den Text mit dem Foto.
 - Eine Zusammenfassung kann Fehler enthalten oder Wichtiges auslassen. Lange Dokumente liest das Modell in Teilen, das dauert entsprechend länger.
+- Eine Route kann falsch oder unvollständig sein, auch wenn sie zu den Wegen passt. Zwei Wege, die auf der Karte dicht nebeneinander liegen, kann die App nicht unterscheiden. Sie braucht mindestens drei lesbare Orte und einen festen Maßstab, gezeichnete Übersichten gehen nicht. Gespeichert wird die Route nicht, sie bleibt nur bis zum Schließen offen.
 - Der Nachbau übernimmt Lesefehler. Bei sehr kleinem oder unscharfem Druck ist der Scan die bessere Wahl. Er nutzt die ähnlichste von fünf Schriften, nicht genau die des Originals. Für neuen Text ist nur so viel Platz wie auf dem Papier, längere Einfügungen überdecken sich.
 - Wurde ein Text mit Version 0.6.0 oder älter geändert, steht das Gelöschte weiter im Nachbau, bis die Seite neu gelesen wird.
 - Von selbst löst die Kamera nur aus, wenn alle Ränder der Seite zu sehen sind und sich vom Tisch abheben. Weißes Papier auf weißem oder sehr hellgrauem Tisch oder eine einzelne Seite aus einem offenen Buch nimmst du mit dem Auslöser auf.

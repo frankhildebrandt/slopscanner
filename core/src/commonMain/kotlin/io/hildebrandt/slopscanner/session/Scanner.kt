@@ -1,5 +1,6 @@
 package io.hildebrandt.slopscanner.session
 
+import io.hildebrandt.slopscanner.export.ExportFolder
 import io.hildebrandt.slopscanner.page.PagePreparer
 import io.hildebrandt.slopscanner.rebuild.Fonts
 import io.hildebrandt.slopscanner.rebuild.PagePrinter
@@ -9,6 +10,8 @@ import io.hildebrandt.slopscanner.recognition.LanguageModel
 import io.hildebrandt.slopscanner.recognition.PhotoLoader
 import io.hildebrandt.slopscanner.recognition.PhotoReader
 import io.hildebrandt.slopscanner.recognition.TextLocator
+import io.hildebrandt.slopscanner.route.RouteFinder
+import io.hildebrandt.slopscanner.route.WebClient
 import io.hildebrandt.slopscanner.storage.PageImporter
 import io.hildebrandt.slopscanner.storage.PageRemaker
 import io.hildebrandt.slopscanner.storage.PhotoCompressor
@@ -27,6 +30,7 @@ class Platform(
     val fonts: Fonts,
     val printer: PagePrinter,
     val languageModel: LanguageModel,
+    val webClient: WebClient,
 )
 
 /** Holds the objects that live as long as the app. Scans are kept in [files], and the [cache] may be emptied at any time. */
@@ -42,4 +46,6 @@ class Scanner(files: Path, val cache: Path, val platform: Platform) {
     val pageImporter = PageImporter(platform.photoLoader, pagePreparer, scans)
     val pageRemaker = PageRemaker(platform.photoLoader, pagePreparer, scans)
     val pageRebuilder = PageRebuilder(platform.fonts)
+    internal val routeFinder = RouteFinder(platform.textLocator, platform.webClient, cache / "answers")
+    internal val exports = ExportFolder(cache / "shared")
 }

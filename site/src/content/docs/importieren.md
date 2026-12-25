@@ -1,6 +1,6 @@
 ---
 title: Fotos und PDFs importieren
-description: Vorhandene Fotos aus der Galerie nehmen oder Bilder und PDFs aus anderen Apps an Slopscanner teilen.
+description: Vorhandene Fotos aus der Galerie nehmen oder auf Android Bilder und PDFs aus anderen Apps an Slopscanner teilen.
 order: 3
 ---
 
@@ -14,12 +14,12 @@ Dieser Weg funktioniert ganz ohne Internet.
 
 ## Aus einer anderen App teilen
 
+Das geht bisher nur auf Android. Auf dem iPhone ist es noch nicht verfügbar, dort nimmst du Fotos über „Galerie“.
+
 1. Öffne das Foto oder PDF in der anderen App, etwa im E-Mail-Programm, in der Galerie oder im Dateimanager.
 2. Tippe dort auf „Teilen“ und wähle „Slopscanner“.
 
-Du kannst mehrere Dateien auf einmal teilen, auch Fotos und PDFs gemischt. Sie werden zusammen ein neues Dokument. Ein PDF wird dabei in seine Seiten zerlegt.
-
-Auf Android lassen sich Fotos und PDFs auch direkt mit Slopscanner öffnen, wenn dein Gerät „Öffnen mit“ anbietet. Auf dem iPhone gibt es nur „Teilen“. Dort lief es bisher nur im Simulator.
+Du kannst mehrere Dateien auf einmal teilen, auch Fotos und PDFs gemischt. Sie werden zusammen ein neues Dokument. Ein PDF wird dabei in seine Seiten zerlegt. Fotos und PDFs lassen sich auch direkt mit Slopscanner öffnen, wenn dein Gerät „Öffnen mit“ anbietet.
 
 ## Was die App mit den Fotos macht
 
