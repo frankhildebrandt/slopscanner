@@ -26,6 +26,7 @@ import io.hildebrandt.slopscanner.route.RouteFailure
 import io.hildebrandt.slopscanner.route.RouteProgress
 import io.hildebrandt.slopscanner.route.RouteState
 import io.hildebrandt.slopscanner.route.RouteStep
+import io.hildebrandt.slopscanner.route.SEARCHES_PER_DAY
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.util.Locale
@@ -47,9 +48,9 @@ fun RouteStatus(state: RouteState, modifier: Modifier = Modifier) = Column(
         state.isTracing -> Working(stringResource(R.string.route_tracing))
         state.needsTaps -> Text(stringResource(R.string.route_hint), style = MaterialTheme.typography.bodyMedium)
         else -> {
-            state.failure?.let { Text(stringResource(it.message), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.titleSmall) }
+            state.failure?.let { Text(stringResource(it.message, SEARCHES_PER_DAY), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.titleSmall) }
             Text(stringResource(R.string.route_check_line), style = MaterialTheme.typography.bodyMedium)
-            Note(stringResource(R.string.route_sends))
+            Note(stringResource(R.string.route_sends, SEARCHES_PER_DAY))
         }
     }
 }
@@ -87,6 +88,7 @@ private fun messageOf(progress: RouteProgress): String = when (progress.step) {
 
 private val RouteFailure.message: Int
     @StringRes get() = when (this) {
+        RouteFailure.LIMIT_REACHED -> R.string.route_limit_reached
         RouteFailure.NO_NAMES -> R.string.route_no_names
         RouteFailure.NOT_FOUND -> R.string.route_not_found
         RouteFailure.TOO_LARGE -> R.string.route_too_large

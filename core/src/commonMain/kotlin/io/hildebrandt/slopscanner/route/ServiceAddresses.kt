@@ -18,7 +18,7 @@ private val ADDRESS = Regex("""https://[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+(?::\d{1
 /** Where to ask for [places], which has to work like Nominatim, and for [trails], which has to work like Overpass. */
 internal data class ServiceAddresses(
     val places: String = "https://nominatim.openstreetmap.org/search",
-    val trails: String = "https://overpass-api.de/api/interpreter",
+    val trails: String = "https://overpass.private.coffee/api/interpreter",
 )
 
 /** Takes nothing but the two addresses from the [text]. A missing or strange one leaves the usual service in place. */
