@@ -15,6 +15,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.hildebrandt.slopscanner.R
+import io.hildebrandt.slopscanner.page.PageLook
 import io.hildebrandt.slopscanner.page.PageStyle
 import io.hildebrandt.slopscanner.page.Photo
 import io.hildebrandt.slopscanner.session.DocumentPage
@@ -22,18 +23,22 @@ import io.hildebrandt.slopscanner.session.DocumentPage
 /** Shows the page as it looks when it is set again, which takes a moment. */
 @Composable
 fun RebuiltView(page: DocumentPage, style: PageStyle, rebuild: suspend (DocumentPage) -> Photo) {
-    val image by produceState<ImageBitmap?>(null, page, style.look) {
-        value = rebuild(page).asImageBitmap()
-    }
-    when (val rebuilt = image) {
-        null -> Rebuilding()
+    when (val rebuilt = rememberRebuilt(page, style.look, rebuild)) {
+        null -> Rebuilding(Modifier.fillMaxSize())
         else -> ZoomablePhoto(rebuilt, style.format, readingPosition = null, Modifier.fillMaxSize())
     }
 }
 
+/** Null until the page has been set again. */
 @Composable
-private fun Rebuilding() = Column(
-    modifier = Modifier.fillMaxSize(),
+fun rememberRebuilt(page: DocumentPage, look: PageLook, rebuild: suspend (DocumentPage) -> Photo): ImageBitmap? {
+    val image by produceState<ImageBitmap?>(null, page, look) { value = rebuild(page).asImageBitmap() }
+    return image
+}
+
+@Composable
+fun Rebuilding(modifier: Modifier = Modifier) = Column(
+    modifier = modifier,
     verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
     horizontalAlignment = Alignment.CenterHorizontally,
 ) {

@@ -36,7 +36,7 @@ fun ReadingView(state: DocumentState, activity: Activity.ReadingAccurately) {
 
 /** Shows the text while it is being written and follows its end. */
 @Composable
-private fun GrowingText(text: String, modifier: Modifier) {
+fun GrowingText(text: String, modifier: Modifier = Modifier) {
     val scroll = rememberScrollState()
     LaunchedEffect(text) { scroll.scrollTo(scroll.maxValue) }
     Text(text, modifier.verticalScroll(scroll).padding(16.dp))

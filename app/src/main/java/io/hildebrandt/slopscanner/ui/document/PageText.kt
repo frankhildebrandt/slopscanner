@@ -19,11 +19,12 @@ import io.hildebrandt.slopscanner.document.BlockPlace
 import io.hildebrandt.slopscanner.document.renderPage
 import io.hildebrandt.slopscanner.session.DocumentPage
 
-/** The formatted text of the page at [index], with the offer to read it again if it is probably wrong. */
+/** The formatted text of the page at [index], with the offer to read it again if it is probably wrong. Unless [isIdle], it can only be read. */
 @Composable
 fun PageText(
     page: DocumentPage,
     index: Int,
+    isIdle: Boolean,
     onCompare: (BlockPlace) -> Unit,
     onReadAccurately: () -> Unit,
     modifier: Modifier = Modifier,
@@ -31,11 +32,11 @@ fun PageText(
     val hint = stringResource(R.string.compare_hint)
     val html = remember(page.markdown, index, hint) { renderPage(page.markdown, index, hint) }
     Column(modifier) {
-        if (page.isUncertain) AccurateSuggestion(onReadAccurately)
+        if (page.isUncertain && isIdle) AccurateSuggestion(onReadAccurately)
         if (page.markdown.isBlank() && !page.isUncertain) {
             Text(stringResource(R.string.no_text), Modifier.padding(24.dp))
         } else {
-            HtmlView(html, Modifier.fillMaxSize(), onBlock = onCompare)
+            HtmlView(html, Modifier.fillMaxSize(), onBlock = { if (isIdle) onCompare(it) })
         }
     }
 }

@@ -42,6 +42,10 @@ fun renderPage(markdown: String, index: Int, hint: String): String {
     return screenPage(hint, MarkdownDocument.toHtml(document, placesOf(document, firstPage = index)))
 }
 
+/** Renders a text that belongs to no page. The [hint] above it is left out when text is copied. */
+fun renderText(markdown: String, hint: String): String =
+    screenPage(hint, MarkdownDocument.toHtml(MarkdownDocument.parse(markdown), emptyMap()))
+
 private fun link(mark: MatchResult, style: String, text: (Int) -> String): String {
     val index = mark.groupValues[1].toInt()
     return """<a class="$style" href="$PAGE_LINK_SCHEME:$index" data-place="${BlockPlace(index, 0)}">${text(index)}</a>"""

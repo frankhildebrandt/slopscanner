@@ -32,6 +32,7 @@ private extension Notice {
         case .IMPORT_FAILED: .importFailed
         case .SPREADS_SPLIT: .spreadsSplit
         case .SAVE_FAILED: .saveFailed
+        case .SUMMARY_FAILED: .summaryFailed
         }
     }
 }

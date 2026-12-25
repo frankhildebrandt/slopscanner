@@ -2,7 +2,7 @@ import Foundation
 import LiteRTLM
 import OSLog
 
-/// Recognizes print and handwriting with a local Gemma model that writes Markdown itself.
+/// A local Gemma model that understands texts and photos and writes Markdown.
 actor GemmaModel {
     private static let maxTokens = 4096
 
@@ -17,16 +17,17 @@ actor GemmaModel {
     }
 
     /// Returns true if the answer was too long. Everything written so far is reported again and again.
-    func answer(_ prompt: String, about photo: String, onOutput: (String) -> Void) async throws -> Bool {
+    func answer(_ prompt: String, about photo: String?, onOutput: (String) -> Void) async throws -> Bool {
         isAnswering = true
         defer { isAnswering = false }
         let engine = try await loadedEngine()
         try Task.checkCancellation()
+        let contents: [Content] = (photo.map { [.imageFile($0)] } ?? []) + [.text(prompt)]
         let conversation = try await engine.createConversation(with: .exact)
         var output = ""
         var isTruncated = false
         try await withTaskCancellationHandler {
-            for try await chunk in conversation.sendMessageStream(Message(of: .imageFile(photo), .text(prompt))) {
+            for try await chunk in conversation.sendMessageStream(Message(contents: contents)) {
                 output += chunk.toString
                 isTruncated = chunk.finishReason == "max_tokens"
                 onOutput(output)
@@ -67,7 +68,7 @@ actor GemmaModel {
 }
 
 private extension ConversationConfig {
-    /// Always picks the most likely word, because a transcription must not be creative.
+    /// Always picks the most likely word, because neither a transcription nor a summary must be creative.
     static var exact: ConversationConfig {
         get throws { ConversationConfig(samplerConfig: try SamplerConfig(topK: 1, topP: 1.0, temperature: 0.0)) }
     }

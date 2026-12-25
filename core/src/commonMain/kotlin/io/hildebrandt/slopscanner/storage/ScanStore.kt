@@ -6,6 +6,7 @@ import io.hildebrandt.slopscanner.page.PageStyle
 import io.hildebrandt.slopscanner.page.parallelMap
 import io.hildebrandt.slopscanner.page.renderLook
 import io.hildebrandt.slopscanner.page.saveTo
+import io.hildebrandt.slopscanner.summary.Summary
 import kotlin.time.Clock
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
@@ -69,6 +70,9 @@ class ScanStore(private val directory: Path) {
     /** Saves the codes that were found on a page. An empty list is remembered as well. */
     suspend fun saveCodes(id: String, original: Path, codes: List<NewCode>) =
         changeExisting(id) { it.saveCodes(original, codes) }
+
+    /** Replaces the last summary. */
+    suspend fun saveSummary(id: String, summary: Summary) = changeExisting(id) { it.saveSummary(summary) }
 
     /** Null brings back the title from the text. */
     suspend fun saveName(id: String, name: String?) =

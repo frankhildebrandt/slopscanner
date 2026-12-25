@@ -14,6 +14,7 @@ import io.hildebrandt.slopscanner.page.makeOpaque
 import io.hildebrandt.slopscanner.page.useContext
 import io.hildebrandt.slopscanner.page.useImage
 import io.hildebrandt.slopscanner.page.width
+import kotlin.math.roundToInt
 import platform.CoreFoundation.CFDataCreateMutable
 import platform.CoreGraphics.CGAffineTransformMake
 import platform.CoreGraphics.CGContextBeginPage
@@ -40,12 +41,15 @@ import platform.Foundation.NSData
 
 /** Draws rebuilt pages with Quartz, either on pixels or into a PDF. */
 class QuartzPrinter(private val fonts: BundledFonts) : PagePrinter {
-    override fun toPhoto(page: RebuiltPage): Photo = blankPhoto(page.width, page.height, WHITE).also { photo ->
+    override fun toPhoto(page: RebuiltPage, scale: Float): Photo {
+        val photo = blankPhoto((page.width * scale).roundToInt(), (page.height * scale).roundToInt(), WHITE)
         photo.pixels.useContext { context ->
-            context.flip(page.height.toDouble())
+            context.flip(photo.height.toDouble())
+            CGContextScaleCTM(context, scale.toDouble(), scale.toDouble())
             context.drawPage(page)
         }
         photo.pixels.makeOpaque()
+        return photo
     }
 
     override fun toPdf(pages: List<RebuiltPage>, format: PageFormat?): ByteArray {

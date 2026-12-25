@@ -18,11 +18,15 @@ class RebuiltText(
 )
 
 /** A page that has been set again with real letters. All places are pixels of the photo with this [width] and [height]. */
-class RebuiltPage(val width: Int, val height: Int, val pictures: List<Picture>, val rules: List<Rule>, val texts: List<RebuiltText>)
+class RebuiltPage(val width: Int, val height: Int, val pictures: List<Picture>, val rules: List<Rule>, val texts: List<RebuiltText>) {
+    /** Makes the longer edge as long as [maxEdge], but never longer than in the photo. */
+    fun scaleTo(maxEdge: Int?): Float = if (maxEdge == null) 1f else (maxEdge.toFloat() / maxOf(width, height)).coerceAtMost(1f)
+}
 
 /** Prints rebuilt pages: first their pictures, then the lines and the texts on top. */
 interface PagePrinter {
-    fun toPhoto(page: RebuiltPage): Photo
+    /** A [scale] of 1 makes the page as large as its photo. */
+    fun toPhoto(page: RebuiltPage, scale: Float): Photo
 
     /** Writes a PDF with real text. Each page is put on paper of the given [format]. */
     fun toPdf(pages: List<RebuiltPage>, format: PageFormat?): ByteArray

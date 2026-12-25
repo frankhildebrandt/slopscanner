@@ -159,4 +159,16 @@
     <string name="show_on_map">Ver en el mapa</string>
     <string name="write_email">Escribir correo</string>
     <string name="no_app">Ninguna aplicación puede abrir esto.</string>
+
+    <!-- Summary -->
+    <string name="tab_summary">Resumen</string>
+    <string name="summarizing">Escribiendo el resumen…</string>
+    <string name="part_of">Parte %1$d de %2$d</string>
+    <string name="summary_hint">Escrito por un modelo de lenguaje. Comprueba lo importante en el texto.</string>
+    <string name="summary_outdated">El texto ha cambiado desde que se escribió este resumen.</string>
+    <string name="summarize">Resumir</string>
+    <string name="summarize_again">Resumir de nuevo</string>
+    <string name="nothing_to_summarize">No hay texto que resumir.</string>
+    <string name="summary_failed">No se pudo escribir el resumen.</string>
+    <string name="model_missing_summary">Para escribir resúmenes, la aplicación necesita un modelo de lenguaje. Se descarga una sola vez por wifi (2,5 GB) y después funciona sin internet.</string>
 </resources>

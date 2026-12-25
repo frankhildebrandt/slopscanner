@@ -17,11 +17,17 @@ extension Activity {
         if case let .importing(importing) = sealedType() { importing.value.progress } else { nil }
     }
 
-    /// Tells what is being done with which page. Nil for an import, which has a view of its own.
+    /// What the language model has written of the summary so far.
+    var growingSummary: String? {
+        if case let .summarizing(summarizing) = sealedType() { summarizing.value.progress.text } else { nil }
+    }
+
+    /// Tells what is being done with which page or part. Nil for an import, which has a view of its own.
     func message(pageCount: Int) -> String? {
         switch sealedType() {
         case .idle, .importing: nil
         case let .readingFast(reading): String(localized: .readingFast).with(page: reading.value.page, of: pageCount)
+        case let .summarizing(summarizing): summarizing.value.progress.message
         case let .creatingPdf(creating): String(localized: .creatingPdf).with(page: creating.value.page, of: pageCount)
         case let .readingAccurately(reading):
             String(localized: reading.value.text.isEmpty ? .startingModel : .readingAccurately).with(page: reading.value.page, of: pageCount)
@@ -32,6 +38,13 @@ extension Activity {
 struct AccurateReading {
     let page: Int
     let text: String
+}
+
+private extension SummaryProgress {
+    var message: String {
+        let message = String(localized: text.isEmpty ? .startingModel : .summarizing)
+        return partCount == 1 ? message : message + " · " + String(localized: .partOf(Int(part) + 1, Int(partCount)))
+    }
 }
 
 private extension String {

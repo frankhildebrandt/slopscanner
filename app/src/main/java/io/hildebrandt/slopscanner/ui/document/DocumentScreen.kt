@@ -63,7 +63,7 @@ fun DocumentScreen(viewModel: DocumentViewModel, startPage: Int?, onClose: () ->
     val page = openPage?.takeIf { it in state.pages.indices }
     if (page == null) {
         overview.SaveableStateProvider("overview") {
-            DocumentOverview(document, state, snackbar, ::open, ::compare, ::readAccurately, onClose, onDelete)
+            DocumentOverview(viewModel, state, modelState, snackbar, ::open, ::compare, ::readAccurately, onClose, onDelete)
         }
     } else {
         BackHandler { openPage = null }

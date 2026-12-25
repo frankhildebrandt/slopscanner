@@ -6,6 +6,7 @@ import io.hildebrandt.slopscanner.document.joinPages
 import io.hildebrandt.slopscanner.document.kindOf
 import io.hildebrandt.slopscanner.finding.codeLink
 import io.hildebrandt.slopscanner.page.PageStyle
+import io.hildebrandt.slopscanner.summary.Summary
 import kotlin.time.Instant
 import okio.Path
 
@@ -34,7 +35,8 @@ data class ScanPage(
 
 /**
  * A saved document of at least one page. The [name] and the [chosenKind] are null until the user sets them. If it
- * [followsLines], its pages are warped until everything that looks like a line is straight.
+ * [followsLines], its pages are warped until everything that looks like a line is straight. The [summary] is null until
+ * the user asks for it.
  */
 data class Scan(
     val id: String,
@@ -43,6 +45,7 @@ data class Scan(
     val pages: List<ScanPage>,
     val chosenKind: DocumentKind? = null,
     val followsLines: Boolean = false,
+    val summary: Summary? = null,
 ) {
     val createdAt: Instant = Instant.fromEpochMilliseconds(id.toLong())
 

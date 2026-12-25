@@ -14,10 +14,10 @@ interface Transcriber {
     val isInstalled: Boolean
 
     /**
-     * Lets the model answer the [prompt] about a [photo], whose path is given. [onOutput] gets everything written so
-     * far, [onEnd] whether the answer was too long, or null if it failed.
+     * Lets the model answer the [prompt]. If it is about a [photo], the path of that is given. [onOutput] gets
+     * everything written so far, [onEnd] whether the answer was too long, or null if it failed.
      */
-    fun start(photo: String, prompt: String, onOutput: (String) -> Unit, onEnd: (truncated: Boolean?) -> Unit)
+    fun start(photo: String?, prompt: String, onOutput: (String) -> Unit, onEnd: (truncated: Boolean?) -> Unit)
 
     fun stop()
 }
@@ -26,17 +26,17 @@ interface Transcriber {
 internal class TranscribingModel(private val transcriber: Transcriber) : LanguageModel {
     override val isInstalled: Boolean get() = transcriber.isInstalled
 
-    override fun recognize(photo: Path): Flow<Recognition> = callbackFlow {
+    override fun answer(prompt: String, photo: Path?): Flow<ModelAnswer> = callbackFlow {
         var markdown = ""
         transcriber.start(
-            photo = photo.toString(),
-            prompt = TRANSCRIPTION_PROMPT,
+            photo = photo?.toString(),
+            prompt = prompt,
             onOutput = { output ->
                 markdown = cleanModelOutput(output)
-                trySend(Recognition(markdown))
+                trySend(ModelAnswer(markdown))
             },
             onEnd = { truncated ->
-                if (truncated != null) trySend(Recognition(markdown, truncated))
+                if (truncated != null) trySend(ModelAnswer(markdown, truncated))
                 close(if (truncated == null) IOException("The language model failed") else null)
             },
         )

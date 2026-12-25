@@ -10,7 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import io.hildebrandt.slopscanner.R
-import io.hildebrandt.slopscanner.session.Activity
+import io.hildebrandt.slopscanner.session.DocumentState
 import io.hildebrandt.slopscanner.ui.ActionBar
 import io.hildebrandt.slopscanner.ui.IconAction
 
@@ -24,11 +24,11 @@ fun DocumentTopBar(title: String, onBack: () -> Unit, actions: @Composable RowSc
     )
 }
 
-/** Shows the [actions], or the one to stop the language model while it is reading. */
+/** Shows the [actions], or the one to stop the language model while it is at work. */
 @Composable
-fun DocumentBottomBar(activity: Activity, onCancel: () -> Unit, actions: @Composable RowScope.() -> Unit) {
+fun DocumentBottomBar(state: DocumentState, onCancel: () -> Unit, actions: @Composable RowScope.() -> Unit) {
     ActionBar {
-        if (activity is Activity.ReadingAccurately) {
+        if (state.usesModel) {
             OutlinedButton(onClick = onCancel, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.cancel)) }
         } else {
             actions()
