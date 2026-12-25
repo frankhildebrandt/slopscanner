@@ -22,7 +22,7 @@ class SpreadCutterTest {
 
     private fun Pixels.leanOfTop(binding: Binding): Double {
         val text = Box(80, 100, width - 80, height - 100)
-        val (topLeft, topRight) = findBookPage(this, text, TextLean(emptyList(), 1.0), binding, isCropped = true).corners
+        val (topLeft, topRight) = findBookPage(this, listOf(text), TextLean(emptyList(), 1.0), binding, isCropped = true).corners
         return (topRight.y - topLeft.y) / (topRight.x - topLeft.x)
     }
 }

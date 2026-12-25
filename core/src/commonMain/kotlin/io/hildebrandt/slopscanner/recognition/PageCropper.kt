@@ -47,8 +47,8 @@ suspend fun findBookPageCut(photo: Photo, reading: PageReading, binding: Binding
     withContext(Dispatchers.Default) {
         val copy = photo.smallCopy()
         val scale = copy.width.toDouble() / photo.width
-        val text = reading.textBox()?.times(scale) ?: return@withContext null
-        val page = findBookPage(copy, text, TextLean(reading.blocks.flatten(), scale), binding, isCropped)
+        val words = reading.blocks.flatten().flatMap { it.words }.map { it.box * scale }.ifEmpty { return@withContext null }
+        val page = findBookPage(copy, words, TextLean(reading.blocks.flatten(), scale), binding, isCropped)
         val middle = when (binding) {
             Binding.LEFT -> Corner(0.0, copy.height / 2.0)
             Binding.RIGHT -> Corner(copy.width.toDouble(), copy.height / 2.0)

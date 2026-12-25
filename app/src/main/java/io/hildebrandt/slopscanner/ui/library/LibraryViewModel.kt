@@ -16,6 +16,7 @@ import io.hildebrandt.slopscanner.storage.ImportProgress
 import io.hildebrandt.slopscanner.storage.NewPages
 import io.hildebrandt.slopscanner.storage.Overview
 import io.hildebrandt.slopscanner.storage.ScanSelection
+import io.hildebrandt.slopscanner.storage.Settings
 import io.hildebrandt.slopscanner.storage.select
 import io.hildebrandt.slopscanner.storage.toNewPages
 import io.hildebrandt.slopscanner.storage.toOverview
@@ -47,6 +48,8 @@ sealed interface ImportState {
 class LibraryViewModel(application: Application, private val savedState: SavedStateHandle) :
     AndroidViewModel(application) {
     private val scanner = (application as ScannerApplication).scanner
+
+    val settings: Settings get() = scanner.settings
 
     var place by mutableStateOf<LibraryPlace>(LibraryPlace.Start)
         private set

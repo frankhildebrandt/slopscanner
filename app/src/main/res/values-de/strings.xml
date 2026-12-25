@@ -23,6 +23,13 @@
     <string name="clear">Leeren</string>
     <string name="nothing_found">Kein Scan enthält diese Wörter.</string>
     <string name="language">Sprache</string>
+    <string name="settings">Einstellungen</string>
+    <string name="save_photos">Bilder speichern</string>
+    <string name="quality_full">Beste Qualität</string>
+    <string name="quality_full_note">Fotos bleiben fast so, wie sie aufgenommen wurden, und werden erst ganz am Ende komprimiert. Braucht etwa doppelt so viel Platz.</string>
+    <string name="quality_compact">Platz sparen</string>
+    <string name="quality_compact_note">Fotos werden sofort komprimiert.</string>
+    <string name="quality_scope">Gilt für neue Seiten. Vorhandene bleiben, wie sie sind.</string>
     <string name="import_failed">Die Seiten konnten nicht geladen werden.</string>
     <string name="save_failed">Die Änderung konnte nicht gespeichert werden. Prüfe, ob noch Speicher frei ist.</string>
 

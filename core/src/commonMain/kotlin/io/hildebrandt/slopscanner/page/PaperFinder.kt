@@ -15,27 +15,15 @@ private const val MAX_DARKENING = 0.75f
 private const val MIN_PAPER_IN_MARGIN = 0.6
 
 /**
- * Finds the cells that show paper, not a picture or a colored box. Starting at bright, even cells it
- * follows the paper into shadows. Returns null if there is hardly any.
+ * Finds the cells that show paper, white or pale, but not a picture. Starting at bright, even cells it follows the paper
+ * into shadows. Returns null if there is hardly any.
  */
 fun CellGrid.findPaper(): BooleanArray? {
     val even = indices.filter { this[it].evenness > EVEN }.sortedBy { this[it].brightness }
     if (even.size < MIN_EVEN_CELLS) return null
     val seeds = even.drop((even.size * BRIGHT_PERCENTILE).toInt())
     val tint = CHANNELS.indices.map { channel -> seeds.map { this[it].tint[channel] }.sorted()[seeds.size / 2] }
-    val paper = BooleanArray(indices.count())
-    val open = ArrayDeque(seeds.filter { this[it].hasTint(tint) })
-    open.forEach { paper[it] = true }
-    while (open.isNotEmpty()) {
-        val index = open.removeFirst()
-        for (next in neighbours(index)) {
-            if (!paper[next] && this[next].hasTint(tint) && this[next].continues(this[index])) {
-                paper[next] = true
-                open += next
-            }
-        }
-    }
-    return paper
+    return follow(seeds.filter { this[it].hasTint(tint) }) { from, to -> this[to].hasTint(tint) && this[to].continues(this[from]) }
 }
 
 fun CellGrid.isPaperAllAround(paper: BooleanArray): Boolean =

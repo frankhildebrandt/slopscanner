@@ -12,6 +12,7 @@ import io.hildebrandt.slopscanner.recognition.TextLocator
 import io.hildebrandt.slopscanner.storage.PageImporter
 import io.hildebrandt.slopscanner.storage.PageRemaker
 import io.hildebrandt.slopscanner.storage.ScanStore
+import io.hildebrandt.slopscanner.storage.Settings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -32,7 +33,8 @@ class Scanner(files: Path, val cache: Path, val platform: Platform) {
     /** For work that has to be finished even if the screen that started it is closed. */
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
-    val scans = ScanStore(files / "scans")
+    val settings = Settings(files / "settings.properties")
+    val scans = ScanStore(files / "scans", settings)
     val photoReader = PhotoReader(platform.textLocator)
     private val pagePreparer = PagePreparer(photoReader)
     val pageImporter = PageImporter(platform.photoLoader, pagePreparer, scans)

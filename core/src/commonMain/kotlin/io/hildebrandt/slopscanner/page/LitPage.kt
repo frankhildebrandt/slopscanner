@@ -12,8 +12,11 @@ private const val MAX_RULE = 0.82f
 
 enum class Side { TOP, BOTTOM, LEFT, RIGHT }
 
-/** A page together with the color that blank paper would have at each of its pixels. */
-class LitPage(private val page: Pixels, light: PaperLight) {
+/**
+ * A page together with the color that blank paper would have at each of its pixels. On the side of its [binding] it has been
+ * cut from the other page.
+ */
+class LitPage(private val page: Pixels, light: PaperLight, val binding: Binding? = null) {
     val width = page.width
     val height = page.height
 
@@ -42,6 +45,12 @@ class LitPage(private val page: Pixels, light: PaperLight) {
     /** Replaces the first pixels from the edge by blank paper. */
     fun paint(side: Side, position: Int, depth: Int) {
         for (distance in 0 until depth) index(side, position, distance).let { page.colors[it] = paper[it] }
+    }
+
+    /** How bright each pixel is compared to blank paper, mixed with its neighbours in one direction. */
+    fun blurredAlong(isUpright: Boolean, radius: Int): FloatArray {
+        val blurred = page.blurredAlong(isUpright, radius)
+        return FloatArray(paper.size) { blurred.colors[it].brightness() / paper[it].brightness() }
     }
 
     fun isInk(x: Int, y: Int): Boolean = isDarker(x, y, MAX_INK)

@@ -43,6 +43,16 @@ class PhotoTest {
         assertTrue(opened.toPixels().colors.all { color -> CHANNELS.all { color.channel(it) - PAPER.channel(it) in -3..3 } })
     }
 
+    @Test
+    fun `in full quality even a line of a single pixel keeps its color`() {
+        val red = opaqueColor(200, 40, 40)
+        val file = FileSystem.SYSTEM_TEMPORARY_DIRECTORY / "photo-${Random.nextLong().toULong()}.jpg"
+        Pixels(40, 30, IntArray(40 * 30) { if (it / 40 == 15) red else PAPER }).toPhoto().saveTo(file, PhotoQuality.FULL)
+        val line = openPhoto(file).colorsIn(Box(0, 15, 40, 16))
+        FileSystem.SYSTEM.delete(file)
+        assertTrue(line.all { color -> CHANNELS.all { color.channel(it) - red.channel(it) in -5..5 } })
+    }
+
     private fun corners(width: Double, height: Double) =
         listOf(Corner(0.0, 0.0), Corner(width, 0.0), Corner(width, height), Corner(0.0, height))
 }

@@ -24,6 +24,13 @@
     <string name="clear">Borrar</string>
     <string name="nothing_found">Ningún escaneo contiene estas palabras.</string>
     <string name="language">Idioma</string>
+    <string name="settings">Ajustes</string>
+    <string name="save_photos">Guardar imágenes</string>
+    <string name="quality_full">Máxima calidad</string>
+    <string name="quality_full_note">Las fotos se quedan casi como se tomaron y solo se comprimen al final. Ocupa más o menos el doble.</string>
+    <string name="quality_compact">Ahorrar espacio</string>
+    <string name="quality_compact_note">Las fotos se comprimen enseguida.</string>
+    <string name="quality_scope">Se aplica a las páginas nuevas. Las que ya tienes no cambian.</string>
     <string name="import_failed">No se pudieron cargar las páginas.</string>
     <string name="save_failed">No se pudo guardar el cambio. Comprueba si queda espacio libre.</string>
 

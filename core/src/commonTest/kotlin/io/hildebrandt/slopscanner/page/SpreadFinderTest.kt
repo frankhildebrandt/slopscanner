@@ -32,6 +32,24 @@ class SpreadFinderTest {
     }
 
     @Test
+    fun `a page number may be part of a running title`() {
+        val titles = listOf(title("42 The", 80), title("The 43", 1000))
+        assertFold(600, 600, findFold(photo(), columns() + titles))
+        assertNull(findFold(photo(), columns() + listOf(title("The 42", 80), title("43 The", 1000))))
+    }
+
+    @Test
+    fun `the fold is where a picture on one of the pages ends`() =
+        assertFold(FOLD, FOLD, findFold(photo(picture = FOLD), columns() + number("42", 200) + number("43", 900)), tolerance = 2f)
+
+    @Test
+    fun `an edge between two columns is no proof of a fold`() = assertNull(findFold(photo(picture = FOLD), columns()))
+
+    @Test
+    fun `a photo may show a lot of the table beside the book`() =
+        assertFold(FOLD, FOLD, findFold(photo(shadow = 0.3, height = 550), columns().filter { it.centerY < 500 }))
+
+    @Test
     fun `a sheet with two columns stays in one piece`() = assertNull(findFold(photo(), columns()))
 
     @Test
@@ -67,14 +85,19 @@ class SpreadFinderTest {
         assertEquals(bottom.toFloat(), fold.bottom * WIDTH, tolerance)
     }
 
-    /** Paper that is lit evenly except for a [shadow] around the fold, which may have a [slant], and a [gradient] from left to right. */
-    private fun photo(shadow: Double = 0.0, gradient: Double = 0.0, slant: Double = 0.0) = Pixels(
+    /**
+     * Paper that is lit evenly except for a [shadow] around the fold, which may have a [slant], and a
+     * [gradient] from left to right. Everything to the right of the [picture] is darker.
+     */
+    private fun photo(
+        shadow: Double = 0.0, gradient: Double = 0.0, slant: Double = 0.0, picture: Int = WIDTH, height: Int = HEIGHT,
+    ) = Pixels(
         WIDTH,
-        HEIGHT,
-        IntArray(WIDTH * HEIGHT) {
+        height,
+        IntArray(WIDTH * height) {
             val x = it % WIDTH
             val light = (1 - shadow * maxOf(0.0, 1 - abs(x - FOLD - shift(slant, it / WIDTH)) / 60.0)) * (1 - gradient * x / WIDTH)
-            (220 * light).toInt().let { level -> opaqueColor(level, level, level) }
+            (light * if (x < picture) 220 else 120).toInt().let { level -> opaqueColor(level, level, level) }
         },
     )
 
@@ -87,6 +110,9 @@ class SpreadFinderTest {
 
     private fun line(x: IntRange, y: Int) =
         TextLine(x.step(70).map { Word("wort", Box(it, y - 10, minOf(it + 60, x.last), y + 10)) }, y, 20)
+
+    private fun title(text: String, x: Int) =
+        TextLine(text.split(' ').mapIndexed { index, word -> Word(word, Box(x + index * 40, 790, x + index * 40 + 30, 810)) }, 800, 20)
 
     private fun number(text: String, x: Int) = TextLine(listOf(Word(text, Box(x, 790, x + 30, 810))), 800, 20)
 }

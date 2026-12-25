@@ -26,7 +26,7 @@ import io.hildebrandt.slopscanner.ui.rememberPhotoPicker
 
 /** Everything outside of an open scan, with a search and the two ways to add a scan always at hand. */
 @Composable
-fun LibraryScreen(viewModel: LibraryViewModel) {
+fun LibraryScreen(viewModel: LibraryViewModel, onSettings: () -> Unit) {
     val importState by viewModel.importState.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     val failureMessage = stringResource(R.string.import_failed)
@@ -40,7 +40,9 @@ fun LibraryScreen(viewModel: LibraryViewModel) {
 
     BackHandler(enabled = viewModel.place != LibraryPlace.Start, onBack = viewModel::showStart)
     Scaffold(
-        topBar = { LibraryBar(viewModel.place, viewModel.query, onQuery = { viewModel.query = it }, onBack = viewModel::showStart) },
+        topBar = {
+            LibraryBar(viewModel.place, viewModel.query, onQuery = { viewModel.query = it }, onBack = viewModel::showStart, onSettings)
+        },
         bottomBar = { AddScanBar(enabled = importState !is ImportState.Running, viewModel::import) },
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->

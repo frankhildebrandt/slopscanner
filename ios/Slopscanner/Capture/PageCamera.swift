@@ -127,8 +127,9 @@ private extension AVCaptureDevice {
 }
 
 private extension AVCapturePhoto {
+    /// Loses next to nothing. How much space a photo may take is only decided when the scan is saved.
     func save(aspect: CGFloat) throws -> URL {
-        guard let image = fileDataRepresentation().flatMap(UIImage.init), let data = image.cut(to: aspect).jpegData(compressionQuality: 0.95) else {
+        guard let image = fileDataRepresentation().flatMap(UIImage.init), let data = image.cut(to: aspect).jpegData(compressionQuality: 1) else {
             throw CocoaError(.fileWriteUnknown)
         }
         let file = URL.newPhoto(type: "jpg")

@@ -26,6 +26,7 @@ Der Build und die Tests der iOS-App stehen in der [README](README.md#ios). [Slop
 | Fotos und PDFs laden, Pixel, Schriften, Zeichnen | `core/src/androidMain` Bitmap, Canvas | `core/src/iosMain` Core Graphics, Core Text |
 | Sprachmodell für „Genau lesen“ und Zusammenfassungen | `recognition/GemmaModel`, `model` | `Model` |
 | Startseite, Bibliothek, Suche, Tags, Verzeichnis | `ui/library`; was sie zeigen, sammelt `Overview` im Kern | `Library` |
+| Einstellungen für die ganze App; gespeichert in `storage/Settings` im Kern | `ui/settings` | `Settings` |
 | Übersicht, Tags ändern, Text, Nachbau, Daten, Zusammenfassung, Vergleichen | `ui/document/Document*`, `TagSheet`, `Section*`, `Finding*`, `CompareSheet`, `HtmlView` | `Document` |
 | Eine Seite, Editor, Falz | `ui/document/Page*`, `EditorScreen`, `MarkdownEditor`, `SplitView` | `Page` |
 | Foto mit Zoom, Ablauf beim Import | `ui/ImportView`, `ui/document/Photo*`, `Zoom` | `Photo` |

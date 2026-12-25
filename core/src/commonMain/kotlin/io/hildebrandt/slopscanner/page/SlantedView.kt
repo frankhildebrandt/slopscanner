@@ -1,6 +1,7 @@
 package io.hildebrandt.slopscanner.page
 
 import io.hildebrandt.slopscanner.recognition.TextLine
+import io.hildebrandt.slopscanner.recognition.TextRow
 import io.hildebrandt.slopscanner.recognition.Word
 import io.hildebrandt.slopscanner.recognition.pageNumber
 import io.hildebrandt.slopscanner.recognition.toRows
@@ -111,9 +112,10 @@ private fun Pixels.paperLevel(x: Int, slant: Float): Float {
 /** In a book the left page has an even number and the right one the next. */
 private fun hasFollowingNumbers(lines: List<TextLine>, gap: IntRange): Boolean {
     val (left, right) = lines.partition { it.right <= gap.middle }
-    val next = right.outerNumbers()
-    return left.outerNumbers().any { it % 2 == 0 && it + 1 in next }
+    val next = right.pageNumbers { it.lines.last().run { with(words.takeLast(1)) } }
+    return left.pageNumbers { it.lines.first().run { with(words.take(1)) } }.any { it % 2 == 0 && it + 1 in next }
 }
 
-private fun List<TextLine>.outerNumbers(): List<Int> =
-    toRows().let { it.take(2) + it.takeLast(2) }.flatMap { it.lines }.mapNotNull { it.pageNumber()?.value }
+/** The numbers above and below the text. They have a line of their own or are the [outermost] word of a running title. */
+private fun List<TextLine>.pageNumbers(outermost: (TextRow) -> TextLine): List<Int> =
+    toRows().let { it.take(2) + it.takeLast(2) }.flatMap { it.lines + outermost(it) }.mapNotNull { it.pageNumber()?.value }

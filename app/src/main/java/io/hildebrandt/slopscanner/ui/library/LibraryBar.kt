@@ -31,14 +31,14 @@ import io.hildebrandt.slopscanner.ui.label
 /** Shows where the user is, or a field for the [query] while they search. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun LibraryBar(place: LibraryPlace, query: String?, onQuery: (String?) -> Unit, onBack: () -> Unit) {
+fun LibraryBar(place: LibraryPlace, query: String?, onQuery: (String?) -> Unit, onBack: () -> Unit, onSettings: () -> Unit) {
     if (query == null) {
         TopAppBar(
             title = { PlaceTitle(place) },
             navigationIcon = { if (place != LibraryPlace.Start) IconAction(R.drawable.ic_arrow_back, R.string.back, onClick = onBack) },
             actions = {
                 IconAction(R.drawable.ic_search, R.string.search) { onQuery("") }
-                if (place == LibraryPlace.Start) LanguageAction()
+                if (place == LibraryPlace.Start) IconAction(R.drawable.ic_settings, R.string.settings, onClick = onSettings)
             },
         )
         return

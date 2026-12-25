@@ -32,14 +32,14 @@ expect fun blankPhoto(width: Int, height: Int, color: Int): Photo
 expect fun Photo.draw(photo: Photo, from: List<Corner>, to: List<Corner>)
 
 /** Writes a JPEG and waits until it is on the disk, so that it is not lost if the device goes off right after. */
-expect fun Photo.saveTo(file: Path)
+expect fun Photo.saveTo(file: Path, quality: PhotoQuality = PhotoQuality.COMPACT)
 
 /** Opens a photo that the app has saved, in its full size. */
 expect fun openPhoto(file: Path): Photo
 
-/** Creates an edited copy of a photo. */
+/** Creates an edited copy of a photo. It is never edited again, so this is the place to save space. */
 fun renderLook(photo: Path, look: PageLook, target: Path) {
     val page = openPhoto(photo).toPixels()
-    page.applyLook(look, PaperLight.measure(page))
-    page.toPhoto().saveTo(target)
+    page.applyLook(look, PaperLight.measureWhite(page))
+    page.toPhoto().saveTo(target, PhotoQuality.COMPACT)
 }
