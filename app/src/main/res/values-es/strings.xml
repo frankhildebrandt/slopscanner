@@ -27,6 +27,34 @@
     <string name="import_failed">No se pudieron cargar las páginas.</string>
     <string name="save_failed">No se pudo guardar el cambio. Comprueba si queda espacio libre.</string>
 
+    <!-- Camera -->
+    <string name="capture_manual">Manual</string>
+    <string name="capture_auto">Auto</string>
+    <string name="capture_assisted">Asistente</string>
+    <string name="hint_find_page">Encuadra toda la hoja</string>
+    <string name="hint_more_light">Está oscuro, hace falta más luz</string>
+    <string name="hint_closer">Más cerca</string>
+    <string name="hint_farther">Más lejos</string>
+    <string name="hint_turn">Sujétalo de lado</string>
+    <string name="hint_from_above">Sujétalo justo encima de la hoja</string>
+    <string name="hint_reflection">Hay un reflejo. Muévete un poco a un lado</string>
+    <string name="hint_hold_still">No te muevas</string>
+    <string name="hint_next_page">Hecho. Página siguiente o Listo</string>
+    <string name="take_photo">Hacer foto</string>
+    <string name="discard_photo">Descartar la última foto</string>
+    <string name="discard_photos_title">¿Descartar las fotos?</string>
+    <string name="discard">Descartar</string>
+    <string name="lamp_on">Encender la luz</string>
+    <string name="lamp_off">Apagar la luz</string>
+    <string name="camera_failed">La cámara no responde. Inténtalo de nuevo.</string>
+    <string name="camera_denied">Slopscanner necesita la cámara para escanear páginas. Las fotos se quedan en tu dispositivo.</string>
+    <string name="open_settings">Abrir ajustes</string>
+    <plurals name="photo_count">
+        <item quantity="one">%d foto</item>
+        <item quantity="many">%d fotos</item>
+        <item quantity="other">%d fotos</item>
+    </plurals>
+
     <!-- Document -->
     <string name="tab_pages">Páginas</string>
     <string name="tab_text">Texto</string>

@@ -1,5 +1,4 @@
 import SwiftUI
-import VisionKit
 
 /// Where new pages come from.
 enum PageSource {
@@ -7,7 +6,7 @@ enum PageSource {
     case photos
 
     /// The simulator has no camera.
-    static var isCameraAvailable: Bool { VNDocumentCameraViewController.isSupported }
+    static var isCameraAvailable: Bool { PageCamera.isAvailable }
 }
 
 extension View {
@@ -24,8 +23,7 @@ private struct PageSourcePicker: ViewModifier {
     func body(content: Content) -> some View {
         content
             .fullScreenCover(isPresented: isOpen(.camera)) {
-                DocumentCamera { source = nil; if !$0.isEmpty { onPages(NewPages(photos: $0, isCropped: true)) } }
-                    .ignoresSafeArea()
+                CameraAccess { source = nil; if !$0.isEmpty { onPages(NewPages(photos: $0, isCropped: false)) } }
             }
             .photoPicker(isPresented: isOpen(.photos)) { onPages(NewPages(photos: $0, isCropped: false)) }
     }

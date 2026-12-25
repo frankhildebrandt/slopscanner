@@ -23,7 +23,7 @@ class AndroidPhotoLoader(private val contentResolver: ContentResolver) : PhotoLo
 
     private fun decode(uri: Uri): Photo =
         ImageDecoder.decodeBitmap(ImageDecoder.createSource(contentResolver, uri)) { decoder, info, _ ->
-            val scale = MAX_EDGE.toFloat() / maxOf(info.size.width, info.size.height)
+            val scale = PHOTO_EDGE.toFloat() / maxOf(info.size.width, info.size.height)
             if (scale < 1) {
                 decoder.setTargetSize((info.size.width * scale).toInt(), (info.size.height * scale).toInt())
             }

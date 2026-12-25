@@ -5,6 +5,12 @@
     <!-- Only used for the one-time model download. -->
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <!-- Photos can also come from the gallery. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature
+        android:name="android.hardware.camera"
+        android:required="false" />
+
     <application
         android:name=".ScannerApplication"
         android:allowBackup="false"
@@ -37,6 +43,12 @@
             </intent-filter>
         </activity>
 
+        <activity
+            android:name=".ui.capture.CaptureActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            tools:ignore="DiscouragedApi,LockedOrientationActivity" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.files"
@@ -47,9 +59,11 @@
                 android:resource="@xml/file_paths" />
         </provider>
 
-        <!-- ML Kit would report usage statistics to Google. Without this service it finds no upload backend. -->
+        <!-- ML Kit would report usage statistics to Google. Without this service it finds no upload backend.
+             Lint does not see its class, because only the core depends on ML Kit. -->
         <service
             android:name="com.google.android.datatransport.runtime.backends.TransportBackendDiscovery"
+            tools:ignore="MissingClass"
             tools:node="remove" />
 
         <!-- GPU access for the language model. -->

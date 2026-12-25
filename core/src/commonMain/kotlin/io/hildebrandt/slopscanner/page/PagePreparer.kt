@@ -6,6 +6,7 @@ import io.hildebrandt.slopscanner.recognition.PageReading
 import io.hildebrandt.slopscanner.recognition.PhotoReader
 import io.hildebrandt.slopscanner.recognition.findBookPageCut
 import io.hildebrandt.slopscanner.recognition.findPageCut
+import io.hildebrandt.slopscanner.recognition.recognizable
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -66,7 +67,8 @@ class PagePreparer(private val reader: PhotoReader) {
 
         onStep(Preparation(PreparationStep.SEARCHING, photo.smallCopy()))
         val cut = if (isCropped || splitting is Splitting.At) null else findPageCut(photo)
-        val paper = if (cut == null) photo else cutOut(cut, photo)
+        val whole = if (cut == null) photo else cutOut(cut, photo)
+        val paper = withContext(Dispatchers.Default) { whole.recognizable() }
         val isPaper = isCropped || cut != null
         return splitter.split(paper, splitting).map { part ->
             val reading = part.reading ?: reader.locate(part.photo)
