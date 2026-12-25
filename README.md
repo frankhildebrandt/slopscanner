@@ -115,7 +115,7 @@ Der Kern besteht aus diesen Paketen:
 - Ein Buch wird an gedruckten Seitenzahlen ab 10 erkannt, ein Rezept an mindestens drei Zutaten mit Menge, ein Einkaufszettel an mindestens drei bekannten Waren ohne Preis.
 - Andere Tags erkennt die App an festen Begriffen auf der ersten Seite. Steht dort keiner davon oder ist er falsch gelesen, setzt man den Tag von Hand. Danach ändert die App die Tags dieses Dokuments nicht mehr.
 - Eine Anschrift wird nur gefunden, wenn auf Straße und Hausnummer gleich Postleitzahl und Ort folgen. Faxnummern werden ausgelassen. Ein verlesenes Bankkonto fällt durch seine Prüfziffern auf und fehlt dann.
-- QR-Codes werden im ganzen Foto gesucht, also auch neben der Seite. In älteren Scans sucht die App beim nächsten Öffnen.
+- QR-Codes werden im ganzen Foto gesucht, also auch neben der Seite. Auch sehr kleine werden gelesen, solange ein Punkt des Codes im Foto etwa zwei Pixel breit und scharf ist. In älteren Scans ohne Treffer sucht die App beim nächsten Öffnen noch einmal.
 - Nicht jeder Lesefehler wird gelb markiert, und manches Markierte ist richtig. Ist sehr viel unsicher, bietet die App stattdessen „Genau lesen“ an. Dessen Text hat keine Markierungen. Ältere Scans bekommen sie erst mit „Neu verarbeiten“.
 - Unsaubere Handschrift wird nicht fehlerfrei gelesen. Vergleiche den Text mit dem Foto.
 - Eine Zusammenfassung kann Fehler enthalten oder Wichtiges auslassen. Lange Dokumente liest das Modell in Teilen, das dauert entsprechend länger.

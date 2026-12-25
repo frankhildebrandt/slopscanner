@@ -17,6 +17,9 @@ private const val SUMMARY_FILE = "summary.properties"
 private const val MARKDOWN_KEY = "markdown"
 private const val SOURCE_KEY = "source"
 
+/** Version 0.7.0 and older left the file empty, but they missed tiny codes. */
+private const val NO_CODES = "# none\n"
+
 /** The name of the photo of a new page. Numbers start at 1 and say nothing about the order of the pages. */
 fun photoName(number: Int): String = "${number.toString().padStart(4, '0')}.$PHOTO_EXTENSION"
 
@@ -107,10 +110,11 @@ class ScanFolder(private val directory: Path) {
         if (!files.exists(original)) return
         codes.forEachIndexed { index, code -> code.picture.saveTo(codePicture(original, index)) }
         val contents = codes.withIndex().associate { (index, code) -> index.toString() to code.content }
-        codesFile(original).replaceText(contents.toProperties())
+        codesFile(original).replaceText(contents.toProperties().ifEmpty { NO_CODES })
     }
 
-    private fun loadCodes(original: Path): List<SavedCode>? = codesFile(original).readTextOrNull()?.let { text ->
+    /** Null if the page has yet to be searched, or if an older version of the app has found nothing. */
+    private fun loadCodes(original: Path): List<SavedCode>? = codesFile(original).readTextOrNull()?.ifEmpty { null }?.let { text ->
         parseProperties(text).map { (index, content) -> SavedCode(content, codePicture(original, index.toInt())) }
     }
 

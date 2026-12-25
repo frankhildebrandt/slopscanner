@@ -11,6 +11,7 @@ import io.hildebrandt.slopscanner.page.Splitting
 import io.hildebrandt.slopscanner.recognition.TRANSCRIPTION_PROMPT
 import io.hildebrandt.slopscanner.recognition.cutOut
 import io.hildebrandt.slopscanner.recognition.linePlaces
+import io.hildebrandt.slopscanner.recognition.locateAll
 import io.hildebrandt.slopscanner.recognition.toSource
 import io.hildebrandt.slopscanner.route.OpenRoute
 import io.hildebrandt.slopscanner.storage.ImportProgress
@@ -19,6 +20,7 @@ import io.hildebrandt.slopscanner.storage.NewPages
 import io.hildebrandt.slopscanner.storage.ScanPage
 import io.hildebrandt.slopscanner.storage.ScanStore
 import io.hildebrandt.slopscanner.storage.SplitSpreads
+import io.hildebrandt.slopscanner.storage.groupByPhoto
 import io.hildebrandt.slopscanner.summary.Summarizer
 import io.hildebrandt.slopscanner.summary.Summary
 import kotlinx.coroutines.CancellationException
@@ -290,7 +292,7 @@ class OpenDocument(private val scanId: String, private val app: Scanner, private
         _state.update { it.copy(name = scan.name, chosenTags = scan.chosenTags, pages = pages, style = scan.style, followsLines = scan.followsLines, summary = scan.summary) }
         val unread = scan.pages.indices.filter { scan.pages[it].markdown == null }
         readFast(unread)
-        scan.pages.filter { it.codes == null }.forEach { findCodes(it) }
+        findCodes(scan.pages.filter { it.codes == null })
         app.pageImporter.takeSplit(scanId)?.let { splitSpreads = it; showNotice(Notice.SPREADS_SPLIT) }
         _state.update { it.copy(activity = Activity.Idle) }
         val difficult = unread.firstOrNull { state.value.pages[it].isUncertain }
@@ -317,18 +319,25 @@ class OpenDocument(private val scanId: String, private val app: Scanner, private
         }
     }
 
+    /** The pages of an open book share a photo, which is searched only once. */
+    private suspend fun findCodes(pages: List<ScanPage>) {
+        val shared = withContext(Dispatchers.IO) { pages.groupByPhoto() }
+        val single = pages.filter { it.raw == null }.map { listOf(it) }
+        (shared + single).forEach { findCodesInPhoto(it) }
+    }
+
     /**
-     * Looks for codes in the photo as it was taken, because straightening a page can bend them until nothing can read
-     * them. If that fails, it is tried again the next time the document is opened.
+     * Looks for codes in the photo of these [pages] as it was taken, because straightening a page can bend them until
+     * nothing can read them. If that fails, it is tried again the next time the document is opened.
      */
-    private suspend fun findCodes(page: ScanPage) {
-        val photo = loader.load(page.raw ?: page.original)
+    private suspend fun findCodesInPhoto(pages: List<ScanPage>) {
+        val photo = loader.load(pages.first().let { it.raw ?: it.original })
         val codes = withContext(Dispatchers.Default) {
-            app.platform.codeLocator.locate(photo)?.map { NewCode(it.content, photo.cutOut(it)) }
+            app.platform.codeLocator.locateAll(photo)?.map { NewCode(it.content, photo.cutOut(it)) }
         } ?: return
-        saveNow { saveCodes(scanId, page.original, codes) }
-        val saved = app.scans.find(scanId)?.pages?.find { it.original == page.original }?.codes.orEmpty()
-        _state.update { state -> state.withPage(page.original) { it.copy(codes = saved) } }
+        pages.forEach { page -> saveNow { saveCodes(scanId, page.original, codes) } }
+        val saved = app.scans.find(scanId)?.pages.orEmpty().associate { it.original to it.codes.orEmpty() }
+        pages.forEach { page -> _state.update { state -> state.withPage(page.original) { it.copy(codes = saved[page.original].orEmpty()) } } }
     }
 
     /**
