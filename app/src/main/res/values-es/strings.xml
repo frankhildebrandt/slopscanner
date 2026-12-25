@@ -27,6 +27,19 @@
     <string name="import_failed">No se pudieron cargar las páginas.</string>
     <string name="save_failed">No se pudo guardar el cambio. Comprueba si queda espacio libre.</string>
 
+    <!-- Start screen -->
+    <string name="recent_scans">Últimos escaneos</string>
+    <string name="all_scans">Todos los escaneos</string>
+    <string name="show_all">Mostrar todos</string>
+    <string name="tags">Etiquetas</string>
+    <string name="directory">Directorio</string>
+    <string name="phones">Números de teléfono</string>
+    <string name="emails">Direcciones de correo</string>
+    <string name="websites">Sitios web</string>
+    <string name="addresses">Direcciones</string>
+    <string name="bank_accounts">Cuentas bancarias</string>
+    <string name="qr_codes">Códigos QR</string>
+
     <!-- Camera -->
     <string name="capture_manual">Manual</string>
     <string name="capture_auto">Auto</string>

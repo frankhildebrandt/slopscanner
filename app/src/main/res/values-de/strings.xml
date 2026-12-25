@@ -26,6 +26,19 @@
     <string name="import_failed">Die Seiten konnten nicht geladen werden.</string>
     <string name="save_failed">Die Änderung konnte nicht gespeichert werden. Prüfe, ob noch Speicher frei ist.</string>
 
+    <!-- Start screen -->
+    <string name="recent_scans">Letzte Scans</string>
+    <string name="all_scans">Alle Scans</string>
+    <string name="show_all">Alle anzeigen</string>
+    <string name="tags">Tags</string>
+    <string name="directory">Verzeichnis</string>
+    <string name="phones">Telefonnummern</string>
+    <string name="emails">E-Mail-Adressen</string>
+    <string name="websites">Websites</string>
+    <string name="addresses">Anschriften</string>
+    <string name="bank_accounts">Bankkonten</string>
+    <string name="qr_codes">QR-Codes</string>
+
     <!-- Camera -->
     <string name="capture_manual">Von Hand</string>
     <string name="capture_auto">Auto</string>

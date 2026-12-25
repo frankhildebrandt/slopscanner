@@ -25,7 +25,7 @@ Der Build und die Tests der iOS-App stehen in der [README](README.md#ios). [Slop
 | QR-Codes finden | `recognition/MlKitCodeLocator` in `core/src/androidMain` | `recognition/VisionCodeLocator` in `core/src/iosMain` |
 | Fotos und PDFs laden, Pixel, Schriften, Zeichnen | `core/src/androidMain` Bitmap, Canvas | `core/src/iosMain` Core Graphics, Core Text |
 | Sprachmodell für „Genau lesen“ und Zusammenfassungen | `recognition/GemmaModel`, `model` | `Model` |
-| Bibliothek, Suche, Tags | `ui/library` | `Library` |
+| Startseite, Bibliothek, Suche, Tags, Verzeichnis | `ui/library`; was sie zeigen, sammelt `Overview` im Kern | `Library` |
 | Übersicht, Text, Nachbau, Daten, Zusammenfassung, Vergleichen | `ui/document/Document*`, `Section*`, `Finding*`, `CompareSheet`, `HtmlView` | `Document` |
 | Eine Seite, Editor, Falz | `ui/document/Page*`, `EditorScreen`, `MarkdownEditor`, `SplitView` | `Page` |
 | Foto mit Zoom, Ablauf beim Import | `ui/ImportView`, `ui/document/Photo*`, `Zoom` | `Photo` |
@@ -34,6 +34,7 @@ Der Build und die Tests der iOS-App stehen in der [README](README.md#ios). [Slop
 | Teilen, Sichern, Drucken | `export` | `Export` |
 | Fotos und PDFs aus anderen Apps annehmen | `storage/SharedFiles`, `MainActivity` | `ShareExtension` legt sie in `Shared/SharedFolder` ab, `Library/LibraryModel` holt sie dort. |
 | Farben und Knöpfe | `ui/ScannerColors`, `ui/ActionBar` | `Resources/Assets.xcassets`, `App/Styles` |
+| Zeilen, die es in Bibliothek und Dokument gibt | `ui/FindingItem`, `ui/SectionItem` | `App/FindingRow`, `App/SectionRow` |
 
 Android-Pfade ohne `core` beginnen bei `app/src/main/java/io/hildebrandt/slopscanner`, iOS-Pfade bei `ios/Slopscanner`. `ShareExtension` und `Shared` liegen direkt in `ios`.
 

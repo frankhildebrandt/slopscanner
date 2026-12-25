@@ -14,6 +14,7 @@ import io.hildebrandt.slopscanner.model.ModelState
 import io.hildebrandt.slopscanner.session.Activity
 import io.hildebrandt.slopscanner.session.DocumentState
 import io.hildebrandt.slopscanner.ui.ImportView
+import io.hildebrandt.slopscanner.ui.rememberFindingActions
 
 /** Shows one [section] of the document on a screen of its own. */
 @Composable
