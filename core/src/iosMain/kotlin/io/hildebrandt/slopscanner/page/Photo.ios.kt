@@ -4,7 +4,6 @@ import io.hildebrandt.slopscanner.recognition.Box
 import io.hildebrandt.slopscanner.recognition.Corner
 import okio.Path
 
-private const val JPEG_QUALITY = 0.92
 private const val QUARTERS = 4
 
 /** The platform has no image type that can be examined and warped fast, so a photo is just its pixels. */
@@ -35,7 +34,7 @@ actual fun blankPhoto(width: Int, height: Int, color: Int): Photo =
 
 actual fun Photo.draw(photo: Photo, from: List<Corner>, to: List<Corner>) = pixels.draw(photo.pixels, from, to)
 
-actual fun Photo.saveTo(file: Path) = pixels.useImage { it.saveTo(file, JPEG_QUALITY) }
+actual fun Photo.saveTo(file: Path, quality: PhotoQuality) = pixels.useImage { it.saveTo(file, quality.share) }
 
 actual fun openPhoto(file: Path): Photo = openImage(file.toString()).toPhoto()
 

@@ -14,6 +14,7 @@ import io.hildebrandt.slopscanner.document.DocumentKind
 import io.hildebrandt.slopscanner.storage.ImportProgress
 import io.hildebrandt.slopscanner.storage.NewPages
 import io.hildebrandt.slopscanner.storage.ScanSelection
+import io.hildebrandt.slopscanner.storage.Settings
 import io.hildebrandt.slopscanner.storage.select
 import io.hildebrandt.slopscanner.storage.toNewPages
 import java.io.IOException
@@ -43,6 +44,8 @@ sealed interface ImportState {
 class LibraryViewModel(application: Application, private val savedState: SavedStateHandle) :
     AndroidViewModel(application) {
     private val scanner = (application as ScannerApplication).scanner
+
+    val settings: Settings get() = scanner.settings
 
     /** What to look for in all scans. Null as long as the user does not search. */
     var query by mutableStateOf<String?>(null)

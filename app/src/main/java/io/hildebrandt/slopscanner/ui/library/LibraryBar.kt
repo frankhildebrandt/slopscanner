@@ -30,13 +30,13 @@ import io.hildebrandt.slopscanner.ui.IconAction
 /** Shows the name of the app, or a field for the [query] while the user searches. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun LibraryBar(query: String?, onQuery: (String?) -> Unit) {
+fun LibraryBar(query: String?, onQuery: (String?) -> Unit, onSettings: () -> Unit) {
     if (query == null) {
         TopAppBar(
             title = { AppName() },
             actions = {
                 IconAction(R.drawable.ic_search, R.string.search) { onQuery("") }
-                LanguageAction()
+                IconAction(R.drawable.ic_settings, R.string.settings, onClick = onSettings)
             },
         )
         return

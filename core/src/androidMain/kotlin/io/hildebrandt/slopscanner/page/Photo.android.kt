@@ -9,9 +9,10 @@ import androidx.core.graphics.createBitmap
 import androidx.core.graphics.scale
 import io.hildebrandt.slopscanner.recognition.Box
 import io.hildebrandt.slopscanner.recognition.Corner
+import kotlin.math.roundToInt
 import okio.Path
 
-private const val JPEG_QUALITY = 92
+private const val BEST_JPEG = 100
 private const val QUARTER = 90f
 private val smooth = Paint(Paint.FILTER_BITMAP_FLAG)
 
@@ -40,8 +41,8 @@ actual fun Photo.draw(photo: Photo, from: List<Corner>, to: List<Corner>) {
     Canvas(this).drawBitmap(photo, matrix, smooth)
 }
 
-actual fun Photo.saveTo(file: Path) = file.toFile().outputStream().use {
-    compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, it)
+actual fun Photo.saveTo(file: Path, quality: PhotoQuality) = file.toFile().outputStream().use {
+    compress(Bitmap.CompressFormat.JPEG, (quality.share * BEST_JPEG).roundToInt(), it)
     it.fd.sync()
 }
 

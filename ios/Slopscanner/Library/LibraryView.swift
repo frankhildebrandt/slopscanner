@@ -4,6 +4,7 @@ import SwiftUI
 struct LibraryView: View {
     @Bindable var library: LibraryModel
     @State private var source: PageSource?
+    @State private var showsSettings = false
 
     var body: some View {
         NavigationStack(path: $library.path) {
@@ -12,12 +13,13 @@ struct LibraryView: View {
                 .background(Color.background)
                 .navigationTitle(Text(verbatim: "Slopscanner"))
                 .navigationBarTitleDisplayMode(.inline)
-                .toolbar { LibraryToolbar() }
+                .toolbar { LibraryToolbar { showsSettings = true } }
                 .safeAreaBar(edge: .bottom) { AddScanBar(source: $source).disabled(library.importProgress != nil) }
                 .navigationDestination(for: OpenScan.self) { scan in
                     DocumentScreen(scan: scan, services: library.services) { library.delete(scan.id) }
                 }
         }
+        .sheet(isPresented: $showsSettings) { SettingsView(settings: library.services.scanner.settings) }
         .pageSource($source, onPages: library.importPages)
         .alert(.importFailed, isPresented: $library.hasImportFailed) {}
         .task { await library.followScans() }
@@ -35,7 +37,7 @@ struct LibraryView: View {
 }
 
 private struct LibraryToolbar: ToolbarContent {
-    @Environment(\.openURL) private var openURL
+    let onSettings: () -> Void
 
     var body: some ToolbarContent {
         ToolbarItem(placement: .principal) {
@@ -47,7 +49,7 @@ private struct LibraryToolbar: ToolbarContent {
             .labelStyle(.titleAndIcon)
         }
         ToolbarItem(placement: .topBarTrailing) {
-            Button(.language, systemImage: "globe") { openURL(URL(string: UIApplication.openSettingsURLString)!) }
+            Button(.settings, systemImage: "gearshape", action: onSettings)
         }
     }
 }

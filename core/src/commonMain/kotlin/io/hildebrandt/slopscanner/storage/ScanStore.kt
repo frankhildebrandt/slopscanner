@@ -22,8 +22,8 @@ import okio.FileSystem
 import okio.Path
 import okio.SYSTEM
 
-/** Keeps every scan in a folder of its own, named after the time it was created. */
-class ScanStore(private val directory: Path) {
+/** Keeps every scan in a folder of its own, named after the time it was created. The [settings] tell how to save photos. */
+class ScanStore(private val directory: Path, private val settings: Settings) {
     private val files = FileSystem.SYSTEM
     private val mutex = Mutex()
     private val cache = MutableStateFlow<List<Scan>>(emptyList())
@@ -117,8 +117,8 @@ class ScanStore(private val directory: Path) {
         files.createDirectories(incoming)
         pages.collectIndexed { index, page ->
             val original = incoming / photoName(firstNumber + index)
-            page.photo.saveTo(original)
-            page.raw?.saveTo(original.rawPhoto())
+            page.photo.saveTo(original, settings.photoQuality)
+            page.raw?.saveTo(original.rawPhoto(), settings.photoQuality)
         }
     }
 

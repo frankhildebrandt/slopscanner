@@ -5,6 +5,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.rememberViewModelStoreOwner
@@ -13,14 +16,17 @@ import io.hildebrandt.slopscanner.ui.document.DocumentScreen
 import io.hildebrandt.slopscanner.ui.document.DocumentViewModel
 import io.hildebrandt.slopscanner.ui.library.LibraryScreen
 import io.hildebrandt.slopscanner.ui.library.LibraryViewModel
+import io.hildebrandt.slopscanner.ui.settings.SettingsScreen
 
-/** Shows the list of scans or the one that is open. */
+/** Shows the list of scans, the one that is open, or the settings. */
 @Composable
 fun ScannerApp(library: LibraryViewModel) {
     val openScanId by library.openScanId.collectAsStateWithLifecycle()
     val scanId = openScanId
+    var showsSettings by rememberSaveable { mutableStateOf(false) }
     if (scanId == null) {
-        LibraryScreen(library)
+        if (showsSettings) SettingsScreen(library.settings, onClose = { showsSettings = false })
+        else LibraryScreen(library, onSettings = { showsSettings = true })
         return
     }
     BackHandler(onBack = library::close)
