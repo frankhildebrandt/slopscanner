@@ -1,17 +1,12 @@
 import SwiftUI
 
-/// The clean page or the photo it was made from.
-private enum Version {
-    case scan
-    case raw
-}
-
-/// The page as an image. A wide one can be split, because it may show an open book.
-struct PagePhoto: View {
+/// The page as an image, or the original that image was made from: the scan of a page that is set again, and the photo
+/// of a scan. Older scans have no photo. A wide page can be split, because it may show an open book.
+struct PageView: View {
     let model: DocumentModel
     let index: Int
     let page: DocumentPage
-    @State private var version = Version.scan
+    @State private var showsOriginal = false
     @State private var isSplitting = false
 
     var body: some View {
@@ -20,25 +15,25 @@ struct PagePhoto: View {
                 SplitView(image: image, page: page, document: model.document) { isSplitting = false }
             }
         } else {
-            VStack(spacing: 0) {
-                if page.raw != nil { versionSwitch }
-                if let raw = page.raw, version == .raw {
-                    PhotoFile(path: raw) { image in ZoomedPage { PhotoOnSheet(image: image, format: nil) } }
-                } else {
-                    cleanPage
-                }
-            }
+            image
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .overlay(alignment: .bottomTrailing) { if model.image == .rebuilt || page.raw != nil { originalButton } }
         }
     }
 
-    private var versionSwitch: some View {
-        Picker(selection: $version) {
-            Text(.versionScan).tag(Version.scan)
-            Text(.versionRaw).tag(Version.raw)
-        } label: { EmptyView() }
-        .pickerStyle(.segmented)
-        .fixedSize()
-        .padding(.vertical, 8)
+    @ViewBuilder
+    private var image: some View {
+        if model.image == .rebuilt, !showsOriginal {
+            RebuiltView(page: page, style: model.state.style, document: model.document)
+        } else if model.image == .scan, showsOriginal, let raw = page.raw {
+            PhotoFile(path: raw) { image in ZoomedPage { PhotoOnSheet(image: image, format: nil) } }
+        } else {
+            cleanPage
+        }
+    }
+
+    private var originalButton: some View {
+        Button(showsOriginal ? model.image.label : .original) { showsOriginal.toggle() }.buttonStyle(.glass).padding(16)
     }
 
     private var cleanPage: some View {
@@ -48,7 +43,7 @@ struct PagePhoto: View {
                     if let position = model.state.readingPosition(index: Int32(index)) { ReadingLine(position: CGFloat(position)) }
                 }
             }
-            .overlay(alignment: .bottom) {
+            .overlay(alignment: .bottomLeading) {
                 if model.state.isIdle, image.size.width > image.size.height {
                     Button(.splitPage) { isSplitting = true }.buttonStyle(.glass).padding(16)
                 }

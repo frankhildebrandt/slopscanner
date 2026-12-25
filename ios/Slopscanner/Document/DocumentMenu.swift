@@ -16,6 +16,7 @@ struct DocumentMenu: View {
     var body: some View {
         Menu {
             Button(.rename, systemImage: "pencil") { name = model.state.title ?? ""; isRenaming = true }
+            choices
             if model.state.canRemakePages {
                 Button(.remakePages, systemImage: "sparkles") { isRemaking = true }
                 Toggle(.straightenLines, systemImage: "text.justify", isOn: Binding { followsLines } set: { _ in isFollowingLines = true })
@@ -52,5 +53,31 @@ struct DocumentMenu: View {
         } message: {
             Text(.deleteDescription)
         }
+    }
+
+    /// Lets the user correct the kind and the paper size that were recognized, or choose the colors.
+    @ViewBuilder
+    private var choices: some View {
+        let state = model.state
+        let style = state.style
+        choice(.choiceKind, "tag", current: state.kind, of: DocumentKind.allCases, label: \.label) { model.document.changeKind(kind: $0) }
+        choice(.choiceFormat, "doc", current: style.format, of: [nil] + PageFormat.allCases, label: { $0?.label ?? .formatFree }) {
+            model.document.changeStyle(style: PageStyle(format: $0, look: style.look))
+        }
+        choice(.choiceLook, "circle.lefthalf.filled", current: style.look, of: PageLook.allCases, label: \.label) {
+            model.document.changeStyle(style: PageStyle(format: style.format, look: $0))
+        }
+    }
+
+    private func choice<Choice: Hashable>(
+        _ title: LocalizedStringResource, _ icon: String, current: Choice, of choices: [Choice],
+        label: @escaping (Choice) -> LocalizedStringResource, onChoice: @escaping (Choice) -> Void
+    ) -> some View {
+        Picker(selection: Binding { current } set: { onChoice($0) }) {
+            ForEach(choices, id: \.self) { Text(label($0)) }
+        } label: {
+            Label(title, systemImage: icon)
+        }
+        .pickerStyle(.menu)
     }
 }

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Shows one page to compare its photo with its text, to correct it, or to turn, replace or delete it.
+/// Shows the image of one page to look at it closely, and to correct, turn, replace or delete the page.
 struct PageScreen: View {
     @Bindable var model: DocumentModel
 
@@ -9,56 +9,22 @@ struct PageScreen: View {
     var body: some View {
         VStack(spacing: 0) {
             if state.pages.indices.contains(model.openPage) {
-                if model.isEditing { editor } else { page }
+                ActivityBar(state: state)
+                PagePager(model: model)
+                if state.pages.count > 1 { PageBar(page: $model.openPage, pageCount: state.pages.count) }
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color.background)
         .navigationTitle(Text(verbatim: state.displayTitle))
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItemGroup(placement: .topBarTrailing) {
-                if model.isEditing {
-                    Button(.done, systemImage: "checkmark") { model.isEditing = false }
-                } else {
-                    Button(.edit, systemImage: "pencil") { model.show(page: model.openPage, tab: .text, isEditing: true) }
-                        .disabled(!state.isIdle)
-                    PageMenu(model: model)
-                }
+        .toolbar { ToolbarItem(placement: .topBarTrailing) { PageMenu(model: model) } }
+        .safeAreaBar(edge: .bottom) {
+            DocumentActionBar(model: model) {
+                Button(.edit, systemImage: "pencil") { model.edit(page: model.openPage) }.buttonStyle(.glass)
+                Button(.readAccurately, systemImage: "pencil.and.scribble") { model.readAccurately(model.openPage) }.glassButton(isProminent: true)
             }
         }
-        .onDisappear { model.isEditing = false }
-    }
-
-    /// Anything but a failure to save can wait until the user is done.
-    private var editor: some View {
-        let page = state.pages[model.openPage]
-        return MarkdownEditor(markdown: page.markdown) { model.document.edit(original: page.original, markdown: $0) }
-            .safeAreaBar(edge: .bottom) { if state.notice == .SAVE_FAILED { DocumentNotice(model: model) } }
-    }
-
-    @ViewBuilder
-    private var page: some View {
-        Picker(selection: $model.tab) {
-            Text(.tabOriginal).tag(PageTab.photo)
-            Text(.tabText).tag(PageTab.text)
-            Text(.tabRebuilt).tag(PageTab.rebuilt)
-        } label: { EmptyView() }
-        .pickerStyle(.segmented)
-        .padding(.horizontal, 16)
-        .padding(.vertical, 8)
-        if state.pages.count > 1 { PageBar(page: $model.openPage, pageCount: state.pages.count) }
-        ActivityBar(state: state)
-        PagePager(model: model)
-            .safeAreaBar(edge: .bottom) {
-                DocumentActionBar(model: model) {
-                    Button(.readAccurately, systemImage: "pencil.and.scribble") {
-                        model.tab = .text
-                        model.readAccurately(model.openPage)
-                    }
-                    .buttonStyle(.glass)
-                }
-            }
     }
 }
 

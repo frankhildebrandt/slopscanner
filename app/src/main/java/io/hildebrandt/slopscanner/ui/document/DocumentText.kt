@@ -3,7 +3,12 @@ package io.hildebrandt.slopscanner.ui.document
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import io.hildebrandt.slopscanner.R
@@ -14,18 +19,21 @@ import io.hildebrandt.slopscanner.session.Activity
 import io.hildebrandt.slopscanner.session.DocumentState
 
 /**
- * The text of all pages to read and copy from. Every page begins with a link that opens it for editing and
- * shows the printed page number, which is needed to quote from a book.
+ * The text of all pages to read and copy from. Above every page are links to its image and its editor, and the printed
+ * page number, which is needed to quote from a book. After the language model has read a page, the text begins there.
  */
 @Composable
 fun DocumentText(
     state: DocumentState,
+    onOpen: (page: Int) -> Unit,
     onEdit: (page: Int) -> Unit,
     onCompare: (BlockPlace) -> Unit,
     onReadAccurately: (page: Int) -> Unit,
 ) {
     val activity = state.activity
+    var startPage by rememberSaveable { mutableStateOf<Int?>(null) }
     if (activity is Activity.ReadingAccurately) {
+        LaunchedEffect(Unit) { startPage = activity.page }
         ReadingView(state, activity)
         return
     }
@@ -34,7 +42,12 @@ fun DocumentText(
     val html = remember(pages, resources) {
         renderPages(pages.map { it.first }, resources.getString(R.string.compare_hint)) { index ->
             val number = pages[index].second ?: (index + 1)
-            PageLabel(resources.getString(R.string.edit_page, number), number.toString())
+            PageLabel(
+                title = resources.getString(R.string.page_number, number),
+                original = resources.getString(R.string.original),
+                edit = resources.getString(R.string.edit),
+                number = number.toString(),
+            )
         }
     }
     val uncertainPage = state.pages.indexOfFirst { it.isUncertain }
@@ -43,7 +56,10 @@ fun DocumentText(
         HtmlView(
             html = html,
             modifier = Modifier.fillMaxSize(),
-            onPage = { if (state.isIdle) onEdit(it) },
+            startPage = startPage,
+            onStarted = { startPage = null },
+            onPage = onOpen,
+            onEdit = { if (state.isIdle) onEdit(it) },
             onBlock = { if (state.isIdle) onCompare(it) },
         )
     }

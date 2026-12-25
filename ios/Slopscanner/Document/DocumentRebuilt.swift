@@ -25,7 +25,7 @@ struct DocumentRebuilt: View {
     /// As large as an A4 page until it is ready, so that not all pages are set again at once.
     private func tile(_ index: Int, _ page: DocumentPage) -> some View {
         let style = model.state.style
-        return Button { model.show(page: index, tab: .rebuilt) } label: {
+        return Button { model.show(page: index, as: .rebuilt) } label: {
             RebuiltPage(page: page, look: style.look, document: model.document, maxEdge: Self.maxEdge) { image in
                 if let image {
                     PhotoOnSheet(image: image, format: style.format)

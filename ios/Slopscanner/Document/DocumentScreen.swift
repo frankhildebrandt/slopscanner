@@ -14,7 +14,7 @@ struct DocumentScreen: View {
         }
         .navigationBarTitleDisplayMode(.inline)
         .task { if model == nil { model = DocumentModel(scan: scan, services: services) } }
-        .onDisappear { if model?.isPageOpen != true { model?.close() } }
+        .onDisappear { if model?.destination == nil { model?.close() } }
     }
 }
 
@@ -24,7 +24,15 @@ private struct DocumentSheets: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .navigationDestination(isPresented: $model.isPageOpen) { PageScreen(model: model) }
+            .navigationDestination(item: $model.destination) { destination in
+                switch destination {
+                case .page: PageScreen(model: model)
+                case .findings: SectionScreen(model: model, title: .findings) { FindingsList(state: model.state) }
+                case .summary: SectionScreen(model: model, title: .summary) { DocumentSummary(model: model) }
+                }
+            }
+            .sheet(isPresented: $model.isArranging) { ArrangeSheet(model: model) }
+            .sheet(isPresented: $model.isEditing) { EditorSheet(model: model) }
             .sheet(item: $model.comparedPlace) { CompareSheet(place: $0, document: model.document) }
             .sheet(isPresented: Binding { model.pageForModel != nil } set: { if !$0 { model.pageForModel = nil } }) {
                 ModelSheet(installer: model.installer) {

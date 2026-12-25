@@ -7,6 +7,7 @@ struct HtmlView: View {
     let html: String
     @Bindable var page: HtmlPage
     var onPage: (Int) -> Void = { _ in }
+    var onEdit: (Int) -> Void = { _ in }
     var onBlock: (BlockPlace) -> Void = { _ in }
 
     var body: some View {
@@ -22,6 +23,7 @@ struct HtmlView: View {
             .onChange(of: html, initial: true) { page.show(html) }
             .onAppear {
                 page.links.onPage = onPage
+                page.links.onEdit = onEdit
                 page.links.onBlock = onBlock
             }
     }
