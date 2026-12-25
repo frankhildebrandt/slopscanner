@@ -40,6 +40,7 @@ final class LibraryModel {
 
     @ObservationIgnored private var scans: [Scan]?
     @ObservationIgnored private var selecting: Task<Void, Never>?
+    @ObservationIgnored private var importing: Task<Void, Never>?
 
     init(services: Services) {
         self.services = services
@@ -71,12 +72,22 @@ final class LibraryModel {
 
     /// Saves the pages as a new scan and opens it.
     func importPages(_ pages: NewPages) {
-        Task { await importPages { pages } }
+        importPages { pages }
     }
 
-    /// Makes a new scan out of photos and PDFs from another app.
+    /// Makes a new scan out of photos and PDFs that another app has opened with this one. They are taken out of the
+    /// inbox at once, because it may be emptied before their turn comes. A file that is gone makes the import fail.
     func importFiles(_ files: [URL]) {
-        Task { await importPages { try NewPages(files: files.map { try $0.movedToNewPhotos() }) } }
+        let photos = files.map { (try? $0.movedToNewPhotos()) ?? $0 }
+        importPages { try NewPages(files: photos) }
+    }
+
+    /// Makes a new scan out of everything that was shared in one go.
+    func importShared() {
+        for share in SharedFolder.group?.shares ?? [] {
+            guard let folder = try? share.movedToNewPhotos() else { continue }
+            importPages { try NewPages(files: folder.sortedFiles()) }
+        }
     }
 
     /// Goes back to where the scan was opened.
@@ -85,9 +96,16 @@ final class LibraryModel {
         Task { try? await services.scanner.scans.delete(id: id) }
     }
 
+    /// Waits for earlier pages, so that none get lost.
+    private func importPages(_ findPages: @escaping () throws -> NewPages) {
+        importing = Task { [importing] in
+            await importing?.value
+            await createScan(findPages)
+        }
+    }
+
     /// Goes back to the start, where the new scan is the first one.
-    private func importPages(_ findPages: () throws -> NewPages) async {
-        guard importProgress == nil else { return }
+    private func createScan(_ findPages: () throws -> NewPages) async {
         showAll()
         path = []
         ScreenLock.hold(true)
