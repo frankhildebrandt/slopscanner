@@ -112,6 +112,7 @@ fun DocumentOverview(
                     state = state,
                     onOpen = { onPlace(place.copy(openPage = it, image = PageImage.SCAN)) },
                     onSection = { onPlace(place.copy(section = it)) },
+                    onCompare = onCompare,
                     onAdd = document::addPages,
                 )
                 DocumentTab.TEXT -> DocumentText(
@@ -135,12 +136,13 @@ private fun DocumentPages(
     state: DocumentState,
     onOpen: (page: Int) -> Unit,
     onSection: (DocumentSection) -> Unit,
+    onCompare: (BlockPlace) -> Unit,
     onAdd: (NewPages) -> Unit,
 ) {
     if (state.pages.isEmpty()) return
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(vertical = 8.dp)) {
         PageStripHeader(state, onArrange = { onSection(DocumentSection.ARRANGE) }, onAdd)
         PageStrip(state, onOpen)
-        SectionList(state, onSection, Modifier.padding(horizontal = 16.dp, vertical = 12.dp))
+        SectionList(state, onSection, onCompare, Modifier.padding(horizontal = 16.dp, vertical = 12.dp))
     }
 }

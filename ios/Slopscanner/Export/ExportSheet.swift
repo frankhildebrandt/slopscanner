@@ -8,33 +8,28 @@ struct ExportSheet: View {
     var body: some View {
         NavigationStack {
             List {
-                row(.file(.ORIGINAL_PDF), "doc.viewfinder", .originalPdf, .originalPdfDescription)
-                row(.file(.REBUILT_PDF), "doc.richtext", .rebuiltPdf, .rebuiltPdfDescription)
-                row(.formattedPdf, "textformat", .formattedPdf, .formattedPdfDescription)
-                row(.file(.WORD), "doc.text", .word, .wordDescription)
+                row(.file(.ORIGINAL_PDF), "doc.viewfinder", .originalPdf)
+                row(.file(.REBUILT_PDF), "doc.richtext", .rebuiltPdf)
+                row(.formattedPdf, "textformat", .formattedPdf)
+                row(.file(.WORD), "doc.text", .word)
                 HStack {
-                    row(.file(.MARKDOWN), "text.alignleft", .markdown, .markdownDescription)
+                    row(.file(.MARKDOWN), "text.alignleft", .markdown)
                     Button(.copy, systemImage: "doc.on.doc") { choose(.copiedText) }.labelStyle(.iconOnly).buttonStyle(.borderless)
                 }
             }
             .navigationTitle(Text(.export))
             .navigationBarTitleDisplayMode(.inline)
         }
-        .presentationDetents([.fraction(0.65), .large])
+        .presentationDetents([.medium, .large])
     }
 
-    private func row(
-        _ choice: ExportChoice, _ icon: String, _ title: LocalizedStringResource, _ description: LocalizedStringResource
-    ) -> some View {
+    private func row(_ choice: ExportChoice, _ icon: String, _ title: LocalizedStringResource) -> some View {
         Button { choose(choice) } label: {
             Label {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(title).foregroundStyle(Color.primary)
-                    Text(description).font(.subheadline).foregroundStyle(Color.muted)
-                }
-                .multilineTextAlignment(.leading)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .contentShape(.rect)
+                Text(title)
+                    .foregroundStyle(Color.primary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .contentShape(.rect)
             } icon: {
                 Image(systemName: icon)
             }

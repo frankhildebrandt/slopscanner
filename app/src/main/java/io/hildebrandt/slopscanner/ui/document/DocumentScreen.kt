@@ -47,12 +47,7 @@ fun DocumentScreen(viewModel: DocumentViewModel, startPage: Int?, onClose: () ->
     }
 
     comparedPlace?.let(BlockPlace::parse)?.let { block ->
-        CompareSheet(
-            place = block,
-            load = document::compare,
-            onSave = { comparison, parts -> document.edit(comparison, parts) },
-            onDismiss = { comparedPlace = null },
-        )
+        CompareSheet(document, block, onNext = { comparedPlace = it.toString() }, onDismiss = { comparedPlace = null })
     }
 
     BackHandler(enabled = !place.isOverview) { place = place.back() }

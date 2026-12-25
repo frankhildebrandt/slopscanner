@@ -60,8 +60,8 @@ class ScanStore(private val directory: Path) {
 
     suspend fun deletePage(id: String, original: Path) = changeExisting(id) { it.remove(original) }
 
-    suspend fun saveText(id: String, original: Path, markdown: String, recognized: String) =
-        changeExisting(id) { it.saveText(original, markdown, recognized) }
+    suspend fun saveText(id: String, original: Path, markdown: String, recognized: String, doubts: Set<Int>) =
+        changeExisting(id) { it.saveText(original, markdown, recognized, doubts) }
 
     /** Saves the number that is printed on a page. */
     suspend fun saveNumber(id: String, original: Path, number: Int) =

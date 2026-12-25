@@ -1,9 +1,14 @@
 package io.hildebrandt.slopscanner.session
 
+import io.hildebrandt.slopscanner.document.BlockPlace
 import io.hildebrandt.slopscanner.document.DocumentKind
+import io.hildebrandt.slopscanner.document.PageLabel
 import io.hildebrandt.slopscanner.document.documentTitle
 import io.hildebrandt.slopscanner.document.joinPages
 import io.hildebrandt.slopscanner.document.kindOf
+import io.hildebrandt.slopscanner.document.remainingDoubts
+import io.hildebrandt.slopscanner.document.renderPages
+import io.hildebrandt.slopscanner.document.wordsOfBlocks
 import io.hildebrandt.slopscanner.finding.Finding
 import io.hildebrandt.slopscanner.finding.findAll
 import io.hildebrandt.slopscanner.page.PageFormat
@@ -43,7 +48,7 @@ enum class Notice(val canUndo: Boolean) {
 /**
  * A page and its text. The [original] identifies it, [raw] is the photo it was made from, [number] is what is
  * printed on it. [recognized] is the text before the user changed it. [isUncertain] is true if the fast reading probably got it wrong. The [newLines] of text have just
- * been found in the photo.
+ * been found in the photo. The [doubts] are the words of the [recognized] text that may be wrong, counted from 0.
  */
 data class DocumentPage(
     val original: Path,
@@ -55,12 +60,23 @@ data class DocumentPage(
     val newLines: List<LinePlace> = emptyList(),
     val recognized: String = markdown,
     val codes: List<SavedCode> = emptyList(),
+    val doubts: Set<Int> = emptySet(),
 ) {
     /** The photo as it was taken. Older scans have only kept the page. */
     val uncut: Path get() = raw ?: original
 
     /** Whether the user has changed the text, which is lost if the page is read again. */
     val isCorrected: Boolean get() = markdown != recognized
+
+    /** The words that are still in doubt, and which ones they were in the recognized text. */
+    val doubtfulWords: Map<Int, Int> by lazy { remainingDoubts(recognized, markdown, doubts) }
+
+    /** The same for each block that has any. */
+    val doubtfulBlocks: Map<Int, Map<Int, Int>> by lazy {
+        if (doubtfulWords.isEmpty()) return@lazy emptyMap()
+        val blockOfWord = wordsOfBlocks(markdown).flatMapIndexed { block, words -> words.map { block } }
+        doubtfulWords.entries.groupBy({ blockOfWord[it.key] }, { it.toPair() }).mapValues { it.value.toMap() }
+    }
 }
 
 /**
@@ -95,6 +111,14 @@ data class DocumentState(
     /** Whether the text has changed since the summary was written. */
     val isSummaryOutdated: Boolean by lazy { summary?.isOf(markdown) == false }
 
+    /** Everything that the user should compare with the photo, in reading order. */
+    val doubtfulPlaces: List<BlockPlace> by lazy {
+        pages.flatMapIndexed { index, page -> page.doubtfulBlocks.keys.sorted().map { BlockPlace(index, it) } }
+    }
+
+    /** What to look at next. Null if there is nothing after this [place]. */
+    fun nextDoubtfulPlace(place: BlockPlace): BlockPlace? = doubtfulPlaces.firstOrNull { it > place }
+
     /** The paper for a newly formatted document. */
     val paperFormat: PageFormat get() = style.format ?: PageFormat.A4
 
@@ -122,3 +146,7 @@ data class DocumentState(
     fun withPageMoved(from: Int, to: Int): DocumentState =
         copy(pages = pages.toMutableList().apply { add(to, removeAt(from)) })
 }
+
+/** Renders the text of all pages to read on the screen and marks what is in doubt. */
+fun renderText(state: DocumentState, label: (Int) -> PageLabel): String =
+    renderPages(state.pages.map { it.markdown }, { page, word -> word in state.pages[page].doubtfulWords }, label)

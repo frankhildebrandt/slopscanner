@@ -277,29 +277,6 @@
         }
       }
     },
-    "compare_hint" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tap a passage to compare it with the photo."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tippe auf eine Stelle, um sie mit dem Foto zu vergleichen."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Toca un pasaje para compararlo con la foto."
-          }
-        }
-      }
-    },
     "copy" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -329,19 +306,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The app will read the page again. Your changes to the text will be lost."
+            "value" : "Your changes to the text will be lost."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die App liest die Seite danach neu. Deine Änderungen am Text gehen dabei verloren."
+            "value" : "Deine Änderungen am Text gehen verloren."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La app volverá a leer la página. Se perderán tus cambios en el texto."
+            "value" : "Se perderán tus cambios en el texto."
           }
         }
       }
@@ -553,6 +530,52 @@
         }
       }
     },
+    "doubtful_words" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not sure about: %@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unsicher gelesen: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lectura dudosa: %@"
+          }
+        }
+      }
+    },
+    "doubts" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passages to check"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stellen prüfen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pasajes por revisar"
+          }
+        }
+      }
+    },
     "edit" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -582,19 +605,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A recipe, book pages or a hotel bill: scan as many pages as you like or pick photos. The text is read right on your device, your photos never leave it."
+            "value" : "Your photos stay on your device."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ob Rezept, Buchseiten oder Hotelrechnung: Scanne beliebig viele Seiten oder wähle Fotos aus. Der Text wird direkt auf deinem Gerät gelesen, deine Fotos verlassen es nicht."
+            "value" : "Deine Fotos bleiben auf deinem Gerät."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Una receta, páginas de un libro o una factura de hotel: escanea todas las páginas que quieras o elige fotos. El texto se lee en tu dispositivo y tus fotos no salen de él."
+            "value" : "Tus fotos se quedan en tu dispositivo."
           }
         }
       }
@@ -921,29 +944,6 @@
         }
       }
     },
-    "formatted_pdf_description" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The recognized text as a clean document"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Der erkannte Text als sauberes Dokument"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "El texto reconocido como documento limpio"
-          }
-        }
-      }
-    },
     "gallery" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1220,6 +1220,29 @@
         }
       }
     },
+    "looks_right" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Looks right"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stimmt so"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Está bien"
+          }
+        }
+      }
+    },
     "markdown" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1239,52 +1262,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Markdown"
-          }
-        }
-      }
-    },
-    "markdown_description" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "For notes, such as in Obsidian"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Für Notizen, z. B. in Obsidian"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Para notas, por ejemplo en Obsidian"
-          }
-        }
-      }
-    },
-    "model_background_hint" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "You can keep using the app or close it in the meantime."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Du kannst die App solange weiter benutzen oder schließen."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mientras tanto puedes seguir usando la aplicación o cerrarla."
           }
         }
       }
@@ -1364,42 +1341,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "For handwriting and difficult pages the app needs a language model. It is downloaded once over Wi-Fi (2.5 GB) and works without internet after that."
+            "value" : "This needs a language model. It is downloaded once over Wi-Fi (2.5 GB)."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Für Handschrift und schwierige Seiten braucht die App ein Sprachmodell. Es wird einmalig über WLAN geladen (2,5 GB) und arbeitet danach ohne Internet."
+            "value" : "Dafür braucht die App ein Sprachmodell. Es wird einmalig über WLAN geladen (2,5 GB)."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Para la escritura a mano y las páginas difíciles, la aplicación necesita un modelo de lenguaje. Se descarga una sola vez por wifi (2,5 GB) y después funciona sin internet."
-          }
-        }
-      }
-    },
-    "model_missing_summary" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "To write summaries the app needs a language model. It is downloaded once over Wi-Fi (2.5 GB) and works without internet after that."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Für Zusammenfassungen braucht die App ein Sprachmodell. Es wird einmalig über WLAN geladen (2,5 GB) und arbeitet danach ohne Internet."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Para escribir resúmenes, la aplicación necesita un modelo de lenguaje. Se descarga una sola vez por wifi (2,5 GB) y después funciona sin internet."
+            "value" : "Para esto hace falta un modelo de lenguaje. Se descarga una sola vez por wifi (2,5 GB)."
           }
         }
       }
@@ -1571,29 +1525,6 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No QR codes, phone numbers, email addresses, websites, postal addresses or bank accounts were found."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hier wurden keine QR-Codes, Telefonnummern, E-Mail-Adressen, Websites, Anschriften oder Bankkonten gefunden."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No se encontraron códigos QR, teléfonos, correos, sitios web, direcciones ni cuentas bancarias."
-          }
-        }
-      }
-    },
-    "no_findings_short" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
             "value" : "Nothing found"
           }
         },
@@ -1745,29 +1676,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "PDF: Escaneo"
-          }
-        }
-      }
-    },
-    "original_pdf_description" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The clean pages, searchable through hidden text"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Die sauberen Seiten, durchsuchbar durch hinterlegten Text"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Las páginas limpias, con texto oculto para poder buscar"
           }
         }
       }
@@ -2021,19 +1929,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Text read again. It is best to compare it with the photo."
+            "value" : "Text read again."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Text neu gelesen. Vergleiche ihn am besten mit dem Foto."
+            "value" : "Text neu gelesen."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Texto leído de nuevo. Conviene compararlo con la foto."
+            "value" : "Texto leído de nuevo."
           }
         }
       }
@@ -2176,29 +2084,6 @@
         }
       }
     },
-    "rebuilt_pdf_description" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Set again with real letters, everything in its place"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Neu gesetzt mit echter Schrift, alles an seinem Platz"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Compuesto de nuevo con letra real, todo en su sitio"
-          }
-        }
-      }
-    },
     "remake_pages" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2218,29 +2103,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Volver a procesar"
-          }
-        }
-      }
-    },
-    "remake_pages_description" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The app makes all pages once more from the saved photos and reads them again. Your changes to the text will be lost."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Die App macht alle Seiten noch einmal aus den gespeicherten Fotos und liest sie neu. Deine Änderungen am Text gehen dabei verloren."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La app vuelve a crear todas las páginas a partir de las fotos guardadas y las lee de nuevo. Se perderán tus cambios en el texto."
           }
         }
       }
@@ -2287,29 +2149,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cambiar nombre"
-          }
-        }
-      }
-    },
-    "rename_hint" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Exported files get this name, too."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "So heißen auch exportierte Dateien."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Los archivos exportados también se llamarán así."
           }
         }
       }
@@ -2613,6 +2452,29 @@
         }
       }
     },
+    "skip" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skip"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Überspringen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Omitir"
+          }
+        }
+      }
+    },
     "split_here" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2632,29 +2494,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Separar aquí"
-          }
-        }
-      }
-    },
-    "split_hint" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The app has looked for the fold. If the line is off, drag its two handles."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Die App hat den Falz gesucht. Liegt die Linie daneben, zieh die beiden Griffe zurecht."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La app ha buscado el pliegue. Si la línea no coincide, arrastra los dos tiradores."
           }
         }
       }
@@ -2866,29 +2705,6 @@
         }
       }
     },
-    "straighten_lines_description" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "For creased or crumpled paper: the app warps all pages until lines of text and printed lines are straight, and reads them again. Your changes to the text will be lost. Text that is meant to be curved or slanted may look wrong afterwards."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Für geknicktes oder zerknittertes Papier: Die App verzerrt alle Seiten so, dass Textzeilen und gedruckte Linien gerade werden, und liest sie neu. Deine Änderungen am Text gehen dabei verloren. Absichtlich gebogene oder schräge Schrift kann danach falsch aussehen."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Para papel doblado o arrugado: la app deforma todas las páginas hasta que las líneas de texto y las líneas impresas quedan rectas, y las lee de nuevo. Se perderán tus cambios en el texto. El texto curvo o inclinado a propósito puede quedar mal."
-          }
-        }
-      }
-    },
     "straighten_lines_off_title" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2931,29 +2747,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "¿Enderezar las líneas?"
-          }
-        }
-      }
-    },
-    "suggestion_description" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The text probably still has mistakes. Reading accurately takes longer, but also understands handwriting."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Der Text ist wahrscheinlich noch fehlerhaft. Genaues Lesen dauert länger, versteht aber auch Handschrift."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Es probable que el texto aún tenga errores. La lectura precisa tarda más, pero también entiende la escritura a mano."
           }
         }
       }
@@ -3092,29 +2885,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No se pudo escribir el resumen."
-          }
-        }
-      }
-    },
-    "summary_hint" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Written by a language model. Check important details in the text."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Von einem Sprachmodell geschrieben. Prüfe Wichtiges im Text."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Escrito por un modelo de lenguaje. Comprueba lo importante en el texto."
           }
         }
       }
@@ -3437,29 +3207,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Word"
-          }
-        }
-      }
-    },
-    "word_description" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "For further editing"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zum Weiterbearbeiten"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Para seguir editando"
           }
         }
       }

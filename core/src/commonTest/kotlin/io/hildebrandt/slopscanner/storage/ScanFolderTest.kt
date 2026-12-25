@@ -64,6 +64,14 @@ class ScanFolderTest {
     }
 
     @Test
+    fun `words in doubt are kept until there are none`() {
+        folder.saveText(page(1), "text", "text", setOf(3, 17))
+        assertEquals(setOf(3, 17), folder.load()?.pages?.first()?.doubts)
+        folder.saveText(page(1), "text", "text", emptySet())
+        assertEquals(emptySet(), folder.load()?.pages?.first()?.doubts)
+    }
+
+    @Test
     fun `the text of an older scan counts as recognized`() {
         (directory / "0001.md").writeText("text")
         assertEquals("text", folder.load()?.pages?.first()?.recognized)

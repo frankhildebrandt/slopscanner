@@ -42,19 +42,19 @@ fun ExportSheet(actions: ExportActions, onDismiss: () -> Unit) {
                 Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                 style = MaterialTheme.typography.headlineSmall,
             )
-            ExportRow(R.drawable.ic_picture_as_pdf, R.string.original_pdf, R.string.original_pdf_description) {
+            ExportRow(R.drawable.ic_picture_as_pdf, R.string.original_pdf) {
                 FileActions(ExportFormat.ORIGINAL_PDF)
             }
-            ExportRow(R.drawable.ic_picture_as_pdf, R.string.rebuilt_pdf, R.string.rebuilt_pdf_description) {
+            ExportRow(R.drawable.ic_picture_as_pdf, R.string.rebuilt_pdf) {
                 FileActions(ExportFormat.REBUILT_PDF)
             }
-            ExportRow(R.drawable.ic_picture_as_pdf, R.string.formatted_pdf, R.string.formatted_pdf_description) {
+            ExportRow(R.drawable.ic_picture_as_pdf, R.string.formatted_pdf) {
                 IconAction(R.drawable.ic_print, R.string.save_or_print, onClick = closeAnd(actions.print))
             }
-            ExportRow(R.drawable.ic_description, R.string.word, R.string.word_description) {
+            ExportRow(R.drawable.ic_description, R.string.word) {
                 FileActions(ExportFormat.WORD)
             }
-            ExportRow(R.drawable.ic_description, R.string.markdown, R.string.markdown_description) {
+            ExportRow(R.drawable.ic_description, R.string.markdown) {
                 IconAction(R.drawable.ic_content_copy, R.string.copy, onClick = closeAnd(actions.copy))
                 FileActions(ExportFormat.MARKDOWN)
             }
@@ -63,15 +63,9 @@ fun ExportSheet(actions: ExportActions, onDismiss: () -> Unit) {
 }
 
 @Composable
-private fun ExportRow(
-    @DrawableRes icon: Int,
-    @StringRes title: Int,
-    @StringRes description: Int,
-    actions: @Composable () -> Unit,
-) {
+private fun ExportRow(@DrawableRes icon: Int, @StringRes title: Int, actions: @Composable () -> Unit) {
     ListItem(
         headlineContent = { Text(stringResource(title)) },
-        supportingContent = { Text(stringResource(description)) },
         leadingContent = { Icon(painterResource(icon), contentDescription = null) },
         trailingContent = { Row { actions() } },
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),

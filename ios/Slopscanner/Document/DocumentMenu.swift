@@ -30,14 +30,12 @@ struct DocumentMenu: View {
             TextField(text: $name) { Text(.untitled) }
             Button(.save) { model.document.rename(name: name) }
             Button(.cancel, role: .cancel) {}
-        } message: {
-            Text(.renameHint)
         }
         .alert(.remakePagesTitle, isPresented: $isRemaking) {
             Button(.remakePages, role: .destructive, action: model.document.remakePages)
             Button(.cancel, role: .cancel) {}
         } message: {
-            Text(.remakePagesDescription)
+            Text(.correctionsLost)
         }
         .alert(followsLines ? .straightenLinesOffTitle : .straightenLinesTitle, isPresented: $isFollowingLines) {
             Button(followsLines ? .remakePages : .straightenLines, role: .destructive) {
@@ -45,7 +43,7 @@ struct DocumentMenu: View {
             }
             Button(.cancel, role: .cancel) {}
         } message: {
-            Text(followsLines ? .remakePagesDescription : .straightenLinesDescription)
+            Text(.correctionsLost)
         }
         .alert(.deleteTitle, isPresented: $isDeleting) {
             Button(.delete, role: .destructive, action: onDelete)

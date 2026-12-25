@@ -1,10 +1,9 @@
 package io.hildebrandt.slopscanner.ui.document
 
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Card
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -18,12 +17,9 @@ import io.hildebrandt.slopscanner.R
 @Composable
 fun AccurateSuggestion(onAccept: () -> Unit) {
     Card(Modifier.fillMaxWidth().padding(16.dp)) {
-        Column(Modifier.padding(start = 16.dp, top = 16.dp, end = 8.dp, bottom = 4.dp)) {
-            Text(stringResource(R.string.suggestion_title), style = MaterialTheme.typography.titleMedium)
-            Text(stringResource(R.string.suggestion_description), style = MaterialTheme.typography.bodyMedium)
-            TextButton(onClick = onAccept, modifier = Modifier.align(Alignment.End)) {
-                Text(stringResource(R.string.read_accurately))
-            }
+        Row(Modifier.padding(start = 16.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.suggestion_title), Modifier.weight(1f))
+            TextButton(onAccept) { Text(stringResource(R.string.read_accurately)) }
         }
     }
 }

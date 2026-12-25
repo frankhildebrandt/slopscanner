@@ -4,7 +4,7 @@
 
     <!-- Library -->
     <string name="empty_title">No scans yet</string>
-    <string name="empty_description">A recipe, book pages or a hotel bill: scan as many pages as you like or pick photos. The text is read right on your device, your photos never leave it.</string>
+    <string name="empty_description">Your photos stay on your device.</string>
     <string name="scan">Scan</string>
     <string name="gallery">Gallery</string>
     <string name="pick_photo">Pick photos from the gallery</string>
@@ -47,7 +47,6 @@
     <string name="cancel">Cancel</string>
     <string name="undo">Undo</string>
     <string name="rename">Rename</string>
-    <string name="rename_hint">Exported files get this name, too.</string>
     <string name="delete">Delete</string>
     <string name="delete_title">Delete scan?</string>
     <string name="delete_description">Photos and text will be permanently deleted from this device.</string>
@@ -62,28 +61,28 @@
     <string name="arrange">Arrange</string>
     <string name="turn_page">Turn right</string>
     <string name="turn_page_title">Turn page?</string>
-    <string name="corrections_lost">The app will read the page again. Your changes to the text will be lost.</string>
+    <string name="corrections_lost">Your changes to the text will be lost.</string>
     <string name="replace_page">Replace page</string>
     <string name="delete_page">Delete page</string>
     <string name="delete_page_title">Delete page?</string>
     <string name="delete_page_description">The photo and the text of this page will be permanently deleted from this device.</string>
     <string name="remake_pages">Process again</string>
     <string name="remake_pages_title">Process pages again?</string>
-    <string name="remake_pages_description">The app makes all pages once more from the saved photos and reads them again. Your changes to the text will be lost.</string>
     <string name="straighten_lines">Straighten lines</string>
     <string name="straighten_lines_title">Straighten lines?</string>
-    <string name="straighten_lines_description">For creased or crumpled paper: the app warps all pages until lines of text and printed lines are straight, and reads them again. Your changes to the text will be lost. Text that is meant to be curved or slanted may look wrong afterwards.</string>
     <string name="straighten_lines_off_title">Stop straightening lines?</string>
     <string name="turned_on">On</string>
     <string name="spreads_split">Open books were split into two pages each.</string>
     <string name="split_page">Split double page</string>
     <string name="split_page_title">Split double page?</string>
-    <string name="split_hint">The app has looked for the fold. If the line is off, drag its two handles.</string>
     <string name="fold_top">Top of the fold</string>
     <string name="fold_bottom">Bottom of the fold</string>
     <string name="split_here">Split here</string>
-    <string name="compare_hint">Tap a passage to compare it with the photo.</string>
     <string name="compare">Compare with the photo</string>
+    <string name="doubts">Passages to check</string>
+    <string name="doubtful_words">Not sure about: %s</string>
+    <string name="skip">Skip</string>
+    <string name="looks_right">Looks right</string>
     <string name="move_forward">Move one page forward</string>
     <string name="move_back">Move one page back</string>
 
@@ -109,19 +108,17 @@
     <string name="starting_model">Starting language model…</string>
     <string name="reading_accurately">Reading text accurately…</string>
     <string name="read_accurately">Read accurately</string>
-    <string name="read_again">Text read again. It is best to compare it with the photo.</string>
+    <string name="read_again">Text read again.</string>
     <string name="reading_failed">The text could not be read accurately.</string>
     <string name="truncated">A page was too long, text is missing at the end. Scan it in two parts.</string>
     <string name="suggestion_title">Handwriting or hard to read?</string>
-    <string name="suggestion_description">The text probably still has mistakes. Reading accurately takes longer, but also understands handwriting.</string>
 
     <!-- Language model -->
-    <string name="model_missing">For handwriting and difficult pages the app needs a language model. It is downloaded once over Wi-Fi (2.5 GB) and works without internet after that.</string>
+    <string name="model_missing">This needs a language model. It is downloaded once over Wi-Fi (2.5 GB).</string>
     <string name="model_download">Download model</string>
     <string name="model_download_title">Slopscanner language model</string>
     <string name="model_downloading">Downloading model: %1$d%%</string>
     <string name="model_waiting">The download is waiting for Wi-Fi (%1$d%%).</string>
-    <string name="model_background_hint">You can keep using the app or close it in the meantime.</string>
     <string name="cancel_download">Cancel download</string>
     <string name="model_verifying">Checking model…</string>
     <string name="model_failed">The download failed. Check the Wi-Fi and whether 2.5 GB of storage are free.</string>
@@ -134,15 +131,10 @@
     <string name="share_pdf">Share PDF</string>
     <string name="creating_pdf">Creating PDF…</string>
     <string name="original_pdf">PDF: Scan</string>
-    <string name="original_pdf_description">The clean pages, searchable through hidden text</string>
     <string name="rebuilt_pdf">PDF: Rebuilt</string>
-    <string name="rebuilt_pdf_description">Set again with real letters, everything in its place</string>
     <string name="formatted_pdf">PDF: Newly formatted</string>
-    <string name="formatted_pdf_description">The recognized text as a clean document</string>
     <string name="word">Word</string>
-    <string name="word_description">For further editing</string>
     <string name="markdown">Markdown</string>
-    <string name="markdown_description">For notes, such as in Obsidian</string>
     <string name="copy">Copy</string>
     <string name="save">Save</string>
     <string name="share">Share</string>
@@ -153,9 +145,8 @@
     <!-- Findings -->
     <string name="bank_account">Bank account</string>
     <string name="call">Call</string>
-    <string name="no_findings">No QR codes, phone numbers, email addresses, websites, postal addresses or bank accounts were found.</string>
+    <string name="no_findings">Nothing found</string>
     <string name="findings">Found details</string>
-    <string name="no_findings_short">Nothing found</string>
     <string name="open_code">QR code · Open</string>
     <string name="open_website">Open website</string>
     <string name="qr_code">QR code</string>
@@ -170,11 +161,9 @@
     <string name="summary">Summary</string>
     <string name="summary_missing">Not written yet</string>
     <string name="summary_old">Outdated</string>
-    <string name="summary_hint">Written by a language model. Check important details in the text.</string>
     <string name="summary_outdated">The text has changed since this summary was written.</string>
     <string name="summarize">Summarize</string>
     <string name="summarize_again">Summarize again</string>
     <string name="nothing_to_summarize">There is no text to summarize.</string>
     <string name="summary_failed">The summary could not be written.</string>
-    <string name="model_missing_summary">To write summaries the app needs a language model. It is downloaded once over Wi-Fi (2.5 GB) and works without internet after that.</string>
 </resources>

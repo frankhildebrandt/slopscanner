@@ -17,15 +17,15 @@ struct DocumentText: View {
                     AccurateSuggestion { model.readAccurately(page) }
                 }
                 HtmlView(
-                    html: html(state.pages), page: model.text, onPage: { model.show(page: $0) }, onEdit: model.edit, onBlock: model.compare
+                    html: html(state), page: model.text, onPage: { model.show(page: $0) }, onEdit: model.edit, onBlock: model.compare
                 )
             }
         }
     }
 
-    private func html(_ pages: [DocumentPage]) -> String {
-        ScannerCore.document.renderPages(pages: pages.map(\.markdown), hint: String(localized: .compareHint)) { index in
-            let number = Int(pages[Int(index)].number ?? index + 1)
+    private func html(_ state: DocumentState) -> String {
+        ScannerCore.session.renderText(state: state) { index in
+            let number = Int(state.pages[Int(index)].number ?? index + 1)
             return ScannerCore.document.PageLabel(
                 title: String(localized: .pageNumber(number)),
                 original: String(localized: .original),
@@ -41,10 +41,9 @@ struct AccurateSuggestion: View {
     let onAccept: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(.suggestionTitle).font(.headline)
-            Text(.suggestionDescription).font(.subheadline)
-            Button(.readAccurately, action: onAccept).fontWeight(.semibold).frame(maxWidth: .infinity, alignment: .trailing)
+        HStack(spacing: 12) {
+            Text(.suggestionTitle).frame(maxWidth: .infinity, alignment: .leading)
+            Button(.readAccurately, action: onAccept).fontWeight(.semibold)
         }
         .padding(16)
         .background(Color.container, in: .rect(cornerRadius: 24))

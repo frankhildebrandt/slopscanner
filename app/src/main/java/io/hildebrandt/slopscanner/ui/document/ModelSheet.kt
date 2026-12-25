@@ -1,6 +1,5 @@
 package io.hildebrandt.slopscanner.ui.document
 
-import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -19,7 +18,7 @@ import androidx.compose.ui.unit.dp
 import io.hildebrandt.slopscanner.R
 import io.hildebrandt.slopscanner.model.ModelState
 
-/** Explains the one-time model download, shows its progress and offers to read once it is done. */
+/** Offers the one-time model download, shows its progress and offers to read once it is done. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ModelSheet(
@@ -36,16 +35,16 @@ fun ModelSheet(
         ) {
             Text(stringResource(R.string.read_accurately), style = MaterialTheme.typography.headlineSmall)
             if (state == ModelState.Ready) Step(R.string.model_ready, R.string.read_now, onRead)
-            else ModelDownload(state, R.string.model_missing, onDownload, onCancelDownload)
+            else ModelDownload(state, onDownload, onCancelDownload)
         }
     }
 }
 
-/** The way to the language model until it is ready. The [reason] tells what it is needed for. */
+/** The way to the language model until it is ready. */
 @Composable
-fun ModelDownload(state: ModelState, @StringRes reason: Int, onDownload: () -> Unit, onCancel: () -> Unit) {
+fun ModelDownload(state: ModelState, onDownload: () -> Unit, onCancel: () -> Unit) {
     when (state) {
-        ModelState.Missing -> Step(reason, R.string.model_download, onDownload)
+        ModelState.Missing -> Step(R.string.model_missing, R.string.model_download, onDownload)
         ModelState.Failed -> Step(R.string.model_failed, R.string.retry, onDownload)
         ModelState.Verifying -> {
             Text(stringResource(R.string.model_verifying))
@@ -67,6 +66,5 @@ private fun DownloadProgress(state: ModelState.Downloading, onCancel: () -> Unit
     val label = if (state.waiting) R.string.model_waiting else R.string.model_downloading
     Text(stringResource(label, (state.progress * 100).toInt()))
     LinearProgressIndicator(progress = { state.progress }, modifier = Modifier.fillMaxWidth())
-    Text(stringResource(R.string.model_background_hint), style = MaterialTheme.typography.bodySmall)
     TextButton(onClick = onCancel) { Text(stringResource(R.string.cancel_download)) }
 }

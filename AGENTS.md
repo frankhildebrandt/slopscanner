@@ -44,7 +44,7 @@ Android-Pfade ohne `core` beginnen bei `app/src/main/java/io/hildebrandt/slopsca
 | Neu formatiertes PDF nur in Standardgrößen | auch in Buchformaten | Nur der Android-Druckdienst hat diese Grenze. |
 | Sprache in der App wählen | Einstellungen des Systems | iOS sieht das dort vor. |
 | Teilen aus anderen Apps, auch mehrere Fotos | eine Datei je Aufruf | Mehrere brauchen eine eigene Share Extension. Mehrere Fotos gehen über „Galerie“. |
-| ML Kit sagt, wie sicher es ist | Vision meldet auch bei falsch gelesener Schrift volle Sicherheit | „Genau lesen“ wird auf iOS seltener von selbst angeboten. Der Knopf auf der Seite ist immer da. |
+| ML Kit sagt zu jedem Wort, wie sicher es ist | Vision meldet auch bei falsch gelesener Schrift volle Sicherheit. Unsicher ist ein Wort dort, wenn die ganze Seite und ihre Streifen verschieden gelesen werden. | Beides führt zu denselben Markierungen, aber nicht an genau denselben Stellen. |
 
 ## Fallen beim Kern auf iOS
 

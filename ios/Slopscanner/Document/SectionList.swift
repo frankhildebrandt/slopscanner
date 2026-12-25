@@ -8,12 +8,31 @@ struct SectionList: View {
 
     var body: some View {
         let found = state.codes.map(\.content) + state.findings.map(\.text)
+        let doubts = state.doubtfulPlaces
         VStack(spacing: 0) {
-            row(.findings, icon: "tablecells", destination: .findings, count: found.count) {
-                if found.isEmpty { Text(.noFindingsShort) } else { Text(verbatim: found.joined(separator: ", ")) }
+            if state.isIdle, let first = doubts.first {
+                row(.doubts, icon: "questionmark.circle") { model.compare(first) } description: {
+                    EmptyView()
+                } count: {
+                    Text(doubts.count, format: .number)
+                        .foregroundStyle(.black)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 2)
+                        .background(Color.marker, in: .capsule)
+                }
+                Divider().padding(.horizontal, 16)
+            }
+            row(.findings, icon: "tablecells") { model.destination = .findings } description: {
+                if found.isEmpty { Text(.noFindings) } else { Text(verbatim: found.joined(separator: ", ")) }
+            } count: {
+                if !found.isEmpty { Text(found.count, format: .number).foregroundStyle(Color.muted) }
             }
             Divider().padding(.horizontal, 16)
-            row(.summary, icon: "text.alignleft", destination: .summary) { Text(summaryLabel) }
+            row(.summary, icon: "text.alignleft") { model.destination = .summary } description: {
+                Text(summaryLabel)
+            } count: {
+                EmptyView()
+            }
         }
         .background(Color.container, in: .rect(cornerRadius: 24))
     }
@@ -23,11 +42,11 @@ struct SectionList: View {
     }
 
     private func row(
-        _ title: LocalizedStringResource, icon: String, destination: DocumentDestination, count: Int = 0,
-        @ViewBuilder description: () -> some View
+        _ title: LocalizedStringResource, icon: String, action: @escaping () -> Void,
+        @ViewBuilder description: () -> some View, @ViewBuilder count: () -> some View
     ) -> some View {
-        let description = description()
-        return Button { model.destination = destination } label: {
+        let (description, count) = (description(), count())
+        return Button(action: action) {
             HStack(spacing: 14) {
                 Image(systemName: icon).font(.title3).foregroundStyle(Color.accentColor).frame(width: 28)
                 VStack(alignment: .leading, spacing: 2) {
@@ -35,7 +54,7 @@ struct SectionList: View {
                     description.font(.subheadline).foregroundStyle(Color.muted).lineLimit(1)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                if count > 0 { Text(count, format: .number).foregroundStyle(Color.muted) }
+                count
                 Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Color.muted)
             }
             .padding(16)

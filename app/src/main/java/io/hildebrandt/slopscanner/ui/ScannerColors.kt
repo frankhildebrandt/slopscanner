@@ -4,6 +4,9 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
 
+/** Marks what may have been read wrong, like a highlighter on paper. The text of a document uses the same color. */
+val MarkerColor = Color(0xFFFFDF8A)
+
 /** Green for everything to tap, cream like paper around the pages, and orange for the bookmark alone. */
 val LightColors = lightColorScheme(
     primary = Color(0xFF00573D),
