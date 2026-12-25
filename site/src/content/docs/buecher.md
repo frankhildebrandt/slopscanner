@@ -8,20 +8,20 @@ Du brauchst ein Kapitel aus einem Buch, das du nicht ausleihen kannst? Fotografi
 
 ## Doppelseiten aufnehmen
 
-1. Leg das Buch möglichst flach hin und fotografiere beide Seiten zusammen.
-2. Lade die Fotos über „Galerie“, oder nimm sie mit „Scannen“ auf.
+1. Leg das Buch möglichst flach hin und tippe auf „Scannen“. Fotos, die du schon hast, lädst du über „Galerie“.
+2. Nimm beide Seiten zusammen auf. Sagt die Kamera „Quer halten“, dreh das Gerät, dann wird das Buch größer.
 3. Aus jeder Doppelseite werden zwei Seiten. Die App meldet: „Doppelseiten wurden geteilt.“ Wolltest du das nicht, tippe auf „Rückgängig“.
 
-![Vier Buchseiten in der Übersicht](../../assets/screenshots/document-book.png)
-
 Tisch, Buchdeckel und Nachbarseiten verschwinden aus dem Bild.
+
+Willst du nur eine Seite aus dem offenen Buch, drück den Auslöser selbst. Von allein löst die Kamera dort nicht aus.
 
 ## Eine Doppelseite von Hand trennen
 
 Die App erkennt eine Doppelseite am Schatten im Falz oder an zwei aufeinanderfolgenden Seitenzahlen. Fehlt beides, bleibt es eine Seite. Dann trennst du sie selbst:
 
-1. Öffne die Seite und bleib auf „Original“.
-2. Tippe unten auf „Doppelseite trennen“. Der Knopf erscheint bei allen Seiten im Querformat.
+1. Öffne die Seite.
+2. Tippe auf „Doppelseite trennen“. Der Knopf erscheint bei allen Seiten im Querformat.
 3. Die App schlägt eine Linie vor. Liegt sie daneben, zieh die beiden Griffe auf den Falz. Er darf schräg liegen.
 4. Tippe auf „Hier trennen“.
 

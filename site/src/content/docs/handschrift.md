@@ -4,7 +4,9 @@ description: Mit „Genau lesen“ liest ein Sprachmodell auf deinem Gerät Hand
 order: 8
 ---
 
-Gedruckten Text liest die App ohne Sprachmodell. Für Handschrift und schwer lesbare Seiten gibt es „Genau lesen“. Dahinter steckt das Sprachmodell Gemma 4 E2B. Es läuft auf deinem Gerät, deine Seiten werden dafür nirgendwohin geschickt.
+Gedruckten Text liest die App ohne Sprachmodell. Für Handschrift und schwer lesbare Seiten gibt es „Genau lesen“. Dahinter steckt das Sprachmodell Gemma 4 E2B. Es läuft auf deinem Gerät, deine Seiten werden dafür nirgendwohin geschickt. Auch die [Zusammenfassungen](../daten-und-zusammenfassung/) schreibt es.
+
+> Ausprobiert ist „Genau lesen“ bisher auf einem iPhone 13. Auf Android lief es noch auf keinem Gerät, denn der Emulator kann das Modell nicht ausführen.
 
 ## Das Modell einmal laden
 

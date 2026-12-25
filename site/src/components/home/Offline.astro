@@ -3,7 +3,7 @@ import library from '../../assets/screenshots/library-dark.png';
 import { link } from '../../lib/site';
 import Shot from '../Shot.astro';
 
-/** What stays on the device and the two things that are downloaded. */
+/** What stays on the device and the one thing that is downloaded. */
 ---
 
 <section>
@@ -15,20 +15,16 @@ import Shot from '../Shot.astro';
         dein Gerät erst, wenn du es teilst. Nur die <a href={link('docs/route-aus-wanderkarte/')}>Suche nach einer Wanderroute</a> fragt auf
         Knopfdruck mit Ortsnamen aus der Karte im Netz nach.
       </p>
-      <h3>Zwei Dinge werden je einmal geladen</h3>
+      <h3>Eins wird einmal geladen, wenn du es willst</h3>
       <dl>
         <div>
-          <dt>Das Scanner-Modul der Google-Play-Dienste</dt>
-          <dd>beim ersten „Scannen“. Der Import aus der Galerie geht auch ohne.</dd>
-        </div>
-        <div>
           <dt>Das Sprachmodell Gemma 4 E2B</dt>
-          <dd>für „Genau lesen“, also Handschrift und schwierige Seiten. Es ist 2,5 GB groß und kommt nur über WLAN.</dd>
+          <dd>für Handschrift, schwierige Seiten und Zusammenfassungen. Es ist 2,5 GB groß und kommt nur über WLAN.</dd>
         </div>
       </dl>
       <p>Weil nichts in der Cloud liegt, gibt es dort auch keine Sicherung. <a href={link('docs/grenzen-und-fragen/')}>Grenzen und Fragen</a></p>
     </div>
-    <div class="shot"><Shot src={library} alt="Die Startseite im dunklen Design mit sechs Dokumenten." part={{ from: 0, to: 78 }} /></div>
+    <div class="shot"><Shot src={library} alt="Die Liste der Scans im dunklen Design mit sechs Dokumenten." part={{ from: 19, to: 78 }} /></div>
   </div>
 </section>
 

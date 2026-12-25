@@ -48,14 +48,14 @@ const sheets = papers.map(({ name, scan, alt, corners, left, top, width }) => {
   <div class="wrap">
     <h1>Vom Foto bleibt nur das Papier.</h1>
     <p class="lead">
-      Slopscanner ist eine Android-App für Rezepte, Buchseiten und Rechnungen. Sie schneidet die Seite aus dem Foto, zieht sie gerade
-      und liest den Text, direkt auf deinem Gerät.
+      Slopscanner ist eine App für Rezepte, Buchseiten und Rechnungen. Sie schneidet die Seite aus dem Foto, zieht sie gerade und liest
+      den Text, direkt auf deinem Gerät.
     </p>
     <div class="actions">
       <Button href={link('download/')} onBand>Version {latest.version} herunterladen</Button>
       <a href={link('docs/')}>Anleitung lesen</a>
     </div>
-    <p class="needs">Für Android 12 oder neuer mit 64-Bit-ARM. Kostenlos und quelloffen.</p>
+    <p class="needs">Für Android 12 oder neuer mit 64-Bit-ARM. Kostenlos und quelloffen. Für das iPhone <a href={link('docs/installation/#iphone')}>zum Selbstbauen</a>.</p>
   </div>
   <label>
     <span>Foto</span>
@@ -209,6 +209,10 @@ const sheets = papers.map(({ name, scan, alt, corners, left, top, width }) => {
   .needs {
     color: var(--on-band-soft);
     font-size: 0.95rem;
+  }
+
+  .needs a {
+    color: inherit;
   }
 
   .actions {

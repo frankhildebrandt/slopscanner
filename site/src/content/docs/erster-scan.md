@@ -6,44 +6,65 @@ order: 2
 
 ## Seiten aufnehmen
 
-1. Tippe auf der Startseite auf „Scannen“. Es öffnet sich der Scanner der Google-Play-Dienste.
-2. Nimm alle Seiten auf, die zusammengehören. Es können beliebig viele sein.
-3. Schließe die Aufnahme ab. Slopscanner legt daraus ein Dokument an und öffnet es.
+1. Tippe auf der Startseite auf „Scannen“. Beim ersten Mal fragt die App, ob sie die Kamera benutzen darf.
+2. Halte das Gerät über das Blatt. Die App umrandet die Seite und sagt dir, was noch fehlt, zum Beispiel „Näher ran“ oder „Stillhalten“.
+3. Sobald die Seite das Bild füllt und du stillhältst, löst die Kamera von selbst aus. Du kannst auch jederzeit den Auslöser drücken.
+4. Leg die nächste Seite hin. Es können beliebig viele sein. Das letzte Foto nimmst du mit dem Pfeil links unten zurück.
+5. Tippe auf „Fertig“. Slopscanner legt daraus ein Dokument an und öffnet es.
 
-Beim ersten Mal lädt Android das Scanner-Modul nach, dafür brauchst du Internet. Der Weg über „Galerie“ geht auch ohne. Ist der Scanner auf deinem Gerät nicht verfügbar, öffnet sich stattdessen die Kamera-App für ein einzelnes Foto.
+Das geht ganz ohne Internet.
 
-![Startseite mit sechs Scans, unten die Knöpfe Galerie und Scannen](../../assets/screenshots/library.png) ![Eine Buchseite beim Import, ein orangefarbenes Gitter zeigt, wie sie geglättet wird](../../assets/screenshots/import-progress.png)
+## Wie viel die Kamera selbst macht
+
+Über dem Auslöser wählst du einen von drei Modi. Die App merkt sich deine Wahl.
+
+| Modus | Was die Kamera macht |
+| --- | --- |
+| Von Hand | Sie umrandet die Seite. Auslösen musst du. |
+| Auto | Sie führt dich an die Seite heran und löst aus. |
+| Vollassistent | Sie schaltet bei Dunkelheit auch das Licht ein und warnt vor Spiegelungen und schräger Sicht. |
+
+Von selbst löst sie nur aus, wenn alle Ränder zu sehen sind und sich vom Tisch abheben. Liegt weißes Papier auf einem weißen Tisch oder willst du eine einzelne Seite aus einem offenen Buch, drück den Auslöser.
+
+## Zusehen, wie die Seite sauber wird
 
 Während die Seiten geladen werden, siehst du, wo die App das Papier gefunden hat und wie sie es ausrichtet, glättet und aufbereitet. Danach wird der Text gelesen.
 
-![Ein Rezept, dessen gelesene Zeilen orange aufleuchten](../../assets/screenshots/reading.png)
+![Eine Buchseite beim Import, ein orangefarbenes Gitter zeigt, wie sie geglättet wird](../../assets/screenshots/import-progress.png)
 
 ## Das Dokument ansehen
 
-Oben gibt es zwei Tabs:
+Oben wählst du zwischen drei Ansichten:
 
-- **Seiten** zeigt alle Seiten auf einen Blick. Ein Tipp öffnet eine davon.
+- **Seiten** zeigt alle Seiten nebeneinander. Darunter stehen Stellen zum Prüfen, die [gefundenen Daten und die Zusammenfassung](../daten-und-zusammenfassung/).
 - **Text** zeigt den erkannten Text aller Seiten am Stück.
+- **Nachbau** zeigt die Seiten neu gesetzt, mit echter Schrift.
 
-Auf einer geöffneten Seite wechselst du zwischen „Original“, „Text“ und „Nachbau“. Unter „Original“ kannst du außerdem zwischen „Scan“ und „Foto“ umschalten. Wische nach links oder rechts zur nächsten Seite, und tippe doppelt, um zu vergrößern.
+Ein Tipp öffnet eine Seite. Wische dort nach links oder rechts zur nächsten, und tippe doppelt, um zu vergrößern. „Original“ zeigt dein Foto und im Nachbau den Scan.
 
-## Farbe und Format wählen
+## Papierformat und Darstellung wählen
 
-Über den Seiten stehen drei Felder: der Tag, das Format und die Farbe. Tippe darauf, um die Wahl zu ändern. Format und Farbe gelten für das ganze Dokument.
+Beides steht im Menü mit den drei Punkten und gilt für das ganze Dokument.
 
-- **Format:** A3 bis A6, B5, DL, Letter, Legal, gängige Buchformate oder „Freies Format“. Die App schätzt das Format aus dem Foto. Das PDF bekommt genau diese Größe.
-- **Farbe:** „Farbe“, „Graustufen“, „Schwarzweiß“ oder „Unbearbeitet“.
+- **Papierformat:** A3 bis A6, B5, DL, Letter, Legal, gängige Buchformate oder „Freies Format“. Die App schätzt das Format aus dem Foto. Das PDF bekommt genau diese Größe.
+- **Darstellung:** „Farbe“, „Graustufen“, „Schwarzweiß“ oder „Unbearbeitet“.
 
 ## Seiten ändern
 
-- **Hinzufügen:** Tippe unter den Seiten auf „Seite hinzufügen“ und dann auf „Scannen“ oder „Fotos aus der Galerie wählen“.
-- **Verschieben:** Halte eine Seite gedrückt und zieh sie an die richtige Stelle.
+- **Hinzufügen:** Tippe über den Seiten auf das Plus und dann auf „Scannen“ oder „Fotos aus der Galerie wählen“.
+- **Verschieben:** Tippe über den Seiten auf „Ordnen“. Halte dann eine Seite gedrückt und zieh sie an die richtige Stelle.
 - **Drehen:** Öffne die Seite, tippe oben auf das Menü mit den drei Punkten und auf „Nach rechts drehen“. Der Text wird danach neu gelesen. Hast du ihn vorher geändert, fragt die App nach.
 - **Ersetzen oder löschen:** Im selben Menü stehen „Seite ersetzen“ und „Seite löschen“. Die einzige Seite eines Dokuments lässt sich nicht löschen, dafür aber das ganze Dokument.
 
 ## Das Dokument benennen
 
 Tippe oben auf das Menü mit den drei Punkten und auf „Umbenennen“. So heißen auch exportierte Dateien. Im selben Menü löschst du das ganze Dokument.
+
+## Zerknittertes Papier glätten
+
+Bleiben die Zeilen auf einem geknickten Beleg oder Formular krumm, wähle im Menü mit den drei Punkten „Linien gerade ziehen“. Die App folgt dann jeder Zeile und jeder gedruckten Linie, bis sie gerade ist. Absichtlich gebogene Schrift würde dabei verbogen, deshalb ist es ab Werk aus.
+
+Die App macht dafür alle Seiten noch einmal aus den gespeicherten Fotos. Deine Änderungen am Text gehen dabei verloren.
 
 ## Ältere Scans verbessern
 
@@ -52,4 +73,4 @@ Neue Versionen machen oft sauberere Seiten. Auch alte Scans bekommst du auf dies
 1. Öffne das Dokument, tippe oben auf das Menü mit den drei Punkten und auf „Neu verarbeiten“.
 2. Bestätige die Frage. Die App macht alle Seiten noch einmal aus den gespeicherten Fotos und liest sie neu.
 
-Name, Tag, Format und Farbe bleiben. Deine Änderungen am Text gehen aber verloren. Seiten ohne gespeichertes Foto bleiben, wie sie sind.
+Name, Tags, Format und Darstellung bleiben, wenn du sie selbst gewählt hast. Deine Änderungen am Text gehen aber verloren. Seiten ohne gespeichertes Foto bleiben, wie sie sind.

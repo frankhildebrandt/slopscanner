@@ -14,7 +14,7 @@ import Shot from '../Shot.astro';
 
 /** The list of the app to try out, with search and filter over the texts, titles and tags that the app has found. */
 const thumbs: Record<string, ImageMetadata> = { book, books, invoice, receipt, recipe, reminder };
-const kinds = ['Beleg', 'Buch', 'Rezept', 'Brief'];
+const tags = ['Rechnung', 'Quittung', 'Buch', 'Rezept', 'Brief', 'Reise'];
 const examples = ['zimt', 'frühstück', 'ungeziefer', 'muster 14.03.2026'];
 ---
 
@@ -30,23 +30,23 @@ const examples = ['zimt', 'frühstück', 'ungeziefer', 'muster 14.03.2026'];
         Probier: {examples.map((word) => <button type="button">{word}</button>)}
       </p>
       <p>
-        Belege, Bücher, Rezepte und Briefe erkennt die App am Text. Was nicht sicher ist, bleibt ohne Tag, und falsche änderst du mit
-        einem Tipp. <a href={link('docs/suchen-und-filtern/')}>Suchen und filtern</a>
+        Die App kennt 50 Tags und erkennt sie am Text. Ein Dokument kann mehrere haben. Was nicht sicher ist, bleibt ohne Tag, und falsche
+        änderst du selbst. <a href={link('docs/suchen-und-filtern/')}>Suchen und filtern</a>
       </p>
-      <div class="shot"><Shot src={searchScreen} alt="Dieselbe Suche in der App: „frühstück“ findet die Hotelrechnung und das Buch." part={{ from: 5, to: 40 }} /></div>
+      <div class="shot"><Shot src={searchScreen} alt="Dieselbe Suche in der App: „frühstück“ findet die Hotelrechnung und das Buch." part={{ from: 19, to: 43 }} /></div>
     </div>
     <div class="list">
       <input type="search" placeholder="Titel und Text durchsuchen" aria-label="Titel und Text durchsuchen" autocomplete="off" />
-      <p class="kinds">{kinds.map((kind) => <button type="button" aria-pressed="false">{kind}</button>)}</p>
+      <p class="tags">{tags.map((tag) => <button type="button" aria-pressed="false">{tag}</button>)}</p>
       <ul>
         {
-          library.map(({ title, kind, thumb, pages }) => (
-            <li data-kind={kind} data-pages={JSON.stringify(pages)}>
+          library.map(({ title, tags, thumb, pages }) => (
+            <li data-tags={JSON.stringify(tags)} data-pages={JSON.stringify(pages)}>
               <Image src={thumbs[thumb]!} width={64} height={88} fit="cover" position="top" alt="" />
               <div>
                 <h3>{title}</h3>
                 <p>
-                  {pages.length} {pages.length === 1 ? 'Seite' : 'Seiten'} · {kind}
+                  {pages.length} {pages.length === 1 ? 'Seite' : 'Seiten'} · {tags.join(', ')}
                 </p>
                 <p class="hit" hidden />
               </div>
@@ -65,10 +65,10 @@ const examples = ['zimt', 'frühstück', 'ungeziefer', 'muster 14.03.2026'];
   const section = document.querySelector<HTMLElement>('.library')!;
   const field = section.querySelector('input')!;
   const count = section.querySelector('.count')!;
-  const kinds = section.querySelectorAll<HTMLButtonElement>('.kinds button');
+  const tags = section.querySelectorAll<HTMLButtonElement>('.tags button');
   const items = Array.from(section.querySelectorAll<HTMLElement>('li'), (element) => ({
     element,
-    kind: element.dataset.kind!,
+    tags: JSON.parse(element.dataset.tags!) as string[],
     title: element.querySelector('h3')!.textContent,
     hit: element.querySelector<HTMLElement>('.hit')!,
     pages: JSON.parse(element.dataset.pages!) as string[],
@@ -86,11 +86,11 @@ const examples = ['zimt', 'frühstück', 'ungeziefer', 'muster 14.03.2026'];
   };
 
   const update = () => {
-    const kind = section.querySelector('[aria-pressed="true"]')?.textContent;
+    const tag = section.querySelector('[aria-pressed="true"]')?.textContent;
     const query = field.value.trim();
     for (const item of items) {
       const hit = search(item.title, item.pages, query);
-      item.element.hidden = hit === false || (kind !== undefined && kind !== item.kind);
+      item.element.hidden = hit === false || (tag !== undefined && !item.tags.includes(tag));
       show(item.hit, query !== '' && hit);
     }
     const found = items.filter(({ element }) => !element.hidden).length;
@@ -103,9 +103,9 @@ const examples = ['zimt', 'frühstück', 'ungeziefer', 'muster 14.03.2026'];
     field.value = target.textContent;
     update();
   });
-  section.querySelector('.kinds')!.addEventListener('click', ({ target }) => {
+  section.querySelector('.tags')!.addEventListener('click', ({ target }) => {
     if (!(target instanceof HTMLButtonElement)) return;
-    kinds.forEach((button) => button.setAttribute('aria-pressed', String(button === target && button.ariaPressed !== 'true')));
+    tags.forEach((button) => button.setAttribute('aria-pressed', String(button === target && button.ariaPressed !== 'true')));
     update();
   });
   update();
@@ -184,7 +184,7 @@ const examples = ['zimt', 'frühstück', 'ungeziefer', 'muster 14.03.2026'];
     font: inherit;
   }
 
-  .kinds {
+  .tags {
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;

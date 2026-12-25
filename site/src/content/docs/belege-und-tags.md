@@ -10,28 +10,38 @@ order: 5
 2. Die App liest den Text und nennt das Dokument nach Datum und Aussteller, zum Beispiel „2026-03-14 Hotel Adler“.
 3. Tippe auf „PDF teilen“, um es zu verschicken oder abzulegen. Die Datei heißt genauso wie das Dokument.
 
-![Eine dreiseitige Hotelrechnung mit dem Namen 2026-03-14 Hotel Adler](../../assets/screenshots/document-invoice.png) ![Das Menü mit den Tags Beleg, Buch, Rezept, Brief und Ohne Tag](../../assets/screenshots/tag-menu.png)
-
 Weil das Datum vorne steht, sortieren sich die Dateien in einem Ordner von selbst nach dem Tag der Rechnung.
 
 Der Name stammt aus dem erkannten Text. Ist das Datum nicht lesbar, nimmt die App die Überschrift. Einen eigenen Namen gibst du dem Dokument im Menü mit den drei Punkten unter „Umbenennen“.
 
-Auch zerknitterte Kassenbons werden ausgeschnitten.
+Auch zerknitterte Kassenbons werden ausgeschnitten. Bleiben die Zeilen krumm, hilft [„Linien gerade ziehen“](../erster-scan/).
 
 ## Welche Tags es gibt
 
+Die App kennt 50 Tags, und ein Dokument kann mehrere haben. Eine Hotelrechnung bekommt zum Beispiel „Rechnung“ und „Reise“.
+
+- **Was es ist:** Quittung, Rechnung, Mahnung, Angebot, Bestellung, Lieferung, Vertrag, Kündigung, Garantie, Formular, Urkunde, Ausweis, Buch, Rezept, Brief, Einladung, Protokoll, Bewerbung, Einkaufszettel, Aufgabenliste, Speisekarte, Anleitung, Ticket
+- **Worum es geht:** Tanken, Lebensmittel, Restaurant, Reise, Veranstaltung, Wandern, Auto, Wohnen, Energie und Wasser, Telefon und Internet, Handwerker, Bank, Versicherung, Steuer, Spende, Gehalt, Arbeit, Rente, Gesundheit, Haustier, Kinder, Schule, Studium, Verein, Behörde, Bußgeld, Recht
+
+## Woran die App sie erkennt
+
+Die meisten Tags erkennt sie an festen Begriffen auf der ersten Seite, auf Deutsch, Englisch und Spanisch. Ein paar erkennt sie anders:
+
 | Tag | Woran die App ihn erkennt |
 | --- | --- |
-| Beleg | Rechnung, Quittung oder Bon mit Beträgen |
 | Buch | gedruckte Seitenzahlen ab 10 |
-| Rezept | mindestens drei Zutaten mit Menge |
-| Brief | Anrede und Gruß |
-| Ohne Tag | alles, was nicht sicher ist |
+| Rezept | mindestens drei Zutaten mit Menge und ein Löffelmaß oder ein Wort wie „Zutaten“ |
+| Einkaufszettel | mindestens drei bekannte Waren ohne Preis |
+| Brief | „Sehr geehrte“ oder eine andere Anrede mit Gruß am Ende |
 
-## Einen Tag ändern
+Was nicht sicher ist, bleibt „Ohne Tag“.
 
-1. Öffne das Dokument und bleib auf „Seiten“.
-2. Tippe auf das erste Feld über den Seiten. Dort steht der jetzige Tag.
-3. Wähle den richtigen aus.
+## Tags ändern
 
-Machst du aus einem Dokument einen „Beleg“, sucht die App auch dafür Datum und Aussteller, solange du ihm keinen eigenen Namen gegeben hast.
+1. Öffne das Dokument und tippe oben auf das Menü mit den drei Punkten.
+2. Tippe auf „Tags“.
+3. Wähle aus, was passt. Ein zweiter Tipp nimmt einen Tag wieder weg.
+
+Danach ändert die App die Tags dieses Dokuments nicht mehr von selbst.
+
+Machst du aus einem Dokument eine „Rechnung“ oder „Quittung“, sucht die App auch dafür Datum und Aussteller, solange du ihm keinen eigenen Namen gegeben hast.
