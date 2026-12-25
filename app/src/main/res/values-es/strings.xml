@@ -286,7 +286,7 @@
     <string name="route_hint">Toca el inicio de la ruta, luego algunos puntos de la línea y por último el final. Amplía el mapa con dos dedos para acertar mejor.</string>
     <string name="route_tracing">Siguiendo la línea …</string>
     <string name="route_check_line">¿Sigue la línea azul toda la ruta? Si no, deshaz el último toque y toca a distancias más cortas.</string>
-    <string name="route_sends">La búsqueda envía nombres de lugares del mapa y la zona de la ruta a servicios de OpenStreetMap, pero nunca la foto.</string>
+    <string name="route_sends">La búsqueda envía nombres de lugares del mapa y la zona de la ruta a servicios gratuitos con datos de OpenStreetMap, pero nunca la foto. Puedes buscar %1$d veces al día.</string>
     <string name="search_route">Buscar ruta en internet</string>
     <string name="route_reading">Leyendo los nombres de lugares …</string>
     <string name="route_places">Buscando lugares: %1$d de %2$d</string>
@@ -301,6 +301,7 @@
         <item quantity="one">%d tramo sin camino conocido, discontinuo</item>
         <item quantity="other">%d tramos sin camino conocido, discontinuos</item>
     </plurals>
+    <string name="route_limit_reached">Hoy ya has buscado %1$d rutas. Mañana puedes seguir.</string>
     <string name="route_no_names">No hay nombres de lugares legibles alrededor de la ruta.</string>
     <string name="route_not_found">Los nombres del mapa no indican con suficiente claridad dónde está.</string>
     <string name="route_too_large">El mapa muestra una zona demasiado grande. Prueba con una ruta más corta.</string>

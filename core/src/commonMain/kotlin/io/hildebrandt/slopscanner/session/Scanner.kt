@@ -10,6 +10,7 @@ import io.hildebrandt.slopscanner.recognition.LanguageModel
 import io.hildebrandt.slopscanner.recognition.PhotoLoader
 import io.hildebrandt.slopscanner.recognition.PhotoReader
 import io.hildebrandt.slopscanner.recognition.TextLocator
+import io.hildebrandt.slopscanner.route.DailyLimit
 import io.hildebrandt.slopscanner.route.RouteFinder
 import io.hildebrandt.slopscanner.route.WebClient
 import io.hildebrandt.slopscanner.storage.PageImporter
@@ -46,6 +47,6 @@ class Scanner(files: Path, val cache: Path, val platform: Platform) {
     val pageImporter = PageImporter(platform.photoLoader, pagePreparer, scans)
     val pageRemaker = PageRemaker(platform.photoLoader, pagePreparer, scans)
     val pageRebuilder = PageRebuilder(platform.fonts)
-    internal val routeFinder = RouteFinder(platform.textLocator, platform.webClient, cache / "answers")
+    internal val routeFinder = RouteFinder(platform.textLocator, platform.webClient, cache / "answers", DailyLimit(files / "route-searches.properties"))
     internal val exports = ExportFolder(cache / "shared")
 }

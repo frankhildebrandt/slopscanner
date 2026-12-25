@@ -287,7 +287,7 @@
     <string name="route_hint">Tap the start of the route, then a few places on its line and finally the end. Enlarge the map with two fingers to hit the line.</string>
     <string name="route_tracing">Following the line …</string>
     <string name="route_check_line">Does the blue line follow the route everywhere? If not, take back the last tap and tap at shorter distances.</string>
-    <string name="route_sends">The search sends names of places on the map and the area around the route to services of OpenStreetMap, but never the photo.</string>
+    <string name="route_sends">The search sends names of places on the map and the area around the route to free services with data from OpenStreetMap, but never the photo. You can search %1$d times a day.</string>
     <string name="search_route">Search route online</string>
     <string name="route_reading">Reading names of places …</string>
     <string name="route_places">Looking up places: %1$d of %2$d</string>
@@ -302,6 +302,7 @@
         <item quantity="one">%d gap without a known trail, dashed</item>
         <item quantity="other">%d gaps without a known trail, dashed</item>
     </plurals>
+    <string name="route_limit_reached">You have already searched for %1$d routes today. You can go on tomorrow.</string>
     <string name="route_no_names">There are no readable names of places around the route.</string>
     <string name="route_not_found">The names on the map do not tell clearly enough where it is.</string>
     <string name="route_too_large">The map shows too large an area. Try a shorter route.</string>
