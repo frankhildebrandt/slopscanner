@@ -1,6 +1,6 @@
 package io.hildebrandt.slopscanner.storage
 
-import io.hildebrandt.slopscanner.document.DocumentKind
+import io.hildebrandt.slopscanner.document.DocumentTag
 import io.hildebrandt.slopscanner.page.PageFormat
 import io.hildebrandt.slopscanner.page.PageLook
 import io.hildebrandt.slopscanner.page.PageStyle
@@ -13,14 +13,17 @@ private const val ORDER_KEY = "order"
 private const val NUMBERS_KEY = "numbers"
 private const val FORMAT_KEY = "format"
 private const val LOOK_KEY = "look"
-private const val KIND_KEY = "kind"
+
+/** From when a scan had one tag at most. Those are read in the same way. */
+private const val TAGS_KEY = "kind"
+
 private const val FOLLOWS_LINES_KEY = "followsLines"
 private const val SEPARATOR = ","
 private const val NUMBER_SEPARATOR = ":"
 
 /**
  * Everything about a scan that its photos and texts do not tell. The [order] lists the names of the pages,
- * [numbers] has the numbers that are printed on them. The [kind] is null until the user chooses one.
+ * [numbers] has the numbers that are printed on them. The [tags] are null until the user chooses them.
  * If it [followsLines], its pages are warped until everything that looks like a line is straight.
  */
 data class ScanDetails(
@@ -28,7 +31,7 @@ data class ScanDetails(
     val order: List<String> = emptyList(),
     val numbers: Map<String, Int> = emptyMap(),
     val style: PageStyle = PageStyle(),
-    val kind: DocumentKind? = null,
+    val tags: Set<DocumentTag>? = null,
     val followsLines: Boolean = false,
 )
 
@@ -39,7 +42,7 @@ fun Path.writeDetails(details: ScanDetails) {
         put(NUMBERS_KEY, details.numbers.entries.joinToString(SEPARATOR) { it.key + NUMBER_SEPARATOR + it.value })
         details.style.format?.let { put(FORMAT_KEY, it.name) }
         put(LOOK_KEY, details.style.look.name)
-        details.kind?.let { put(KIND_KEY, it.name) }
+        details.tags?.let { tags -> put(TAGS_KEY, tags.joinToString(SEPARATOR) { it.name }) }
         if (details.followsLines) put(FOLLOWS_LINES_KEY, true.toString())
     }
     replaceText(properties.toProperties())
@@ -57,7 +60,7 @@ fun Path.readDetails(): ScanDetails {
             format = PageFormat.entries.find { it.name == properties[FORMAT_KEY] },
             look = PageLook.entries.find { it.name == properties[LOOK_KEY] } ?: PageLook.ORIGINAL,
         ),
-        kind = DocumentKind.entries.find { it.name == properties[KIND_KEY] },
+        tags = properties[TAGS_KEY]?.let { DocumentTag.entries.filter { tag -> tag.name in properties.getList(TAGS_KEY) }.toSet() },
         followsLines = properties[FOLLOWS_LINES_KEY].toBoolean(),
     )
 }

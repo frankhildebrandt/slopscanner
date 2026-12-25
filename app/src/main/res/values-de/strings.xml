@@ -33,6 +33,19 @@
     <string name="import_failed">Die Seiten konnten nicht geladen werden.</string>
     <string name="save_failed">Die Änderung konnte nicht gespeichert werden. Prüfe, ob noch Speicher frei ist.</string>
 
+    <!-- Start screen -->
+    <string name="recent_scans">Letzte Scans</string>
+    <string name="all_scans">Alle Scans</string>
+    <string name="show_all">Alle anzeigen</string>
+    <string name="tags">Tags</string>
+    <string name="directory">Verzeichnis</string>
+    <string name="phones">Telefonnummern</string>
+    <string name="emails">E-Mail-Adressen</string>
+    <string name="websites">Websites</string>
+    <string name="addresses">Anschriften</string>
+    <string name="bank_accounts">Bankkonten</string>
+    <string name="qr_codes">QR-Codes</string>
+
     <!-- Camera -->
     <string name="capture_manual">Von Hand</string>
     <string name="capture_auto">Auto</string>
@@ -64,7 +77,6 @@
     <string name="tab_pages">Seiten</string>
     <string name="tab_text">Text</string>
     <string name="tab_rebuilt">Nachbau</string>
-    <string name="choice_kind">Tag</string>
     <string name="choice_format">Papierformat</string>
     <string name="choice_look">Darstellung</string>
     <string name="rebuilding">Seite wird nachgebaut …</string>
@@ -119,11 +131,57 @@
     <string name="move_back">Eine Seite nach hinten</string>
 
     <!-- Kinds of documents -->
-    <string name="kind_receipt">Beleg</string>
-    <string name="kind_book">Buch</string>
-    <string name="kind_recipe">Rezept</string>
-    <string name="kind_letter">Brief</string>
-    <string name="kind_other">Ohne Tag</string>
+    <string name="tag_receipt">Quittung</string>
+    <string name="tag_invoice">Rechnung</string>
+    <string name="tag_reminder">Mahnung</string>
+    <string name="tag_offer">Angebot</string>
+    <string name="tag_order">Bestellung</string>
+    <string name="tag_delivery">Lieferung</string>
+    <string name="tag_contract">Vertrag</string>
+    <string name="tag_cancellation">Kündigung</string>
+    <string name="tag_warranty">Garantie</string>
+    <string name="tag_form">Formular</string>
+    <string name="tag_certificate">Urkunde</string>
+    <string name="tag_identity">Ausweis</string>
+    <string name="tag_book">Buch</string>
+    <string name="tag_recipe">Rezept</string>
+    <string name="tag_letter">Brief</string>
+    <string name="tag_invitation">Einladung</string>
+    <string name="tag_minutes">Protokoll</string>
+    <string name="tag_application">Bewerbung</string>
+    <string name="tag_shopping_list">Einkaufszettel</string>
+    <string name="tag_todo_list">Aufgabenliste</string>
+    <string name="tag_menu">Speisekarte</string>
+    <string name="tag_manual">Anleitung</string>
+    <string name="tag_ticket">Ticket</string>
+    <string name="tag_fuel">Tanken</string>
+    <string name="tag_groceries">Lebensmittel</string>
+    <string name="tag_restaurant">Restaurant</string>
+    <string name="tag_travel">Reise</string>
+    <string name="tag_event">Veranstaltung</string>
+    <string name="tag_hiking">Wandern</string>
+    <string name="tag_car">Auto</string>
+    <string name="tag_home">Wohnen</string>
+    <string name="tag_energy">Energie und Wasser</string>
+    <string name="tag_telecom">Telefon und Internet</string>
+    <string name="tag_repairs">Handwerker</string>
+    <string name="tag_bank">Bank</string>
+    <string name="tag_insurance">Versicherung</string>
+    <string name="tag_tax">Steuer</string>
+    <string name="tag_donation">Spende</string>
+    <string name="tag_salary">Gehalt</string>
+    <string name="tag_work">Arbeit</string>
+    <string name="tag_pension">Rente</string>
+    <string name="tag_health">Gesundheit</string>
+    <string name="tag_pet">Haustier</string>
+    <string name="tag_children">Kinder</string>
+    <string name="tag_school">Schule</string>
+    <string name="tag_university">Studium</string>
+    <string name="tag_club">Verein</string>
+    <string name="tag_authority">Behörde</string>
+    <string name="tag_fine">Bußgeld</string>
+    <string name="tag_legal">Recht</string>
+    <string name="no_tag">Ohne Tag</string>
 
     <!-- Page style -->
     <string name="format_free">Freies Format</string>

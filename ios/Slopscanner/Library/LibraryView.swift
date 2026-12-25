@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The start screen: all scans, a search for them and the two ways to add one.
+/// Everything outside of an open scan, with a search and the two ways to add a scan always at hand.
 struct LibraryView: View {
     @Bindable var library: LibraryModel
     @State private var source: PageSource?
@@ -8,16 +8,10 @@ struct LibraryView: View {
 
     var body: some View {
         NavigationStack(path: $library.path) {
-            content
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(Color.background)
+            screen { start }
                 .navigationTitle(Text(verbatim: "Slopscanner"))
-                .navigationBarTitleDisplayMode(.inline)
                 .toolbar { LibraryToolbar { showsSettings = true } }
-                .safeAreaBar(edge: .bottom) { AddScanBar(source: $source).disabled(library.importProgress != nil) }
-                .navigationDestination(for: OpenScan.self) { scan in
-                    DocumentScreen(scan: scan, services: library.services) { library.delete(scan.id) }
-                }
+                .navigationDestination(for: LibraryPlace.self, destination: destination)
         }
         .sheet(isPresented: $showsSettings) { SettingsView(settings: library.services.scanner.settings) }
         .pageSource($source, onPages: library.importPages)
@@ -26,13 +20,47 @@ struct LibraryView: View {
     }
 
     @ViewBuilder
-    private var content: some View {
+    private var start: some View {
         if let progress = library.importProgress {
             ImportView(progress: progress)
-        } else if let selection = library.selection {
-            ScanList(selection: selection, kind: $library.kind, isSearch: !library.query.isEmpty) { library.path = [$0] }
-                .searchable(text: $library.query, placement: .navigationBarDrawer(displayMode: .always), prompt: Text(.searchHint))
+        } else if let overview = library.overview {
+            ZStack { if library.query.isEmpty { StartView(overview: overview, library: library) } else { scans } }
+                .scanSearch($library.query)
         }
+    }
+
+    @ViewBuilder
+    private var scans: some View {
+        if let selection = library.selection {
+            ScanList(selection: selection, tag: $library.tag, isSearch: !library.query.isEmpty, onOpen: library.open)
+        }
+    }
+
+    @ViewBuilder
+    private func destination(_ place: LibraryPlace) -> some View {
+        switch place {
+        case .scans:
+            screen { scans.scanSearch($library.query) }.navigationTitle(Text(.allScans))
+        case .directory(let kind):
+            screen { DirectoryList(entries: library.overview?.entriesOf(kind: kind) ?? []) { library.open(OpenScan(id: $0)) } }
+                .navigationTitle(Text(kind.label))
+        case .scan(let scan):
+            DocumentScreen(scan: scan, services: library.services) { library.delete(scan.id) }
+        }
+    }
+
+    private func screen(@ViewBuilder _ content: () -> some View) -> some View {
+        content()
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(Color.background)
+            .navigationBarTitleDisplayMode(.inline)
+            .safeAreaBar(edge: .bottom) { AddScanBar(source: $source).disabled(library.importProgress != nil) }
+    }
+}
+
+private extension View {
+    func scanSearch(_ query: Binding<String>) -> some View {
+        searchable(text: query, placement: .navigationBarDrawer(displayMode: .always), prompt: Text(.searchHint))
     }
 }
 

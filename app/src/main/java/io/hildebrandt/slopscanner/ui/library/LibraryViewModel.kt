@@ -10,13 +10,16 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import io.hildebrandt.slopscanner.ScannerApplication
-import io.hildebrandt.slopscanner.document.DocumentKind
+import io.hildebrandt.slopscanner.document.DocumentTag
+import io.hildebrandt.slopscanner.finding.FindingKind
 import io.hildebrandt.slopscanner.storage.ImportProgress
 import io.hildebrandt.slopscanner.storage.NewPages
+import io.hildebrandt.slopscanner.storage.Overview
 import io.hildebrandt.slopscanner.storage.ScanSelection
 import io.hildebrandt.slopscanner.storage.Settings
 import io.hildebrandt.slopscanner.storage.select
 import io.hildebrandt.slopscanner.storage.toNewPages
+import io.hildebrandt.slopscanner.storage.toOverview
 import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -27,6 +30,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.mapLatest
+import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -47,18 +51,46 @@ class LibraryViewModel(application: Application, private val savedState: SavedSt
 
     val settings: Settings get() = scanner.settings
 
+    var place by mutableStateOf<LibraryPlace>(LibraryPlace.Start)
+        private set
+
     /** What to look for in all scans. Null as long as the user does not search. */
     var query by mutableStateOf<String?>(null)
 
-    /** The only kind of document to show. Null for all. */
-    var kind by mutableStateOf<DocumentKind?>(null)
+    /** The tag that all shown scans have. Null for all scans. */
+    var tag by mutableStateOf<DocumentTag?>(null)
 
-    /** The scans that fit the query and the kind, or null while they are being loaded. */
+    private val scans = scanner.scans.scans.shareIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), replay = 1)
+
+    /** Null while the scans are being loaded. */
     @OptIn(ExperimentalCoroutinesApi::class)
-    val selection: StateFlow<ScanSelection?> = combine(scanner.scans.scans, snapshotFlow { kind to query.orEmpty() }, ::Pair)
+    val overview: StateFlow<Overview?> = scans
+        .mapLatest { it.toOverview() }
+        .flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
+
+    /** The scans that fit the query and the tag, or null while they are being loaded. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val selection: StateFlow<ScanSelection?> = combine(scans, snapshotFlow { tag to query.orEmpty() }, ::Pair)
         .mapLatest { (scans, filter) -> scans.select(filter.first, filter.second) }
         .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
+
+    /** All scans are shown again as soon as the user searches from there. */
+    fun showStart() {
+        tag = null
+        place = LibraryPlace.Start
+    }
+
+    /** Shows the scans with a [tag], or all of them. */
+    fun showScans(tag: DocumentTag?) {
+        this.tag = tag
+        place = LibraryPlace.Scans
+    }
+
+    fun showDirectory(kind: FindingKind) {
+        place = LibraryPlace.Directory(kind)
+    }
 
     val openScanId: StateFlow<String?> = savedState.getStateFlow(OPEN_SCAN_KEY, null)
 
@@ -74,9 +106,9 @@ class LibraryViewModel(application: Application, private val savedState: SavedSt
     /** Makes a new scan out of photos and PDFs from another app. */
     fun importFiles(files: List<Uri>) = importPages { getApplication<ScannerApplication>().contentResolver.toNewPages(files) }
 
-    /** Shows all kinds again, so that the new scan is not hidden afterwards. */
+    /** Shows all scans again, so that the new scan is not hidden afterwards. */
     private fun importPages(findPages: suspend () -> NewPages) {
-        kind = null
+        tag = null
         viewModelScope.launch {
             _importState.value = try {
                 open(scanner.pageImporter.create(findPages()) { _importState.value = ImportState.Running(it) })

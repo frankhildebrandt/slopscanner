@@ -25,15 +25,16 @@ Der Build und die Tests der iOS-App stehen in der [README](README.md#ios). [Slop
 | QR-Codes finden | `recognition/MlKitCodeLocator` in `core/src/androidMain` | `recognition/VisionCodeLocator` in `core/src/iosMain` |
 | Fotos und PDFs laden, Pixel, Schriften, Zeichnen | `core/src/androidMain` Bitmap, Canvas | `core/src/iosMain` Core Graphics, Core Text |
 | Sprachmodell für „Genau lesen“ und Zusammenfassungen | `recognition/GemmaModel`, `model` | `Model` |
-| Bibliothek, Suche, Tags | `ui/library` | `Library` |
+| Startseite, Bibliothek, Suche, Tags, Verzeichnis | `ui/library`; was sie zeigen, sammelt `Overview` im Kern | `Library` |
 | Einstellungen für die ganze App; gespeichert in `storage/Settings` im Kern | `ui/settings` | `Settings` |
-| Übersicht, Text, Nachbau, Daten, Zusammenfassung, Vergleichen | `ui/document/Document*`, `Section*`, `Finding*`, `CompareSheet`, `HtmlView` | `Document` |
+| Übersicht, Tags ändern, Text, Nachbau, Daten, Zusammenfassung, Vergleichen | `ui/document/Document*`, `TagSheet`, `Section*`, `Finding*`, `CompareSheet`, `HtmlView` | `Document` |
 | Eine Seite, Editor, Falz | `ui/document/Page*`, `EditorScreen`, `MarkdownEditor`, `SplitView` | `Page` |
 | Foto mit Zoom, Ablauf beim Import | `ui/ImportView`, `ui/document/Photo*`, `Zoom` | `Photo` |
 | Aufnehmen mit Hinweisen, Modus und Licht | `ui/capture`; `LensWatch` liest Licht und Schärfe | `Capture`; Licht und Schärfe in `PageCamera` |
 | Wahl zwischen Kamera und Galerie | `ui/PhotoSources` | `Sources` |
 | Teilen, Sichern, Drucken | `export` | `Export` |
 | Farben und Knöpfe | `ui/ScannerColors`, `ui/ActionBar` | `Resources/Assets.xcassets`, `App/Styles` |
+| Zeilen, die es in Bibliothek und Dokument gibt | `ui/FindingItem`, `ui/SectionItem` | `App/FindingRow`, `App/SectionRow` |
 
 Android-Pfade ohne `core` beginnen bei `app/src/main/java/io/hildebrandt/slopscanner`, iOS-Pfade bei `ios/Slopscanner`.
 
@@ -54,7 +55,7 @@ Der Android-Emulator zeigt mit `-virtualscene-poster wall=blatt.png` ein gemalte
 ## Fallen beim Kern auf iOS
 
 - Swift sieht den Kern als Modul `ScannerCore` über den experimentellen Swift-Export von Kotlin. Kurze Namen dafür stehen in `App/Core.swift`.
-- Listen von Enum-Werten stürzen in Swift ab. Übergib stattdessen Namen, wie in `KindNames.kt`.
+- Listen von Enum-Werten stürzen in Swift ab. Übergib stattdessen Namen, wie in `TagNames.kt`.
 - Standardwerte von Parametern gibt es in Swift nicht.
 - Vision braucht einen gestarteten Simulator. Tests, die echte Fotos lesen, laufen deshalb nicht mit `iosSimulatorArm64Test`.
 - Im Simulator findet Vision keine QR-Codes („Could not create inference context“). Zum Ausprobieren hilft dort vorübergehend `revision = 1u` in `VisionCodeLocator`.
