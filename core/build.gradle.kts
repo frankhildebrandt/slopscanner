@@ -4,6 +4,7 @@ import org.jetbrains.kotlin.gradle.swiftexport.ExperimentalSwiftExportDsl
 plugins {
     alias(libs.plugins.android.library)
     alias(libs.plugins.kotlin.multiplatform)
+    alias(libs.plugins.kotlin.serialization)
 }
 
 kotlin {
@@ -37,6 +38,7 @@ kotlin {
             implementation(libs.commonmark.tables)
             implementation(libs.coroutines.core)
             implementation(libs.datetime)
+            implementation(libs.serialization.json)
         }
         commonTest.dependencies {
             implementation(libs.coroutines.test)

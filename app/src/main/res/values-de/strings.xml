@@ -269,4 +269,36 @@
     <string name="summarize_again">Neu zusammenfassen</string>
     <string name="nothing_to_summarize">Es gibt keinen Text zum Zusammenfassen.</string>
     <string name="summary_failed">Die Zusammenfassung konnte nicht geschrieben werden.</string>
+
+    <!-- Route -->
+    <string name="find_route">Route erkennen</string>
+    <string name="route_hint">Tippe auf den Start der Route, dann auf ein paar Stellen der Linie und zuletzt auf das Ziel. Mit zwei Fingern vergrößerst du die Karte und triffst besser.</string>
+    <string name="route_tracing">Linie wird verfolgt …</string>
+    <string name="route_check_line">Folgt die blaue Linie überall der Route? Wenn nicht, nimm den letzten Tipp zurück und tippe in kürzeren Abständen.</string>
+    <string name="route_sends">Die Suche schickt Ortsnamen aus der Karte und den Bereich um die Route an Dienste von OpenStreetMap, aber nie das Foto.</string>
+    <string name="search_route">Route im Netz suchen</string>
+    <string name="route_reading">Ortsnamen werden gelesen …</string>
+    <string name="route_places">Orte werden gesucht: %1$d von %2$d</string>
+    <string name="route_trails">Wege werden geladen …</string>
+    <string name="route_matching">Linie und Wege werden verglichen …</string>
+    <string name="route_fits">%s · passt zu den Wegen</string>
+    <string name="route_uncertain">%s · unsicher</string>
+    <string name="route_uncertain_note">Die Linie passt nur teilweise zu den bekannten Wegen.</string>
+    <string name="route_check_result">Vergleiche die Linie mit der Karte, bevor du sie nutzt. Ein Weg direkt neben dem richtigen wird leicht verwechselt.</string>
+    <string name="route_gap">Kein bekannter Weg</string>
+    <plurals name="route_gaps">
+        <item quantity="one">%d Lücke ohne bekannten Weg, gestrichelt</item>
+        <item quantity="other">%d Lücken ohne bekannten Weg, gestrichelt</item>
+    </plurals>
+    <string name="route_no_names">Rund um die Route sind keine Ortsnamen lesbar.</string>
+    <string name="route_not_found">Aus den Namen auf der Karte geht nicht klar genug hervor, wo sie liegt.</string>
+    <string name="route_too_large">Die Karte zeigt ein zu großes Gebiet. Versuche es mit einer kürzeren Strecke.</string>
+    <string name="route_no_trails">In dieser Gegend sind keine passenden Wege bekannt.</string>
+    <string name="route_busy">Der Dienst ist gerade ausgelastet. Versuche es in ein paar Minuten noch einmal.</string>
+    <string name="route_offline">Keine Verbindung zum Internet. Deine Linie bleibt erhalten.</string>
+    <string name="route_service_failed">Der Dienst hat nicht wie erwartet geantwortet. Versuche es später noch einmal.</string>
+    <string name="share_gpx">GPX teilen</string>
+    <string name="route_disclaimer_title">Bevor du losgehst</string>
+    <string name="route_disclaimer">Diese Route wurde automatisch aus einem Foto erkannt und kann falsch oder unvollständig sein. Verlass dich unterwegs nicht allein darauf und beachte Wegweiser, Sperrungen und Wetter. Nur für den eigenen Gebrauch: Die Vorlage kann urheberrechtlich geschützt sein.</string>
+    <string name="route_credit">Die Route wurde anhand von OpenStreetMap-Wegedaten rekonstruiert.</string>
 </resources>

@@ -9,9 +9,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.hildebrandt.slopscanner.R
 import io.hildebrandt.slopscanner.document.BlockPlace
 import io.hildebrandt.slopscanner.model.ModelState
+import io.hildebrandt.slopscanner.ui.route.RouteScreen
 
 /** Shows one scan: the overview, or what has been opened from there, which is the [startPage] at first. */
 @Composable
@@ -56,6 +59,11 @@ fun DocumentScreen(viewModel: DocumentViewModel, startPage: Int?, onClose: () ->
     val section = place.section
     when {
         editedPage != null -> EditorScreen(document, state, editedPage, snackbar, onClose = { place = place.back() })
+        openPage != null && place.findsRoute -> RouteScreen(
+            route = viewModel.openRoute(state.pages[openPage]),
+            title = state.title ?: stringResource(R.string.untitled),
+            onClose = { place = place.back() },
+        )
         openPage != null -> PageScreen(
             document = document,
             state = state,
@@ -65,6 +73,7 @@ fun DocumentScreen(viewModel: DocumentViewModel, startPage: Int?, onClose: () ->
             onPage = { place = place.copy(openPage = it) },
             onEdit = { place = place.copy(editedPage = openPage) },
             onReadAccurately = { readAccurately(openPage) },
+            onFindRoute = { place = place.copy(findsRoute = true) },
             onClose = { place = place.back() },
         )
         section != null -> screens.SaveableStateProvider(section) {

@@ -8,6 +8,7 @@ import io.hildebrandt.slopscanner.recognition.AndroidPhotoLoader
 import io.hildebrandt.slopscanner.recognition.GemmaModel
 import io.hildebrandt.slopscanner.recognition.MlKitCodeLocator
 import io.hildebrandt.slopscanner.recognition.MlKitTextLocator
+import io.hildebrandt.slopscanner.route.UrlWebClient
 import io.hildebrandt.slopscanner.session.Platform
 import io.hildebrandt.slopscanner.session.Scanner
 import io.hildebrandt.slopscanner.storage.deleteOldPhotos
@@ -34,6 +35,6 @@ class ScannerApplication : Application() {
 
     private fun createPlatform(): Platform {
         val fonts = AssetFonts(assets)
-        return Platform(AndroidPhotoLoader(contentResolver), MlKitTextLocator(), MlKitCodeLocator(), fonts, CanvasPrinter(fonts), gemma)
+        return Platform(AndroidPhotoLoader(contentResolver), MlKitTextLocator(), MlKitCodeLocator(), fonts, CanvasPrinter(fonts), gemma, UrlWebClient())
     }
 }

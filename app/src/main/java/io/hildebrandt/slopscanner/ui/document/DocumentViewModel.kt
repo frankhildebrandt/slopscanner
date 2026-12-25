@@ -7,6 +7,8 @@ import androidx.lifecycle.viewmodel.CreationExtras
 import io.hildebrandt.slopscanner.ScannerApplication
 import io.hildebrandt.slopscanner.model.ModelInstaller
 import io.hildebrandt.slopscanner.model.ModelState
+import io.hildebrandt.slopscanner.route.OpenRoute
+import io.hildebrandt.slopscanner.session.DocumentPage
 import io.hildebrandt.slopscanner.session.OpenDocument
 import io.hildebrandt.slopscanner.session.Scanner
 import kotlinx.coroutines.flow.SharingStarted
@@ -24,6 +26,12 @@ class DocumentViewModel(scanId: String, scanner: Scanner, private val installer:
         SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
         if (installer.isInstalled) ModelState.Ready else ModelState.Missing,
     )
+
+    private var route: OpenRoute? = null
+
+    /** Keeps the last search for a route, so that nothing has to be tapped again if the user comes back to its page. */
+    fun openRoute(page: DocumentPage): OpenRoute =
+        route?.takeIf { it.file == page.original } ?: document.openRoute(page).also { route = it }
 
     fun downloadModel() = installer.start()
 

@@ -188,7 +188,7 @@ private fun TableBlock.columnCount(): Int =
     generateSequence(firstChild?.firstChild?.firstChild) { it.next }.count()
 
 /** Escapes markup and drops control characters, which XML 1.0 forbids even when escaped. */
-private fun String.escapeXml(): String =
+internal fun String.escapeXml(): String =
     filter { it >= ' ' || it == '\t' || it == '\n' }
         .replace("&", "&amp;")
         .replace("<", "&lt;")

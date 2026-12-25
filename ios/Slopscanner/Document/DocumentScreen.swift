@@ -32,6 +32,9 @@ private struct DocumentSheets: ViewModifier {
                 }
             }
             .sheet(isPresented: $model.isArranging) { ArrangeSheet(model: model) }
+            .fullScreenCover(isPresented: $model.findsRoute) {
+                if let route = model.route { RouteScreen(model: route, title: model.state.displayTitle) }
+            }
             .sheet(isPresented: $model.isEditing) { EditorSheet(model: model) }
             .sheet(item: $model.comparedPlace) { CompareSheet(place: $0, document: model.document) }
             .sheet(isPresented: Binding { model.pageForModel != nil } set: { if !$0 { model.pageForModel = nil } }) {
