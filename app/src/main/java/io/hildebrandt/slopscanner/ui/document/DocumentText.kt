@@ -14,9 +14,9 @@ import androidx.compose.ui.platform.LocalResources
 import io.hildebrandt.slopscanner.R
 import io.hildebrandt.slopscanner.document.BlockPlace
 import io.hildebrandt.slopscanner.document.PageLabel
-import io.hildebrandt.slopscanner.document.renderPages
 import io.hildebrandt.slopscanner.session.Activity
 import io.hildebrandt.slopscanner.session.DocumentState
+import io.hildebrandt.slopscanner.session.renderText
 
 /**
  * The text of all pages to read and copy from. Above every page are links to its image and its editor, and the printed
@@ -38,10 +38,10 @@ fun DocumentText(
         return
     }
     val resources = LocalResources.current
-    val pages = state.pages.map { it.markdown to it.number }
+    val pages = state.pages.map { Triple(it.markdown, it.number, it.doubts) }
     val html = remember(pages, resources) {
-        renderPages(pages.map { it.first }, resources.getString(R.string.compare_hint)) { index ->
-            val number = pages[index].second ?: (index + 1)
+        renderText(state, resources.getString(R.string.compare_hint)) { index ->
+            val number = state.pages[index].number ?: (index + 1)
             PageLabel(
                 title = resources.getString(R.string.page_number, number),
                 original = resources.getString(R.string.original),

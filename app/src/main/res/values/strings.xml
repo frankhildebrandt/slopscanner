@@ -84,6 +84,11 @@
     <string name="split_here">Split here</string>
     <string name="compare_hint">Tap a passage to compare it with the photo.</string>
     <string name="compare">Compare with the photo</string>
+    <string name="doubts">Passages to check</string>
+    <string name="doubts_description">The text may be wrong here</string>
+    <string name="doubtful_words">Not sure about: %s</string>
+    <string name="skip">Skip</string>
+    <string name="looks_right">Looks right</string>
     <string name="move_forward">Move one page forward</string>
     <string name="move_back">Move one page back</string>
 

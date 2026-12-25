@@ -15,16 +15,30 @@ private const val OVERLAP = 0.06
 /** How far text may be tilted before the photo is taken to lie on its side, in degrees. */
 private const val MAX_TILT = 45
 
-/** Uses the text recognition of the system. */
+/**
+ * Uses the text recognition of the system. It claims to be sure even when it is wrong. That is why a word counts as
+ * uncertain if the whole photo and the band read it differently.
+ */
 class VisionTextLocator : TextLocator {
     private val recognizer = VisionRecognizer()
 
     override suspend fun locate(photo: Photo): PageReading {
         val whole = recognizer.recognize(photo.pixels)
         val angle = whole.usualAngle()
-        val seen = if (whole.isEmpty() || abs(angle) > MAX_TILT) whole else photo.pixels.recognizeInBands()
+        val seen = if (whole.isEmpty() || abs(angle) > MAX_TILT) whole else photo.pixels.recognizeInBands().compareWith(whole)
         val lines = seen.map { TextLine(it.words.joinAmount(), it.box.run { (top + bottom) / 2 }, it.height) }
         return PageReading(Box(0, 0, photo.width, photo.height), findBlocks(lines), seen.usualConfidence(), angle)
+    }
+
+    /** On the whole photo, small print may be missing. That says nothing about how it was read in a band. */
+    private fun List<SeenLine>.compareWith(other: List<SeenLine>): List<SeenLine> {
+        val others = other.flatMap { it.words }
+        return map { line ->
+            line.copy(words = line.words.map { word ->
+                val same = others.filter { word.box.isRepetitionOf(it.box) }
+                word.copy(isSure = same.isEmpty() || same.any { it.text == word.text })
+            })
+        }
     }
 
     private fun Pixels.recognizeInBands(): List<SeenLine> {

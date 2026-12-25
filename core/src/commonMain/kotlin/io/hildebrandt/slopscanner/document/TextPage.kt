@@ -11,14 +11,19 @@ const val BLOCK_LINK_SCHEME = "block"
 private const val MARK_START = '\uE000'
 private const val MARK_END = '\uE001'
 private val MARK = Regex("$MARK_START(\\d+)$MARK_END")
+private const val DOUBT_START = "\uE002"
+private const val DOUBT_END = "\uE003"
+private val MARK_OR_WORD = Regex("$MARK_START(\\d+)$MARK_END|[^\\s$MARK_START$MARK_END]+")
 private val BLOCK_MARK = Regex("<p>$MARK_START(\\d+)$MARK_END</p>")
 
 /** What stands above the text of a page: its [title] and the links to its [original] and to [edit] it. Within a sentence, its [number] is the link. */
 class PageLabel(val title: String, val original: String, val edit: String, val number: String)
 
 /** The place of a block: the index of its page and its index on that page. */
-data class BlockPlace(val page: Int, val block: Int) {
+data class BlockPlace(val page: Int, val block: Int) : Comparable<BlockPlace> {
     override fun toString(): String = "$page:$block"
+
+    override fun compareTo(other: BlockPlace): Int = compareValuesBy(this, other, { it.page }, { it.block })
 
     companion object {
         fun parse(text: String): BlockPlace = text.split(':').let { (page, block) -> BlockPlace(page.toInt(), block.toInt()) }
@@ -29,10 +34,17 @@ data class BlockPlace(val page: Int, val block: Int) {
  * Renders [pages] as one text to read on the screen. A tap on a block follows a link to its place, like
  * block:0:3. Each page begins with links to look at it, like page:0, and to edit it, like edit:0, which are left out
  * when text is copied. Where a sentence runs over the page break, there is only a short link to the page inside of it.
+ * Every word that [isDoubtful] stands out. The words of a page are counted from 0.
  */
-fun renderPages(pages: List<String>, hint: String, label: (Int) -> PageLabel): String {
+fun renderPages(
+    pages: List<String>,
+    hint: String,
+    isDoubtful: (page: Int, word: Int) -> Boolean = { _, _ -> false },
+    label: (Int) -> PageLabel,
+): String {
     val document = MarkdownDocument.parse(joinPages(pages) { "$MARK_START$it$MARK_END" })
-    val body = MarkdownDocument.toHtml(document, placesOf(document))
+    document.markDoubts(isDoubtful)
+    val body = MarkdownDocument.toHtml(document, placesOf(document)).replace(DOUBT_START, "<mark>").replace(DOUBT_END, "</mark>")
     val withHeadings = BLOCK_MARK.replace(body) { it.pageIndex.let { index -> heading(index, label(index)) } }
     return screenPage(hint, MARK.replace(withHeadings) { it.pageIndex.let { index -> turn(index, label(index)) } })
 }
@@ -40,6 +52,21 @@ fun renderPages(pages: List<String>, hint: String, label: (Int) -> PageLabel): S
 /** Renders a text that belongs to no page. The [hint] above it is left out when text is copied. */
 fun renderText(markdown: String, hint: String): String =
     screenPage(hint, MarkdownDocument.toHtml(MarkdownDocument.parse(markdown), emptyMap()))
+
+/** A page begins at its mark, which may be within a word. */
+private fun Node.markDoubts(isDoubtful: (page: Int, word: Int) -> Boolean) {
+    var page = 0
+    var word = 0
+    for (text in blockNodes().flatMap { it.textNodes() }) {
+        text.literal = MARK_OR_WORD.replace(text.literal) { match ->
+            if (match.groupValues[1].isNotEmpty()) {
+                page = match.pageIndex
+                word = 0
+                match.value
+            } else if (isDoubtful(page, word++)) "$DOUBT_START${match.value}$DOUBT_END" else match.value
+        }
+    }
+}
 
 private val MatchResult.pageIndex: Int get() = groupValues[1].toInt()
 
@@ -82,6 +109,7 @@ private const val SCREEN_STYLE = """
     :root { color-scheme: light dark }
     body { color: CanvasText; background: transparent; font-family: system-ui, sans-serif }
     [data-place] { cursor: pointer }
+    mark { background: #ffdf8a; color: #1b1c1a; border-bottom: 2px dotted #8a5a00; border-radius: 3px; padding: 0 2px }
     blockquote { color: inherit; opacity: .7 }
     .hint { margin: 0 0 16px; font-size: 14px; opacity: .7; user-select: none }
     .page { display: flex; gap: 20px; margin: 24px 0 8px; padding: 12px 0 4px; border-top: 1px solid rgb(128 128 128 / .5);

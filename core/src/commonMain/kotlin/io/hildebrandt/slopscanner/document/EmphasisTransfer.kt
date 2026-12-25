@@ -42,7 +42,7 @@ private data class StyledText(val text: String, val emphasis: Emphasis)
 
 private fun String.words(): List<String> = WORD.findAll(this).map { it.value }.toList()
 
-private fun Node.textNodes(): List<Text> {
+fun Node.textNodes(): List<Text> {
     val nodes = mutableListOf<Text>()
     accept(object : AbstractVisitor() {
         override fun visit(text: Text) {

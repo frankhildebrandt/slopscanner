@@ -16,6 +16,7 @@ App für Android und iPhone, die fotografierte Dokumente offline in formatierten
 - **Tags:** Belege, Bücher, Rezepte und Briefe werden am Text erkannt und lassen sich in der Liste filtern. Was nicht sicher ist, bleibt ohne Tag. Ein Tipp im Dokument ändert den Tag.
 - **Suchen:** in Titel und Text aller Scans, ohne auf Groß- und Kleinschreibung oder Akzente zu achten. Ein Tipp öffnet gleich die passende Seite.
 - **Prüfen:** durch die Seiten wischen, mit einem Doppeltipp vergrößern und den Text am Stück lesen. Über jeder Seite im Text führt „Original“ zu ihrem Bild und „Bearbeiten“ zu ihrem Text. Ein Tipp auf einen Absatz oder eine Tabellenzeile zeigt die passende Stelle im Foto, und der Text lässt sich gleich dort korrigieren.
+- **Unsichere Stellen:** Wörter, die vielleicht falsch gelesen wurden, sind im Text gelb markiert. „Stellen prüfen“ führt von einer zur nächsten und zeigt jede neben dem Foto. „Stimmt so“ oder eine Korrektur nimmt die Markierung weg.
 - **Nachbauen:** Die Seite wird mit echter Schrift neu gesetzt. Text, Linien, Tabellen und Bilder stehen dort, wo sie auf dem Papier sind. Was im Text gelöscht wird, verschwindet auch hier. Alle Seiten stehen untereinander, und „Original“ zeigt zum Vergleich den Scan.
 - **Zusammenfassen:** Die Zusammenfassung sagt in wenigen Sätzen und Stichpunkten, worum es geht. Ein lokales Sprachmodell schreibt sie beim ersten Öffnen in der Sprache des Dokuments. Danach bleibt sie gespeichert. Ändert sich der Text, bietet die App eine neue an.
 - **Exportieren:** mit einem Tipp als PDF teilen, oder als PDF (Scan mit durchsuchbarem Text, Nachbau oder neu formatiert), Word, Markdown
@@ -93,6 +94,7 @@ Der Kern besteht aus diesen Paketen:
 - Ein Buch wird an gedruckten Seitenzahlen ab 10 erkannt, ein Rezept an mindestens drei Zutaten mit Menge. Andere Seiten bekommen den Tag von Hand.
 - Eine Anschrift wird nur gefunden, wenn auf Straße und Hausnummer gleich Postleitzahl und Ort folgen. Faxnummern werden ausgelassen. Ein verlesenes Bankkonto fällt durch seine Prüfziffern auf und fehlt dann.
 - QR-Codes werden im ganzen Foto gesucht, also auch neben der Seite. In älteren Scans sucht die App beim nächsten Öffnen.
+- Nicht jeder Lesefehler wird gelb markiert, und manches Markierte ist richtig. Ist sehr viel unsicher, bietet die App stattdessen „Genau lesen“ an. Dessen Text hat keine Markierungen. Ältere Scans bekommen sie erst mit „Neu verarbeiten“.
 - Unsaubere Handschrift wird nicht fehlerfrei gelesen. Vergleiche den Text mit dem Foto.
 - Eine Zusammenfassung kann Fehler enthalten oder Wichtiges auslassen. Lange Dokumente liest das Modell in Teilen, das dauert entsprechend länger.
 - Der Nachbau übernimmt Lesefehler. Bei sehr kleinem oder unscharfem Druck ist der Scan die bessere Wahl. Er nutzt die ähnlichste von fünf Schriften, nicht genau die des Originals. Für neuen Text ist nur so viel Platz wie auf dem Papier, längere Einfügungen überdecken sich.

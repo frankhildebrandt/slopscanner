@@ -84,12 +84,16 @@ class ScanFolder(private val directory: Path) {
         saveOrder(originals())
     }
 
-    /** Saves the text of a page and what it was when the app [recognized] it. */
-    fun saveText(original: Path, markdown: String, recognized: String) {
+    /** Saves the text of a page, what it was when the app [recognized] it, and which of those words may be wrong. */
+    fun saveText(original: Path, markdown: String, recognized: String, doubts: Set<Int> = emptySet()) {
         if (!files.exists(original)) return
+        if (doubts != loadDoubts(original)) doubtsFile(original).replaceText(doubts.joinToString(" "))
         recognizedFile(original).replaceText(recognized)
         textFile(original).replaceText(markdown)
     }
+
+    private fun loadDoubts(original: Path): Set<Int> =
+        doubtsFile(original).readTextOrNull().orEmpty().split(' ').mapNotNull { it.toIntOrNull() }.toSet()
 
     fun saveNumber(original: Path, number: Int) {
         if (files.exists(original)) details = details.copy(numbers = details.numbers + (original.pageName to number))
@@ -129,6 +133,7 @@ class ScanFolder(private val directory: Path) {
                 number = details.numbers[original.pageName],
                 recognized = recognizedFile(original).readTextOrNull() ?: markdown,
                 codes = loadCodes(original),
+                doubts = loadDoubts(original),
             )
         }
         return Scan(directory.name, details.name, details.style, pages, details.kind, details.followsLines, loadSummary())
@@ -141,6 +146,9 @@ class ScanFolder(private val directory: Path) {
 
     /** Pages of older scans do not have it. */
     private fun recognizedFile(original: Path) = original.sibling("${original.pageName}.recognized.md")
+
+    /** Most pages do not have it. */
+    private fun doubtsFile(original: Path) = original.sibling("${original.pageName}.doubts.txt")
 
     private fun codesFile(original: Path) = original.sibling("${original.pageName}.codes.properties")
 

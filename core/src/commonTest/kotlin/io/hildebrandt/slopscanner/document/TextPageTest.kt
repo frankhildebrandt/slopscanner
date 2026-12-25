@@ -45,6 +45,15 @@ class TextPageTest {
     }
 
     @Test
+    fun `words in doubt are marked on their page`() {
+        val html = renderPages(listOf("eins **zwei** zum Bei-", "spiel drei\n\nvier"), "", { page, word -> (page to word) in setOf(0 to 1, 1 to 0, 1 to 2) }) {
+            PageLabel("", "", "", "$it")
+        }
+        for (expected in listOf("eins <strong><mark>zwei</mark></strong> zum Bei<a", "</a><mark>spiel</mark> drei", "><mark>vier</mark></p>"))
+            assertTrue(expected in html, expected)
+    }
+
+    @Test
     fun `text cannot add a script`() =
         assertEquals(1, toHtmlPages("<script>alert(1)</script>").split("<script>").size - 1)
 

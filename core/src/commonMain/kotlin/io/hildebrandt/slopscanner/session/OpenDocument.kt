@@ -75,15 +75,16 @@ class OpenDocument(private val scanId: String, private val app: Scanner, private
     /** Replaces the text of a page. */
     fun edit(original: Path, markdown: String) {
         val page = state.value.pages.find { it.original == original } ?: return
-        changeText(original, markdown, page.recognized)
+        changeText(original, markdown, page.recognized, page.doubts)
     }
 
-    private fun changeText(original: Path, markdown: String, recognized: String) {
-        _state.update { state -> state.withPage(original) { it.copy(markdown = markdown, recognized = recognized) } }
-        save { saveText(scanId, original, markdown, recognized) }
+    private fun changeText(original: Path, markdown: String, recognized: String, doubts: Set<Int>) {
+        _state.update { state -> state.withPage(original) { it.copy(markdown = markdown, recognized = recognized, doubts = doubts) } }
+        save { saveText(scanId, original, markdown, recognized, doubts) }
     }
 
-    private fun showRecognized(original: Path, markdown: String) = changeText(original, markdown, recognized = markdown)
+    private fun showRecognized(original: Path, markdown: String, doubts: Set<Int> = emptySet()) =
+        changeText(original, markdown, recognized = markdown, doubts)
 
     /**
      * Finds a block in the photo of its page. Null if the text has changed and the block is gone.
@@ -98,6 +99,13 @@ class OpenDocument(private val scanId: String, private val app: Scanner, private
     /** Replaces the text of a block. */
     fun edit(comparison: Comparison, parts: List<String>) =
         edit(comparison.page.original, comparison.block.replaceIn(comparison.page.markdown, parts))
+
+    /** Replaces the text of a block that the user has compared with the photo, so nothing in it is in doubt any more. */
+    fun confirm(comparison: Comparison, parts: List<String>) {
+        val page = comparison.page
+        val markdown = if (parts == comparison.texts) page.markdown else comparison.block.replaceIn(page.markdown, parts)
+        changeText(page.original, markdown, page.recognized, comparison.otherDoubts)
+    }
 
     fun movePage(from: Int, to: Int) {
         val order = _state.updateAndGet { it.withPageMoved(from, to) }.pages.map { it.original }
@@ -241,7 +249,7 @@ class OpenDocument(private val scanId: String, private val app: Scanner, private
         if (state.value.notice == Notice.SPREADS_SPLIT && spreads != null) {
             addPages(spreads.photos.copy(splitting = Splitting.Never), spreads.originals)
         } else {
-            pagesBeforeReading.forEach { changeText(it.original, it.markdown, it.recognized) }
+            pagesBeforeReading.forEach { changeText(it.original, it.markdown, it.recognized, it.doubts) }
         }
     }
 
@@ -278,7 +286,7 @@ class OpenDocument(private val scanId: String, private val app: Scanner, private
         val pages = scan.pages.map {
             DocumentPage(
                 it.original, it.photo, it.raw, it.markdown.orEmpty(), it.number, it.original in uncertain,
-                recognized = it.recognized.orEmpty(), codes = it.codes.orEmpty(),
+                recognized = it.recognized.orEmpty(), codes = it.codes.orEmpty(), doubts = it.doubts,
             )
         }
         _state.update { it.copy(name = scan.name, chosenKind = scan.chosenKind, pages = pages, style = scan.style, followsLines = scan.followsLines, summary = scan.summary) }
@@ -303,9 +311,10 @@ class OpenDocument(private val scanId: String, private val app: Scanner, private
         for (index in unread) {
             val page = pages[index]
             val number = margins[index].number
-            showRecognized(page.original, fastReader.readText(page, margins[index]))
+            val markdown = fastReader.readText(page, margins[index])
+            showRecognized(page.original, markdown, fastReader.findDoubts(page, markdown))
             number?.let { save { saveNumber(scanId, page.original, it) } }
-            val isUncertain = fastReader.readingOf(page).isHandwritten
+            val isUncertain = fastReader.readingOf(page).isUncertain
             _state.update { state -> state.withPage(page.original) { it.copy(number = number, isUncertain = isUncertain) } }
         }
     }

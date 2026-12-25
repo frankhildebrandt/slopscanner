@@ -23,4 +23,5 @@ fun List<Word>.joinAmount(): List<Word> {
 private operator fun Word.plus(next: Word) = copy(
     text = text + next.text,
     box = Box(box.left, minOf(box.top, next.box.top), next.box.right, maxOf(box.bottom, next.box.bottom)),
+    isSure = isSure && next.isSure,
 )

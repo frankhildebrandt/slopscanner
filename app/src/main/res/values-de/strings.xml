@@ -82,6 +82,11 @@
     <string name="split_here">Hier trennen</string>
     <string name="compare_hint">Tippe auf eine Stelle, um sie mit dem Foto zu vergleichen.</string>
     <string name="compare">Mit dem Foto vergleichen</string>
+    <string name="doubts">Stellen prüfen</string>
+    <string name="doubts_description">Hier ist die Erkennung unsicher</string>
+    <string name="doubtful_words">Unsicher gelesen: %s</string>
+    <string name="skip">Überspringen</string>
+    <string name="looks_right">Stimmt so</string>
     <string name="move_forward">Eine Seite nach vorne</string>
     <string name="move_back">Eine Seite nach hinten</string>
 

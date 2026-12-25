@@ -83,6 +83,11 @@
     <string name="split_here">Separar aquí</string>
     <string name="compare_hint">Toca un pasaje para compararlo con la foto.</string>
     <string name="compare">Comparar con la foto</string>
+    <string name="doubts">Pasajes por revisar</string>
+    <string name="doubts_description">Aquí el texto puede tener errores</string>
+    <string name="doubtful_words">Lectura dudosa: %s</string>
+    <string name="skip">Omitir</string>
+    <string name="looks_right">Está bien</string>
     <string name="move_forward">Mover una página hacia delante</string>
     <string name="move_back">Mover una página hacia atrás</string>
 
