@@ -22,11 +22,11 @@ internal const val USER_AGENT = "Slopscanner (+https://github.com/frankhildebran
 private val TIMEOUT = 60.seconds
 
 /** Why a route could not be searched for. */
-enum class RouteFailure { NO_NAMES, NOT_FOUND, TOO_LARGE, NO_TRAILS, BUSY, OFFLINE, SERVICE_FAILED }
+enum class RouteFailure { LIMIT_REACHED, NO_NAMES, NOT_FOUND, TOO_LARGE, NO_TRAILS, BUSY, OFFLINE, SERVICE_FAILED }
 
 internal class RouteException(val failure: RouteFailure) : Exception(failure.name)
 
-private const val OK = 200
+internal const val OK = 200
 private const val TOO_MANY_REQUESTS = 429
 private const val UNAVAILABLE = 503
 private const val TIMED_OUT = 504

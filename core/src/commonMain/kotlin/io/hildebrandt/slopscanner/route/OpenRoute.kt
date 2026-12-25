@@ -55,8 +55,8 @@ private class RouteMap(val pixels: Pixels, val photoScale: Double) {
 
 /**
  * The search for a hiking route on the map of a [file]. The user taps along the route, which works without a network.
- * Nothing is sent before [search]. The route is not kept, and everything ends with the [viewScope], which has to run on
- * the main thread.
+ * Nothing is sent before [search]. The route that was found last is kept with the page and shown again the next time.
+ * Everything else ends with the [viewScope], which has to run on the main thread.
  */
 class OpenRoute(val file: Path, private val app: Scanner, private val viewScope: CoroutineScope) {
     private val _state = MutableStateFlow(RouteState())
@@ -66,15 +66,25 @@ class OpenRoute(val file: Path, private val app: Scanner, private val viewScope:
     private var map: RouteMap? = null
     private var traced: TracedLine? = null
     private var work: Job? = null
+    private val saved = RouteFile(file)
+
+    init {
+        viewScope.launch { withContext(Dispatchers.IO) { saved.load() }?.let { _state.compareAndSet(RouteState(), it) } }
+    }
 
     /** Continues the line to this [place]. Does nothing during a search or once a route is found, which a slip must not discard. */
     fun tap(place: Corner) {
         if (state.value.run { progress == null && route == null }) changeTaps(state.value.taps + place)
     }
 
-    /** Takes back what was found, or else the last tap. */
+    /** Takes back what was found, or else the last tap. A route stays saved until another one is found. */
     fun undo() {
-        if (state.value.route != null) _state.update { it.copy(route = null) } else changeTaps(state.value.taps.dropLast(1))
+        val (taps, route) = state.value.run { taps to route }
+        when {
+            route == null -> changeTaps(taps.dropLast(1))
+            traced == null -> changeTaps(taps)
+            else -> _state.update { it.copy(route = null) }
+        }
     }
 
     /** Looks for the route on earth. Asks services on the internet, but only this once. */
@@ -86,7 +96,7 @@ class OpenRoute(val file: Path, private val app: Scanner, private val viewScope:
             try {
                 val map = openMap()
                 val route = app.routeFinder.find(loader.load(file), line, map.photoScale) { progress -> _state.update { it.copy(progress = progress) } }
-                _state.update { it.copy(progress = null, route = route.copy(parts = route.parts.map { part -> part.copy(line = part.line.map(map::toShares)) })) }
+                show(route.copy(parts = route.parts.map { part -> part.copy(line = part.line.map(map::toShares)) }))
             } catch (e: RouteException) {
                 _state.update { it.copy(progress = null, failure = e.failure) }
             }
@@ -105,6 +115,11 @@ class OpenRoute(val file: Path, private val app: Scanner, private val viewScope:
     suspend fun export(name: String, texts: GpxTexts): Path = withContext(Dispatchers.IO) {
         val route = state.value.route ?: throw IOException("There is no route")
         app.exports.write("$name.$EXTENSION", route.toGpx(texts).encodeToByteArray())
+    }
+
+    private suspend fun show(route: FoundRoute) {
+        withContext(Dispatchers.IO) { saved.save(state.value.taps, state.value.line, route) }
+        _state.update { it.copy(progress = null, route = route) }
     }
 
     private fun changeTaps(taps: List<Corner>) {
