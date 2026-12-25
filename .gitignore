@@ -11,4 +11,5 @@ site/.astro/
 site/dist/
 ios/*.xcodeproj/
 ios/Slopscanner/Info.plist
+ios/ShareExtension/Info.plist
 ios/build/

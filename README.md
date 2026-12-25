@@ -56,6 +56,8 @@ cd ios && xcodegen            # erzeugt Slopscanner.xcodeproj
 open Slopscanner.xcodeproj    # Team unter „Signing“ wählen, dann starten
 ```
 
+Das Team brauchen die beiden Targets `Slopscanner` und `ShareExtension`. Sie tauschen Dateien über die App Group `group.io.hildebrandt.slopscanner` aus.
+
 ```sh
 ./gradlew :core:iosSimulatorArm64Test   # Tests des Kerns
 cd ios && xcodebuild test -project Slopscanner.xcodeproj -scheme Slopscanner \
