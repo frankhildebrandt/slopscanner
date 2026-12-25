@@ -1,33 +1,25 @@
 package io.hildebrandt.slopscanner.ui.document
 
-import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.hildebrandt.slopscanner.R
 import io.hildebrandt.slopscanner.document.BlockPlace
 import io.hildebrandt.slopscanner.session.DocumentState
 import io.hildebrandt.slopscanner.ui.MarkerColor
+import io.hildebrandt.slopscanner.ui.SectionItem
 
 /** Leads to what the app knows about the document, and says what is there. */
 @Composable
@@ -77,24 +69,3 @@ private fun summaryLabel(state: DocumentState): Int = when {
 private fun MarkedCount(count: Int) = Surface(shape = CircleShape, color = MarkerColor, contentColor = Color.Black) {
     Text(count.toString(), Modifier.padding(horizontal = 10.dp, vertical = 2.dp), style = MaterialTheme.typography.labelLarge)
 }
-
-@Composable
-private fun SectionItem(
-    @DrawableRes icon: Int,
-    @StringRes title: Int,
-    description: String? = null,
-    count: @Composable () -> Unit = {},
-    onClick: () -> Unit,
-) = ListItem(
-    headlineContent = { Text(stringResource(title)) },
-    supportingContent = description?.let { { Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis) } },
-    leadingContent = { Icon(painterResource(icon), contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
-    trailingContent = {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            count()
-            Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = null)
-        }
-    },
-    modifier = Modifier.clickable(onClick = onClick),
-    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-)

@@ -9,6 +9,8 @@ typealias CaptureGuide = ScannerCore.capture.CaptureGuide
 typealias CaptureHint = ScannerCore.capture.Hint
 typealias CaptureMode = ScannerCore.capture.CaptureMode
 typealias Comparison = ScannerCore.session.Comparison
+typealias DirectoryEntry = ScannerCore.storage.DirectoryEntry
+typealias DirectorySection = ScannerCore.storage.DirectorySection
 typealias DocumentKind = ScannerCore.document.DocumentKind
 typealias DocumentPage = ScannerCore.session.DocumentPage
 typealias DocumentSession = ScannerCore.session.DocumentSession
@@ -16,14 +18,17 @@ typealias DocumentState = ScannerCore.session.DocumentState
 typealias Excerpt = ScannerCore.storage.Excerpt
 typealias ExportFormat = ScannerCore.export.ExportFormat
 typealias FilePath = ExportedKotlinPackages.okio.Path
+typealias Finding = ScannerCore.finding.Finding
 typealias FindingKind = ScannerCore.finding.FindingKind
 typealias Fold = ScannerCore.page.Fold
 typealias Guidance = ScannerCore.capture.Guidance
 typealias ImportProgress = ScannerCore.storage.ImportProgress
+typealias KindCount = ScannerCore.storage.KindCount
 typealias LinePlace = ScannerCore.recognition.LinePlace
 typealias NewPages = ScannerCore.storage.NewPages
 typealias Notice = ScannerCore.session.Notice
 typealias OpenDocument = ScannerCore.session.OpenDocument
+typealias Overview = ScannerCore.storage.Overview
 typealias PageFormat = ScannerCore.page.PageFormat
 typealias PageLook = ScannerCore.page.PageLook
 typealias PageStyle = ScannerCore.page.PageStyle
@@ -66,6 +71,10 @@ extension [Scan] {
     /// Finds the scans of a kind that fit the query.
     func select(kind: DocumentKind?, query: String) -> ScanSelection {
         ScannerCore.storage.select(self, kind: kind, query: query)
+    }
+
+    func toOverview() -> Overview {
+        ScannerCore.storage.toOverview(self)
     }
 }
 

@@ -26,17 +26,19 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import io.hildebrandt.slopscanner.R
 import io.hildebrandt.slopscanner.ui.IconAction
+import io.hildebrandt.slopscanner.ui.label
 
-/** Shows the name of the app, or a field for the [query] while the user searches. */
+/** Shows where the user is, or a field for the [query] while they search. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun LibraryBar(query: String?, onQuery: (String?) -> Unit) {
+fun LibraryBar(place: LibraryPlace, query: String?, onQuery: (String?) -> Unit, onBack: () -> Unit) {
     if (query == null) {
         TopAppBar(
-            title = { AppName() },
+            title = { PlaceTitle(place) },
+            navigationIcon = { if (place != LibraryPlace.Start) IconAction(R.drawable.ic_arrow_back, R.string.back, onClick = onBack) },
             actions = {
                 IconAction(R.drawable.ic_search, R.string.search) { onQuery("") }
-                LanguageAction()
+                if (place == LibraryPlace.Start) LanguageAction()
             },
         )
         return
@@ -46,6 +48,13 @@ fun LibraryBar(query: String?, onQuery: (String?) -> Unit) {
         title = { SearchField(query, onQuery) },
         navigationIcon = { IconAction(R.drawable.ic_arrow_back, R.string.back) { onQuery(null) } },
     )
+}
+
+@Composable
+private fun PlaceTitle(place: LibraryPlace) = when (place) {
+    LibraryPlace.Start -> AppName()
+    LibraryPlace.Scans -> Text(stringResource(R.string.all_scans))
+    is LibraryPlace.Directory -> Text(stringResource(place.kind.label))
 }
 
 @Composable
