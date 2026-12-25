@@ -1,6 +1,6 @@
 ---
 import Page from '../layouts/Page.astro';
-import { COFFEE_PRIVACY, ISSUES, link, MODEL, OSMF_PRIVACY } from '../lib/site';
+import { COFFEE_PRIVACY, FOSSGIS_PRIVACY, ISSUES, link, MODEL, OSMF_PRIVACY } from '../lib/site';
 import '../styles/prose.css';
 ---
 
@@ -35,9 +35,10 @@ import '../styles/prose.css';
       <p>
         Nur wenn du bei einer Wanderkarte auf „Route im Netz suchen“ tippst, schickt die App kurze Texte aus der Karte, die wie Ortsnamen aussehen,
         an Nominatim und die Grenzen des Gebiets an Overpass. Nominatim betreibt die OpenStreetMap Foundation, Overpass der österreichische Verein
-        Private.coffee. Ihre Adressen liest die App vorher aus einer Datei bei GitHub. Alle drei erfahren dabei deine IP-Adresse. Es gelten die
-        Datenschutzerklärungen der <a href={OSMF_PRIVACY}>OpenStreetMap Foundation</a> und von <a href={COFFEE_PRIVACY}>Private.coffee</a>. Das Foto
-        wird nie verschickt.
+        Private.coffee. Ist dessen Server ausgelastet, gehen die Grenzen stattdessen an den Overpass-Server des deutschen Vereins FOSSGIS. Die
+        Adressen liest die App vorher aus einer Datei bei GitHub. Wer gefragt wird, erfährt dabei deine IP-Adresse. Es gelten die
+        Datenschutzerklärungen der <a href={OSMF_PRIVACY}>OpenStreetMap Foundation</a>, von <a href={COFFEE_PRIVACY}>Private.coffee</a> und vom
+        <a href={FOSSGIS_PRIVACY}>FOSSGIS e. V.</a> Das Foto wird nie verschickt.
         <a href={link('docs/route-aus-wanderkarte/')}>Was genau an wen geht</a>
       </p>
 
@@ -60,8 +61,8 @@ import '../styles/prose.css';
           Slopscanner collects no data. Photos, scans and text stay on your device: no account, no ads, no analytics. The only download is an
           optional language model from Hugging Face, which sees your IP address when you start it. If you search for the route on a hiking map,
           place names from the map and the bounds of the area go to Nominatim, run by the <a href={OSMF_PRIVACY}>OpenStreetMap Foundation</a>,
-          and to Overpass, run by <a href={COFFEE_PRIVACY}>Private.coffee</a>, never the photo. Their addresses are read from a file on GitHub. All
-          three see your IP address. You decide where exported documents go.
+          and to Overpass, run by <a href={COFFEE_PRIVACY}>Private.coffee</a> or, if that is busy, by <a href={FOSSGIS_PRIVACY}>FOSSGIS</a>, never the
+          photo. Their addresses are read from a file on GitHub. Whoever is asked sees your IP address. You decide where exported documents go.
           Questions: <a href="mailto:frank@hildebrandt.io">frank@hildebrandt.io</a>.
         </p>
       </div>

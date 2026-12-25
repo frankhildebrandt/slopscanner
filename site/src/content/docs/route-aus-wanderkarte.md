@@ -36,10 +36,10 @@ Bis du auf „Route im Netz suchen“ tippst, nichts. Danach geht das hinaus:
 | Was | An wen | Wozu |
 | --- | --- | --- |
 | Bis zu 20 kurze Texte rund um die Route, die wie Ortsnamen aussehen | Nominatim (nominatim.openstreetmap.org) | findet heraus, wo die Karte liegt |
-| Die Grenzen des Gebiets um die Route | Overpass bei Private.coffee (overpass.private.coffee) | liefert die Wege in diesem Gebiet |
-| Der Abruf einer kleinen Datei, ohne Angaben zu deiner Karte | GitHub | nennt die Adressen der beiden Dienste, falls sie sich einmal ändern |
+| Die Grenzen des Gebiets um die Route | Overpass bei Private.coffee (overpass.private.coffee), und nur wenn das ausgelastet ist, beim FOSSGIS e. V. (overpass-api.de) | liefert die Wege in diesem Gebiet |
+| Der Abruf einer kleinen Datei, ohne Angaben zu deiner Karte | GitHub | nennt die Adressen der Dienste, falls sie sich einmal ändern |
 
-**Das Foto wird nie verschickt**, auch deine Tipps und die Linie nicht. Zahlen, lange Sätze, E-Mail-Adressen, Telefonnummern und Websites lässt die App weg. Wie bei jeder Verbindung sehen die Dienste deine IP-Adresse und dass die Anfrage von Slopscanner kommt. Dazu schickt die App die Adresse dieses Projekts bei GitHub, damit die Betreiber sich bei Problemen melden können. Was sie speichern, steht in den Datenschutzerklärungen von [Nominatim](https://osmfoundation.org/wiki/Privacy_Policy) und [Private.coffee](https://overpass.private.coffee/#privacy).
+**Das Foto wird nie verschickt**, auch deine Tipps und die Linie nicht. Zahlen, lange Sätze, E-Mail-Adressen, Telefonnummern und Websites lässt die App weg. Wie bei jeder Verbindung sehen die Dienste deine IP-Adresse und dass die Anfrage von Slopscanner kommt. Dazu schickt die App die Adresse dieses Projekts bei GitHub, damit die Betreiber sich bei Problemen melden können. Was sie speichern, steht in den Datenschutzerklärungen von [Nominatim](https://osmfoundation.org/wiki/Privacy_Policy), [Private.coffee](https://overpass.private.coffee/#privacy) und [FOSSGIS](https://www.fossgis.de/datenschutzerklärung/).
 
 Antworten merkt sich die App auf deinem Gerät, damit sie dasselbe nicht zweimal fragt.
 

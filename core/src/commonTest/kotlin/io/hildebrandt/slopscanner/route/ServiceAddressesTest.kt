@@ -10,9 +10,10 @@ class ServiceAddressesTest {
     private val usual = ServiceAddresses()
 
     @Test
-    fun `the file can move both services`() {
-        val text = "# Services\nplaces=https://places.example.org/search\ntrails=https://trails.example.org:8443/api/interpreter\n"
-        assertEquals(ServiceAddresses("https://places.example.org/search", "https://trails.example.org:8443/api/interpreter"), parseAddresses(text))
+    fun `the file can move all services`() {
+        val text = "# Services\nplaces=https://places.example.org/search\ntrails=https://trails.example.org:8443/api/interpreter\nspareTrails=https://spare.example.org/api\n"
+        val moved = ServiceAddresses("https://places.example.org/search", "https://trails.example.org:8443/api/interpreter", "https://spare.example.org/api")
+        assertEquals(moved, parseAddresses(text))
     }
 
     @Test
@@ -22,7 +23,7 @@ class ServiceAddressesTest {
             "https://user:secret@example.org/search", "https://example.org/search?key=1", "https://example.org/search#part",
             "https://example.org/a b", "https://example.org/search https://other.example.org", "javascript:alert(1)", "file:///etc/hosts",
         )
-        for (address in strange) assertEquals(usual, parseAddresses("places=$address\ntrails=$address\n"), address)
+        for (address in strange) assertEquals(usual, parseAddresses("places=$address\ntrails=$address\nspareTrails=$address\n"), address)
     }
 
     @Test

@@ -302,4 +302,5 @@
     <string name="route_disclaimer_title">Bevor du losgehst</string>
     <string name="route_disclaimer">Diese Route wurde automatisch aus einem Foto erkannt und kann falsch oder unvollständig sein. Verlass dich unterwegs nicht allein darauf und beachte Wegweiser, Sperrungen und Wetter. Nur für den eigenen Gebrauch: Die Vorlage kann urheberrechtlich geschützt sein.</string>
     <string name="route_credit">Die Route wurde anhand von OpenStreetMap-Wegedaten rekonstruiert.</string>
+    <string name="route_fix_map">Kartenfehler melden</string>
 </resources>

@@ -5734,6 +5734,29 @@
         }
       }
     },
+    "route_fix_map" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Report a map error"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kartenfehler melden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Informar de un error del mapa"
+          }
+        }
+      }
+    },
     "route_fits" : {
       "extractionState" : "manual",
       "localizations" : {
