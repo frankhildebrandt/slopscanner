@@ -40,7 +40,7 @@ fun DocumentText(
     val resources = LocalResources.current
     val pages = state.pages.map { Triple(it.markdown, it.number, it.doubts) }
     val html = remember(pages, resources) {
-        renderText(state, resources.getString(R.string.compare_hint)) { index ->
+        renderText(state) { index ->
             val number = state.pages[index].number ?: (index + 1)
             PageLabel(
                 title = resources.getString(R.string.page_number, number),

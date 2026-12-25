@@ -45,7 +45,6 @@ fun SectionList(
                 SectionItem(
                     icon = R.drawable.ic_help,
                     title = R.string.doubts,
-                    description = stringResource(R.string.doubts_description),
                     count = { MarkedCount(doubts.size) },
                 ) { onCompare(doubts.first()) }
                 HorizontalDivider(Modifier.padding(horizontal = 16.dp))
@@ -53,7 +52,7 @@ fun SectionList(
             SectionItem(
                 icon = R.drawable.ic_data,
                 title = DocumentSection.FINDINGS.label,
-                description = found.joinToString().ifEmpty { stringResource(R.string.no_findings_short) },
+                description = found.joinToString().ifEmpty { stringResource(R.string.no_findings) },
                 count = { if (found.isNotEmpty()) Text(found.size.toString(), style = MaterialTheme.typography.labelLarge) },
             ) { onOpen(DocumentSection.FINDINGS) }
             HorizontalDivider(Modifier.padding(horizontal = 16.dp))
@@ -83,12 +82,12 @@ private fun MarkedCount(count: Int) = Surface(shape = CircleShape, color = Marke
 private fun SectionItem(
     @DrawableRes icon: Int,
     @StringRes title: Int,
-    description: String,
+    description: String? = null,
     count: @Composable () -> Unit = {},
     onClick: () -> Unit,
 ) = ListItem(
     headlineContent = { Text(stringResource(title)) },
-    supportingContent = { Text(description, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+    supportingContent = description?.let { { Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis) } },
     leadingContent = { Icon(painterResource(icon), contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
     trailingContent = {
         Row(verticalAlignment = Alignment.CenterVertically) {

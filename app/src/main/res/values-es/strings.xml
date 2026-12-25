@@ -2,7 +2,7 @@
 <resources>
     <!-- Library -->
     <string name="empty_title">Aún no hay escaneos</string>
-    <string name="empty_description">Una receta, páginas de un libro o una factura de hotel: escanea todas las páginas que quieras o elige fotos. El texto se lee en tu dispositivo y tus fotos no salen de él.</string>
+    <string name="empty_description">Tus fotos se quedan en tu dispositivo.</string>
     <string name="scan">Escanear</string>
     <string name="gallery">Galería</string>
     <string name="pick_photo">Elegir fotos de la galería</string>
@@ -46,7 +46,6 @@
     <string name="cancel">Cancelar</string>
     <string name="undo">Deshacer</string>
     <string name="rename">Cambiar nombre</string>
-    <string name="rename_hint">Los archivos exportados también se llamarán así.</string>
     <string name="delete">Eliminar</string>
     <string name="delete_title">¿Eliminar el escaneo?</string>
     <string name="delete_description">Las fotos y el texto se eliminarán definitivamente del dispositivo.</string>
@@ -61,30 +60,25 @@
     <string name="arrange">Ordenar</string>
     <string name="turn_page">Girar a la derecha</string>
     <string name="turn_page_title">¿Girar la página?</string>
-    <string name="corrections_lost">La app volverá a leer la página. Se perderán tus cambios en el texto.</string>
+    <string name="corrections_lost">Se perderán tus cambios en el texto.</string>
     <string name="replace_page">Sustituir página</string>
     <string name="delete_page">Eliminar página</string>
     <string name="delete_page_title">¿Eliminar la página?</string>
     <string name="delete_page_description">La foto y el texto de esta página se eliminarán definitivamente del dispositivo.</string>
     <string name="remake_pages">Volver a procesar</string>
     <string name="remake_pages_title">¿Volver a procesar las páginas?</string>
-    <string name="remake_pages_description">La app vuelve a crear todas las páginas a partir de las fotos guardadas y las lee de nuevo. Se perderán tus cambios en el texto.</string>
     <string name="straighten_lines">Enderezar líneas</string>
     <string name="straighten_lines_title">¿Enderezar las líneas?</string>
-    <string name="straighten_lines_description">Para papel doblado o arrugado: la app deforma todas las páginas hasta que las líneas de texto y las líneas impresas quedan rectas, y las lee de nuevo. Se perderán tus cambios en el texto. El texto curvo o inclinado a propósito puede quedar mal.</string>
     <string name="straighten_lines_off_title">¿Dejar de enderezar las líneas?</string>
     <string name="turned_on">Activado</string>
     <string name="spreads_split">Las páginas dobles se han dividido.</string>
     <string name="split_page">Separar página doble</string>
     <string name="split_page_title">¿Separar la página doble?</string>
-    <string name="split_hint">La app ha buscado el pliegue. Si la línea no coincide, arrastra los dos tiradores.</string>
     <string name="fold_top">Parte superior del pliegue</string>
     <string name="fold_bottom">Parte inferior del pliegue</string>
     <string name="split_here">Separar aquí</string>
-    <string name="compare_hint">Toca un pasaje para compararlo con la foto.</string>
     <string name="compare">Comparar con la foto</string>
     <string name="doubts">Pasajes por revisar</string>
-    <string name="doubts_description">Aquí el texto puede tener errores</string>
     <string name="doubtful_words">Lectura dudosa: %s</string>
     <string name="skip">Omitir</string>
     <string name="looks_right">Está bien</string>
@@ -112,19 +106,17 @@
     <string name="starting_model">Iniciando el modelo de lenguaje…</string>
     <string name="reading_accurately">Leyendo el texto con precisión…</string>
     <string name="read_accurately">Leer mejor</string>
-    <string name="read_again">Texto leído de nuevo. Conviene compararlo con la foto.</string>
+    <string name="read_again">Texto leído de nuevo.</string>
     <string name="reading_failed">No se pudo leer el texto con precisión.</string>
     <string name="truncated">Una página era demasiado larga y falta texto al final. Escanéala en dos partes.</string>
     <string name="suggestion_title">¿Escrito a mano o difícil de leer?</string>
-    <string name="suggestion_description">Es probable que el texto aún tenga errores. La lectura precisa tarda más, pero también entiende la escritura a mano.</string>
 
     <!-- Language model -->
-    <string name="model_missing">Para la escritura a mano y las páginas difíciles, la aplicación necesita un modelo de lenguaje. Se descarga una sola vez por wifi (2,5 GB) y después funciona sin internet.</string>
+    <string name="model_missing">Para esto hace falta un modelo de lenguaje. Se descarga una sola vez por wifi (2,5 GB).</string>
     <string name="model_download">Descargar modelo</string>
     <string name="model_download_title">Modelo de lenguaje de Slopscanner</string>
     <string name="model_downloading">Descargando el modelo: %1$d %%</string>
     <string name="model_waiting">La descarga está esperando una red wifi (%1$d %%).</string>
-    <string name="model_background_hint">Mientras tanto puedes seguir usando la aplicación o cerrarla.</string>
     <string name="cancel_download">Cancelar descarga</string>
     <string name="model_verifying">Comprobando el modelo…</string>
     <string name="model_failed">La descarga ha fallado. Comprueba la wifi y que haya 2,5 GB de espacio libre.</string>
@@ -137,15 +129,10 @@
     <string name="share_pdf">Compartir PDF</string>
     <string name="creating_pdf">Creando el PDF…</string>
     <string name="original_pdf">PDF: Escaneo</string>
-    <string name="original_pdf_description">Las páginas limpias, con texto oculto para poder buscar</string>
     <string name="rebuilt_pdf">PDF: Reconstruido</string>
-    <string name="rebuilt_pdf_description">Compuesto de nuevo con letra real, todo en su sitio</string>
     <string name="formatted_pdf">PDF: Con formato nuevo</string>
-    <string name="formatted_pdf_description">El texto reconocido como documento limpio</string>
     <string name="word">Word</string>
-    <string name="word_description">Para seguir editando</string>
     <string name="markdown">Markdown</string>
-    <string name="markdown_description">Para notas, por ejemplo en Obsidian</string>
     <string name="copy">Copiar</string>
     <string name="save">Guardar</string>
     <string name="share">Compartir</string>
@@ -156,9 +143,8 @@
     <!-- Findings -->
     <string name="bank_account">Cuenta bancaria</string>
     <string name="call">Llamar</string>
-    <string name="no_findings">No se encontraron códigos QR, teléfonos, correos, sitios web, direcciones ni cuentas bancarias.</string>
+    <string name="no_findings">No se encontró nada</string>
     <string name="findings">Datos encontrados</string>
-    <string name="no_findings_short">No se encontró nada</string>
     <string name="open_code">Código QR · Abrir</string>
     <string name="open_website">Abrir sitio web</string>
     <string name="qr_code">Código QR</string>
@@ -173,11 +159,9 @@
     <string name="summary">Resumen</string>
     <string name="summary_missing">Aún no escrito</string>
     <string name="summary_old">Desactualizado</string>
-    <string name="summary_hint">Escrito por un modelo de lenguaje. Comprueba lo importante en el texto.</string>
     <string name="summary_outdated">El texto ha cambiado desde que se escribió este resumen.</string>
     <string name="summarize">Resumir</string>
     <string name="summarize_again">Resumir de nuevo</string>
     <string name="nothing_to_summarize">No hay texto que resumir.</string>
     <string name="summary_failed">No se pudo escribir el resumen.</string>
-    <string name="model_missing_summary">Para escribir resúmenes, la aplicación necesita un modelo de lenguaje. Se descarga una sola vez por wifi (2,5 GB) y después funciona sin internet.</string>
 </resources>

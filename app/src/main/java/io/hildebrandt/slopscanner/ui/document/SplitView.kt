@@ -61,7 +61,6 @@ fun SplitView(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
     ) {
-        Text(stringResource(R.string.split_hint))
         FoldPicker(image, fold, onChange = { choice = it })
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             OutlinedButton(onCancel, Modifier.weight(1f)) { Text(stringResource(R.string.cancel)) }

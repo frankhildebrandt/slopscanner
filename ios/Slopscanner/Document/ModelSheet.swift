@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Explains the one-time model download, shows its progress and offers to read once it is done.
+/// Offers the one-time model download, shows its progress and offers to read once it is done.
 struct ModelSheet: View {
     let installer: ModelInstaller
     let onRead: () -> Void
@@ -12,7 +12,7 @@ struct ModelSheet: View {
                 Text(.modelReady)
                 Button(.readNow, action: onRead).glassButton(isProminent: true)
             } else {
-                ModelDownload(installer: installer, reason: .modelMissing)
+                ModelDownload(installer: installer)
             }
         }
         .padding(24)
@@ -22,15 +22,14 @@ struct ModelSheet: View {
     }
 }
 
-/// The way to the language model until it is ready. The reason tells what it is needed for.
+/// The way to the language model until it is ready.
 struct ModelDownload: View {
     let installer: ModelInstaller
-    let reason: LocalizedStringResource
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             switch installer.state {
-            case .missing: start(reason, action: .modelDownload)
+            case .missing: start(.modelMissing, action: .modelDownload)
             case .failed: start(.modelFailed, action: .retry)
             case .verifying:
                 HStack(spacing: 12) { ProgressView(); Text(.modelVerifying) }
@@ -38,7 +37,6 @@ struct ModelDownload: View {
                 let percent = Int(progress * 100)
                 Text(isWaiting ? .modelWaiting(percent) : .modelDownloading(percent)).monospacedDigit()
                 ProgressView(value: progress)
-                Text(.modelBackgroundHint).font(.footnote).foregroundStyle(Color.muted)
                 Button(.cancelDownload, action: installer.cancel)
             case .ready: EmptyView()
             }

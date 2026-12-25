@@ -148,5 +148,5 @@ data class DocumentState(
 }
 
 /** Renders the text of all pages to read on the screen and marks what is in doubt. */
-fun renderText(state: DocumentState, hint: String, label: (Int) -> PageLabel): String =
-    renderPages(state.pages.map { it.markdown }, hint, { page, word -> word in state.pages[page].doubtfulWords }, label)
+fun renderText(state: DocumentState, label: (Int) -> PageLabel): String =
+    renderPages(state.pages.map { it.markdown }, { page, word -> word in state.pages[page].doubtfulWords }, label)

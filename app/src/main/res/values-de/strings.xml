@@ -2,7 +2,7 @@
 <resources>
     <!-- Library -->
     <string name="empty_title">Noch keine Scans</string>
-    <string name="empty_description">Ob Rezept, Buchseiten oder Hotelrechnung: Scanne beliebig viele Seiten oder wähle Fotos aus. Der Text wird direkt auf deinem Gerät gelesen, deine Fotos verlassen es nicht.</string>
+    <string name="empty_description">Deine Fotos bleiben auf deinem Gerät.</string>
     <string name="scan">Scannen</string>
     <string name="gallery">Galerie</string>
     <string name="pick_photo">Fotos aus der Galerie wählen</string>
@@ -45,7 +45,6 @@
     <string name="cancel">Abbrechen</string>
     <string name="undo">Rückgängig</string>
     <string name="rename">Umbenennen</string>
-    <string name="rename_hint">So heißen auch exportierte Dateien.</string>
     <string name="delete">Löschen</string>
     <string name="delete_title">Scan löschen?</string>
     <string name="delete_description">Fotos und Text werden endgültig vom Gerät gelöscht.</string>
@@ -60,30 +59,25 @@
     <string name="arrange">Ordnen</string>
     <string name="turn_page">Nach rechts drehen</string>
     <string name="turn_page_title">Seite drehen?</string>
-    <string name="corrections_lost">Die App liest die Seite danach neu. Deine Änderungen am Text gehen dabei verloren.</string>
+    <string name="corrections_lost">Deine Änderungen am Text gehen verloren.</string>
     <string name="replace_page">Seite ersetzen</string>
     <string name="delete_page">Seite löschen</string>
     <string name="delete_page_title">Seite löschen?</string>
     <string name="delete_page_description">Foto und Text dieser Seite werden endgültig vom Gerät gelöscht.</string>
     <string name="remake_pages">Neu verarbeiten</string>
     <string name="remake_pages_title">Seiten neu verarbeiten?</string>
-    <string name="remake_pages_description">Die App macht alle Seiten noch einmal aus den gespeicherten Fotos und liest sie neu. Deine Änderungen am Text gehen dabei verloren.</string>
     <string name="straighten_lines">Linien gerade ziehen</string>
     <string name="straighten_lines_title">Linien gerade ziehen?</string>
-    <string name="straighten_lines_description">Für geknicktes oder zerknittertes Papier: Die App verzerrt alle Seiten so, dass Textzeilen und gedruckte Linien gerade werden, und liest sie neu. Deine Änderungen am Text gehen dabei verloren. Absichtlich gebogene oder schräge Schrift kann danach falsch aussehen.</string>
     <string name="straighten_lines_off_title">Linien nicht mehr gerade ziehen?</string>
     <string name="turned_on">Eingeschaltet</string>
     <string name="spreads_split">Doppelseiten wurden geteilt.</string>
     <string name="split_page">Doppelseite trennen</string>
     <string name="split_page_title">Doppelseite trennen?</string>
-    <string name="split_hint">Die App hat den Falz gesucht. Liegt die Linie daneben, zieh die beiden Griffe zurecht.</string>
     <string name="fold_top">Falz oben</string>
     <string name="fold_bottom">Falz unten</string>
     <string name="split_here">Hier trennen</string>
-    <string name="compare_hint">Tippe auf eine Stelle, um sie mit dem Foto zu vergleichen.</string>
     <string name="compare">Mit dem Foto vergleichen</string>
     <string name="doubts">Stellen prüfen</string>
-    <string name="doubts_description">Hier ist die Erkennung unsicher</string>
     <string name="doubtful_words">Unsicher gelesen: %s</string>
     <string name="skip">Überspringen</string>
     <string name="looks_right">Stimmt so</string>
@@ -111,19 +105,17 @@
     <string name="starting_model">Sprachmodell wird gestartet …</string>
     <string name="reading_accurately">Text wird genau gelesen …</string>
     <string name="read_accurately">Genau lesen</string>
-    <string name="read_again">Text neu gelesen. Vergleiche ihn am besten mit dem Foto.</string>
+    <string name="read_again">Text neu gelesen.</string>
     <string name="reading_failed">Der Text konnte nicht genau gelesen werden.</string>
     <string name="truncated">Eine Seite war zu lang, am Ende fehlt Text. Scanne sie in zwei Teilen.</string>
     <string name="suggestion_title">Handschrift oder schwer lesbar?</string>
-    <string name="suggestion_description">Der Text ist wahrscheinlich noch fehlerhaft. Genaues Lesen dauert länger, versteht aber auch Handschrift.</string>
 
     <!-- Language model -->
-    <string name="model_missing">Für Handschrift und schwierige Seiten braucht die App ein Sprachmodell. Es wird einmalig über WLAN geladen (2,5 GB) und arbeitet danach ohne Internet.</string>
+    <string name="model_missing">Dafür braucht die App ein Sprachmodell. Es wird einmalig über WLAN geladen (2,5 GB).</string>
     <string name="model_download">Modell laden</string>
     <string name="model_download_title">Slopscanner-Sprachmodell</string>
     <string name="model_downloading">Modell wird geladen: %1$d %%</string>
     <string name="model_waiting">Der Download wartet auf WLAN (%1$d %%).</string>
-    <string name="model_background_hint">Du kannst die App solange weiter benutzen oder schließen.</string>
     <string name="cancel_download">Download abbrechen</string>
     <string name="model_verifying">Modell wird geprüft …</string>
     <string name="model_failed">Der Download ist fehlgeschlagen. Prüfe das WLAN und ob 2,5 GB Speicher frei sind.</string>
@@ -136,15 +128,10 @@
     <string name="share_pdf">PDF teilen</string>
     <string name="creating_pdf">PDF wird erstellt …</string>
     <string name="original_pdf">PDF: Scan</string>
-    <string name="original_pdf_description">Die sauberen Seiten, durchsuchbar durch hinterlegten Text</string>
     <string name="rebuilt_pdf">PDF: Nachbau</string>
-    <string name="rebuilt_pdf_description">Neu gesetzt mit echter Schrift, alles an seinem Platz</string>
     <string name="formatted_pdf">PDF: Neu formatiert</string>
-    <string name="formatted_pdf_description">Der erkannte Text als sauberes Dokument</string>
     <string name="word">Word</string>
-    <string name="word_description">Zum Weiterbearbeiten</string>
     <string name="markdown">Markdown</string>
-    <string name="markdown_description">Für Notizen, z. B. in Obsidian</string>
     <string name="copy">Kopieren</string>
     <string name="save">Speichern</string>
     <string name="share">Teilen</string>
@@ -155,9 +142,8 @@
     <!-- Findings -->
     <string name="bank_account">Bankkonto</string>
     <string name="call">Anrufen</string>
-    <string name="no_findings">Hier wurden keine QR-Codes, Telefonnummern, E-Mail-Adressen, Websites, Anschriften oder Bankkonten gefunden.</string>
+    <string name="no_findings">Nichts gefunden</string>
     <string name="findings">Gefundene Daten</string>
-    <string name="no_findings_short">Nichts gefunden</string>
     <string name="open_code">QR-Code · Öffnen</string>
     <string name="open_website">Website öffnen</string>
     <string name="qr_code">QR-Code</string>
@@ -172,11 +158,9 @@
     <string name="summary">Zusammenfassung</string>
     <string name="summary_missing">Noch nicht erstellt</string>
     <string name="summary_old">Veraltet</string>
-    <string name="summary_hint">Von einem Sprachmodell geschrieben. Prüfe Wichtiges im Text.</string>
     <string name="summary_outdated">Der Text hat sich seit dieser Zusammenfassung geändert.</string>
     <string name="summarize">Zusammenfassen</string>
     <string name="summarize_again">Neu zusammenfassen</string>
     <string name="nothing_to_summarize">Es gibt keinen Text zum Zusammenfassen.</string>
     <string name="summary_failed">Die Zusammenfassung konnte nicht geschrieben werden.</string>
-    <string name="model_missing_summary">Für Zusammenfassungen braucht die App ein Sprachmodell. Es wird einmalig über WLAN geladen (2,5 GB) und arbeitet danach ohne Internet.</string>
 </resources>

@@ -24,7 +24,7 @@ struct DocumentText: View {
     }
 
     private func html(_ state: DocumentState) -> String {
-        ScannerCore.session.renderText(state: state, hint: String(localized: .compareHint)) { index in
+        ScannerCore.session.renderText(state: state) { index in
             let number = Int(state.pages[Int(index)].number ?? index + 1)
             return ScannerCore.document.PageLabel(
                 title: String(localized: .pageNumber(number)),
@@ -41,10 +41,9 @@ struct AccurateSuggestion: View {
     let onAccept: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(.suggestionTitle).font(.headline)
-            Text(.suggestionDescription).font(.subheadline)
-            Button(.readAccurately, action: onAccept).fontWeight(.semibold).frame(maxWidth: .infinity, alignment: .trailing)
+        HStack(spacing: 12) {
+            Text(.suggestionTitle).frame(maxWidth: .infinity, alignment: .leading)
+            Button(.readAccurately, action: onAccept).fontWeight(.semibold)
         }
         .padding(16)
         .background(Color.container, in: .rect(cornerRadius: 24))

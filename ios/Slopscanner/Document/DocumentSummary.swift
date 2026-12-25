@@ -29,13 +29,13 @@ struct DocumentSummary: View {
         } else if let summary = state.summary {
             VStack(spacing: 0) {
                 if state.isIdle, state.isSummaryOutdated { outdatedNote }
-                HtmlView(html: ScannerCore.document.renderText(markdown: summary.markdown, hint: String(localized: .summaryHint)), page: text)
+                HtmlView(html: ScannerCore.document.renderText(markdown: summary.markdown), page: text)
             }
         } else if state.isIdle {
             if !hasText {
                 Text(.nothingToSummarize).foregroundStyle(Color.muted).padding(24)
             } else if model.installer.state != .ready {
-                ModelDownload(installer: model.installer, reason: .modelMissingSummary).padding(24)
+                ModelDownload(installer: model.installer).padding(24)
             } else if hasStarted {
                 Button(.summarize, action: model.document.summarize).glassButton(isProminent: true).padding(24)
             }

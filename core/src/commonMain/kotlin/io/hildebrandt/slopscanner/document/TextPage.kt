@@ -38,7 +38,6 @@ data class BlockPlace(val page: Int, val block: Int) : Comparable<BlockPlace> {
  */
 fun renderPages(
     pages: List<String>,
-    hint: String,
     isDoubtful: (page: Int, word: Int) -> Boolean = { _, _ -> false },
     label: (Int) -> PageLabel,
 ): String {
@@ -46,12 +45,12 @@ fun renderPages(
     document.markDoubts(isDoubtful)
     val body = MarkdownDocument.toHtml(document, placesOf(document)).replace(DOUBT_START, "<mark>").replace(DOUBT_END, "</mark>")
     val withHeadings = BLOCK_MARK.replace(body) { it.pageIndex.let { index -> heading(index, label(index)) } }
-    return screenPage(hint, MARK.replace(withHeadings) { it.pageIndex.let { index -> turn(index, label(index)) } })
+    return screenPage(MARK.replace(withHeadings) { it.pageIndex.let { index -> turn(index, label(index)) } })
 }
 
-/** Renders a text that belongs to no page. The [hint] above it is left out when text is copied. */
-fun renderText(markdown: String, hint: String): String =
-    screenPage(hint, MarkdownDocument.toHtml(MarkdownDocument.parse(markdown), emptyMap()))
+/** Renders a text that belongs to no page. */
+fun renderText(markdown: String): String =
+    screenPage(MarkdownDocument.toHtml(MarkdownDocument.parse(markdown), emptyMap()))
 
 /** A page begins at its mark, which may be within a word. */
 private fun Node.markDoubts(isDoubtful: (page: Int, word: Int) -> Boolean) {
@@ -98,8 +97,8 @@ private fun placesOf(document: Node): Map<Node, BlockPlace> = buildMap {
     }
 }
 
-private fun screenPage(hint: String, body: String): String =
-    MarkdownDocument.htmlPage("""<p class="hint">$hint</p>$body<script>$FOLLOW_TAPS</script>""", SCREEN_STYLE)
+private fun screenPage(body: String): String =
+    MarkdownDocument.htmlPage("""$body<script>$FOLLOW_TAPS</script>""", SCREEN_STYLE)
 
 /**
  * Follows the light or dark theme and lets the background of the app shine through. On iOS, only what has a pointer
@@ -111,12 +110,12 @@ private const val SCREEN_STYLE = """
     [data-place] { cursor: pointer }
     mark { background: #ffdf8a; color: #1b1c1a; border-bottom: 2px dotted #8a5a00; border-radius: 3px; padding: 0 2px }
     blockquote { color: inherit; opacity: .7 }
-    .hint { margin: 0 0 16px; font-size: 14px; opacity: .7; user-select: none }
     .page { display: flex; gap: 20px; margin: 24px 0 8px; padding: 12px 0 4px; border-top: 1px solid rgb(128 128 128 / .5);
         font-size: 14px; user-select: none }
     .page span { flex: 1; opacity: .7 }
     .page a { color: inherit; color: light-dark(#00573d, #8fefb5); font-weight: 600; text-decoration: none }
-    .hint + .page { margin-top: 0; padding-top: 0; border-top: none }
+    .page + * { margin-top: 0 }
+    .page:first-child { margin-top: 0; padding-top: 0; border-top: none }
     .turn { margin: 0 2px; padding: 1px 5px; border-radius: 6px; background: rgb(128 128 128 / .25); color: inherit;
         font-size: 12px; text-decoration: none; vertical-align: 1px; user-select: none }
 """

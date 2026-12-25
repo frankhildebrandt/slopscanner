@@ -12,7 +12,7 @@ struct SectionList: View {
         VStack(spacing: 0) {
             if state.isIdle, let first = doubts.first {
                 row(.doubts, icon: "questionmark.circle") { model.compare(first) } description: {
-                    Text(.doubtsDescription)
+                    EmptyView()
                 } count: {
                     Text(doubts.count, format: .number)
                         .foregroundStyle(.black)
@@ -23,7 +23,7 @@ struct SectionList: View {
                 Divider().padding(.horizontal, 16)
             }
             row(.findings, icon: "tablecells") { model.destination = .findings } description: {
-                if found.isEmpty { Text(.noFindingsShort) } else { Text(verbatim: found.joined(separator: ", ")) }
+                if found.isEmpty { Text(.noFindings) } else { Text(verbatim: found.joined(separator: ", ")) }
             } count: {
                 if !found.isEmpty { Text(found.count, format: .number).foregroundStyle(Color.muted) }
             }

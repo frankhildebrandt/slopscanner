@@ -54,7 +54,7 @@ fun DocumentSummary(
         !state.isIdle -> Unit
         state.markdown.isBlank() -> Text(stringResource(R.string.nothing_to_summarize), Modifier.padding(24.dp))
         modelState != ModelState.Ready -> Column(Modifier.padding(24.dp), Arrangement.spacedBy(16.dp)) {
-            ModelDownload(modelState, R.string.model_missing_summary, onDownload, onCancelDownload)
+            ModelDownload(modelState, onDownload, onCancelDownload)
         }
         hasStarted -> Button(onSummarize, Modifier.fillMaxWidth().padding(24.dp)) { Text(stringResource(R.string.summarize)) }
     }
@@ -62,8 +62,7 @@ fun DocumentSummary(
 
 @Composable
 private fun WrittenSummary(markdown: String, canRenew: Boolean, onRenew: () -> Unit) {
-    val hint = stringResource(R.string.summary_hint)
-    val html = remember(markdown, hint) { renderText(markdown, hint) }
+    val html = remember(markdown) { renderText(markdown) }
     Column(Modifier.fillMaxSize()) {
         if (canRenew) OutdatedNote(onRenew)
         HtmlView(html, Modifier.fillMaxSize())

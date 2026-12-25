@@ -46,7 +46,7 @@ class TextPageTest {
 
     @Test
     fun `words in doubt are marked on their page`() {
-        val html = renderPages(listOf("eins **zwei** zum Bei-", "spiel drei\n\nvier"), "", { page, word -> (page to word) in setOf(0 to 1, 1 to 0, 1 to 2) }) {
+        val html = renderPages(listOf("eins **zwei** zum Bei-", "spiel drei\n\nvier"), { page, word -> (page to word) in setOf(0 to 1, 1 to 0, 1 to 2) }) {
             PageLabel("", "", "", "$it")
         }
         for (expected in listOf("eins <strong><mark>zwei</mark></strong> zum Bei<a", "</a><mark>spiel</mark> drei", "><mark>vier</mark></p>"))
@@ -61,5 +61,5 @@ class TextPageTest {
         """<p class="page" id="page$page"><span>Seite ${page + 42}</span><a href="page:$page">Original</a><a href="edit:$page">Bearbeiten</a></p>"""
 
     private fun toHtmlPages(vararg pages: String) =
-        renderPages(pages.toList(), "Tippe") { PageLabel("Seite ${it + 42}", "Original", "Bearbeiten", "${it + 42}") }.replace("\n", "")
+        renderPages(pages.toList()) { PageLabel("Seite ${it + 42}", "Original", "Bearbeiten", "${it + 42}") }.replace("\n", "")
 }
