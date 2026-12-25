@@ -34,7 +34,7 @@ actual fun blankPhoto(width: Int, height: Int, color: Int): Photo =
 
 actual fun Photo.draw(photo: Photo, from: List<Corner>, to: List<Corner>) = pixels.draw(photo.pixels, from, to)
 
-actual fun Photo.saveTo(file: Path, quality: PhotoQuality) = pixels.useImage { it.saveTo(file, quality.share) }
+actual fun Photo.saveTo(file: Path, isCompressed: Boolean) = pixels.useImage { it.saveTo(file, if (isCompressed) JPEG_TYPE else PNG_TYPE) }
 
 actual fun openPhoto(file: Path): Photo = openImage(file.toString()).toPhoto()
 

@@ -17,23 +17,6 @@ extension PageFormat {
     }
 }
 
-extension PhotoQuality {
-    var label: LocalizedStringResource {
-        switch self {
-        case .FULL: .qualityFull
-        case .COMPACT: .qualityCompact
-        }
-    }
-
-    /// What the choice means for the pictures and the storage.
-    var note: LocalizedStringResource {
-        switch self {
-        case .FULL: .qualityFullNote
-        case .COMPACT: .qualityCompactNote
-        }
-    }
-}
-
 extension DocumentState {
     var displayTitle: String { title ?? String(localized: .untitled) }
 }

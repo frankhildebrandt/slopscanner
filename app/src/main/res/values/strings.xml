@@ -26,12 +26,26 @@
     <string name="nothing_found">No scan contains these words.</string>
     <string name="language">Language</string>
     <string name="settings">Settings</string>
-    <string name="save_photos">Save pictures</string>
-    <string name="quality_full">Best quality</string>
-    <string name="quality_full_note">Photos stay almost as they were taken and are only compressed at the very end. Takes about twice the space.</string>
-    <string name="quality_compact">Save space</string>
-    <string name="quality_compact_note">Photos are compressed right away.</string>
-    <string name="quality_scope">Applies to new pages. Those you already have stay as they are.</string>
+    <string name="compress_photos">Compress new photos</string>
+    <string name="compress_photos_note">New pages then take much less space but lose a little quality. Those you already have stay as they are.</string>
+    <string name="storage">Storage</string>
+    <string name="documents">Documents</string>
+    <string name="age_choice">Selection</string>
+    <string name="age_all">All</string>
+    <string name="age_older">Older than %d days</string>
+    <plurals name="compress_documents">
+        <item quantity="one">Compress %d document</item>
+        <item quantity="other">Compress %d documents</item>
+    </plurals>
+    <string name="compress_nothing">Nothing to compress</string>
+    <plurals name="compress_remaining">
+        <item quantity="one">%d document left …</item>
+        <item quantity="other">%d documents left …</item>
+    </plurals>
+    <string name="compress_title">Compress photos?</string>
+    <string name="compress_description">The photos lose a little quality. This cannot be undone. The text stays as it is.</string>
+    <string name="compress">Compress</string>
+    <string name="compress_failed">Not all documents could be compressed. The storage may be full.</string>
     <string name="import_failed">The pages could not be loaded.</string>
     <string name="save_failed">Your change could not be saved. Check whether there is any free storage.</string>
 

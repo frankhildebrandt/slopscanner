@@ -17,8 +17,8 @@ private extension NSItemProvider {
     /// A file that cannot be loaded leaves an empty one, so that the import fails instead of leaving out a page in silence.
     func save(in folder: URL, name: String) async throws {
         let file = folder.appending(path: name)
-        if let image = await imageInMemory()?.jpegData(compressionQuality: 1) {
-            return try image.write(to: file.appendingPathExtension(for: .jpeg))
+        if let image = await imageInMemory()?.pngData() {
+            return try image.write(to: file.appendingPathExtension(for: .png))
         }
         guard let type = registeredContentTypes.first(where: { $0.conforms(to: .pdf) || $0.conforms(to: .image) }),
               (try? await copy(type, to: file.appendingPathExtension(for: type))) != nil

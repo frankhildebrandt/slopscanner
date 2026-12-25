@@ -14,13 +14,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import io.hildebrandt.slopscanner.R
+import io.hildebrandt.slopscanner.storage.PhotoCompressor
 import io.hildebrandt.slopscanner.storage.Settings
 import io.hildebrandt.slopscanner.ui.IconAction
 
 /** What applies to the whole app and not just to one scan. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SettingsScreen(settings: Settings, onClose: () -> Unit) {
+fun SettingsScreen(settings: Settings, compressor: PhotoCompressor, onClose: () -> Unit) {
     BackHandler(onBack = onClose)
     Scaffold(
         topBar = {
@@ -31,7 +32,9 @@ fun SettingsScreen(settings: Settings, onClose: () -> Unit) {
         },
     ) { padding ->
         Column(Modifier.padding(padding).verticalScroll(rememberScrollState())) {
-            PhotoQualitySetting(settings)
+            CompressionSetting(settings)
+            HorizontalDivider()
+            StorageSetting(compressor)
             HorizontalDivider()
             LanguageSetting()
         }

@@ -31,6 +31,15 @@ Willst du beides nicht, importiere Fotos über „Galerie“ und lies ohne Sprac
 
 Nein. Die App legt keine Sicherung in der Cloud an. Wenn du sie deinstallierst oder das Gerät verlierst, sind auch die Scans weg. Exportiere, was du behalten willst.
 
+## Warum brauchen meine Scans so viel Platz?
+
+Die App speichert Fotos ab Werk ohne jeden Verlust. Brauchst du Platz, tippe auf der Startseite auf das Zahnrad. Dort siehst du, wie viel die Dokumente belegen, und kannst:
+
+- **ältere Dokumente komprimieren**, zum Beispiel alle, die älter als 30 Tage sind
+- **„Neue Fotos komprimieren“ einschalten**, dann brauchen neue Seiten gleich viel weniger Platz
+
+Beim Komprimieren verlieren die Fotos etwas Qualität, und das lässt sich nicht rückgängig machen. Der Text bleibt, wie er ist.
+
 ## Warum zeigt „Foto“ schon ein zugeschnittenes Bild?
 
 Der Scanner der Google-Play-Dienste liefert bereits zugeschnittene Bilder. Dann erscheint dieses Bild als „Foto“. Beim Import über „Galerie“ siehst du dein ganzes Foto.

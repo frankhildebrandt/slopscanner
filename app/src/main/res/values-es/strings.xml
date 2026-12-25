@@ -25,12 +25,26 @@
     <string name="nothing_found">Ningún escaneo contiene estas palabras.</string>
     <string name="language">Idioma</string>
     <string name="settings">Ajustes</string>
-    <string name="save_photos">Guardar imágenes</string>
-    <string name="quality_full">Máxima calidad</string>
-    <string name="quality_full_note">Las fotos se quedan casi como se tomaron y solo se comprimen al final. Ocupa más o menos el doble.</string>
-    <string name="quality_compact">Ahorrar espacio</string>
-    <string name="quality_compact_note">Las fotos se comprimen enseguida.</string>
-    <string name="quality_scope">Se aplica a las páginas nuevas. Las que ya tienes no cambian.</string>
+    <string name="compress_photos">Comprimir fotos nuevas</string>
+    <string name="compress_photos_note">Las páginas nuevas ocupan entonces mucho menos, pero pierden algo de calidad. Las que ya tienes no cambian.</string>
+    <string name="storage">Almacenamiento</string>
+    <string name="documents">Documentos</string>
+    <string name="age_choice">Selección</string>
+    <string name="age_all">Todos</string>
+    <string name="age_older">De hace más de %d días</string>
+    <plurals name="compress_documents">
+        <item quantity="one">Comprimir %d documento</item>
+        <item quantity="other">Comprimir %d documentos</item>
+    </plurals>
+    <string name="compress_nothing">Nada que comprimir</string>
+    <plurals name="compress_remaining">
+        <item quantity="one">Queda %d documento …</item>
+        <item quantity="other">Quedan %d documentos …</item>
+    </plurals>
+    <string name="compress_title">¿Comprimir las fotos?</string>
+    <string name="compress_description">Las fotos pierden algo de calidad. No se puede deshacer. El texto no cambia.</string>
+    <string name="compress">Comprimir</string>
+    <string name="compress_failed">No se pudieron comprimir todos los documentos. Puede que no quede espacio.</string>
     <string name="import_failed">No se pudieron cargar las páginas.</string>
     <string name="save_failed">No se pudo guardar el cambio. Comprueba si queda espacio libre.</string>
 

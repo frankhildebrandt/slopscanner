@@ -1,23 +1,23 @@
 package io.hildebrandt.slopscanner.storage
 
-import io.hildebrandt.slopscanner.page.PhotoQuality
-import kotlin.test.assertEquals
 import kotlin.test.Test
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 class SettingsTest {
     private val file = newFolder() / "app" / "settings.properties"
 
     @Test
-    fun `photos are saved in full quality until the user decides otherwise`() {
-        assertEquals(PhotoQuality.FULL, Settings(file).photoQuality)
-        Settings(file).photoQuality = PhotoQuality.COMPACT
-        assertEquals(PhotoQuality.COMPACT, Settings(file).photoQuality)
+    fun `photos are not compressed until the user decides otherwise`() {
+        assertFalse(Settings(file).compressesPhotos)
+        Settings(file).compressesPhotos = true
+        assertTrue(Settings(file).compressesPhotos)
     }
 
     @Test
     fun `an unknown choice does not matter`() {
         files.createDirectories(checkNotNull(file.parent))
-        file.writeText("photoQuality=HUGE\n")
-        assertEquals(PhotoQuality.FULL, Settings(file).photoQuality)
+        file.writeText("compressPhotos=maybe\n")
+        assertFalse(Settings(file).compressesPhotos)
     }
 }

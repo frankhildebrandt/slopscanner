@@ -24,12 +24,26 @@
     <string name="nothing_found">Kein Scan enthält diese Wörter.</string>
     <string name="language">Sprache</string>
     <string name="settings">Einstellungen</string>
-    <string name="save_photos">Bilder speichern</string>
-    <string name="quality_full">Beste Qualität</string>
-    <string name="quality_full_note">Fotos bleiben fast so, wie sie aufgenommen wurden, und werden erst ganz am Ende komprimiert. Braucht etwa doppelt so viel Platz.</string>
-    <string name="quality_compact">Platz sparen</string>
-    <string name="quality_compact_note">Fotos werden sofort komprimiert.</string>
-    <string name="quality_scope">Gilt für neue Seiten. Vorhandene bleiben, wie sie sind.</string>
+    <string name="compress_photos">Neue Fotos komprimieren</string>
+    <string name="compress_photos_note">Neue Seiten brauchen dann viel weniger Platz, verlieren aber etwas Qualität. Vorhandene bleiben, wie sie sind.</string>
+    <string name="storage">Speicherplatz</string>
+    <string name="documents">Dokumente</string>
+    <string name="age_choice">Auswahl</string>
+    <string name="age_all">Alle</string>
+    <string name="age_older">Älter als %d Tage</string>
+    <plurals name="compress_documents">
+        <item quantity="one">%d Dokument komprimieren</item>
+        <item quantity="other">%d Dokumente komprimieren</item>
+    </plurals>
+    <string name="compress_nothing">Nichts zu komprimieren</string>
+    <plurals name="compress_remaining">
+        <item quantity="one">Noch %d Dokument …</item>
+        <item quantity="other">Noch %d Dokumente …</item>
+    </plurals>
+    <string name="compress_title">Fotos komprimieren?</string>
+    <string name="compress_description">Die Fotos verlieren etwas Qualität. Das lässt sich nicht rückgängig machen. Der Text bleibt, wie er ist.</string>
+    <string name="compress">Komprimieren</string>
+    <string name="compress_failed">Nicht alle Dokumente konnten komprimiert werden. Vielleicht ist der Speicher voll.</string>
     <string name="import_failed">Die Seiten konnten nicht geladen werden.</string>
     <string name="save_failed">Die Änderung konnte nicht gespeichert werden. Prüfe, ob noch Speicher frei ist.</string>
 

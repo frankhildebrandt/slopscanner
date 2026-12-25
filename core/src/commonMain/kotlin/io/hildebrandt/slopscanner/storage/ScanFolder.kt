@@ -2,12 +2,15 @@ package io.hildebrandt.slopscanner.storage
 
 import io.hildebrandt.slopscanner.page.PageLook
 import io.hildebrandt.slopscanner.page.Photo
+import io.hildebrandt.slopscanner.page.isLossless
+import io.hildebrandt.slopscanner.page.openPhoto
 import io.hildebrandt.slopscanner.page.saveTo
 import io.hildebrandt.slopscanner.summary.Summary
 import okio.FileSystem
 import okio.Path
 import okio.SYSTEM
 
+/** Photos keep this one even if they are not compressed, so that their names stay the same for good. */
 private const val PHOTO_EXTENSION = "jpg"
 private const val DETAILS_FILE = "scan.properties"
 private const val SUMMARY_FILE = "summary.properties"
@@ -118,6 +121,19 @@ class ScanFolder(private val directory: Path) {
         val properties = parseProperties(summaryFile.readTextOrNull() ?: return null)
         return Summary(properties[MARKDOWN_KEY] ?: return null, properties[SOURCE_KEY].orEmpty())
     }
+
+    fun measure(): ScanSize {
+        val content = files.listOrNull(directory).orEmpty()
+        return ScanSize(directory.name, content.sumOf { files.metadataOrNull(it)?.size ?: 0 }, content.any { it.isLosslessPhoto() })
+    }
+
+    /** Compresses one photo after another. If the app is ended meanwhile, the others can still be compressed later. */
+    fun compress() = files.list(directory).filter { it.isLosslessPhoto() }.forEach { photo ->
+        openPhoto(photo).saveTo(photo.newVersion)
+        files.atomicMove(photo.newVersion, photo)
+    }
+
+    private fun Path.isLosslessPhoto(): Boolean = name.endsWith(".$PHOTO_EXTENSION") && isLossless()
 
     /** Null if there are no pages. */
     fun load(): Scan? {

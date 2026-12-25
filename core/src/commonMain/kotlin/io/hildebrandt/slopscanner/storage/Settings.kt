@@ -1,22 +1,21 @@
 package io.hildebrandt.slopscanner.storage
 
-import io.hildebrandt.slopscanner.page.PhotoQuality
 import kotlin.concurrent.Volatile
 import okio.FileSystem
 import okio.IOException
 import okio.Path
 import okio.SYSTEM
 
-private const val PHOTO_QUALITY_KEY = "photoQuality"
+private const val COMPRESS_KEY = "compressPhotos"
 
 /** What the user has chosen for the whole app, kept in a [file]. */
 class Settings(private val file: Path) {
-    /** For the photos of new pages, as they were taken and as they were cut out. */
+    /** Whether the photos of new pages take less space, at the price of small losses. */
     @Volatile
-    var photoQuality: PhotoQuality = PhotoQuality.entries.find { it.name == read()[PHOTO_QUALITY_KEY] } ?: PhotoQuality.FULL
+    var compressesPhotos: Boolean = read()[COMPRESS_KEY].toBoolean()
         set(value) {
             field = value
-            write(mapOf(PHOTO_QUALITY_KEY to value.name))
+            write(mapOf(COMPRESS_KEY to value.toString()))
         }
 
     private fun read(): Map<String, String> =
