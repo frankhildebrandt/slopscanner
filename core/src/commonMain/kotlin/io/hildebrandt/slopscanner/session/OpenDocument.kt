@@ -12,6 +12,7 @@ import io.hildebrandt.slopscanner.recognition.TRANSCRIPTION_PROMPT
 import io.hildebrandt.slopscanner.recognition.cutOut
 import io.hildebrandt.slopscanner.recognition.linePlaces
 import io.hildebrandt.slopscanner.recognition.toSource
+import io.hildebrandt.slopscanner.route.OpenRoute
 import io.hildebrandt.slopscanner.storage.ImportProgress
 import io.hildebrandt.slopscanner.storage.NewCode
 import io.hildebrandt.slopscanner.storage.NewPages
@@ -43,7 +44,6 @@ import okio.Path
 import okio.SYSTEM
 
 private const val SPREAD_FILE = "spread.jpg"
-private const val EXPORT_FOLDER = "shared"
 
 /** Running titles alternate between left and right pages. */
 private const val NEIGHBOUR_DISTANCE = 2
@@ -179,6 +179,9 @@ class OpenDocument(private val scanId: String, private val app: Scanner, private
         }
     }
 
+    /** Starts to look for a hiking route on a page that shows a map. */
+    fun openRoute(page: DocumentPage) = OpenRoute(page.original, app, viewScope)
+
     /** Adds the [tag] or takes it away. From then on, the tags are no longer recognized from the text. */
     fun toggleTag(tag: DocumentTag) {
         val tags = state.value.tags.let { if (tag in it) it - tag else it + tag }.inOrder()
@@ -263,16 +266,9 @@ class OpenDocument(private val scanId: String, private val app: Scanner, private
 
     private suspend fun writeFile(name: String, format: ExportFormat): Path = try {
         val content = writer.write(state.value, format) { page -> _state.update { it.copy(activity = Activity.CreatingPdf(page)) } }
-        withContext(Dispatchers.IO) { writeExport("$name.${format.extension}", content) }
+        withContext(Dispatchers.IO) { app.exports.write("$name.${format.extension}", content) }
     } finally {
         _state.update { it.copy(activity = Activity.Idle) }
-    }
-
-    private fun writeExport(name: String, content: ByteArray): Path {
-        val folder = app.cache / EXPORT_FOLDER
-        FileSystem.SYSTEM.deleteRecursively(folder)
-        FileSystem.SYSTEM.createDirectories(folder)
-        return (folder / name).also { file -> FileSystem.SYSTEM.write(file) { write(content) } }
     }
 
     /**

@@ -271,4 +271,36 @@
     <string name="summarize_again">Resumir de nuevo</string>
     <string name="nothing_to_summarize">No hay texto que resumir.</string>
     <string name="summary_failed">No se pudo escribir el resumen.</string>
+
+    <!-- Route -->
+    <string name="find_route">Reconocer ruta</string>
+    <string name="route_hint">Toca el inicio de la ruta, luego algunos puntos de la línea y por último el final. Amplía el mapa con dos dedos para acertar mejor.</string>
+    <string name="route_tracing">Siguiendo la línea …</string>
+    <string name="route_check_line">¿Sigue la línea azul toda la ruta? Si no, deshaz el último toque y toca a distancias más cortas.</string>
+    <string name="route_sends">La búsqueda envía nombres de lugares del mapa y la zona de la ruta a servicios de OpenStreetMap, pero nunca la foto.</string>
+    <string name="search_route">Buscar ruta en internet</string>
+    <string name="route_reading">Leyendo los nombres de lugares …</string>
+    <string name="route_places">Buscando lugares: %1$d de %2$d</string>
+    <string name="route_trails">Cargando caminos …</string>
+    <string name="route_matching">Comparando la línea con los caminos …</string>
+    <string name="route_fits">%s · coincide con los caminos</string>
+    <string name="route_uncertain">%s · dudosa</string>
+    <string name="route_uncertain_note">La línea solo coincide en parte con los caminos conocidos.</string>
+    <string name="route_check_result">Compara la línea con el mapa antes de usarla. Es fácil confundir un camino con otro que va justo al lado.</string>
+    <string name="route_gap">Sin camino conocido</string>
+    <plurals name="route_gaps">
+        <item quantity="one">%d tramo sin camino conocido, discontinuo</item>
+        <item quantity="other">%d tramos sin camino conocido, discontinuos</item>
+    </plurals>
+    <string name="route_no_names">No hay nombres de lugares legibles alrededor de la ruta.</string>
+    <string name="route_not_found">Los nombres del mapa no indican con suficiente claridad dónde está.</string>
+    <string name="route_too_large">El mapa muestra una zona demasiado grande. Prueba con una ruta más corta.</string>
+    <string name="route_no_trails">No se conocen caminos que coincidan en esta zona.</string>
+    <string name="route_busy">El servicio está ocupado en este momento. Inténtalo de nuevo en unos minutos.</string>
+    <string name="route_offline">Sin conexión a internet. Tu línea se conserva.</string>
+    <string name="route_service_failed">El servicio no ha respondido como se esperaba. Inténtalo más tarde.</string>
+    <string name="share_gpx">Compartir GPX</string>
+    <string name="route_disclaimer_title">Antes de salir</string>
+    <string name="route_disclaimer">Esta ruta se ha reconocido automáticamente a partir de una foto y puede ser errónea o incompleta. No te fíes solo de ella durante el camino y presta atención a las señales, los cierres y el tiempo. Solo para uso propio: el original puede estar protegido por derechos de autor.</string>
+    <string name="route_credit">La ruta se ha reconstruido con datos de caminos de OpenStreetMap.</string>
 </resources>

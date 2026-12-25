@@ -1,0 +1,38 @@
+package io.hildebrandt.slopscanner.route
+
+import io.hildebrandt.slopscanner.storage.parseProperties
+import kotlinx.coroutines.withTimeoutOrNull
+import okio.IOException
+import kotlin.time.Duration.Companion.seconds
+
+/** A file in the repository of the app, with which other services can be chosen without an update. */
+private const val ADDRESS_FILE = "https://raw.githubusercontent.com/frankhildebrandt/slopscanner/main/route-services.properties"
+private const val PLACES_KEY = "places"
+private const val TRAILS_KEY = "trails"
+private const val MAX_BYTES = 4_096
+private val TIMEOUT = 5.seconds
+
+/** A server name, maybe a port, and a path. An address with a user, a query or a fragment is not accepted. */
+private val ADDRESS = Regex("""https://[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+(?::\d{1,5})?(?:/[A-Za-z0-9._~/-]*)?""")
+
+/** Where to ask for [places], which has to work like Nominatim, and for [trails], which has to work like Overpass. */
+internal data class ServiceAddresses(
+    val places: String = "https://nominatim.openstreetmap.org/search",
+    val trails: String = "https://overpass-api.de/api/interpreter",
+)
+
+/** Takes nothing but the two addresses from the [text]. A missing or strange one leaves the usual service in place. */
+internal fun parseAddresses(text: String, usual: ServiceAddresses = ServiceAddresses()): ServiceAddresses {
+    val entries = parseProperties(text)
+    fun address(key: String) = entries[key]?.trim()?.takeIf(ADDRESS::matches)
+    return ServiceAddresses(address(PLACES_KEY) ?: usual.places, address(TRAILS_KEY) ?: usual.trails)
+}
+
+/** Reads the file with the addresses. If that fails or takes too long, the usual services are used. */
+internal suspend fun WebClient.findAddresses(): ServiceAddresses = try {
+    withTimeoutOrNull(TIMEOUT) { parseAddresses(read(ADDRESS_FILE, maxBytes = MAX_BYTES)) } ?: ServiceAddresses()
+} catch (_: IOException) {
+    ServiceAddresses()
+} catch (_: RouteException) {
+    ServiceAddresses()
+}

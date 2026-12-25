@@ -7,6 +7,7 @@ import io.hildebrandt.slopscanner.recognition.Transcriber
 import io.hildebrandt.slopscanner.recognition.TranscribingModel
 import io.hildebrandt.slopscanner.recognition.VisionCodeLocator
 import io.hildebrandt.slopscanner.recognition.VisionTextLocator
+import io.hildebrandt.slopscanner.route.SessionWebClient
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
 import okio.Path.Companion.toPath
@@ -16,6 +17,7 @@ fun createScanner(files: String, cache: String, fonts: String, transcriber: Tran
     val bundledFonts = BundledFonts(fonts)
     val platform = Platform(
         QuartzPhotoLoader(), VisionTextLocator(), VisionCodeLocator(), bundledFonts, QuartzPrinter(bundledFonts), TranscribingModel(transcriber),
+        SessionWebClient(),
     )
     return Scanner(files.toPath(), cache.toPath(), platform)
 }

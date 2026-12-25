@@ -2,7 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Only used for the one-time model download. -->
+    <!-- Only used for the one-time model download and when the user searches for a route. -->
     <uses-permission android:name="android.permission.INTERNET" />
 
     <!-- Photos can also come from the gallery. -->

@@ -17,17 +17,17 @@ final class DocumentExporter {
 
     func export(_ choice: ExportChoice, of document: OpenDocument, state: DocumentState) {
         let name = ScannerCore.document.fileNameOf(title: state.displayTitle)
+        switch choice {
+        case let .file(format): share { try await document.export(name: name, format: format).url }
+        case .formattedPdf: share { try await FormattedPdf().write(state.markdown, on: state.paperFormat, name: name) }
+        case .copiedText: UIPasteboard.general.string = state.markdown
+        }
+    }
+
+    /// Writes any file and hands it to the share sheet.
+    func share(_ write: @escaping () async throws -> URL) {
         Task {
-            do {
-                switch choice {
-                case let .file(format): file = ExportedFile(url: try await document.export(name: name, format: format).url)
-                case .formattedPdf:
-                    file = ExportedFile(url: try await FormattedPdf().write(state.markdown, on: state.paperFormat, name: name))
-                case .copiedText: UIPasteboard.general.string = state.markdown
-                }
-            } catch {
-                hasFailed = true
-            }
+            do { file = ExportedFile(url: try await write()) } catch { hasFailed = true }
         }
     }
 }

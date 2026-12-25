@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// What can be done to a page as a whole. The only page of a document cannot be deleted.
+/// What can be done with a page as a whole. The only page of a document cannot be deleted.
 struct PageMenu: View {
     let model: DocumentModel
     @State private var source: PageSource?
@@ -11,6 +11,7 @@ struct PageMenu: View {
 
     var body: some View {
         Menu {
+            Button(.findRoute, systemImage: "point.topleft.down.to.point.bottomright.curvepath") { model.findRoute() }
             Button(.turnPage, systemImage: "rotate.right") { if page.isCorrected { isTurning = true } else { turn() } }
             Menu { PageSourceButtons(source: $source) } label: { Label(.replacePage, systemImage: "arrow.triangle.2.circlepath") }
             if model.state.pages.count > 1 {
