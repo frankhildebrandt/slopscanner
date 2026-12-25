@@ -1,7 +1,8 @@
 package io.hildebrandt.slopscanner.session
 
 import io.hildebrandt.slopscanner.document.BlockPlace
-import io.hildebrandt.slopscanner.document.DocumentKind
+import io.hildebrandt.slopscanner.document.DocumentTag
+import io.hildebrandt.slopscanner.document.inOrder
 import io.hildebrandt.slopscanner.export.ExportFormat
 import io.hildebrandt.slopscanner.page.Fold
 import io.hildebrandt.slopscanner.page.PageStyle
@@ -178,10 +179,11 @@ class OpenDocument(private val scanId: String, private val app: Scanner, private
         }
     }
 
-    /** Replaces the kind that was recognized. */
-    fun changeKind(kind: DocumentKind) {
-        _state.update { it.copy(chosenKind = kind) }
-        save { saveKind(scanId, kind) }
+    /** Adds the [tag] or takes it away. From then on, the tags are no longer recognized from the text. */
+    fun toggleTag(tag: DocumentTag) {
+        val tags = state.value.tags.let { if (tag in it) it - tag else it + tag }.inOrder()
+        _state.update { it.copy(chosenTags = tags) }
+        save { saveTags(scanId, tags) }
     }
 
     /** Changes the format or the colors of all pages. The photos follow as soon as they have been edited. */
@@ -289,7 +291,7 @@ class OpenDocument(private val scanId: String, private val app: Scanner, private
                 recognized = it.recognized.orEmpty(), codes = it.codes.orEmpty(), doubts = it.doubts,
             )
         }
-        _state.update { it.copy(name = scan.name, chosenKind = scan.chosenKind, pages = pages, style = scan.style, followsLines = scan.followsLines, summary = scan.summary) }
+        _state.update { it.copy(name = scan.name, chosenTags = scan.chosenTags, pages = pages, style = scan.style, followsLines = scan.followsLines, summary = scan.summary) }
         val unread = scan.pages.indices.filter { scan.pages[it].markdown == null }
         readFast(unread)
         scan.pages.filter { it.codes == null }.forEach { findCodes(it) }

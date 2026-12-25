@@ -7,22 +7,23 @@ import kotlin.test.Test
 class DocumentTitleTest {
     @Test
     fun `the title is the first heading without markup`() =
-        assertEquals("Einkauf am Montag", documentTitle("Köln\n\n## Einkauf **am** Montag\n\nMilch", DocumentKind.OTHER))
+        assertEquals("Einkauf am Montag", documentTitle("Köln\n\n## Einkauf **am** Montag\n\nMilch", emptySet()))
 
     @Test
-    fun `without a heading the title is the first line`() = assertEquals("Milch", documentTitle("\nMilch\nBrot", DocumentKind.OTHER))
+    fun `without a heading the title is the first line`() = assertEquals("Milch", documentTitle("\nMilch\nBrot", emptySet()))
 
     @Test
-    fun `a table is read like text`() = assertEquals("Mehl 200 g", documentTitle("|Mehl|200 g|\n|---|---|\n|Salz|5 g|", DocumentKind.OTHER))
+    fun `a table is read like text`() = assertEquals("Mehl 200 g", documentTitle("|Mehl|200 g|\n|---|---|\n|Salz|5 g|", emptySet()))
 
     @Test
-    fun `an empty document has no title`() = assertNull(documentTitle("\n \n", DocumentKind.OTHER))
+    fun `an empty document has no title`() = assertNull(documentTitle("\n \n", emptySet()))
 
     @Test
-    fun `only a receipt is named after its date and issuer`() {
+    fun `only receipts and invoices are named after their date and issuer`() {
         val text = "Hotel Adler\n\n# Übernachtung\n\n14.03.2026"
-        assertEquals("2026-03-14 Hotel Adler", documentTitle(text, DocumentKind.RECEIPT))
-        assertEquals("Übernachtung", documentTitle(text, DocumentKind.LETTER))
+        assertEquals("2026-03-14 Hotel Adler", documentTitle(text, setOf(DocumentTag.RECEIPT)))
+        assertEquals("2026-03-14 Hotel Adler", documentTitle(text, setOf(DocumentTag.INVOICE, DocumentTag.TRAVEL)))
+        assertEquals("Übernachtung", documentTitle(text, setOf(DocumentTag.LETTER)))
     }
 
     @Test

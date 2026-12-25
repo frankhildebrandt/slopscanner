@@ -22,13 +22,13 @@ final class LibraryModel {
     /// What to look for in all scans.
     var query = "" { didSet { updateSelection() } }
 
-    /// The only kind of document to show. Nil for all.
-    var kind: DocumentKind? { didSet { updateSelection() } }
+    /// The tag that all shown scans have. Nil for all scans.
+    var tag: DocumentTag? { didSet { updateSelection() } }
 
     /// Nil while the scans are being loaded.
     private(set) var overview: Overview?
 
-    /// The scans that fit the query and the kind, or nil while they are being loaded.
+    /// The scans that fit the query and the tag, or nil while they are being loaded.
     private(set) var selection: ScanSelection?
 
     /// What happens to new pages.
@@ -59,9 +59,9 @@ final class LibraryModel {
         path.append(.scan(scan))
     }
 
-    /// Shows the scans of a kind, or all of them.
-    func showScans(of kind: DocumentKind?) {
-        self.kind = kind
+    /// Shows the scans with a tag, or all of them.
+    func showScans(with tag: DocumentTag?) {
+        self.tag = tag
         path = [.scans]
     }
 
@@ -103,7 +103,7 @@ final class LibraryModel {
     }
 
     private func showAll() {
-        kind = nil
+        tag = nil
         query = ""
     }
 
@@ -111,8 +111,8 @@ final class LibraryModel {
     private func updateSelection() {
         guard let scans else { return }
         selecting?.cancel()
-        selecting = Task { [kind, query] in
-            let selection = await Task.detached { scans.select(kind: kind, query: query) }.value
+        selecting = Task { [tag, query] in
+            let selection = await Task.detached { scans.select(tag: tag, query: query) }.value
             if !Task.isCancelled { self.selection = selection }
         }
     }

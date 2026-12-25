@@ -21,7 +21,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.hildebrandt.slopscanner.R
-import io.hildebrandt.slopscanner.document.DocumentKind
+import io.hildebrandt.slopscanner.document.DocumentTag
 import io.hildebrandt.slopscanner.finding.FindingKind
 import io.hildebrandt.slopscanner.storage.Overview
 
@@ -30,7 +30,7 @@ import io.hildebrandt.slopscanner.storage.Overview
 fun StartView(
     overview: Overview,
     onOpen: (id: String) -> Unit,
-    onScans: (DocumentKind?) -> Unit,
+    onScans: (DocumentTag?) -> Unit,
     onDirectory: (FindingKind) -> Unit,
 ) {
     if (overview.recent.isEmpty()) {
@@ -44,7 +44,7 @@ fun StartView(
         Section(R.string.recent_scans, action = { TextButton({ onScans(null) }) { Text(stringResource(R.string.show_all)) } }) {
             RecentScans(overview.recent, onOpen)
         }
-        if (overview.kinds.isNotEmpty()) Section(R.string.tags) { KindTiles(overview.kinds, onScans) }
+        if (overview.tags.isNotEmpty()) Section(R.string.tags) { TagTiles(overview.tags, onScans) }
         if (overview.directory.isNotEmpty()) Section(R.string.directory) { DirectoryCard(overview.directory, onDirectory) }
     }
 }

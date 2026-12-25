@@ -1,11 +1,11 @@
 package io.hildebrandt.slopscanner.session
 
 import io.hildebrandt.slopscanner.document.BlockPlace
-import io.hildebrandt.slopscanner.document.DocumentKind
+import io.hildebrandt.slopscanner.document.DocumentTag
 import io.hildebrandt.slopscanner.document.PageLabel
 import io.hildebrandt.slopscanner.document.documentTitle
 import io.hildebrandt.slopscanner.document.joinPages
-import io.hildebrandt.slopscanner.document.kindOf
+import io.hildebrandt.slopscanner.document.tagsOf
 import io.hildebrandt.slopscanner.document.remainingDoubts
 import io.hildebrandt.slopscanner.document.renderPages
 import io.hildebrandt.slopscanner.document.wordsOfBlocks
@@ -80,12 +80,12 @@ data class DocumentPage(
 }
 
 /**
- * The [name] and the [chosenKind] are null until the user sets them. If it [followsLines], even crumpled pages get flat.
+ * The [name] and the [chosenTags] are null until the user sets them. If it [followsLines], even crumpled pages get flat.
  * The [summary] is null until it has been written for the first time.
  */
 data class DocumentState(
     val name: String? = null,
-    val chosenKind: DocumentKind? = null,
+    val chosenTags: Set<DocumentTag>? = null,
     val pages: List<DocumentPage> = emptyList(),
     val style: PageStyle = PageStyle(),
     val followsLines: Boolean = false,
@@ -97,10 +97,10 @@ data class DocumentState(
     val markdown: String = joinPages(pages.map { it.markdown })
 
     /** What the user has chosen or else what the text suggests. */
-    val kind: DocumentKind = chosenKind ?: kindOf(markdown, pages.map { it.number })
+    val tags: Set<DocumentTag> = chosenTags ?: tagsOf(markdown, pages.map { it.number })
 
     /** The name or what the text suggests. Null if there is neither. */
-    val title: String? = name ?: documentTitle(markdown, kind)
+    val title: String? = name ?: documentTitle(markdown, tags)
 
     /** What can be called, written to, opened or visited. */
     val findings: List<Finding> by lazy { findAll(markdown) }

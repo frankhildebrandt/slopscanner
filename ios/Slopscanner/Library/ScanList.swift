@@ -1,16 +1,16 @@
 import SwiftUI
 
-/// The scans that were found below the kinds to choose from.
+/// The scans that were found below the tags to choose from.
 struct ScanList: View {
     let selection: ScanSelection
-    @Binding var kind: DocumentKind?
+    @Binding var tag: DocumentTag?
     let isSearch: Bool
     let onOpen: (OpenScan) -> Void
 
     var body: some View {
-        let kinds = selection.availableKinds
+        let tags = selection.availableTags
         ScrollView {
-            if !kinds.isEmpty { KindFilter(kinds: kinds, selected: selection.kind) { kind = $0 } }
+            if !tags.isEmpty { TagFilter(tags: tags, selected: selection.tag) { tag = $0 } }
             LazyVStack(spacing: 12) {
                 ForEach(selection.matches, id: \.scan.id) { match in
                     Button { onOpen(OpenScan(id: match.scan.id, page: match.excerpt.map { Int($0.index) })) } label: { ScanRow(match: match) }
@@ -32,17 +32,17 @@ struct ScanList: View {
     }
 }
 
-/// Lets the user see only one of the kinds. Another tap on it brings back all scans.
-private struct KindFilter: View {
-    let kinds: [DocumentKind]
-    let selected: DocumentKind?
-    let onSelect: (DocumentKind?) -> Void
+/// Lets the user see only the scans with one of the tags. Another tap on it brings back all scans.
+private struct TagFilter: View {
+    let tags: [DocumentTag]
+    let selected: DocumentTag?
+    let onSelect: (DocumentTag?) -> Void
 
     var body: some View {
         ChipRow {
-            ForEach(kinds, id: \.self) { kind in
-                let isSelected = kind == selected
-                Button(kind.label) { onSelect(isSelected ? nil : kind) }
+            ForEach(tags, id: \.self) { tag in
+                let isSelected = tag == selected
+                Button(tag.label) { onSelect(isSelected ? nil : tag) }
                     .glassButton(isProminent: isSelected)
                     .accessibilityAddTraits(isSelected ? .isSelected : [])
             }
