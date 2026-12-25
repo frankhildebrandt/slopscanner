@@ -19,7 +19,7 @@ order: 11
 
 Nirgendwohin. Fotos und Text bleiben auf deinem Gerät, bis du sie selbst teilst oder exportierst. Das Lesen läuft immer auf dem Gerät, auch mit dem Sprachmodell.
 
-Eine Ausnahme gibt es beim Text, und nur wenn du sie auslöst: „Route im Netz suchen“ schickt Ortsnamen aus einer Karte an Dienste von OpenStreetMap. Das Foto wird auch dabei nie verschickt. [Was genau an wen geht](../route-aus-wanderkarte/#was-wird-verschickt)
+Eine Ausnahme gibt es beim Text, und nur wenn du sie auslöst: „Route im Netz suchen“ schickt Ortsnamen aus einer Karte an freie Dienste mit Daten von OpenStreetMap. Das Foto wird auch dabei nie verschickt. [Was genau an wen geht](../route-aus-wanderkarte/#was-wird-verschickt)
 
 ## Wofür braucht die App dann Internet?
 

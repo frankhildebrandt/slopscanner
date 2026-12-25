@@ -9,23 +9,32 @@ import kotlin.time.Duration.Companion.seconds
 private const val ADDRESS_FILE = "https://raw.githubusercontent.com/frankhildebrandt/slopscanner/main/route-services.properties"
 private const val PLACES_KEY = "places"
 private const val TRAILS_KEY = "trails"
+private const val SPARE_TRAILS_KEY = "spareTrails"
 private const val MAX_BYTES = 4_096
 private val TIMEOUT = 5.seconds
 
 /** A server name, maybe a port, and a path. An address with a user, a query or a fragment is not accepted. */
 private val ADDRESS = Regex("""https://[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+(?::\d{1,5})?(?:/[A-Za-z0-9._~/-]*)?""")
 
-/** Where to ask for [places], which has to work like Nominatim, and for [trails], which has to work like Overpass. */
+/**
+ * Where to ask for [places], which has to work like Nominatim, and for [trails], which has to work like Overpass. The
+ * [spareTrails] are only asked if [trails] has too much to do.
+ */
 internal data class ServiceAddresses(
     val places: String = "https://nominatim.openstreetmap.org/search",
-    val trails: String = "https://overpass-api.de/api/interpreter",
+    val trails: String = "https://overpass.private.coffee/api/interpreter",
+    val spareTrails: String = "https://overpass-api.de/api/interpreter",
 )
 
-/** Takes nothing but the two addresses from the [text]. A missing or strange one leaves the usual service in place. */
+/** Takes nothing but the addresses from the [text]. A missing or strange one leaves the usual service in place. */
 internal fun parseAddresses(text: String, usual: ServiceAddresses = ServiceAddresses()): ServiceAddresses {
     val entries = parseProperties(text)
     fun address(key: String) = entries[key]?.trim()?.takeIf(ADDRESS::matches)
-    return ServiceAddresses(address(PLACES_KEY) ?: usual.places, address(TRAILS_KEY) ?: usual.trails)
+    return ServiceAddresses(
+        places = address(PLACES_KEY) ?: usual.places,
+        trails = address(TRAILS_KEY) ?: usual.trails,
+        spareTrails = address(SPARE_TRAILS_KEY) ?: usual.spareTrails,
+    )
 }
 
 /** Reads the file with the addresses. If that fails or takes too long, the usual services are used. */

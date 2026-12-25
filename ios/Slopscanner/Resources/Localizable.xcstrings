@@ -5579,19 +5579,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The search sends names of places on the map and the area around the route to services of OpenStreetMap, but never the photo."
+            "value" : "The search sends names of places on the map and the area around the route to free services with data from OpenStreetMap, but never the photo. You can search %lld times a day."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Suche schickt Ortsnamen aus der Karte und den Bereich um die Route an Dienste von OpenStreetMap, aber nie das Foto."
+            "value" : "Die Suche schickt Ortsnamen aus der Karte und den Bereich um die Route an freie Dienste mit Daten von OpenStreetMap, aber nie das Foto. Möglich sind %lld Suchen am Tag."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La búsqueda envía nombres de lugares del mapa y la zona de la ruta a servicios de OpenStreetMap, pero nunca la foto."
+            "value" : "La búsqueda envía nombres de lugares del mapa y la zona de la ruta a servicios gratuitos con datos de OpenStreetMap, pero nunca la foto. Puedes buscar %lld veces al día."
           }
         }
       }
@@ -5688,6 +5688,29 @@
         }
       }
     },
+    "route_limit_reached" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You have already searched for %lld routes today. You can go on tomorrow."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heute hast du schon %lld Routen gesucht. Morgen geht es weiter."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoy ya has buscado %lld rutas. Mañana puedes seguir."
+          }
+        }
+      }
+    },
     "route_matching" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5707,6 +5730,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Comparando la línea con los caminos …"
+          }
+        }
+      }
+    },
+    "route_fix_map" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Report a map error"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kartenfehler melden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Informar de un error del mapa"
           }
         }
       }

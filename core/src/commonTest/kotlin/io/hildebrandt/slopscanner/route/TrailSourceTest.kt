@@ -7,6 +7,9 @@ import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
+private const val USUAL = "https://example.org/api"
+private const val SPARE = "https://spare.example.org/api"
+
 class TrailSourceTest {
     private val area = Area(46.50012, 8.40049, 46.55012, 8.50049)
 
@@ -25,7 +28,7 @@ class TrailSourceTest {
     fun `only the area is sent and it is rounded`() = runTest {
         val forms = mutableListOf<String?>()
         val web = FakeWeb { _, form -> forms += form; WebAnswer(200, """{"elements":[]}""") }
-        assertEquals(emptyList(), OverpassTrails(web, "https://example.org/api").findTrails(area))
+        assertEquals(emptyList(), OverpassTrails(web, USUAL, SPARE).findTrails(area))
         assertContains(forms.single().orEmpty(), "(46.5,8.4,46.551,8.501)".urlEncoded())
     }
 
@@ -47,6 +50,21 @@ class TrailSourceTest {
         assertEquals(RouteFailure.TOO_LARGE, failure(answering(null)))
     }
 
+    @Test
+    fun `the spare service is asked once and only if the usual one is busy`() = runTest {
+        val busy = FakeWeb { address, _ -> if (address == USUAL) WebAnswer(504, null) else WebAnswer(200, """{"elements":[]}""") }
+        assertEquals(emptyList(), OverpassTrails(busy, USUAL, SPARE).findTrails(area))
+        assertEquals(listOf(USUAL, SPARE), busy.requests)
+
+        val broken = answering(null, 400)
+        assertEquals(RouteFailure.SERVICE_FAILED, failure(broken))
+        assertEquals(listOf(USUAL), broken.requests)
+
+        val allBusy = answering(null, 504)
+        assertEquals(RouteFailure.BUSY, failure(allBusy))
+        assertEquals(listOf(USUAL, SPARE), allBusy.requests)
+    }
+
     private suspend fun failure(web: WebClient, area: Area = this.area): RouteFailure =
-        assertFailsWith<RouteException> { OverpassTrails(web, "https://example.org/api").findTrails(area) }.failure
+        assertFailsWith<RouteException> { OverpassTrails(web, USUAL, SPARE).findTrails(area) }.failure
 }

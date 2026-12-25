@@ -24,14 +24,20 @@ internal interface TrailSource {
     suspend fun findTrails(area: Area): List<List<GeoPoint>>
 }
 
-/** Asks Overpass at this [address] for the paths and small roads of OpenStreetMap. */
-internal class OverpassTrails(private val web: WebClient, private val address: String) : TrailSource {
+/** Asks Overpass at this [address] for the paths and small roads of OpenStreetMap. If it has too much to do, the [spare] one is asked. */
+internal class OverpassTrails(private val web: WebClient, private val address: String, private val spare: String) : TrailSource {
     override suspend fun findTrails(area: Area): List<List<GeoPoint>> {
         if (area.size > MAX_SIZE) throw RouteException(RouteFailure.TOO_LARGE)
         val box = listOf(area.south.roundedDown(), area.west.roundedDown(), area.north.roundedUp(), area.east.roundedUp()).joinToString(",")
         val query = "[out:json][timeout:40][maxsize:134217728];way[\"highway\"~\"^($WALKABLE)$\"]($box);out ids geom;"
-        return parseTrails(web.read(address, "data=" + query.urlEncoded(), MAX_BYTES))
+        return try {
+            ask(address, query)
+        } catch (e: RouteException) {
+            if (e.failure == RouteFailure.BUSY) ask(spare, query) else throw e
+        }
     }
+
+    private suspend fun ask(address: String, query: String) = parseTrails(web.read(address, "data=" + query.urlEncoded(), MAX_BYTES))
 }
 
 private fun Double.roundedDown() = floor(this * PARTS_PER_DEGREE) / PARTS_PER_DEGREE
