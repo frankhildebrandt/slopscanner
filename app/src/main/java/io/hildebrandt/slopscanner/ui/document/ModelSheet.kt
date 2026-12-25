@@ -1,5 +1,6 @@
 package io.hildebrandt.slopscanner.ui.document
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -34,22 +35,29 @@ fun ModelSheet(
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Text(stringResource(R.string.read_accurately), style = MaterialTheme.typography.headlineSmall)
-            when (state) {
-                ModelState.Missing -> SheetStep(R.string.model_missing, R.string.model_download, onDownload)
-                ModelState.Failed -> SheetStep(R.string.model_failed, R.string.retry, onDownload)
-                ModelState.Ready -> SheetStep(R.string.model_ready, R.string.read_now, onRead)
-                ModelState.Verifying -> {
-                    Text(stringResource(R.string.model_verifying))
-                    LinearProgressIndicator(Modifier.fillMaxWidth())
-                }
-                is ModelState.Downloading -> DownloadProgress(state, onCancelDownload)
-            }
+            if (state == ModelState.Ready) Step(R.string.model_ready, R.string.read_now, onRead)
+            else ModelDownload(state, R.string.model_missing, onDownload, onCancelDownload)
         }
     }
 }
 
+/** The way to the language model until it is ready. The [reason] tells what it is needed for. */
 @Composable
-private fun SheetStep(text: Int, action: Int, onAction: () -> Unit) {
+fun ModelDownload(state: ModelState, @StringRes reason: Int, onDownload: () -> Unit, onCancel: () -> Unit) {
+    when (state) {
+        ModelState.Missing -> Step(reason, R.string.model_download, onDownload)
+        ModelState.Failed -> Step(R.string.model_failed, R.string.retry, onDownload)
+        ModelState.Verifying -> {
+            Text(stringResource(R.string.model_verifying))
+            LinearProgressIndicator(Modifier.fillMaxWidth())
+        }
+        is ModelState.Downloading -> DownloadProgress(state, onCancel)
+        ModelState.Ready -> Unit
+    }
+}
+
+@Composable
+private fun Step(text: Int, action: Int, onAction: () -> Unit) {
     Text(stringResource(text))
     Button(onClick = onAction, modifier = Modifier.fillMaxWidth()) { Text(stringResource(action)) }
 }

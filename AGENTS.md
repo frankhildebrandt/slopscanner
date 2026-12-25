@@ -24,9 +24,9 @@ Der Build und die Tests der iOS-App stehen in der [README](README.md#ios). [Slop
 | Text und Zeilen finden | `core/src/androidMain` ML Kit | `core/src/iosMain` Vision; `BlockFinder` fügt Zeilen zu Absätzen zusammen, das macht ML Kit selbst |
 | QR-Codes finden | `recognition/MlKitCodeLocator` in `core/src/androidMain` | `recognition/VisionCodeLocator` in `core/src/iosMain` |
 | Fotos und PDFs laden, Pixel, Schriften, Zeichnen | `core/src/androidMain` Bitmap, Canvas | `core/src/iosMain` Core Graphics, Core Text |
-| Sprachmodell für „Genau lesen“ | `recognition/GemmaRecognizer`, `model` | `Model` |
+| Sprachmodell für „Genau lesen“ und Zusammenfassungen | `recognition/GemmaModel`, `model` | `Model` |
 | Bibliothek, Suche, Tags | `ui/library` | `Library` |
-| Übersicht, Text, Daten, Vergleichen | `ui/document/Document*`, `Finding*`, `CompareSheet`, `HtmlView` | `Document` |
+| Übersicht, Text, Nachbau, Daten, Zusammenfassung, Vergleichen | `ui/document/Document*`, `Finding*`, `CompareSheet`, `HtmlView` | `Document` |
 | Eine Seite, Editor, Falz | `ui/document/Page*`, `MarkdownEditor`, `SplitView` | `Page` |
 | Foto mit Zoom, Ablauf beim Import | `ui/ImportView`, `ui/document/Photo*`, `Zoom` | `Photo` |
 | Kamera und Galerie | `ui/PhotoSources` | `Sources` |

@@ -13,10 +13,11 @@ import kotlin.math.roundToInt
 
 /** Draws rebuilt pages on the canvas of a bitmap or of a PDF. */
 class CanvasPrinter(private val fonts: AssetFonts) : PagePrinter {
-    override fun toPhoto(page: RebuiltPage): Photo = createBitmap(page.width, page.height).also {
-        it.eraseColor(Color.WHITE)
-        Canvas(it).drawPage(page)
-    }
+    override fun toPhoto(page: RebuiltPage, scale: Float): Photo =
+        createBitmap((page.width * scale).roundToInt(), (page.height * scale).roundToInt()).also {
+            it.eraseColor(Color.WHITE)
+            Canvas(it).apply { scale(scale, scale) }.drawPage(page)
+        }
 
     override fun toPdf(pages: List<RebuiltPage>, format: PageFormat?): ByteArray {
         val document = PdfDocument()

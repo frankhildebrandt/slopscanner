@@ -158,4 +158,16 @@
     <string name="show_on_map">Auf der Karte zeigen</string>
     <string name="write_email">E-Mail schreiben</string>
     <string name="no_app">Dafür gibt es keine App auf dem Gerät.</string>
+
+    <!-- Summary -->
+    <string name="tab_summary">Zusammenfassung</string>
+    <string name="summarizing">Zusammenfassung wird geschrieben …</string>
+    <string name="part_of">Teil %1$d von %2$d</string>
+    <string name="summary_hint">Von einem Sprachmodell geschrieben. Prüfe Wichtiges im Text.</string>
+    <string name="summary_outdated">Der Text hat sich seit dieser Zusammenfassung geändert.</string>
+    <string name="summarize">Zusammenfassen</string>
+    <string name="summarize_again">Neu zusammenfassen</string>
+    <string name="nothing_to_summarize">Es gibt keinen Text zum Zusammenfassen.</string>
+    <string name="summary_failed">Die Zusammenfassung konnte nicht geschrieben werden.</string>
+    <string name="model_missing_summary">Für Zusammenfassungen braucht die App ein Sprachmodell. Es wird einmalig über WLAN geladen (2,5 GB) und arbeitet danach ohne Internet.</string>
 </resources>

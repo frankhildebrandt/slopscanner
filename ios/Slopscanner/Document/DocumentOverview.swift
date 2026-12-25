@@ -1,12 +1,25 @@
 import SwiftUI
 
-private enum OverviewTab {
+private enum OverviewTab: CaseIterable {
     case pages
     case text
+    case rebuilt
     case findings
+    case summary
+
+    var label: LocalizedStringResource {
+        switch self {
+        case .pages: .tabPages
+        case .text: .tabText
+        case .rebuilt: .tabRebuilt
+        case .findings: .tabFindings
+        case .summary: .tabSummary
+        }
+    }
 }
 
-/// Shows the whole document: all pages, the text from beginning to end, or what can be done with it.
+/// Shows the whole document: all pages, the text from beginning to end, how it looks set again, what can be done with
+/// it, or a summary.
 struct DocumentOverview: View {
     @Bindable var model: DocumentModel
     let onDelete: () -> Void
@@ -18,9 +31,7 @@ struct DocumentOverview: View {
     var body: some View {
         VStack(spacing: 0) {
             Picker(selection: $tab) {
-                Text(.tabPages).tag(OverviewTab.pages)
-                Text(.tabText).tag(OverviewTab.text)
-                Text(.tabFindings).tag(OverviewTab.findings)
+                ForEach(OverviewTab.allCases, id: \.self) { Text($0.label) }
             } label: { EmptyView() }
             .pickerStyle(.segmented)
             .padding(.horizontal, 16)
@@ -48,7 +59,9 @@ struct DocumentOverview: View {
             switch tab {
             case .pages: PageGrid(model: model)
             case .text: DocumentText(model: model, text: text)
+            case .rebuilt: DocumentRebuilt(model: model)
             case .findings: FindingsList(state: model.state)
+            case .summary: DocumentSummary(model: model)
             }
         }
     }

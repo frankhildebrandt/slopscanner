@@ -16,7 +16,8 @@ App für Android und iPhone, die fotografierte Dokumente offline in formatierten
 - **Tags:** Belege, Bücher, Rezepte und Briefe werden am Text erkannt und lassen sich in der Liste filtern. Was nicht sicher ist, bleibt ohne Tag. Ein Tipp im Dokument ändert den Tag.
 - **Suchen:** in Titel und Text aller Scans, ohne auf Groß- und Kleinschreibung oder Akzente zu achten. Ein Tipp öffnet gleich die passende Seite.
 - **Prüfen:** durch die Seiten wischen, mit einem Doppeltipp vergrößern und den Text am Stück lesen. Ein Tipp auf einen Absatz oder eine Tabellenzeile zeigt die passende Stelle im Foto, und der Text lässt sich gleich dort korrigieren.
-- **Nachbauen:** Die Seite wird mit echter Schrift neu gesetzt. Text, Linien, Tabellen und Bilder stehen dort, wo sie auf dem Papier sind. Was im Text gelöscht wird, verschwindet auch hier.
+- **Nachbauen:** Die Seite wird mit echter Schrift neu gesetzt. Text, Linien, Tabellen und Bilder stehen dort, wo sie auf dem Papier sind. Was im Text gelöscht wird, verschwindet auch hier. In der Übersicht stehen alle Seiten untereinander.
+- **Zusammenfassen:** Der Reiter „Zusammenfassung“ sagt in wenigen Sätzen und Stichpunkten, worum es geht. Ein lokales Sprachmodell schreibt sie beim ersten Öffnen in der Sprache des Dokuments. Danach bleibt sie gespeichert. Ändert sich der Text, bietet die App eine neue an.
 - **Exportieren:** mit einem Tipp als PDF teilen, oder als PDF (Scan mit durchsuchbarem Text, Nachbau oder neu formatiert), Word, Markdown
 - **Sprachen:** Deutsch, Englisch, Spanisch
 
@@ -25,7 +26,7 @@ App für Android und iPhone, die fotografierte Dokumente offline in formatierten
 Das Lesen läuft immer auf dem Gerät. Nur zwei Dinge werden je einmal geladen:
 
 - Nur auf Android: das Scanner-Modul der Google-Play-Dienste beim ersten „Scannen“. Der Import aus der Galerie geht auch ohne.
-- Das Sprachmodell [Gemma 4 E2B](https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm) für „Genau lesen“ (2,5 GB, nur über WLAN).
+- Das Sprachmodell [Gemma 4 E2B](https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm) für „Genau lesen“ und Zusammenfassungen (2,5 GB, nur über WLAN).
 
 ## Bauen
 
@@ -76,6 +77,7 @@ Der Kern besteht aus diesen Paketen:
 | `recognition` | Zuschnitt, Texterkennung mit ML Kit oder Vision, Layout, Seitenzahlen und Hervorhebungen |
 | `document` | Markdown als gemeinsames Format, Umwandlung in HTML, Word und PDF |
 | `finding` | Telefonnummern, Adressen und anderes finden, womit man direkt etwas tun kann |
+| `summary` | Texte jeder Länge mit dem Sprachmodell zusammenfassen |
 | `rebuild` | Seiten neu setzen: Schrift, Linien und Bilder erkennen und platzieren |
 | `storage` | Neue Seiten aufnehmen, gespeicherte Scans mit einem Ordner je Dokument |
 | `session` | Ein offenes Dokument lesen, vergleichen und ändern |
@@ -92,6 +94,7 @@ Der Kern besteht aus diesen Paketen:
 - Eine Anschrift wird nur gefunden, wenn auf Straße und Hausnummer gleich Postleitzahl und Ort folgen. Faxnummern werden ausgelassen. Ein verlesenes Bankkonto fällt durch seine Prüfziffern auf und fehlt dann.
 - QR-Codes werden im ganzen Foto gesucht, also auch neben der Seite. In älteren Scans sucht die App beim nächsten Öffnen.
 - Unsaubere Handschrift wird nicht fehlerfrei gelesen. Vergleiche den Text mit dem Foto.
+- Eine Zusammenfassung kann Fehler enthalten oder Wichtiges auslassen. Lange Dokumente liest das Modell in Teilen, das dauert entsprechend länger.
 - Der Nachbau übernimmt Lesefehler. Bei sehr kleinem oder unscharfem Druck ist der Scan die bessere Wahl. Er nutzt die ähnlichste von fünf Schriften, nicht genau die des Originals. Für neuen Text ist nur so viel Platz wie auf dem Papier, längere Einfügungen überdecken sich.
 - Wurde ein Text mit Version 0.6.0 oder älter geändert, steht das Gelöschte weiter im Nachbau, bis die Seite neu gelesen wird.
 - Die Scanner der Google-Play-Dienste und von iOS liefern schon zugeschnittene Bilder. Als „Foto“ erscheint dann dieses Bild.

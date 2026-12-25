@@ -30,7 +30,7 @@ private struct PageContent: View {
             PagePhoto(model: model, index: index, page: page)
         } else if let reading = state.activity.accurateReading {
             ReadingView(state: state, reading: reading)
-        } else if !state.isIdle {
+        } else if state.activity.fastPage != nil {
             Color.clear
         } else if model.tab == .rebuilt {
             RebuiltView(page: page, style: state.style, document: model.document)

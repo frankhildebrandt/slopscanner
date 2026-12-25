@@ -88,7 +88,7 @@ fun PageScreen(
         },
         bottomBar = {
             if (!isEditing) {
-                DocumentBottomBar(state.activity, onCancel = document::cancelReading) {
+                DocumentBottomBar(state, onCancel = document::stopModel) {
                     SecondAction(R.drawable.ic_ink_pen, R.string.read_accurately, state.isIdle, onReadAccurately)
                 }
             }
@@ -107,7 +107,7 @@ fun PageScreen(
                     view = view,
                     onEdit = { document.edit(shown.original, it) },
                     suggestFold = document::suggestFold,
-                    rebuild = document::rebuild,
+                    rebuild = { document.rebuild(it, maxEdge = null) },
                     onSplit = { document.splitPage(shown, it) },
                     onCompare = onCompare,
                     onReadAccurately = onReadAccurately,
@@ -146,9 +146,9 @@ private fun PageContent(
         activity is Activity.Importing -> ImportView(activity.progress)
         view == PageView.PHOTO -> PagePhoto(state, index, suggestFold, onSplit)
         activity is Activity.ReadingAccurately -> ReadingView(state, activity)
-        !state.isIdle -> Unit
+        activity is Activity.ReadingFast -> Unit
         view == PageView.REBUILT -> RebuiltView(page, state.style, rebuild)
         view == PageView.EDITOR -> MarkdownEditor(page.markdown, onEdit, Modifier.fillMaxSize())
-        else -> PageText(page, index, onCompare, onReadAccurately, Modifier.fillMaxSize())
+        else -> PageText(page, index, state.isIdle, onCompare, onReadAccurately, Modifier.fillMaxSize())
     }
 }

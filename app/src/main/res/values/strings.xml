@@ -161,4 +161,16 @@
     <string name="show_on_map">Show on map</string>
     <string name="write_email">Write email</string>
     <string name="no_app">No app can open this.</string>
+
+    <!-- Summary -->
+    <string name="tab_summary">Summary</string>
+    <string name="summarizing">Writing the summary…</string>
+    <string name="part_of">Part %1$d of %2$d</string>
+    <string name="summary_hint">Written by a language model. Check important details in the text.</string>
+    <string name="summary_outdated">The text has changed since this summary was written.</string>
+    <string name="summarize">Summarize</string>
+    <string name="summarize_again">Summarize again</string>
+    <string name="nothing_to_summarize">There is no text to summarize.</string>
+    <string name="summary_failed">The summary could not be written.</string>
+    <string name="model_missing_summary">To write summaries the app needs a language model. It is downloaded once over Wi-Fi (2.5 GB) and works without internet after that.</string>
 </resources>

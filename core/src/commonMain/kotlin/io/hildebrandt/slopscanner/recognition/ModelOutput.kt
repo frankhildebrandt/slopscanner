@@ -5,7 +5,7 @@ private val HTML_BREAK = Regex("""<br\s*/?>""", RegexOption.IGNORE_CASE)
 private val CODE_FENCE = Regex("""\A```(?:markdown|md)?\n(.*?)(?:\n```)?\z""", RegexOption.DOT_MATCHES_ALL)
 
 /**
- * Removes what a language model adds although it is not on the page: invented image links,
+ * Removes what a language model adds although it is not part of the text: invented image links,
  * HTML line breaks and a code fence around the whole answer.
  */
 fun cleanModelOutput(output: String): String =

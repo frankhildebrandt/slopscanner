@@ -11,6 +11,8 @@ import io.hildebrandt.slopscanner.page.PageStyle
 import io.hildebrandt.slopscanner.recognition.LinePlace
 import io.hildebrandt.slopscanner.storage.ImportProgress
 import io.hildebrandt.slopscanner.storage.SavedCode
+import io.hildebrandt.slopscanner.summary.Summary
+import io.hildebrandt.slopscanner.summary.SummaryProgress
 import okio.Path
 
 /** What the app is currently doing. Pages are counted from 0. */
@@ -28,11 +30,14 @@ sealed interface Activity {
     data class Importing(val progress: ImportProgress) : Activity
 
     data class CreatingPdf(val page: Int) : Activity
+
+    /** The language model writes a summary. */
+    data class Summarizing(val progress: SummaryProgress = SummaryProgress()) : Activity
 }
 
 /** Something the user should be told once. If it [canUndo], it is about what the app did on its own. */
 enum class Notice(val canUndo: Boolean) {
-    READ_FAILED(false), TRUNCATED(true), READ_AGAIN(true), IMPORT_FAILED(false), SPREADS_SPLIT(true), SAVE_FAILED(false)
+    READ_FAILED(false), TRUNCATED(true), READ_AGAIN(true), IMPORT_FAILED(false), SPREADS_SPLIT(true), SAVE_FAILED(false), SUMMARY_FAILED(false)
 }
 
 /**
@@ -58,13 +63,17 @@ data class DocumentPage(
     val isCorrected: Boolean get() = markdown != recognized
 }
 
-/** The [name] and the [chosenKind] are null until the user sets them. If it [followsLines], even crumpled pages get flat. */
+/**
+ * The [name] and the [chosenKind] are null until the user sets them. If it [followsLines], even crumpled pages get flat.
+ * The [summary] is null until it has been written for the first time.
+ */
 data class DocumentState(
     val name: String? = null,
     val chosenKind: DocumentKind? = null,
     val pages: List<DocumentPage> = emptyList(),
     val style: PageStyle = PageStyle(),
     val followsLines: Boolean = false,
+    val summary: Summary? = null,
     val activity: Activity = Activity.ReadingFast(),
     val notice: Notice? = null,
 ) {
@@ -83,6 +92,9 @@ data class DocumentState(
     /** The QR codes of all pages. Both pages of an open book have the same ones, because they come from the same photo. */
     val codes: List<SavedCode> by lazy { pages.flatMap { it.codes }.distinctBy { it.content } }
 
+    /** Whether the text has changed since the summary was written. */
+    val isSummaryOutdated: Boolean by lazy { summary?.isOf(markdown) == false }
+
     /** The paper for a newly formatted document. */
     val paperFormat: PageFormat get() = style.format ?: PageFormat.A4
 
@@ -90,6 +102,9 @@ data class DocumentState(
     val canRemakePages: Boolean get() = pages.any { it.raw != null }
 
     val isIdle: Boolean get() = activity == Activity.Idle
+
+    /** Whether the language model is at work, which can be stopped. */
+    val usesModel: Boolean get() = activity is Activity.ReadingAccurately || activity is Activity.Summarizing
 
     /** How far the language model has read the page with this [index], if it is reading that one. */
     fun readingPosition(index: Int): Float? =

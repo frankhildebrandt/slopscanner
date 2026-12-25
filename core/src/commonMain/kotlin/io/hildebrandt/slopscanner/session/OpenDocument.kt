@@ -7,6 +7,7 @@ import io.hildebrandt.slopscanner.page.Fold
 import io.hildebrandt.slopscanner.page.PageStyle
 import io.hildebrandt.slopscanner.page.Photo
 import io.hildebrandt.slopscanner.page.Splitting
+import io.hildebrandt.slopscanner.recognition.TRANSCRIPTION_PROMPT
 import io.hildebrandt.slopscanner.recognition.cutOut
 import io.hildebrandt.slopscanner.recognition.linePlaces
 import io.hildebrandt.slopscanner.recognition.toSource
@@ -16,6 +17,8 @@ import io.hildebrandt.slopscanner.storage.NewPages
 import io.hildebrandt.slopscanner.storage.ScanPage
 import io.hildebrandt.slopscanner.storage.ScanStore
 import io.hildebrandt.slopscanner.storage.SplitSpreads
+import io.hildebrandt.slopscanner.summary.Summarizer
+import io.hildebrandt.slopscanner.summary.Summary
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -54,9 +57,10 @@ class OpenDocument(private val scanId: String, private val app: Scanner, private
 
     private val loader = app.platform.photoLoader
     private val model = app.platform.languageModel
+    private val summarizer = Summarizer(model)
     private val fastReader = FastReader(loader, app.photoReader)
     private val writer = DocumentWriter(loader, fastReader, app.pageRebuilder, app.platform.printer)
-    private var accurateReading: Job? = null
+    private var modelWork: Job? = null
     private var pagesBeforeReading = emptyList<DocumentPage>()
     private var splitSpreads: SplitSpreads? = null
     private val opening = viewScope.launch { showAndRead() }
@@ -134,7 +138,7 @@ class OpenDocument(private val scanId: String, private val app: Scanner, private
     private fun changePages(replaced: List<Path>, change: suspend () -> Unit) {
         app.scope.launch {
             opening.join()
-            accurateReading?.cancelAndJoin()
+            modelWork?.cancelAndJoin()
             replaced.forEach(fastReader::forget)
             val notice = try {
                 change()
@@ -189,7 +193,7 @@ class OpenDocument(private val scanId: String, private val app: Scanner, private
         val pages = state.value.pages
         val targets = if (pages[page].isUncertain) pages.indices.filter { pages[it].isUncertain } else listOf(page)
         pagesBeforeReading = pages
-        accurateReading = viewScope.launch {
+        modelWork = viewScope.launch {
             var notice: Notice? = null
             try {
                 val isTruncated = targets.map { transcribe(it) }.any { it }
@@ -205,8 +209,30 @@ class OpenDocument(private val scanId: String, private val app: Scanner, private
         }
     }
 
-    fun cancelReading() {
-        accurateReading?.cancel()
+    /** Lets the language model summarize the text and keeps the result until the next summary. */
+    fun summarize() {
+        if (!state.value.isIdle) return
+        val text = state.value.markdown
+        _state.update { it.copy(activity = Activity.Summarizing()) }
+        modelWork = viewScope.launch {
+            try {
+                val markdown = summarizer.summarize(text) { progress -> _state.update { it.copy(activity = Activity.Summarizing(progress)) } }
+                val summary = Summary.of(text, markdown)
+                _state.update { it.copy(summary = summary) }
+                save { saveSummary(scanId, summary) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                showNotice(Notice.SUMMARY_FAILED)
+            } finally {
+                _state.update { it.copy(activity = Activity.Idle) }
+            }
+        }
+    }
+
+    /** Stops the language model, whether it is reading or writing a summary. */
+    fun stopModel() {
+        modelWork?.cancel()
     }
 
     /** Takes back what the current notice is about. */
@@ -239,8 +265,11 @@ class OpenDocument(private val scanId: String, private val app: Scanner, private
         return (folder / name).also { file -> FileSystem.SYSTEM.write(file) { write(content) } }
     }
 
-    /** Shows how a page looks once it is set again with real letters where the photo has them. */
-    suspend fun rebuild(page: DocumentPage): Photo = onMain { writer.rebuild(page, state.value.style.look) }
+    /**
+     * Shows how a page looks once it is set again with real letters where the photo has them. It gets as large as its
+     * photo, but not larger than [maxEdge].
+     */
+    suspend fun rebuild(page: DocumentPage, maxEdge: Int?): Photo = onMain { writer.rebuild(page, state.value.style.look, maxEdge) }
 
     /** Shows the saved scan, reads new pages and passes handwriting on to the language model if it is installed. */
     private suspend fun showAndRead() {
@@ -252,7 +281,7 @@ class OpenDocument(private val scanId: String, private val app: Scanner, private
                 recognized = it.recognized.orEmpty(), codes = it.codes.orEmpty(),
             )
         }
-        _state.update { it.copy(name = scan.name, chosenKind = scan.chosenKind, pages = pages, style = scan.style, followsLines = scan.followsLines) }
+        _state.update { it.copy(name = scan.name, chosenKind = scan.chosenKind, pages = pages, style = scan.style, followsLines = scan.followsLines, summary = scan.summary) }
         val unread = scan.pages.indices.filter { scan.pages[it].markdown == null }
         readFast(unread)
         scan.pages.filter { it.codes == null }.forEach { findCodes(it) }
@@ -302,7 +331,7 @@ class OpenDocument(private val scanId: String, private val app: Scanner, private
     private suspend fun transcribe(index: Int): Boolean {
         _state.update { it.copy(activity = Activity.ReadingAccurately(index)) }
         val page = state.value.pages[index]
-        val result = model.recognize(page.photo)
+        val result = model.answer(TRANSCRIPTION_PROMPT, page.photo)
             .conflate()
             .onEach { recognized ->
                 val position = fastReader.findPosition(page, recognized.markdown)

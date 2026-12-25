@@ -10,7 +10,7 @@ struct PageText: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            if page.isUncertain { AccurateSuggestion { model.readAccurately(index) } }
+            if page.isUncertain, model.state.isIdle { AccurateSuggestion { model.readAccurately(index) } }
             if page.markdown.allSatisfy(\.isWhitespace), !page.isUncertain {
                 Text(.noText).padding(24).frame(maxHeight: .infinity, alignment: .top)
             } else {

@@ -8,6 +8,7 @@ struct SlopscannerApp: App {
 
     init() {
         URL.deleteOldPhotos()
+        UISegmentedControl.appearance().apportionsSegmentWidthsByContent = true
         let services = Services()
         self.services = services
         _library = State(initialValue: LibraryModel(services: services))

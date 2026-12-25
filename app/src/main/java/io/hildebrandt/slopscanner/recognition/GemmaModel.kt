@@ -25,29 +25,29 @@ import okio.Path
 
 private const val LOG_TAG = "Slopscanner"
 
-/** Recognizes print and handwriting with a local Gemma model that writes Markdown itself. */
-class GemmaRecognizer(private val modelFile: File, private val cacheDir: File) : LanguageModel {
+/** A local Gemma model that understands texts and photos and writes Markdown. */
+class GemmaModel(private val modelFile: File, private val cacheDir: File) : LanguageModel {
     private val mutex = Mutex()
     private var engine: Engine? = null
 
     override val isInstalled: Boolean get() = modelFile.exists()
 
-    override fun recognize(photo: Path): Flow<Recognition> = flow {
+    override fun answer(prompt: String, photo: Path?): Flow<ModelAnswer> = flow {
         mutex.withLock {
             val engine = engine ?: loadEngine().also { engine = it }
             engine.createConversation(conversationConfig).use { conversation ->
                 val output = StringBuilder()
-                conversation.transcribe(photo).collect { message ->
+                conversation.ask(prompt, photo).collect { message ->
                     output.append(message)
-                    emit(Recognition(cleanModelOutput(output.toString()), message.finishReason == "max_tokens"))
+                    emit(ModelAnswer(cleanModelOutput(output.toString()), message.finishReason == "max_tokens"))
                 }
             }
         }
     }.onCompletion { cause ->
-        if (cause != null && cause !is CancellationException) Log.e(LOG_TAG, "Accurate reading failed", cause)
+        if (cause != null && cause !is CancellationException) Log.e(LOG_TAG, "The language model failed", cause)
     }.flowOn(Dispatchers.IO)
 
-    /** Frees the model memory once a running recognition has ended. */
+    /** Frees the model memory once a running answer has ended. */
     suspend fun close() = mutex.withLock {
         engine?.close()
         engine = null
@@ -57,8 +57,8 @@ class GemmaRecognizer(private val modelFile: File, private val cacheDir: File) :
      * Streams the answer of the model. The library drops messages when its channel is full and keeps
      * generating after the collector is gone, so the channel is unlimited and a stop is passed on.
      */
-    private fun Conversation.transcribe(photo: Path) =
-        sendMessageStream(Contents.of(Content.ImageBytes(photo.toFile().readBytes()), Content.Text(TRANSCRIPTION_PROMPT)))
+    private fun Conversation.ask(prompt: String, photo: Path?) =
+        sendMessageStream(Contents.of(listOfNotNull(photo?.let { Content.ImageBytes(it.toFile().readBytes()) }, Content.Text(prompt))))
             .buffer(Channel.UNLIMITED)
             .onCompletion { cause -> if (cause != null) cancelProcess() }
 
@@ -84,7 +84,7 @@ class GemmaRecognizer(private val modelFile: File, private val cacheDir: File) :
     private companion object {
         const val MAX_TOKENS = 4096
 
-        /** Always picks the most likely word, because a transcription must not be creative. */
+        /** Always picks the most likely word, because neither a transcription nor a summary must be creative. */
         val conversationConfig = ConversationConfig(
             samplerConfig = SamplerConfig(topK = 1, topP = 1.0, temperature = 0.0),
         )

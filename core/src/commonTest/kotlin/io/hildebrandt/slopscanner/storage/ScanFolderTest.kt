@@ -2,6 +2,7 @@ package io.hildebrandt.slopscanner.storage
 
 import io.hildebrandt.slopscanner.page.PageLook
 import io.hildebrandt.slopscanner.page.PageStyle
+import io.hildebrandt.slopscanner.summary.Summary
 import okio.Path
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -118,6 +119,15 @@ class ScanFolderTest {
         folder.remove(page(1))
         assertEquals(details.copy(order = listOf("0002", "0003")), folder.details)
         assertEquals("0002.gray.jpg", folder.load()?.pages?.first()?.photo?.name)
+    }
+
+    @Test
+    fun `the summary is kept even if the pages change`() {
+        assertNull(folder.load()?.summary)
+        val summary = Summary.of("text", "An invoice:\n\n- 14.03.2026\n- 1.876,00 €")
+        folder.saveSummary(summary)
+        folder.remove(page(1))
+        assertEquals(summary, folder.load()?.summary)
     }
 
     @Test

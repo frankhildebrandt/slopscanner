@@ -16,8 +16,18 @@ struct ReadingView: View {
             .padding(16)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             Divider()
-            ScrollView { Text(verbatim: reading.text).frame(maxWidth: .infinity, alignment: .leading).padding(16) }
-                .defaultScrollAnchor(.bottom)
+            GrowingText(text: reading.text)
         }
+    }
+}
+
+/// Shows the text while it is being written and follows its end.
+struct GrowingText: View {
+    let text: String
+
+    var body: some View {
+        ScrollView { Text(verbatim: text).frame(maxWidth: .infinity, alignment: .leading).padding(16) }
+            .defaultScrollAnchor(.top, for: .alignment)
+            .defaultScrollAnchor(.bottom, for: .sizeChanges)
     }
 }
