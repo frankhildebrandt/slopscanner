@@ -19,6 +19,10 @@ class DoubtsTest {
         assertEquals(setOf(1), findDoubts("zum Beispiel", listOf(word("zum"), word("Bei-"), word("spiel", isSure = false))))
 
     @Test
+    fun `a punctuation mark is never in doubt`() =
+        assertEquals(emptySet(), findDoubts("Hotel · Adler", listOf(word("Hotel"), word("·", isSure = false), word("Adler"))))
+
+    @Test
     fun `a changed word is not in doubt any more`() =
         assertEquals(emptyMap(), remainingDoubts(bill, bill.replace("1.816", "1.876"), setOf(5)))
 

@@ -3,13 +3,18 @@ package io.hildebrandt.slopscanner.document
 import io.hildebrandt.slopscanner.recognition.Word
 import io.hildebrandt.slopscanner.recognition.matchWords
 
-/** The words of a text that the recognizer was not sure about in the [photo], as their indices among all of its words. */
+/**
+ * The words of a text that the recognizer was not sure about in the [photo], as their indices among all of its words. A
+ * punctuation mark on its own is not worth a look.
+ */
 fun findDoubts(markdown: String, photo: List<Word>): Set<Int> {
     if (photo.all { it.isSure }) return emptySet()
     val seen = photo.withoutSplitWords()
     val matches = matchWords(wordsOfBlocks(markdown).flatten(), seen.map { it.text })
-    return matches.indices.filter { index -> matches[index]?.let { !seen[it].isSure } == true }.toSet()
+    return matches.indices.filter { index -> matches[index]?.let { seen[it].isInDoubt } == true }.toSet()
 }
+
+private val Word.isInDoubt: Boolean get() = !isSure && text.any { it.isLetterOrDigit() }
 
 /** Puts words together that are broken at the end of a line, like in the text. */
 private fun List<Word>.withoutSplitWords(): List<Word> = fold(mutableListOf()) { words, next ->

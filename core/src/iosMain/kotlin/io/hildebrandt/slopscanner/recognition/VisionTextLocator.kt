@@ -35,8 +35,8 @@ class VisionTextLocator : TextLocator {
         val others = other.flatMap { it.words }
         return map { line ->
             line.copy(words = line.words.map { word ->
-                val same = others.filter { word.box.isRepetitionOf(it.box) }
-                word.copy(isSure = same.isEmpty() || same.any { it.text == word.text })
+                val same = others.filter { word.box.isRepetitionOf(it.box) }.map { it.text }
+                word.copy(isSure = same.isEmpty() || agrees(word.text, same))
             })
         }
     }
