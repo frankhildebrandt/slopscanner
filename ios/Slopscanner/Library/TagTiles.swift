@@ -15,12 +15,13 @@ struct TagTiles: View {
     }
 
     private func tile(_ count: TagCount) -> some View {
-        HStack(spacing: 12) {
+        HStack(spacing: 8) {
             Image(systemName: count.tag.icon).font(.title3).foregroundStyle(Color.accentColor).frame(width: 28)
-            Text(count.tag.label).lineLimit(1).frame(maxWidth: .infinity, alignment: .leading)
+            Text(count.tag.label).lineLimit(1).minimumScaleFactor(0.8).frame(maxWidth: .infinity, alignment: .leading)
             Text(count.count, format: .number).foregroundStyle(Color.muted)
         }
-        .padding(16)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 16)
         .background(Color.container, in: .rect(cornerRadius: 24))
         .contentShape(.rect)
     }

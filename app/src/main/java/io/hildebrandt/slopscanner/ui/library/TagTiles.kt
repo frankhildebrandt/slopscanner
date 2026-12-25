@@ -46,8 +46,8 @@ private fun TagTile(count: TagCount, modifier: Modifier, onClick: () -> Unit) = 
     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
 ) {
     Row(
-        Modifier.padding(16.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        Modifier.padding(horizontal = 12.dp, vertical = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(painterResource(count.tag.icon), contentDescription = null, tint = MaterialTheme.colorScheme.primary)
