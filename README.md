@@ -6,24 +6,26 @@ App für Android und iPhone, die fotografierte Dokumente offline in formatierten
 
 - **Scannen:** beliebig viele Seiten pro Dokument, auch zerknitterte Kassenbons. Beim Aufnehmen ist zu sehen, wie die Seite gefunden, zugeschnitten, entzerrt und gelesen wird. Fotos und PDFs lassen sich auch aus anderen Apps teilen.
 - **Assistent beim Aufnehmen:** Die Kamera füllt den ganzen Bildschirm, umrandet die Seite und sagt, was für ein gutes Foto noch fehlt. Über dem Auslöser steht, wie viel sie selbst macht. „Von Hand“: nur der Auslöser. „Auto“: Sie lässt dich so nah herangehen, bis die Seite das Bild füllt, bittet dich bei quer liegenden Seiten, das Gerät zu drehen, und löst aus, sobald du stillhältst. „Vollassistent“: Sie schaltet bei Dunkelheit auch das Licht ein und achtet auf Spiegelungen und schräge Sicht. Bei jedem Foto ist das Auslösegeräusch zu hören, außer das Gerät ist stumm.
-- **Saubere Seiten:** Vom Foto bleibt nur das Papier, von oben gesehen. Tisch, Buchdeckel und Nachbarseiten verschwinden, Zeilen und Ränder werden gerade, auch wenn ein Brief an seinen Falten absteht. Papier wird weiß. Quer oder kopfüber fotografierter Druck wird aufrecht gedreht. Farbfotos auf der Seite bleiben farbig. Zur Wahl stehen Farbe, Graustufen, Schwarzweiß und Unbearbeitet. Beim Ausrichten, Glätten und Aufbereiten kann man zusehen. Das Foto bleibt erhalten und lässt sich daneben ansehen. Mit „Neu verarbeiten“ bekommen ältere Scans aus ihren Fotos, was die App inzwischen dazugelernt hat.
+- **Saubere Seiten:** Vom Foto bleibt nur das Papier, von oben gesehen. Tisch, Buchdeckel und Nachbarseiten verschwinden, Zeilen und Ränder werden gerade, auch wenn ein Brief an seinen Falten absteht. Papier wird weiß. Quer oder kopfüber fotografierter Druck wird aufrecht gedreht. Farbfotos auf der Seite bleiben farbig. Zur Wahl stehen Farbe, Graustufen, Schwarzweiß und Unbearbeitet. Beim Ausrichten, Glätten und Aufbereiten kann man zusehen. Das Foto bleibt erhalten, der Knopf „Original“ auf einer Seite zeigt es. Mit „Neu verarbeiten“ bekommen ältere Scans aus ihren Fotos, was die App inzwischen dazugelernt hat.
 - **Zerknittertes Papier:** „Linien gerade ziehen“ im Menü eines Dokuments folgt den Rändern des Textes, jeder Zeile und jeder gedruckten Linie und verzerrt die Seite, bis sie gerade sind. Das hilft bei geknickten Belegen, Formularen und Tabellen. Absichtlich gebogene Schrift würde dabei verbogen, deshalb ist es ab Werk aus.
 - **Format erkennen:** A3 bis A6, B5, DL, Letter, Legal und gängige europäische Buchformate. Das PDF hat genau diese Größe.
 - **Lesen:** Überschriften, fett, kursiv, Listen, Tabellen und mehrere Spalten werden erkannt. Handschrift liest ein lokales Sprachmodell. Eine Linie auf dem Foto zeigt, wie weit es ist.
 - **Bücher:** Doppelseiten werden in zwei Seiten geteilt. Seitenzahlen und Kolumnentitel stehen nicht im Text, Sätze und getrennte Wörter laufen über den Seitenwechsel weiter. Die gedruckte Seitenzahl erscheint als Marke im Text.
 - **Belege:** Rechnungen und Kassenbons heißen von selbst nach Datum und Aussteller, zum Beispiel „2026-03-14 Hotel Adler“. So heißt auch die exportierte Datei. Der Name lässt sich ändern.
-- **Daten:** Telefonnummern, E-Mail-Adressen, Websites, Anschriften und Bankkonten stehen in einem eigenen Reiter. Ein Tipp ruft an, schreibt eine E-Mail, öffnet die Website oder zeigt den Ort auf der Karte. Alles lässt sich einzeln kopieren. QR-Codes werden ausgeschnitten und gespeichert, ihr Inhalt steht daneben.
+- **Daten:** Telefonnummern, E-Mail-Adressen, Websites, Anschriften und Bankkonten stehen unter „Gefundene Daten“. Ein Tipp ruft an, schreibt eine E-Mail, öffnet die Website oder zeigt den Ort auf der Karte. Alles lässt sich einzeln kopieren. QR-Codes werden ausgeschnitten und gespeichert, ihr Inhalt steht daneben.
 - **Ordnen:** alle Seiten auf einen Blick, auch nachträglich hinzufügen, drehen, ersetzen, löschen und durch Halten und Ziehen verschieben. Dokumente lassen sich umbenennen.
 - **Tags:** Belege, Bücher, Rezepte und Briefe werden am Text erkannt und lassen sich in der Liste filtern. Was nicht sicher ist, bleibt ohne Tag. Ein Tipp im Dokument ändert den Tag.
 - **Suchen:** in Titel und Text aller Scans, ohne auf Groß- und Kleinschreibung oder Akzente zu achten. Ein Tipp öffnet gleich die passende Seite.
-- **Prüfen:** durch die Seiten wischen, mit einem Doppeltipp vergrößern und den Text am Stück lesen. Ein Tipp auf einen Absatz oder eine Tabellenzeile zeigt die passende Stelle im Foto, und der Text lässt sich gleich dort korrigieren.
-- **Nachbauen:** Die Seite wird mit echter Schrift neu gesetzt. Text, Linien, Tabellen und Bilder stehen dort, wo sie auf dem Papier sind. Was im Text gelöscht wird, verschwindet auch hier.
+- **Prüfen:** durch die Seiten wischen, mit einem Doppeltipp vergrößern und den Text am Stück lesen. Über jeder Seite im Text führt „Original“ zu ihrem Bild und „Bearbeiten“ zu ihrem Text. Ein Tipp auf einen Absatz oder eine Tabellenzeile zeigt die passende Stelle im Foto, und der Text lässt sich gleich dort korrigieren.
+- **Unsichere Stellen:** Wörter, die vielleicht falsch gelesen wurden, sind im Text gelb markiert. „Stellen prüfen“ führt von einer zur nächsten und zeigt jede neben dem Foto. „Stimmt so“ oder eine Korrektur nimmt die Markierung weg.
+- **Nachbauen:** Die Seite wird mit echter Schrift neu gesetzt. Text, Linien, Tabellen und Bilder stehen dort, wo sie auf dem Papier sind. Was im Text gelöscht wird, verschwindet auch hier. Alle Seiten stehen untereinander, und „Original“ zeigt zum Vergleich den Scan.
+- **Zusammenfassen:** Die Zusammenfassung sagt in wenigen Sätzen und Stichpunkten, worum es geht. Ein lokales Sprachmodell schreibt sie beim ersten Öffnen in der Sprache des Dokuments. Danach bleibt sie gespeichert. Ändert sich der Text, bietet die App eine neue an.
 - **Exportieren:** mit einem Tipp als PDF teilen, oder als PDF (Scan mit durchsuchbarem Text, Nachbau oder neu formatiert), Word, Markdown
 - **Sprachen:** Deutsch, Englisch, Spanisch
 
 ## Was braucht Internet?
 
-Aufnehmen und Lesen laufen immer auf dem Gerät. Nur das Sprachmodell [Gemma 4 E2B](https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm) für „Genau lesen“ wird einmal geladen (2,5 GB, nur über WLAN).
+Aufnehmen und Lesen laufen immer auf dem Gerät. Nur das Sprachmodell [Gemma 4 E2B](https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm) für „Genau lesen“ und Zusammenfassungen wird einmal geladen (2,5 GB, nur über WLAN).
 
 ## Bauen
 
@@ -75,6 +77,7 @@ Der Kern besteht aus diesen Paketen:
 | `recognition` | Zuschnitt, Texterkennung mit ML Kit oder Vision, Layout, Seitenzahlen und Hervorhebungen |
 | `document` | Markdown als gemeinsames Format, Umwandlung in HTML, Word und PDF |
 | `finding` | Telefonnummern, Adressen und anderes finden, womit man direkt etwas tun kann |
+| `summary` | Texte jeder Länge mit dem Sprachmodell zusammenfassen |
 | `rebuild` | Seiten neu setzen: Schrift, Linien und Bilder erkennen und platzieren |
 | `storage` | Neue Seiten aufnehmen, gespeicherte Scans mit einem Ordner je Dokument |
 | `session` | Ein offenes Dokument lesen, vergleichen und ändern |
@@ -84,13 +87,15 @@ Der Kern besteht aus diesen Paketen:
 
 - Ein Foto verrät nicht, wie groß ein Blatt ist. Das Format wird aus dem Seitenverhältnis und der Schriftgröße geschätzt und lässt sich mit einem Tipp ändern.
 - Android druckt nur auf Standardgrößen. Das neu formatierte PDF eines Buchs ist dort A5 oder B5, auf dem iPhone so groß wie das Buch.
-- Eine Doppelseite wird am Schatten im Falz oder an aufeinanderfolgenden Seitenzahlen erkannt. Der Falz darf schräg liegen, die Seiten werden beim Trennen gerade gedreht. Fehlt beides, bleibt sie eine Seite und lässt sich unter „Original“ von Hand trennen: Die App schlägt eine Linie vor, die sich an beiden Enden verschieben lässt.
+- Eine Doppelseite wird am Schatten im Falz oder an aufeinanderfolgenden Seitenzahlen erkannt. Der Falz darf schräg liegen, die Seiten werden beim Trennen gerade gedreht. Fehlt beides, bleibt sie eine Seite und lässt sich auf der geöffneten Seite von Hand trennen: Die App schlägt eine Linie vor, die sich an beiden Enden verschieben lässt.
 - Die Richtung von Handschrift ist nicht sicher zu erkennen. Solche Seiten dreht man über das Menü der Seite.
 - Der Name eines Belegs stammt aus dem erkannten Text. Ist das Datum nicht lesbar, wird die Überschrift genommen.
 - Ein Buch wird an gedruckten Seitenzahlen ab 10 erkannt, ein Rezept an mindestens drei Zutaten mit Menge. Andere Seiten bekommen den Tag von Hand.
 - Eine Anschrift wird nur gefunden, wenn auf Straße und Hausnummer gleich Postleitzahl und Ort folgen. Faxnummern werden ausgelassen. Ein verlesenes Bankkonto fällt durch seine Prüfziffern auf und fehlt dann.
 - QR-Codes werden im ganzen Foto gesucht, also auch neben der Seite. In älteren Scans sucht die App beim nächsten Öffnen.
+- Nicht jeder Lesefehler wird gelb markiert, und manches Markierte ist richtig. Ist sehr viel unsicher, bietet die App stattdessen „Genau lesen“ an. Dessen Text hat keine Markierungen. Ältere Scans bekommen sie erst mit „Neu verarbeiten“.
 - Unsaubere Handschrift wird nicht fehlerfrei gelesen. Vergleiche den Text mit dem Foto.
+- Eine Zusammenfassung kann Fehler enthalten oder Wichtiges auslassen. Lange Dokumente liest das Modell in Teilen, das dauert entsprechend länger.
 - Der Nachbau übernimmt Lesefehler. Bei sehr kleinem oder unscharfem Druck ist der Scan die bessere Wahl. Er nutzt die ähnlichste von fünf Schriften, nicht genau die des Originals. Für neuen Text ist nur so viel Platz wie auf dem Papier, längere Einfügungen überdecken sich.
 - Wurde ein Text mit Version 0.6.0 oder älter geändert, steht das Gelöschte weiter im Nachbau, bis die Seite neu gelesen wird.
 - Von selbst löst die Kamera nur aus, wenn alle Ränder der Seite zu sehen sind und sich vom Tisch abheben. Weißes Papier auf weißem oder sehr hellgrauem Tisch oder eine einzelne Seite aus einem offenen Buch nimmst du mit dem Auslöser auf.

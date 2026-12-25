@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Shows the actions, or the one to stop the language model while it is reading. A notice appears right above them.
+/// Shows the actions, or the one to stop the language model while it is at work. A notice appears right above them.
 struct DocumentActionBar<Actions: View>: View {
     let model: DocumentModel
     @ViewBuilder let actions: Actions
@@ -9,8 +9,8 @@ struct DocumentActionBar<Actions: View>: View {
         VStack(spacing: 0) {
             DocumentNotice(model: model)
             ActionBar {
-                if model.state.activity.accurateReading != nil {
-                    Button(.cancel) { model.document.cancelReading() }.buttonStyle(.glass)
+                if model.state.usesModel {
+                    Button(.cancel) { model.document.stopModel() }.buttonStyle(.glass)
                 } else {
                     actions.disabled(!model.state.isIdle)
                 }
@@ -33,7 +33,7 @@ struct DocumentNotice: View {
     }
 }
 
-/// Tells what is being done with which page.
+/// Tells what is being done with which page or part.
 struct ActivityBar: View {
     let state: DocumentState
 

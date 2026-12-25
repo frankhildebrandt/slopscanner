@@ -1,26 +1,16 @@
 import SwiftUI
 
-private enum OverviewTab {
-    case pages
-    case text
-    case findings
-}
-
-/// Shows the whole document: all pages, the text from beginning to end, or what can be done with it.
+/// Shows the whole document: its pages and what is known about it, the text from beginning to end, or how it looks set again.
 struct DocumentOverview: View {
     @Bindable var model: DocumentModel
     let onDelete: () -> Void
-    @State private var tab = OverviewTab.pages
-    @State private var text = HtmlPage()
     @State private var isExporting = false
     @State private var exporter = DocumentExporter()
 
     var body: some View {
         VStack(spacing: 0) {
-            Picker(selection: $tab) {
-                Text(.tabPages).tag(OverviewTab.pages)
-                Text(.tabText).tag(OverviewTab.text)
-                Text(.tabFindings).tag(OverviewTab.findings)
+            Picker(selection: $model.tab) {
+                ForEach(DocumentTab.allCases, id: \.self) { Text($0.label) }
             } label: { EmptyView() }
             .pickerStyle(.segmented)
             .padding(.horizontal, 16)
@@ -45,10 +35,24 @@ struct DocumentOverview: View {
         if let progress = model.state.activity.importProgress {
             ImportView(progress: progress)
         } else {
-            switch tab {
-            case .pages: PageGrid(model: model)
-            case .text: DocumentText(model: model, text: text)
-            case .findings: FindingsList(state: model.state)
+            switch model.tab {
+            case .pages: pages
+            case .text: DocumentText(model: model)
+            case .rebuilt: DocumentRebuilt(model: model)
+            }
+        }
+    }
+
+    /// The pages first, and below them what is known about the document. Nothing is there before the pages have been loaded.
+    private var pages: some View {
+        ScrollView {
+            if !model.state.pages.isEmpty {
+                VStack(spacing: 12) {
+                    PageStripHeader(model: model)
+                    PageStrip(model: model)
+                    SectionList(model: model).padding(.horizontal, 16)
+                }
+                .padding(.vertical, 8)
             }
         }
     }

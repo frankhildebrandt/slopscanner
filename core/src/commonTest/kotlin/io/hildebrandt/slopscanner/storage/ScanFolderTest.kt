@@ -2,6 +2,7 @@ package io.hildebrandt.slopscanner.storage
 
 import io.hildebrandt.slopscanner.page.PageLook
 import io.hildebrandt.slopscanner.page.PageStyle
+import io.hildebrandt.slopscanner.summary.Summary
 import okio.Path
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -63,6 +64,14 @@ class ScanFolderTest {
     }
 
     @Test
+    fun `words in doubt are kept until there are none`() {
+        folder.saveText(page(1), "text", "text", setOf(3, 17))
+        assertEquals(setOf(3, 17), folder.load()?.pages?.first()?.doubts)
+        folder.saveText(page(1), "text", "text", emptySet())
+        assertEquals(emptySet(), folder.load()?.pages?.first()?.doubts)
+    }
+
+    @Test
     fun `the text of an older scan counts as recognized`() {
         (directory / "0001.md").writeText("text")
         assertEquals("text", folder.load()?.pages?.first()?.recognized)
@@ -118,6 +127,15 @@ class ScanFolderTest {
         folder.remove(page(1))
         assertEquals(details.copy(order = listOf("0002", "0003")), folder.details)
         assertEquals("0002.gray.jpg", folder.load()?.pages?.first()?.photo?.name)
+    }
+
+    @Test
+    fun `the summary is kept even if the pages change`() {
+        assertNull(folder.load()?.summary)
+        val summary = Summary.of("text", "An invoice:\n\n- 14.03.2026\n- 1.876,00 €")
+        folder.saveSummary(summary)
+        folder.remove(page(1))
+        assertEquals(summary, folder.load()?.summary)
     }
 
     @Test

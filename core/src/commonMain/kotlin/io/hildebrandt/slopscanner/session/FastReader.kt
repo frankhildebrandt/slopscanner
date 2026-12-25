@@ -1,6 +1,7 @@
 package io.hildebrandt.slopscanner.session
 
 import io.hildebrandt.slopscanner.document.MarkdownDocument
+import io.hildebrandt.slopscanner.document.findDoubts
 import io.hildebrandt.slopscanner.document.plainWords
 import io.hildebrandt.slopscanner.document.transferEmphasis
 import io.hildebrandt.slopscanner.page.Fold
@@ -33,6 +34,12 @@ class FastReader(private val loader: PhotoLoader, private val reader: PhotoReade
             restoreSpanishMarks(MarkdownDocument.render(PageLayout(blocks).toDocument()))
         }
         return addEmphasis(page, markdown)
+    }
+
+    /** The words of the text that may be wrong. There are none if that goes for the whole page. */
+    suspend fun findDoubts(page: DocumentPage, markdown: String): Set<Int> {
+        val reading = readingOf(page)
+        return if (reading.isUncertain) emptySet() else withContext(Dispatchers.Default) { findDoubts(markdown, reading.words) }
     }
 
     /** Compares the pages that have been read so far. */

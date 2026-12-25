@@ -3,12 +3,16 @@ package io.hildebrandt.slopscanner.storage
 import io.hildebrandt.slopscanner.page.PageLook
 import io.hildebrandt.slopscanner.page.Photo
 import io.hildebrandt.slopscanner.page.saveTo
+import io.hildebrandt.slopscanner.summary.Summary
 import okio.FileSystem
 import okio.Path
 import okio.SYSTEM
 
 private const val PHOTO_EXTENSION = "jpg"
 private const val DETAILS_FILE = "scan.properties"
+private const val SUMMARY_FILE = "summary.properties"
+private const val MARKDOWN_KEY = "markdown"
+private const val SOURCE_KEY = "source"
 
 /** The name of the photo of a new page. Numbers start at 1 and say nothing about the order of the pages. */
 fun photoName(number: Int): String = "${number.toString().padStart(4, '0')}.$PHOTO_EXTENSION"
@@ -26,11 +30,12 @@ class NewCode(val content: String, val picture: Photo)
 
 /**
  * The files of one scan: a numbered photo per page, once it has been read a text file and a list of its codes, both of
- * the same name, and the details. Edited copies of a photo are named after their look, like 0001.gray.jpg.
+ * the same name, the details and maybe a summary. Edited copies of a photo are named after their look, like 0001.gray.jpg.
  */
 class ScanFolder(private val directory: Path) {
     private val files = FileSystem.SYSTEM
     private val detailsFile = directory / DETAILS_FILE
+    private val summaryFile = directory / SUMMARY_FILE
 
     var details: ScanDetails
         get() = detailsFile.readDetails()
@@ -79,12 +84,16 @@ class ScanFolder(private val directory: Path) {
         saveOrder(originals())
     }
 
-    /** Saves the text of a page and what it was when the app [recognized] it. */
-    fun saveText(original: Path, markdown: String, recognized: String) {
+    /** Saves the text of a page, what it was when the app [recognized] it, and which of those words may be wrong. */
+    fun saveText(original: Path, markdown: String, recognized: String, doubts: Set<Int> = emptySet()) {
         if (!files.exists(original)) return
+        if (doubts != loadDoubts(original)) doubtsFile(original).replaceText(doubts.joinToString(" "))
         recognizedFile(original).replaceText(recognized)
         textFile(original).replaceText(markdown)
     }
+
+    private fun loadDoubts(original: Path): Set<Int> =
+        doubtsFile(original).readTextOrNull().orEmpty().split(' ').mapNotNull { it.toIntOrNull() }.toSet()
 
     fun saveNumber(original: Path, number: Int) {
         if (files.exists(original)) details = details.copy(numbers = details.numbers + (original.pageName to number))
@@ -102,6 +111,14 @@ class ScanFolder(private val directory: Path) {
         parseProperties(text).map { (index, content) -> SavedCode(content, codePicture(original, index.toInt())) }
     }
 
+    fun saveSummary(summary: Summary) =
+        summaryFile.replaceText(mapOf(SOURCE_KEY to summary.source, MARKDOWN_KEY to summary.markdown).toProperties())
+
+    private fun loadSummary(): Summary? {
+        val properties = parseProperties(summaryFile.readTextOrNull() ?: return null)
+        return Summary(properties[MARKDOWN_KEY] ?: return null, properties[SOURCE_KEY].orEmpty())
+    }
+
     /** Null if there are no pages. */
     fun load(): Scan? {
         val originals = originals().ifEmpty { return null }
@@ -116,9 +133,10 @@ class ScanFolder(private val directory: Path) {
                 number = details.numbers[original.pageName],
                 recognized = recognizedFile(original).readTextOrNull() ?: markdown,
                 codes = loadCodes(original),
+                doubts = loadDoubts(original),
             )
         }
-        return Scan(directory.name, details.name, details.style, pages, details.kind, details.followsLines)
+        return Scan(directory.name, details.name, details.style, pages, details.kind, details.followsLines, loadSummary())
     }
 
     private fun photos(): List<Path> =
@@ -128,6 +146,9 @@ class ScanFolder(private val directory: Path) {
 
     /** Pages of older scans do not have it. */
     private fun recognizedFile(original: Path) = original.sibling("${original.pageName}.recognized.md")
+
+    /** Most pages do not have it. */
+    private fun doubtsFile(original: Path) = original.sibling("${original.pageName}.doubts.txt")
 
     private fun codesFile(original: Path) = original.sibling("${original.pageName}.codes.properties")
 

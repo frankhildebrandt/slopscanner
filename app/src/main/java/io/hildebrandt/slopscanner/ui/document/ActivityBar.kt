@@ -15,7 +15,7 @@ import androidx.compose.ui.unit.dp
 import io.hildebrandt.slopscanner.R
 import io.hildebrandt.slopscanner.session.Activity
 
-/** Tells what is being done with which page. An import has a view of its own. The display stays on, because the language model takes a while. */
+/** Tells what is being done with which page or part. An import has a view of its own. The display stays on, because the language model takes a while. */
 @Composable
 fun ActivityBar(activity: Activity, pageCount: Int) {
     if (activity == Activity.Idle || activity is Activity.Importing || pageCount == 0) return
@@ -31,17 +31,25 @@ fun ActivityBar(activity: Activity, pageCount: Int) {
 @Composable
 private fun messageOf(activity: Activity, pageCount: Int): String = when (activity) {
     Activity.Idle, is Activity.Importing -> ""
-    is Activity.ReadingFast -> withPage(R.string.reading_fast, activity.page, pageCount)
-    is Activity.CreatingPdf -> withPage(R.string.creating_pdf, activity.page, pageCount)
-    is Activity.ReadingAccurately -> withPage(
+    is Activity.ReadingFast -> withPlace(R.string.reading_fast, R.string.page_of, activity.page, pageCount)
+    is Activity.CreatingPdf -> withPlace(R.string.creating_pdf, R.string.page_of, activity.page, pageCount)
+    is Activity.ReadingAccurately -> withPlace(
         if (activity.text.isEmpty()) R.string.starting_model else R.string.reading_accurately,
+        R.string.page_of,
         activity.page,
         pageCount,
     )
+    is Activity.Summarizing -> withPlace(
+        if (activity.progress.text.isEmpty()) R.string.starting_model else R.string.summarizing,
+        R.string.part_of,
+        activity.progress.part,
+        activity.progress.partCount,
+    )
 }
 
+/** Adds to the [message] which page or part it is about, unless there is only one. */
 @Composable
-private fun withPage(message: Int, page: Int, pageCount: Int): String {
+private fun withPlace(message: Int, place: Int, index: Int, count: Int): String {
     val text = stringResource(message)
-    return if (pageCount == 1) text else "$text · " + stringResource(R.string.page_of, page + 1, pageCount)
+    return if (count == 1) text else "$text · " + stringResource(place, index + 1, count)
 }

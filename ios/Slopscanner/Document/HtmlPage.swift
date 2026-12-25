@@ -1,3 +1,4 @@
+import ScannerCore
 import SwiftUI
 import WebKit
 
@@ -6,6 +7,8 @@ import WebKit
 @Observable
 final class HtmlPage {
     var position = ScrollPosition()
+    /// The page to scroll to as soon as the text is there.
+    var startPage: Int?
     let links: LinkFollower
     let web: WebPage
     private var html: String?
@@ -18,7 +21,7 @@ final class HtmlPage {
     }
 
     func show(_ html: String) {
-        guard html != self.html else { return }
+        guard html != self.html else { return scrollToStartPage() }
         self.html = html
         isRestored = false
         web.load(html: html)
@@ -28,6 +31,13 @@ final class HtmlPage {
     func restore() {
         position.scrollTo(y: offset)
         isRestored = true
+        scrollToStartPage()
+    }
+
+    private func scrollToStartPage() {
+        guard let page = startPage else { return }
+        startPage = nil
+        Task { _ = try? await web.callJavaScript(ScannerCore.document.scrollToPage(index: Int32(page))) }
     }
 
     func remember(_ offset: CGFloat) {

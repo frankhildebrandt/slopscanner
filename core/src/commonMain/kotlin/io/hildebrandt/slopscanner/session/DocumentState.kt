@@ -1,9 +1,14 @@
 package io.hildebrandt.slopscanner.session
 
+import io.hildebrandt.slopscanner.document.BlockPlace
 import io.hildebrandt.slopscanner.document.DocumentKind
+import io.hildebrandt.slopscanner.document.PageLabel
 import io.hildebrandt.slopscanner.document.documentTitle
 import io.hildebrandt.slopscanner.document.joinPages
 import io.hildebrandt.slopscanner.document.kindOf
+import io.hildebrandt.slopscanner.document.remainingDoubts
+import io.hildebrandt.slopscanner.document.renderPages
+import io.hildebrandt.slopscanner.document.wordsOfBlocks
 import io.hildebrandt.slopscanner.finding.Finding
 import io.hildebrandt.slopscanner.finding.findAll
 import io.hildebrandt.slopscanner.page.PageFormat
@@ -11,6 +16,8 @@ import io.hildebrandt.slopscanner.page.PageStyle
 import io.hildebrandt.slopscanner.recognition.LinePlace
 import io.hildebrandt.slopscanner.storage.ImportProgress
 import io.hildebrandt.slopscanner.storage.SavedCode
+import io.hildebrandt.slopscanner.summary.Summary
+import io.hildebrandt.slopscanner.summary.SummaryProgress
 import okio.Path
 
 /** What the app is currently doing. Pages are counted from 0. */
@@ -28,17 +35,20 @@ sealed interface Activity {
     data class Importing(val progress: ImportProgress) : Activity
 
     data class CreatingPdf(val page: Int) : Activity
+
+    /** The language model writes a summary. */
+    data class Summarizing(val progress: SummaryProgress = SummaryProgress()) : Activity
 }
 
 /** Something the user should be told once. If it [canUndo], it is about what the app did on its own. */
 enum class Notice(val canUndo: Boolean) {
-    READ_FAILED(false), TRUNCATED(true), READ_AGAIN(true), IMPORT_FAILED(false), SPREADS_SPLIT(true), SAVE_FAILED(false)
+    READ_FAILED(false), TRUNCATED(true), READ_AGAIN(true), IMPORT_FAILED(false), SPREADS_SPLIT(true), SAVE_FAILED(false), SUMMARY_FAILED(false)
 }
 
 /**
  * A page and its text. The [original] identifies it, [raw] is the photo it was made from, [number] is what is
  * printed on it. [recognized] is the text before the user changed it. [isUncertain] is true if the fast reading probably got it wrong. The [newLines] of text have just
- * been found in the photo.
+ * been found in the photo. The [doubts] are the words of the [recognized] text that may be wrong, counted from 0.
  */
 data class DocumentPage(
     val original: Path,
@@ -50,21 +60,36 @@ data class DocumentPage(
     val newLines: List<LinePlace> = emptyList(),
     val recognized: String = markdown,
     val codes: List<SavedCode> = emptyList(),
+    val doubts: Set<Int> = emptySet(),
 ) {
     /** The photo as it was taken. Older scans have only kept the page. */
     val uncut: Path get() = raw ?: original
 
     /** Whether the user has changed the text, which is lost if the page is read again. */
     val isCorrected: Boolean get() = markdown != recognized
+
+    /** The words that are still in doubt, and which ones they were in the recognized text. */
+    val doubtfulWords: Map<Int, Int> by lazy { remainingDoubts(recognized, markdown, doubts) }
+
+    /** The same for each block that has any. */
+    val doubtfulBlocks: Map<Int, Map<Int, Int>> by lazy {
+        if (doubtfulWords.isEmpty()) return@lazy emptyMap()
+        val blockOfWord = wordsOfBlocks(markdown).flatMapIndexed { block, words -> words.map { block } }
+        doubtfulWords.entries.groupBy({ blockOfWord[it.key] }, { it.toPair() }).mapValues { it.value.toMap() }
+    }
 }
 
-/** The [name] and the [chosenKind] are null until the user sets them. If it [followsLines], even crumpled pages get flat. */
+/**
+ * The [name] and the [chosenKind] are null until the user sets them. If it [followsLines], even crumpled pages get flat.
+ * The [summary] is null until it has been written for the first time.
+ */
 data class DocumentState(
     val name: String? = null,
     val chosenKind: DocumentKind? = null,
     val pages: List<DocumentPage> = emptyList(),
     val style: PageStyle = PageStyle(),
     val followsLines: Boolean = false,
+    val summary: Summary? = null,
     val activity: Activity = Activity.ReadingFast(),
     val notice: Notice? = null,
 ) {
@@ -83,6 +108,17 @@ data class DocumentState(
     /** The QR codes of all pages. Both pages of an open book have the same ones, because they come from the same photo. */
     val codes: List<SavedCode> by lazy { pages.flatMap { it.codes }.distinctBy { it.content } }
 
+    /** Whether the text has changed since the summary was written. */
+    val isSummaryOutdated: Boolean by lazy { summary?.isOf(markdown) == false }
+
+    /** Everything that the user should compare with the photo, in reading order. */
+    val doubtfulPlaces: List<BlockPlace> by lazy {
+        pages.flatMapIndexed { index, page -> page.doubtfulBlocks.keys.sorted().map { BlockPlace(index, it) } }
+    }
+
+    /** What to look at next. Null if there is nothing after this [place]. */
+    fun nextDoubtfulPlace(place: BlockPlace): BlockPlace? = doubtfulPlaces.firstOrNull { it > place }
+
     /** The paper for a newly formatted document. */
     val paperFormat: PageFormat get() = style.format ?: PageFormat.A4
 
@@ -90,6 +126,9 @@ data class DocumentState(
     val canRemakePages: Boolean get() = pages.any { it.raw != null }
 
     val isIdle: Boolean get() = activity == Activity.Idle
+
+    /** Whether the language model is at work, which can be stopped. */
+    val usesModel: Boolean get() = activity is Activity.ReadingAccurately || activity is Activity.Summarizing
 
     /** How far the language model has read the page with this [index], if it is reading that one. */
     fun readingPosition(index: Int): Float? =
@@ -107,3 +146,7 @@ data class DocumentState(
     fun withPageMoved(from: Int, to: Int): DocumentState =
         copy(pages = pages.toMutableList().apply { add(to, removeAt(from)) })
 }
+
+/** Renders the text of all pages to read on the screen and marks what is in doubt. */
+fun renderText(state: DocumentState, label: (Int) -> PageLabel): String =
+    renderPages(state.pages.map { it.markdown }, { page, word -> word in state.pages[page].doubtfulWords }, label)

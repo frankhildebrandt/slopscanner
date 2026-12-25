@@ -15,6 +15,9 @@ import kotlinx.coroutines.tasks.await
 private const val MAX_CONFIDENCE_OF_DRAWING = 0.35f
 private const val MIN_LEAN_OF_DRAWING = 5
 
+/** Below this confidence a printed word may well be wrong. From 0.7 on, most of the words found in clean book pages are right. */
+private const val MIN_CONFIDENCE_FOR_WORD = 0.65f
+
 /** Uses the ML Kit model bundled in the app. */
 class MlKitTextLocator : TextLocator {
     private val client by lazy { TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS) }
@@ -46,7 +49,7 @@ class MlKitTextLocator : TextLocator {
 
     private fun Text.Line.toTextLine(): TextLine? {
         val box = boundingBox ?: return null
-        val words = elements.mapNotNull { word -> word.boundingBox?.let { Word(word.text, it.toBox()) } }
+        val words = elements.mapNotNull { word -> word.boundingBox?.let { Word(word.text, it.toBox(), isSure = word.confidence >= MIN_CONFIDENCE_FOR_WORD) } }
         return if (words.isEmpty()) null else TextLine(words.joinAmount(), box.centerY(), textHeight() ?: box.height())
     }
 

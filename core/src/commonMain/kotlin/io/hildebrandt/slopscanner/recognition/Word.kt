@@ -16,5 +16,5 @@ fun List<Box>.enclosing(): Box? =
 
 data class Emphasis(val bold: Boolean = false, val italic: Boolean = false)
 
-/** A word as it appears in the photo. */
-data class Word(val text: String, val box: Box, val emphasis: Emphasis = Emphasis())
+/** A word as it appears in the photo. Unless it [isSure], it may have been read wrong. */
+data class Word(val text: String, val box: Box, val emphasis: Emphasis = Emphasis(), val isSure: Boolean = true)

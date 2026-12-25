@@ -14,7 +14,6 @@ struct SplitView: View {
         ScrollView {
             if let fold {
                 VStack(spacing: 16) {
-                    Text(.splitHint).frame(maxWidth: .infinity, alignment: .leading)
                     FoldPicker(image: image, fold: fold) { self.fold = $0 }
                     HStack(spacing: 12) {
                         Button(.cancel, action: onEnd).buttonStyle(.glass)

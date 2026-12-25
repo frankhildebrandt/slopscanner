@@ -5,7 +5,7 @@ import io.hildebrandt.slopscanner.model.ModelInstaller
 import io.hildebrandt.slopscanner.rebuild.AssetFonts
 import io.hildebrandt.slopscanner.rebuild.CanvasPrinter
 import io.hildebrandt.slopscanner.recognition.AndroidPhotoLoader
-import io.hildebrandt.slopscanner.recognition.GemmaRecognizer
+import io.hildebrandt.slopscanner.recognition.GemmaModel
 import io.hildebrandt.slopscanner.recognition.MlKitCodeLocator
 import io.hildebrandt.slopscanner.recognition.MlKitTextLocator
 import io.hildebrandt.slopscanner.session.Platform
@@ -19,7 +19,7 @@ import okio.Path.Companion.toOkioPath
 class ScannerApplication : Application() {
     val installer by lazy { ModelInstaller(this) }
     val scanner by lazy { Scanner(filesDir.toOkioPath(), cacheDir.toOkioPath(), createPlatform()) }
-    private val gemma by lazy { GemmaRecognizer(installer.modelFile, cacheDir) }
+    private val gemma by lazy { GemmaModel(installer.modelFile, cacheDir) }
 
     override fun onCreate() {
         super.onCreate()

@@ -59,9 +59,11 @@
                 android:resource="@xml/file_paths" />
         </provider>
 
-        <!-- ML Kit would report usage statistics to Google. Without this service it finds no upload backend. -->
+        <!-- ML Kit would report usage statistics to Google. Without this service it finds no upload backend.
+             Lint does not see its class, because only the core depends on ML Kit. -->
         <service
             android:name="com.google.android.datatransport.runtime.backends.TransportBackendDiscovery"
+            tools:ignore="MissingClass"
             tools:node="remove" />
 
         <!-- GPU access for the language model. -->

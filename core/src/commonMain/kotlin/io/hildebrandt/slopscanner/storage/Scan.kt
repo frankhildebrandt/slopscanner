@@ -6,6 +6,7 @@ import io.hildebrandt.slopscanner.document.joinPages
 import io.hildebrandt.slopscanner.document.kindOf
 import io.hildebrandt.slopscanner.finding.codeLink
 import io.hildebrandt.slopscanner.page.PageStyle
+import io.hildebrandt.slopscanner.summary.Summary
 import kotlin.time.Instant
 import okio.Path
 
@@ -20,7 +21,7 @@ data class SavedCode(val content: String, val picture: Path) {
  * the page. [photo] is what it looks like in the current style, [raw] what the camera saw. Older scans do not
  * have that. [markdown] is null until the photo has been read for the first time. [recognized] is the same text before
  * the user changed it. The [number] is the one that is printed on the page, if there is any. [codes] is null until
- * the photo has been searched for them.
+ * the photo has been searched for them. The [doubts] are the words of the [recognized] text that may be wrong, counted from 0.
  */
 data class ScanPage(
     val original: Path,
@@ -30,11 +31,13 @@ data class ScanPage(
     val number: Int?,
     val recognized: String? = markdown,
     val codes: List<SavedCode>? = null,
+    val doubts: Set<Int> = emptySet(),
 )
 
 /**
  * A saved document of at least one page. The [name] and the [chosenKind] are null until the user sets them. If it
- * [followsLines], its pages are warped until everything that looks like a line is straight.
+ * [followsLines], its pages are warped until everything that looks like a line is straight. The [summary] is null until
+ * the user asks for it.
  */
 data class Scan(
     val id: String,
@@ -43,6 +46,7 @@ data class Scan(
     val pages: List<ScanPage>,
     val chosenKind: DocumentKind? = null,
     val followsLines: Boolean = false,
+    val summary: Summary? = null,
 ) {
     val createdAt: Instant = Instant.fromEpochMilliseconds(id.toLong())
 

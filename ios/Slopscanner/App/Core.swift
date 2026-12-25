@@ -36,6 +36,7 @@ typealias ScanSelection = ScannerCore.storage.ScanSelection
 typealias Scanner = ScannerCore.session.Scanner
 typealias ShiftGrid = ScannerCore.page.ShiftGrid
 typealias Sheet = ScannerCore.page.Sheet
+typealias SummaryProgress = ScannerCore.summary.SummaryProgress
 typealias Transcriber = ScannerCore.recognition.Transcriber
 
 extension FilePath {

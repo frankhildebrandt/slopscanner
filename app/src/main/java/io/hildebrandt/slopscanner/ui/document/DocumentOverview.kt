@@ -1,9 +1,10 @@
 package io.hildebrandt.slopscanner.ui.document
 
-import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -13,40 +14,37 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import io.hildebrandt.slopscanner.R
 import io.hildebrandt.slopscanner.document.BlockPlace
 import io.hildebrandt.slopscanner.export.ExportFormat
 import io.hildebrandt.slopscanner.session.Activity
 import io.hildebrandt.slopscanner.session.DocumentState
-import io.hildebrandt.slopscanner.session.OpenDocument
+import io.hildebrandt.slopscanner.storage.NewPages
 import io.hildebrandt.slopscanner.ui.ImportView
 import io.hildebrandt.slopscanner.ui.MainAction
 import io.hildebrandt.slopscanner.ui.SecondAction
 
-private enum class DocumentTab(@StringRes val label: Int) {
-    PAGES(R.string.tab_pages), TEXT(R.string.tab_text), FINDINGS(R.string.tab_findings)
-}
-
 private enum class Dialog { EXPORT, RENAME, REMAKE, FOLLOW_LINES, DELETE }
 
-/** Shows the whole document: all pages, the text from beginning to end, or what can be done with it. */
+/** Shows the whole document: its pages and what is known about it, the text from beginning to end, or how it looks set again. */
 @Composable
 fun DocumentOverview(
-    document: OpenDocument,
+    viewModel: DocumentViewModel,
     state: DocumentState,
+    place: DocumentPlace,
     snackbar: SnackbarHostState,
-    onOpen: (page: Int, view: PageView) -> Unit,
+    onPlace: (DocumentPlace) -> Unit,
     onCompare: (BlockPlace) -> Unit,
     onReadAccurately: (page: Int) -> Unit,
     onClose: () -> Unit,
     onDelete: () -> Unit,
 ) {
-    var tab by rememberSaveable { mutableStateOf(DocumentTab.PAGES) }
+    val document = viewModel.document
     var dialog by rememberSaveable { mutableStateOf<Dialog?>(null) }
     val title = state.title ?: stringResource(R.string.untitled)
     val export = rememberExportActions(title, document, snackbar)
@@ -81,6 +79,7 @@ fun DocumentOverview(
         topBar = {
             DocumentTopBar(title, onClose) {
                 DocumentMenu(
+                    document,
                     state,
                     onRename = { dialog = Dialog.RENAME },
                     onRemake = { dialog = Dialog.REMAKE },
@@ -90,7 +89,7 @@ fun DocumentOverview(
             }
         },
         bottomBar = {
-            DocumentBottomBar(state.activity, onCancel = document::cancelReading) {
+            DocumentBottomBar(state, onCancel = document::stopModel) {
                 SecondAction(R.drawable.ic_download, R.string.export, enabled = state.isIdle) { dialog = Dialog.EXPORT }
                 MainAction(R.drawable.ic_share, R.string.share_pdf, enabled = state.isIdle) {
                     export.share(ExportFormat.ORIGINAL_PDF)
@@ -100,25 +99,50 @@ fun DocumentOverview(
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {
-            PrimaryTabRow(selectedTabIndex = tab.ordinal) {
+            PrimaryTabRow(selectedTabIndex = place.tab.ordinal) {
                 DocumentTab.entries.forEach {
-                    Tab(selected = it == tab, onClick = { tab = it }, text = { Text(stringResource(it.label)) })
+                    Tab(selected = it == place.tab, onClick = { onPlace(place.copy(tab = it)) }, text = { Text(stringResource(it.label)) })
                 }
             }
             ActivityBar(state.activity, state.pages.size)
             val activity = state.activity
             if (activity is Activity.Importing) ImportView(activity.progress)
-            else when (tab) {
-                DocumentTab.PAGES -> {
-                    if (state.isIdle) ChoiceBar(state, document::changeKind, document::changeStyle)
-                    val actions = remember(document) {
-                        PageGridActions({ onOpen(it, PageView.PHOTO) }, document::movePage, document::addPages)
-                    }
-                    if (state.pages.isNotEmpty()) PageGrid(state, actions, Modifier.fillMaxSize())
-                }
-                DocumentTab.TEXT -> DocumentText(state, onEdit = { onOpen(it, PageView.EDITOR) }, onCompare, onReadAccurately)
-                DocumentTab.FINDINGS -> FindingsList(state, rememberFindingActions(snackbar))
+            else when (place.tab) {
+                DocumentTab.PAGES -> DocumentPages(
+                    state = state,
+                    onOpen = { onPlace(place.copy(openPage = it, image = PageImage.SCAN)) },
+                    onSection = { onPlace(place.copy(section = it)) },
+                    onCompare = onCompare,
+                    onAdd = document::addPages,
+                )
+                DocumentTab.TEXT -> DocumentText(
+                    state = state,
+                    onOpen = { onPlace(place.copy(openPage = it, image = PageImage.SCAN)) },
+                    onEdit = { onPlace(place.copy(editedPage = it)) },
+                    onCompare = onCompare,
+                    onReadAccurately = onReadAccurately,
+                )
+                DocumentTab.REBUILT -> DocumentRebuilt(
+                    state, document::rebuild, onOpen = { onPlace(place.copy(openPage = it, image = PageImage.REBUILT)) },
+                )
             }
         }
+    }
+}
+
+/** The pages first, and below them what is known about the document. Nothing is there before the pages have been loaded. */
+@Composable
+private fun DocumentPages(
+    state: DocumentState,
+    onOpen: (page: Int) -> Unit,
+    onSection: (DocumentSection) -> Unit,
+    onCompare: (BlockPlace) -> Unit,
+    onAdd: (NewPages) -> Unit,
+) {
+    if (state.pages.isEmpty()) return
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(vertical = 8.dp)) {
+        PageStripHeader(state, onArrange = { onSection(DocumentSection.ARRANGE) }, onAdd)
+        PageStrip(state, onOpen)
+        SectionList(state, onSection, onCompare, Modifier.padding(horizontal = 16.dp, vertical = 12.dp))
     }
 }

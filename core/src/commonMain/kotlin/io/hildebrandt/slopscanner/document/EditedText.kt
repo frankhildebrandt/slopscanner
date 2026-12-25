@@ -18,8 +18,8 @@ fun editedWords(before: List<List<String>>, edited: List<List<String>>): List<St
     return List(size) { words[it].orEmpty().joinToString(" ") }
 }
 
-/** Blocks that have not been changed come first, because the rows of an invoice are often alike. */
-private fun findInOrder(edited: List<List<String>>, before: List<List<String>>): List<Int?> {
+/** The index [before] of every word of the [edited] text. Blocks that have not been changed come first, because the rows of an invoice are often alike. */
+fun findInOrder(edited: List<List<String>>, before: List<List<String>>): List<Int?> {
     val unchanged = findUnchanged(edited, before)
     val starts = before.runningFold(0) { start, block -> start + block.size }
     val rest = (before.indices - unchanged.filterNotNull().toSet()).flatMap { starts[it] until starts[it + 1] }

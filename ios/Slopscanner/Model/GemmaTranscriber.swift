@@ -16,14 +16,14 @@ final class GemmaTranscriber: KotlinBase, Transcriber {
 
     var isInstalled: Bool { FileManager.default.fileExists(atPath: modelFile.path) }
 
-    /// The model can only do one thing at a time, so a reading that was stopped has to end first.
-    func start(photo: String, prompt: String, onOutput: @escaping (String) -> Void, onEnd: @escaping (Bool?) -> Void) {
+    /// The model can only do one thing at a time, so an answer that was stopped has to end first.
+    func start(photo: String?, prompt: String, onOutput: @escaping (String) -> Void, onEnd: @escaping (Bool?) -> Void) {
         reading = Task { [model, previous = reading] in
             await previous?.value
             do {
                 onEnd(try await model.answer(prompt, about: photo, onOutput: onOutput))
             } catch {
-                Logger.model.error("Accurate reading failed: \(error)")
+                Logger.model.error("The language model failed: \(error)")
                 onEnd(nil)
             }
         }

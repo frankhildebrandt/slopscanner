@@ -32,10 +32,13 @@ class DocumentWriter(
         ExportFormat.REBUILT_PDF -> writeRebuilt(document, onPage)
     }
 
-    /** Sets a page again with real letters where the photo has them, to look at it. */
-    suspend fun rebuild(page: DocumentPage, look: PageLook): Photo {
+    /**
+     * Sets a page again with real letters where the photo has them, to look at it. It gets as large as its photo, but
+     * not larger than [maxEdge].
+     */
+    suspend fun rebuild(page: DocumentPage, look: PageLook, maxEdge: Int?): Photo {
         val rebuilt = setAgain(page, look)
-        return withContext(Dispatchers.Default) { printer.toPhoto(rebuilt) }
+        return withContext(Dispatchers.Default) { printer.toPhoto(rebuilt, rebuilt.scaleTo(maxEdge)) }
     }
 
     private suspend fun setAgain(page: DocumentPage, look: PageLook): RebuiltPage {

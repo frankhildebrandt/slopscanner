@@ -13,30 +13,25 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.hildebrandt.slopscanner.document.BlockPlace
 import io.hildebrandt.slopscanner.model.ModelState
 
-/** Shows one scan: all of its pages or the one that has been opened, which is the [startPage] at first. */
+/** Shows one scan: the overview, or what has been opened from there, which is the [startPage] at first. */
 @Composable
 fun DocumentScreen(viewModel: DocumentViewModel, startPage: Int?, onClose: () -> Unit, onDelete: () -> Unit) {
     val document = viewModel.document
     val state by document.state.collectAsStateWithLifecycle()
     val modelState by viewModel.modelState.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
-    val overview = rememberSaveableStateHolder()
-    var openPage by rememberSaveable { mutableStateOf(startPage) }
-    var view by rememberSaveable { mutableStateOf(PageView.PHOTO) }
+    val screens = rememberSaveableStateHolder()
+    var place by rememberSaveable { mutableStateOf(DocumentPlace(openPage = startPage)) }
     var comparedPlace by rememberSaveable { mutableStateOf<String?>(null) }
     var pageForModel by rememberSaveable { mutableStateOf<Int?>(null) }
 
-    fun open(page: Int, newView: PageView) {
-        view = newView
-        openPage = page
-    }
-
-    fun compare(place: BlockPlace) {
-        comparedPlace = place.toString()
+    fun startReading(page: Int) {
+        document.readAccurately(page)
+        place = DocumentPlace(DocumentTab.TEXT)
     }
 
     fun readAccurately(page: Int) {
-        if (modelState == ModelState.Ready) document.readAccurately(page) else pageForModel = page
+        if (modelState == ModelState.Ready) startReading(page) else pageForModel = page
     }
 
     NoticeEffect(state.notice, snackbar, onUndo = document::undo, onShown = document::noticeShown)
@@ -46,37 +41,48 @@ fun DocumentScreen(viewModel: DocumentViewModel, startPage: Int?, onClose: () ->
             state = modelState,
             onDownload = viewModel::downloadModel,
             onCancelDownload = viewModel::cancelDownload,
-            onRead = { pageForModel = null; document.readAccurately(page) },
+            onRead = { pageForModel = null; startReading(page) },
             onDismiss = { pageForModel = null },
         )
     }
 
-    comparedPlace?.let(BlockPlace::parse)?.let { place ->
-        CompareSheet(
-            place = place,
-            load = document::compare,
-            onSave = { comparison, parts -> document.edit(comparison, parts) },
-            onDismiss = { comparedPlace = null },
-        )
+    comparedPlace?.let(BlockPlace::parse)?.let { block ->
+        CompareSheet(document, block, onNext = { comparedPlace = it.toString() }, onDismiss = { comparedPlace = null })
     }
 
-    val page = openPage?.takeIf { it in state.pages.indices }
-    if (page == null) {
-        overview.SaveableStateProvider("overview") {
-            DocumentOverview(document, state, snackbar, ::open, ::compare, ::readAccurately, onClose, onDelete)
-        }
-    } else {
-        BackHandler { openPage = null }
-        PageScreen(
+    BackHandler(enabled = !place.isOverview) { place = place.back() }
+    val editedPage = place.editedPage?.takeIf { it in state.pages.indices }
+    val openPage = place.openPage?.takeIf { it in state.pages.indices }
+    val section = place.section
+    when {
+        editedPage != null -> EditorScreen(document, state, editedPage, snackbar, onClose = { place = place.back() })
+        openPage != null -> PageScreen(
             document = document,
             state = state,
-            page = page,
-            view = view,
+            page = openPage,
+            image = place.image,
             snackbar = snackbar,
-            onOpen = ::open,
-            onCompare = ::compare,
-            onReadAccurately = { view = PageView.TEXT; readAccurately(page) },
-            onClose = { openPage = null },
+            onPage = { place = place.copy(openPage = it) },
+            onEdit = { place = place.copy(editedPage = openPage) },
+            onReadAccurately = { readAccurately(openPage) },
+            onClose = { place = place.back() },
         )
+        section != null -> screens.SaveableStateProvider(section) {
+            SectionScreen(
+                section, viewModel, state, modelState, snackbar,
+                onOpen = { place = place.copy(openPage = it, image = PageImage.SCAN) },
+                onClose = { place = place.back() },
+            )
+        }
+        else -> screens.SaveableStateProvider("overview") {
+            DocumentOverview(
+                viewModel, state, place, snackbar,
+                onPlace = { place = it },
+                onCompare = { comparedPlace = it.toString() },
+                onReadAccurately = ::readAccurately,
+                onClose = onClose,
+                onDelete = onDelete,
+            )
+        }
     }
 }
