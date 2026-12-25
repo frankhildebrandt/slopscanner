@@ -13,6 +13,7 @@ import io.hildebrandt.slopscanner.recognition.PhotoLoader
 import io.hildebrandt.slopscanner.recognition.PhotoReader
 import io.hildebrandt.slopscanner.recognition.findMargins
 import io.hildebrandt.slopscanner.recognition.findReadingPosition
+import io.hildebrandt.slopscanner.recognition.recognizable
 import io.hildebrandt.slopscanner.recognition.restoreSpanishMarks
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -46,7 +47,7 @@ class FastReader(private val loader: PhotoLoader, private val reader: PhotoReade
 
     /** Where the photo of an open book is probably best split. */
     suspend fun suggestFold(page: DocumentPage): Fold {
-        val photo = loader.load(page.uncut)
+        val photo = withContext(Dispatchers.Default) { loader.load(page.uncut).recognizable() }
         val lines = reader.locate(photo).blocks.flatten()
         return withContext(Dispatchers.Default) { suggestFold(photo.toPixels(), lines) }
     }

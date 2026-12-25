@@ -46,6 +46,16 @@ class PageFinderTest {
     }
 
     @Test
+    fun `finds a narrow receipt on a smooth gray table`() {
+        val photo = Pixels(WIDTH, HEIGHT, IntArray(WIDTH * HEIGHT) { index ->
+            val level = if (index % WIDTH in 110..190 && index / WIDTH in 30..370) PAPER else TABLE
+            opaqueColor(level, level, level)
+        })
+        val page = checkNotNull(findPage(photo))
+        assertEquals(0.0, Corner(190.0, 370.0).distanceTo(page.outline.corners[2]), 2.0)
+    }
+
+    @Test
     fun `finds the smallest rectangle around crumpled paper`() {
         val page = checkNotNull(findPage(photo { x, y -> if (isOnTornPage(x, y)) PAPER else TABLE }))
         assertEquals(listOf(true, false), listOf(52 to 42, 150 to 200).map { (x, y) -> page.isTable!![y * WIDTH + x] })

@@ -11,6 +11,6 @@ import kotlinx.coroutines.withContext
 class QuartzPhotoLoader : PhotoLoader {
     override suspend fun load(source: PhotoSource): Photo = withContext(Dispatchers.IO) {
         val page = source.page
-        if (page == null) openImage(source.address, MAX_EDGE).toPhoto() else renderPdfPage(source.address, page, PDF_EDGE)
+        if (page == null) openImage(source.address, PHOTO_EDGE).toPhoto() else renderPdfPage(source.address, page, PDF_EDGE)
     }
 }

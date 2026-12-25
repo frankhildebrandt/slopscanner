@@ -29,11 +29,14 @@ Der Build und die Tests der iOS-App stehen in der [README](README.md#ios). [Slop
 | Übersicht, Text, Daten, Vergleichen | `ui/document/Document*`, `Finding*`, `CompareSheet`, `HtmlView` | `Document` |
 | Eine Seite, Editor, Falz | `ui/document/Page*`, `MarkdownEditor`, `SplitView` | `Page` |
 | Foto mit Zoom, Ablauf beim Import | `ui/ImportView`, `ui/document/Photo*`, `Zoom` | `Photo` |
-| Kamera und Galerie | `ui/PhotoSources` | `Sources` |
+| Aufnehmen mit Hinweisen, Modus und Licht | `ui/capture`; `LensWatch` liest Licht und Schärfe | `Capture`; Licht und Schärfe in `PageCamera` |
+| Wahl zwischen Kamera und Galerie | `ui/PhotoSources` | `Sources` |
 | Teilen, Sichern, Drucken | `export` | `Export` |
 | Farben und Knöpfe | `ui/ScannerColors`, `ui/ActionBar` | `Resources/Assets.xcassets`, `App/Styles` |
 
 Android-Pfade ohne `core` beginnen bei `app/src/main/java/io/hildebrandt/slopscanner`, iOS-Pfade bei `ios/Slopscanner`.
+
+Der Android-Emulator zeigt mit `-virtualscene-poster wall=blatt.png` ein gemaltes Blatt an der Wand seiner virtuellen Kamera-Szene. Damit lässt sich die Führung beim Aufnehmen ausprobieren.
 
 ## Gewollte Unterschiede
 
@@ -44,6 +47,7 @@ Android-Pfade ohne `core` beginnen bei `app/src/main/java/io/hildebrandt/slopsca
 | Neu formatiertes PDF nur in Standardgrößen | auch in Buchformaten | Nur der Android-Druckdienst hat diese Grenze. |
 | Sprache in der App wählen | Einstellungen des Systems | iOS sieht das dort vor. |
 | Teilen aus anderen Apps, auch mehrere Fotos | eine Datei je Aufruf | Mehrere brauchen eine eigene Share Extension. Mehrere Fotos gehen über „Galerie“. |
+| Auslösegeräusch spielt die App | spielt iOS von selbst | Dort gehört es fest zur Aufnahme. |
 | ML Kit sagt, wie sicher es ist | Vision meldet auch bei falsch gelesener Schrift volle Sicherheit | „Genau lesen“ wird auf iOS seltener von selbst angeboten. Der Knopf auf der Seite ist immer da. |
 
 ## Fallen beim Kern auf iOS
@@ -53,4 +57,4 @@ Android-Pfade ohne `core` beginnen bei `app/src/main/java/io/hildebrandt/slopsca
 - Standardwerte von Parametern gibt es in Swift nicht.
 - Vision braucht einen gestarteten Simulator. Tests, die echte Fotos lesen, laufen deshalb nicht mit `iosSimulatorArm64Test`.
 - Im Simulator findet Vision keine QR-Codes („Could not create inference context“). Zum Ausprobieren hilft dort vorübergehend `revision = 1u` in `VisionCodeLocator`.
-- Der Simulator hat keine Kamera. Was sie betrifft, muss auf ein echtes iPhone. Jeder neue Zugriff auf geschützte Daten braucht eine Begründung in `ios/project.yml` und `InfoPlist.xcstrings`, sonst beendet iOS die App.
+- Der Simulator hat keine Kamera. Was sie betrifft, muss auf ein echtes iPhone. Wann ausgelöst wird, entscheidet aber `CaptureGuide` im Kern, und das prüfen Tests mit gemalten Bildern. Jeder neue Zugriff auf geschützte Daten braucht eine Begründung in `ios/project.yml` und `InfoPlist.xcstrings`, sonst beendet iOS die App.

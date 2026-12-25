@@ -5,6 +5,7 @@
 App für Android und iPhone, die fotografierte Dokumente offline in formatierten Text verwandelt. Die iPhone-App ist neu und noch nicht veröffentlicht.
 
 - **Scannen:** beliebig viele Seiten pro Dokument, auch zerknitterte Kassenbons. Beim Aufnehmen ist zu sehen, wie die Seite gefunden, zugeschnitten, entzerrt und gelesen wird. Fotos und PDFs lassen sich auch aus anderen Apps teilen.
+- **Assistent beim Aufnehmen:** Die Kamera füllt den ganzen Bildschirm, umrandet die Seite und sagt, was für ein gutes Foto noch fehlt. Über dem Auslöser steht, wie viel sie selbst macht. „Von Hand“: nur der Auslöser. „Auto“: Sie lässt dich so nah herangehen, bis die Seite das Bild füllt, bittet dich bei quer liegenden Seiten, das Gerät zu drehen, und löst aus, sobald du stillhältst. „Vollassistent“: Sie schaltet bei Dunkelheit auch das Licht ein und achtet auf Spiegelungen und schräge Sicht. Bei jedem Foto ist das Auslösegeräusch zu hören, außer das Gerät ist stumm.
 - **Saubere Seiten:** Vom Foto bleibt nur das Papier, von oben gesehen. Tisch, Buchdeckel und Nachbarseiten verschwinden, Zeilen und Ränder werden gerade, auch wenn ein Brief an seinen Falten absteht. Papier wird weiß. Quer oder kopfüber fotografierter Druck wird aufrecht gedreht. Farbfotos auf der Seite bleiben farbig. Zur Wahl stehen Farbe, Graustufen, Schwarzweiß und Unbearbeitet. Beim Ausrichten, Glätten und Aufbereiten kann man zusehen. Das Foto bleibt erhalten und lässt sich daneben ansehen. Mit „Neu verarbeiten“ bekommen ältere Scans aus ihren Fotos, was die App inzwischen dazugelernt hat.
 - **Zerknittertes Papier:** „Linien gerade ziehen“ im Menü eines Dokuments folgt den Rändern des Textes, jeder Zeile und jeder gedruckten Linie und verzerrt die Seite, bis sie gerade sind. Das hilft bei geknickten Belegen, Formularen und Tabellen. Absichtlich gebogene Schrift würde dabei verbogen, deshalb ist es ab Werk aus.
 - **Format erkennen:** A3 bis A6, B5, DL, Letter, Legal und gängige europäische Buchformate. Das PDF hat genau diese Größe.
@@ -22,10 +23,7 @@ App für Android und iPhone, die fotografierte Dokumente offline in formatierten
 
 ## Was braucht Internet?
 
-Das Lesen läuft immer auf dem Gerät. Nur zwei Dinge werden je einmal geladen:
-
-- Nur auf Android: das Scanner-Modul der Google-Play-Dienste beim ersten „Scannen“. Der Import aus der Galerie geht auch ohne.
-- Das Sprachmodell [Gemma 4 E2B](https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm) für „Genau lesen“ (2,5 GB, nur über WLAN).
+Aufnehmen und Lesen laufen immer auf dem Gerät. Nur das Sprachmodell [Gemma 4 E2B](https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm) für „Genau lesen“ wird einmal geladen (2,5 GB, nur über WLAN).
 
 ## Bauen
 
@@ -54,7 +52,7 @@ cd ios && xcodebuild test -project Slopscanner.xcodeproj -scheme Slopscanner \
     -destination 'platform=iOS Simulator,name=iPhone 18 Pro'   # Tests der App
 ```
 
-Der Simulator hat keine Dokumentenkamera. Dort kommen Seiten aus der Galerie.
+Der Simulator hat keine Kamera. Dort kommen Seiten aus der Galerie.
 
 Zum Benutzen und Weitergeben ist immer der Release-Build gedacht. Der Debug-Build braucht für dieselbe Seite mehr als doppelt so lange.
 
@@ -72,6 +70,7 @@ Der Kern besteht aus diesen Paketen:
 
 | Paket | Aufgabe |
 | --- | --- |
+| `capture` | Beim Aufnehmen zum besten Foto anleiten und entscheiden, wann ausgelöst wird |
 | `page` | Seite im Foto finden, Doppelseiten teilen, Begradigen, Licht ausgleichen, Papier- und Buchformate |
 | `recognition` | Zuschnitt, Texterkennung mit ML Kit oder Vision, Layout, Seitenzahlen und Hervorhebungen |
 | `document` | Markdown als gemeinsames Format, Umwandlung in HTML, Word und PDF |
@@ -94,7 +93,8 @@ Der Kern besteht aus diesen Paketen:
 - Unsaubere Handschrift wird nicht fehlerfrei gelesen. Vergleiche den Text mit dem Foto.
 - Der Nachbau übernimmt Lesefehler. Bei sehr kleinem oder unscharfem Druck ist der Scan die bessere Wahl. Er nutzt die ähnlichste von fünf Schriften, nicht genau die des Originals. Für neuen Text ist nur so viel Platz wie auf dem Papier, längere Einfügungen überdecken sich.
 - Wurde ein Text mit Version 0.6.0 oder älter geändert, steht das Gelöschte weiter im Nachbau, bis die Seite neu gelesen wird.
-- Die Scanner der Google-Play-Dienste und von iOS liefern schon zugeschnittene Bilder. Als „Foto“ erscheint dann dieses Bild.
+- Von selbst löst die Kamera nur aus, wenn alle Ränder der Seite zu sehen sind und sich vom Tisch abheben. Weißes Papier auf weißem oder sehr hellgrauem Tisch oder eine einzelne Seite aus einem offenen Buch nimmst du mit dem Auslöser auf.
+- Manche Kameras stellen aus der Nähe nicht scharf. Kleine Belege füllen dann das Bild nicht, und sehr kleine nimmst du mit dem Auslöser auf.
 - Fett und kursiv werden nur in gedrucktem Text erkannt.
 
 ## Website

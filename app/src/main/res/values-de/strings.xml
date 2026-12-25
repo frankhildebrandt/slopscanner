@@ -27,6 +27,33 @@
     <string name="import_failed">Die Seiten konnten nicht geladen werden.</string>
     <string name="save_failed">Die Änderung konnte nicht gespeichert werden. Prüfe, ob noch Speicher frei ist.</string>
 
+    <!-- Camera -->
+    <string name="capture_manual">Von Hand</string>
+    <string name="capture_auto">Auto</string>
+    <string name="capture_assisted">Vollassistent</string>
+    <string name="hint_find_page">Ganzes Blatt ins Bild nehmen</string>
+    <string name="hint_more_light">Zu dunkel, mehr Licht</string>
+    <string name="hint_closer">Näher ran</string>
+    <string name="hint_farther">Weiter weg</string>
+    <string name="hint_turn">Quer halten</string>
+    <string name="hint_from_above">Gerade von oben halten</string>
+    <string name="hint_reflection">Es spiegelt. Etwas zur Seite gehen</string>
+    <string name="hint_hold_still">Stillhalten</string>
+    <string name="hint_next_page">Im Kasten. Nächste Seite oder Fertig</string>
+    <string name="take_photo">Foto aufnehmen</string>
+    <string name="discard_photo">Letztes Foto verwerfen</string>
+    <string name="discard_photos_title">Fotos verwerfen?</string>
+    <string name="discard">Verwerfen</string>
+    <string name="lamp_on">Licht einschalten</string>
+    <string name="lamp_off">Licht ausschalten</string>
+    <string name="camera_failed">Die Kamera reagiert nicht. Versuche es noch einmal.</string>
+    <string name="camera_denied">Zum Scannen braucht Slopscanner die Kamera. Die Fotos bleiben auf deinem Gerät.</string>
+    <string name="open_settings">Einstellungen öffnen</string>
+    <plurals name="photo_count">
+        <item quantity="one">%d Foto</item>
+        <item quantity="other">%d Fotos</item>
+    </plurals>
+
     <!-- Document -->
     <string name="tab_pages">Seiten</string>
     <string name="tab_text">Text</string>

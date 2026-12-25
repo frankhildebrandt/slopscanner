@@ -17,7 +17,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /** Edges are searched in a small copy, which is faster and hides fine texture. */
-private const val SEARCH_EDGE = 600.0
+private const val SEARCH_EDGE = 600
 
 /** Where in a photo a page is, and what is painted over it if some of the table shows between its corners. */
 class PageCut(val corners: PageCorners, private val heightToWidth: Double, private val cover: Photo? = null) {
@@ -58,8 +58,9 @@ suspend fun findBookPageCut(photo: Photo, reading: PageReading, binding: Binding
         PageCut(page * (1 / scale), page.heightToWidth(photoWidth, copy.height, middle))
     }
 
-private fun Photo.smallCopy(): Pixels {
-    val scale = SEARCH_EDGE / maxOf(width, height)
+/** A copy whose longest edge has the length of [edge]. */
+fun Photo.smallCopy(edge: Int = SEARCH_EDGE): Pixels {
+    val scale = edge.toDouble() / maxOf(width, height)
     return scaled((width * scale).roundToInt(), (height * scale).roundToInt()).toPixels()
 }
 

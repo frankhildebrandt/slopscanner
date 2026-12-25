@@ -10,6 +10,7 @@ import io.hildebrandt.slopscanner.recognition.MlKitCodeLocator
 import io.hildebrandt.slopscanner.recognition.MlKitTextLocator
 import io.hildebrandt.slopscanner.session.Platform
 import io.hildebrandt.slopscanner.session.Scanner
+import io.hildebrandt.slopscanner.storage.deleteOldPhotos
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import okio.Path.Companion.toOkioPath
@@ -19,6 +20,11 @@ class ScannerApplication : Application() {
     val installer by lazy { ModelInstaller(this) }
     val scanner by lazy { Scanner(filesDir.toOkioPath(), cacheDir.toOkioPath(), createPlatform()) }
     private val gemma by lazy { GemmaRecognizer(installer.modelFile, cacheDir) }
+
+    override fun onCreate() {
+        super.onCreate()
+        scanner.scope.launch(Dispatchers.IO) { deleteOldPhotos() }
+    }
 
     /** The language model takes a lot of memory, so it is only kept while the app is visible. */
     override fun onTrimMemory(level: Int) {

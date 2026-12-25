@@ -4,6 +4,10 @@ import UIKit
 /// The names of the shared Kotlin core as the rest of the app uses them. No other file has to know its packages.
 typealias Activity = ScannerCore.session.Activity
 typealias BlockPlace = ScannerCore.document.BlockPlace
+typealias CameraView = ScannerCore.capture.CameraView
+typealias CaptureGuide = ScannerCore.capture.CaptureGuide
+typealias CaptureHint = ScannerCore.capture.Hint
+typealias CaptureMode = ScannerCore.capture.CaptureMode
 typealias Comparison = ScannerCore.session.Comparison
 typealias DocumentKind = ScannerCore.document.DocumentKind
 typealias DocumentPage = ScannerCore.session.DocumentPage
@@ -14,6 +18,7 @@ typealias ExportFormat = ScannerCore.export.ExportFormat
 typealias FilePath = ExportedKotlinPackages.okio.Path
 typealias FindingKind = ScannerCore.finding.FindingKind
 typealias Fold = ScannerCore.page.Fold
+typealias Guidance = ScannerCore.capture.Guidance
 typealias ImportProgress = ScannerCore.storage.ImportProgress
 typealias LinePlace = ScannerCore.recognition.LinePlace
 typealias NewPages = ScannerCore.storage.NewPages
@@ -39,6 +44,21 @@ extension FilePath {
 
 extension ScannerCore.page.Photo {
     var image: UIImage { ScannerCore.page.toImage(self) }
+}
+
+extension CameraView {
+    /// The `image` is not longer than `maxEdge`, and the time is given in seconds of any clock.
+    convenience init(image: UIImage, time: TimeInterval, light: Double, isFocused: Bool, isAtNearLimit: Bool) {
+        self.init(
+            picture: ScannerCore.capture.toPicture(image), millis: Int64(time * 1000),
+            light: light, isFocused: isFocused, isAtNearLimit: isAtNearLimit
+        )
+    }
+
+    static var maxEdge: CGFloat { CGFloat(ScannerCore.capture.PICTURE_EDGE) }
+
+    /// The seconds between two pictures.
+    static var interval: TimeInterval { TimeInterval(ScannerCore.capture.PICTURE_MILLIS) / 1000 }
 }
 
 extension [Scan] {

@@ -5,7 +5,8 @@ import io.hildebrandt.slopscanner.page.Pixels
 import kotlin.math.abs
 import kotlin.math.hypot
 
-private const val MIN_AREA = 0.15
+/** Anything smaller, as a share of the photo, may just as well be a white box on a page that fills the photo. */
+const val MIN_PAGE_AREA = 0.15
 private const val MAX_AREA = 0.95
 
 /** How much of a page has to be bright. The rest may be a picture. */
@@ -17,6 +18,10 @@ private const val EDGE_DISTANCE = 0.02
 private const val EDGE_SAMPLES = 40
 private const val MIN_EDGE_CONTRAST = 25
 private const val MIN_SHARP_SHARE = 0.7
+
+/** The rest may be something else on the table. */
+private const val MIN_TEXT_ON_PAGE = 0.8
+private const val MIN_TEXT_CONTRAST = 40
 
 /** A point in the photo, or the way between two of them. */
 data class Corner(val x: Double, val y: Double) {
@@ -35,6 +40,10 @@ data class PageCorners(val corners: List<Corner>) {
 
     val area: Double get() = abs(edges.sumOf { (a, b) -> a.x * b.y - b.x * a.y }) / 2
 
+    operator fun contains(point: Corner): Boolean = edges.all { (start, end) ->
+        (end.x - start.x) * (point.y - start.y) >= (end.y - start.y) * (point.x - start.x)
+    }
+
     /** The same page in a photo of another size. */
     operator fun times(scale: Double) = PageCorners(corners.map { it * scale })
 }
@@ -45,34 +54,64 @@ data class PageCorners(val corners: List<Corner>) {
  */
 class FoundPage(val outline: PageCorners, val isTable: BooleanArray? = null)
 
-/** Finds the page in a photo. Shadows are removed first, so that it is not cut off where they begin. */
-fun findPage(photo: Pixels): FoundPage? = findPage(photo.toWhiteness(PaperLight.measureUncropped(photo)))
+/** The whiteness of a photo without its shadows, so that a page is not cut off where they begin. */
+fun Pixels.toEvenWhiteness(): Whiteness = toWhiteness(PaperLight.measureUncropped(this))
+
+/** Finds the page in a photo whose [whiteness] is even. */
+fun findPage(photo: Pixels, whiteness: Whiteness = photo.toEvenWhiteness(), minArea: Double = MIN_PAGE_AREA): FoundPage? =
+    findPage(whiteness, minArea) ?: findPageOnGray(photo.toWhiteness(light = null).withoutFading(), minArea)
+
+/**
+ * Finds a page on a smooth gray table, which is mistaken for paper in a shadow, so that the page only shows if the shadows
+ * are left in. If the table is pale, the text is all that stands out at first, and the page is what stands out of the rest.
+ */
+private fun findPageOnGray(photo: Whiteness, minArea: Double): FoundPage? {
+    fun find(threshold: Int): FoundPage? =
+        findPage(photo, minArea, threshold)?.takeIf { photo.surrounds(it.outline) && photo.hasTextOnlyOn(it.outline) }
+    val threshold = photo.threshold()
+    return find(threshold) ?: find(photo.threshold(above = threshold))
+}
+
+/** A shadow with a hard edge reaches the border of the photo, so whatever does may be just the lit part of a page. */
+private fun Whiteness.surrounds(page: PageCorners): Boolean {
+    val margin = maxOf(width, height) * EDGE_DISTANCE / 2
+    return page.corners.all { (x, y) -> x in margin..width - margin && y in margin..height - margin }
+}
+
+/** Otherwise it is a white box on a gray page. Text is much darker than most of what is around the box. */
+private fun Whiteness.hasTextOnlyOn(page: PageCorners): Boolean {
+    val (inside, outside) = (0 until width * height).partition { Corner((it % width).toDouble(), (it / width).toDouble()) in page }
+    val table = outside.map(::get).sorted()[outside.size / 2]
+    fun List<Int>.countText() = count { this@hasTextOnlyOn[it] < table - MIN_TEXT_CONTRAST }
+    val textOnPage = inside.countText()
+    return textOnPage >= MIN_TEXT_ON_PAGE * (textOnPage + outside.countText())
+}
 
 /**
  * Finds a bright sheet of paper on a darker surface. Returns null unless all of its edges are clear,
  * because an uncropped photo is better than one that lost text to a shadow. Crumpled paper has no straight
  * edges, so the smallest rectangle around it is taken.
  */
-fun findPage(photo: Whiteness): FoundPage? {
-    val sheet = photo.largestBrightArea()
+fun findPage(photo: Whiteness, minArea: Double = MIN_PAGE_AREA, threshold: Int = photo.threshold()): FoundPage? {
+    val sheet = photo.largestBrightArea(threshold)
     if (sheet.isEmpty()) return null
-    return findFlatPage(photo, sheet)?.let { FoundPage(it) } ?: findCrumpledPage(photo, sheet)
+    return findFlatPage(photo, sheet, minArea)?.let { FoundPage(it) } ?: findCrumpledPage(photo, sheet, minArea)
 }
 
-private fun findFlatPage(photo: Whiteness, sheet: IntArray): PageCorners? {
+private fun findFlatPage(photo: Whiteness, sheet: IntArray, minArea: Double): PageCorners? {
     fun corner(rank: (x: Int, y: Int) -> Int): Corner =
         sheet.maxBy { rank(it % photo.width, it / photo.width) }
             .let { Corner((it % photo.width).toDouble(), (it / photo.width).toDouble()) }
     val page = PageCorners(
         listOf(corner { x, y -> -x - y }, corner { x, y -> x - y }, corner { x, y -> x + y }, corner { x, y -> y - x }),
     )
-    val isPlausible = photo.isPlausibleSize(page) &&
+    val isPlausible = photo.isPlausibleSize(page, minArea) &&
         sheet.size / page.area in MIN_FILL..MAX_FILL &&
         page.edges.all { photo.isSharpEdge(it) }
     return page.takeIf { isPlausible }
 }
 
-fun Whiteness.isPlausibleSize(page: PageCorners): Boolean = page.area / (width * height) in MIN_AREA..MAX_AREA
+fun Whiteness.isPlausibleSize(page: PageCorners, minArea: Double): Boolean = page.area / (width * height) in minArea..MAX_AREA
 
 /**
  * A sheet ends abruptly, while a shadow fades. Where the photo itself ends there is nothing to compare. The

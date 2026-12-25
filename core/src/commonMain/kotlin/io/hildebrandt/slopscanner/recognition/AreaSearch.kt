@@ -1,8 +1,7 @@
 package io.hildebrandt.slopscanner.recognition
 
-/** The indices of the most pixels that are brighter than the usual ones and connected. */
-fun Whiteness.largestBrightArea(): IntArray {
-    val threshold = threshold()
+/** The indices of the most pixels that are brighter than the [threshold] and connected. */
+fun Whiteness.largestBrightArea(threshold: Int = threshold()): IntArray {
     val visited = BooleanArray(width * height) { this[it] <= threshold }
     var largest = IntArray(0)
     for (start in visited.indices) {
