@@ -6,8 +6,8 @@ import okio.BufferedSource
 import okio.FileSystem
 import okio.Path.Companion.toPath
 
-/** Similar names agree by chance more often than equal ones, so more of them are needed to [locate] a map. */
-internal const val MIN_SIMILAR_NAMES = 4
+/** The size of the area in which the names of a package are found to [locate] a map, in square meters. It is smaller than most countries because names stand close together in valleys. */
+internal const val PACKAGE_AREA = 1e10
 
 /** One of so many letters may be misread, but never more than [MAX_MISTAKES]. */
 private const val LETTERS_PER_MISTAKE = 5

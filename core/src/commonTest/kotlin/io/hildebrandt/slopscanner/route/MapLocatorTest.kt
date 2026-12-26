@@ -39,10 +39,27 @@ class MapLocatorTest {
     fun `two names are not enough`() = assertNull(locate(names.take(2).map { named(it, truth.toMap(it).toGeo()) }))
 
     @Test
-    fun `more names can be asked for`() {
-        val three = names.take(3).map { named(it, truth.toMap(it).toGeo()) }
-        assertNear(assertNotNull(locate(three)))
-        assertNull(locate(three, minNames = 4))
+    fun `three rare names are enough`() = assertNear(assertNotNull(locate(names.take(3).map { named(it, truth.toMap(it).toGeo()) }, PACKAGE_AREA)))
+
+    @Test
+    fun `three common names in a small country agree by chance`() {
+        val common = names.take(3).map { pixel ->
+            val others = List(39) { GeoPoint(random.nextDouble(45.8, 47.8), random.nextDouble(6.0, 10.5)) }
+            NamedPlaces(label(pixel), others + truth.toMap(pixel).toGeo())
+        }
+        assertNull(locate(common, PACKAGE_AREA))
+    }
+
+    @Test
+    fun `places further away from their names still count`() {
+        val far = names.take(4).map { NamedPlaces(label(it), listOf(truth.toMap(it + Corner(0.0, 35.0)).toGeo())) }
+        assertNear(assertNotNull(locate(far, PACKAGE_AREA)))
+    }
+
+    @Test
+    fun `a place counts only once`() {
+        val twice = names.take(2).flatMap { pixel -> List(3) { named(pixel, truth.toMap(pixel).toGeo()) } }
+        assertNull(locate(twice, PACKAGE_AREA))
     }
 
     @Test
