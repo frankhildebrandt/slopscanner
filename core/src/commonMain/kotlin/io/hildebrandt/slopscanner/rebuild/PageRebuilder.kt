@@ -6,7 +6,9 @@ import io.hildebrandt.slopscanner.page.PaperLight
 import io.hildebrandt.slopscanner.page.Photo
 import io.hildebrandt.slopscanner.page.Pixels
 import io.hildebrandt.slopscanner.page.applyLook
+import io.hildebrandt.slopscanner.page.isDarkBoard
 import io.hildebrandt.slopscanner.page.parallelMap
+import io.hildebrandt.slopscanner.page.swapLight
 import io.hildebrandt.slopscanner.page.toPhoto
 import io.hildebrandt.slopscanner.page.toPixels
 import io.hildebrandt.slopscanner.recognition.Box
@@ -31,7 +33,10 @@ class PageRebuilder(private val fonts: Fonts) {
     suspend fun rebuild(photo: Photo, look: PageLook, markdown: String, recognized: String, reading: PageReading): RebuiltPage =
         withContext(Dispatchers.Default) {
             val page = photo.toPixels()
-            if (look == PageLook.ORIGINAL) page.applyLook(PageLook.COLOR, PaperLight.measureWhite(page) ?: PaperLight.measureUncropped(page))
+            if (look == PageLook.ORIGINAL) {
+                if (page.isDarkBoard()) page.swapLight()
+                page.applyLook(PageLook.COLOR, PaperLight.measureWhite(page) ?: PaperLight.measureUncropped(page))
+            }
             val rules = page.takeRules(reading.words.map { it.box }).filterNot { it.isUpright && it.isBesideOf(reading) }
             val texts = textsOfWords(markdown, recognized, reading)
             val textsBefore = textsOfWords(recognized, recognized, reading)

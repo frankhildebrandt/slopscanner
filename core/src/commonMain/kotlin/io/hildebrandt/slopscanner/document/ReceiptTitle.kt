@@ -33,7 +33,7 @@ fun isReceipt(lines: List<String>): Boolean =
 
 /** The labelled date, or else the latest one, because services are paid for after they were provided. */
 private fun findReceiptDate(lines: List<String>) = lines
-    .flatMap { findDates(it, isMonthFirst = lines.any { line -> '$' in line }) }
+    .flatMap { findDates(it, isMonthFirst(lines)) }
     .filterNot { OTHER_DATE.containsMatchIn(it.label) }
     .let { dates -> dates.find { DATE_LABEL.containsMatchIn(it.label) } ?: dates.maxByOrNull { it.date } }
     ?.date

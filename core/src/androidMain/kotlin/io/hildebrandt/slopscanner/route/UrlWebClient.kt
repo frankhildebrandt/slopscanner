@@ -11,6 +11,7 @@ import okio.buffer
 import okio.source
 
 private const val CONNECT_TIMEOUT_MS = 15_000
+private const val READ_TIMEOUT_MS = 60_000
 
 /** Uses the connections of the system, which take care of encryption and compression. */
 class UrlWebClient : WebClient {
@@ -28,6 +29,7 @@ class UrlWebClient : WebClient {
 
     private fun HttpURLConnection.exchange(form: String?, maxBytes: Int): WebAnswer = try {
         connectTimeout = CONNECT_TIMEOUT_MS
+        readTimeout = READ_TIMEOUT_MS
         setRequestProperty("User-Agent", USER_AGENT)
         if (form != null) {
             doOutput = true

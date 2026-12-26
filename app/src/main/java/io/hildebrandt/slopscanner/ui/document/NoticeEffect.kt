@@ -29,10 +29,13 @@ fun NoticeEffect(notice: Notice?, snackbar: SnackbarHostState, onUndo: () -> Uni
 private val Notice.message: Int
     get() = when (this) {
         Notice.READ_FAILED -> R.string.reading_failed
+        Notice.READ_PARTLY -> R.string.read_partly
         Notice.TRUNCATED -> R.string.truncated
         Notice.READ_AGAIN -> R.string.read_again
         Notice.IMPORT_FAILED -> R.string.import_failed
         Notice.SPREADS_SPLIT -> R.string.spreads_split
         Notice.SAVE_FAILED -> R.string.save_failed
         Notice.SUMMARY_FAILED -> R.string.summary_failed
+        Notice.ANSWER_FAILED -> R.string.answer_failed
+        Notice.EVENTS_FAILED -> R.string.events_failed
     }

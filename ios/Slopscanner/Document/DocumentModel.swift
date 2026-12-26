@@ -21,7 +21,9 @@ enum DocumentTab: CaseIterable {
 enum DocumentDestination: Hashable {
     case page
     case findings
+    case events
     case summary
+    case question
 }
 
 /// What an open page looks like: cleaned up or set again.
@@ -45,12 +47,13 @@ final class DocumentModel {
     var image = PageImage.scan
     var isEditing = false
     var isArranging = false
-    var findsRoute = false
-    private(set) var route: RouteModel?
+    var route: RouteModel?
     var comparedPlace: BlockPlace?
+    var savedContact: Contact?
     var pageForModel: Int?
     var markedPages: Set<FilePath> = []
 
+    @ObservationIgnored private(set) lazy var reminder = ReminderModel(reminder: document.openReminder())
     @ObservationIgnored private let session: DocumentSession
     @ObservationIgnored private var following: Task<Void, Never>?
 
@@ -84,11 +87,16 @@ final class DocumentModel {
         isEditing = true
     }
 
-    /// Keeps the last search for a route, so that nothing has to be tapped again if the user comes back to its page.
+    /// The document keeps any taps made on this page.
     func findRoute() {
-        let page = state.pages[openPage]
-        if route?.file != page.original { route = RouteModel(route: document.openRoute(page: page)) }
-        findsRoute = true
+        guard state.pages.indices.contains(openPage) else { return }
+        route = RouteModel(route: document.openRoute(page: state.pages[openPage]))
+    }
+
+    /// Shows the route that was saved with a page, whatever has been tapped there since.
+    func showRoute(on page: DocumentPage) {
+        document.closeRoute()
+        route = RouteModel(route: document.openRoute(page: page))
     }
 
     func compare(_ place: BlockPlace) {
@@ -101,6 +109,20 @@ final class DocumentModel {
         document.readAccurately(page: Int32(page))
         tab = .text
         destination = nil
+    }
+
+    var isSummaryOutdated: Bool { state.isSummaryOutdated(language: String(localized: .promptLanguage)) }
+
+    func summarize() {
+        document.summarize(language: String(localized: .promptLanguage))
+    }
+
+    func ask(_ question: String) {
+        document.ask(question: question, language: String(localized: .promptLanguage))
+    }
+
+    func findEvents() {
+        document.findEvents(language: String(localized: .promptLanguage))
     }
 
     private func follow() {

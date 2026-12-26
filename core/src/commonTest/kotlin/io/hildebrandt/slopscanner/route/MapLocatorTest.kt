@@ -39,6 +39,21 @@ class MapLocatorTest {
     fun `two names are not enough`() = assertNull(locate(names.take(2).map { named(it, truth.toMap(it).toGeo()) }))
 
     @Test
+    fun `three rare names are enough`() = assertNear(assertNotNull(locate(names.take(3).map { named(it, truth.toMap(it).toGeo()) })))
+
+    @Test
+    fun `places further away from their names still count`() {
+        val far = names.take(4).map { NamedPlaces(label(it), listOf(truth.toMap(it + Corner(0.0, 35.0)).toGeo())) }
+        assertNear(assertNotNull(locate(far)))
+    }
+
+    @Test
+    fun `a place counts only once`() {
+        val twice = names.take(2).flatMap { pixel -> List(3) { named(pixel, truth.toMap(pixel).toGeo()) } }
+        assertNull(locate(twice))
+    }
+
+    @Test
     fun `names without a common region tell nothing`() = assertNull(locate(names.map { NamedPlaces(label(it), places(3)) }))
 
     @Test

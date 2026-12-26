@@ -23,7 +23,10 @@ private val NO_STREET = Regex("""^(?:rechnung|seite|nr|tel|fax|kunde|datum|invoi
 /** Finds complete addresses in a [text] whose lines are in the right order. */
 internal fun findAddresses(text: String): List<Finding> = ADDRESS.findAll(text).mapNotNull { match ->
     val (line, city) = match.destructured
-    streetIn(line.trim())?.let { street -> "$street, $city" }?.let { Finding(FindingKind.ADDRESS, it, MAP_SEARCH + it.percentEncoded()) }
+    val street = streetIn(line.trim()) ?: return@mapNotNull null
+    if (street.containsLabelledPin()) return@mapNotNull null
+    val address = "$street, $city"
+    Finding(FindingKind.ADDRESS, address, MAP_SEARCH + address.percentEncoded())
 }.toList()
 
 private fun streetIn(line: String): String? =

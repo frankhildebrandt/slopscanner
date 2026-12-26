@@ -18,9 +18,9 @@ Auch zerknitterte Kassenbons werden ausgeschnitten. Bleiben die Zeilen krumm, hi
 
 ## Welche Tags es gibt
 
-Die App kennt 50 Tags, und ein Dokument kann mehrere haben. Eine Hotelrechnung bekommt zum Beispiel „Rechnung“ und „Reise“.
+Die App kennt 51 Tags, und ein Dokument kann mehrere haben. Eine Hotelrechnung bekommt zum Beispiel „Rechnung“ und „Reise“.
 
-- **Was es ist:** Quittung, Rechnung, Mahnung, Angebot, Bestellung, Lieferung, Vertrag, Kündigung, Garantie, Formular, Urkunde, Ausweis, Buch, Rezept, Brief, Einladung, Protokoll, Bewerbung, Einkaufszettel, Aufgabenliste, Speisekarte, Anleitung, Ticket
+- **Was es ist:** Quittung, Rechnung, Mahnung, Angebot, Bestellung, Lieferung, Vertrag, Kündigung, Garantie, Formular, Urkunde, Ausweis, Visitenkarte, Buch, Rezept, Brief, Einladung, Protokoll, Bewerbung, Einkaufszettel, Aufgabenliste, Speisekarte, Anleitung, Ticket
 - **Worum es geht:** Tanken, Lebensmittel, Restaurant, Reise, Veranstaltung, Wandern, Auto, Wohnen, Energie und Wasser, Telefon und Internet, Handwerker, Bank, Versicherung, Steuer, Spende, Gehalt, Arbeit, Rente, Gesundheit, Haustier, Kinder, Schule, Studium, Verein, Behörde, Bußgeld, Recht
 
 ## Woran die App sie erkennt
@@ -32,6 +32,7 @@ Die meisten Tags erkennt sie an festen Begriffen auf der ersten Seite, auf Deuts
 | Buch | gedruckte Seitenzahlen ab 10 |
 | Rezept | mindestens drei Zutaten mit Menge und ein Löffelmaß oder ein Wort wie „Zutaten“ |
 | Einkaufszettel | mindestens drei bekannte Waren ohne Preis |
+| Visitenkarte | kaum etwas außer Kontaktdaten, dazu eine E-Mail-Adresse oder Website |
 | Brief | „Sehr geehrte“ oder eine andere Anrede mit Gruß am Ende |
 
 Was nicht sicher ist, bleibt „Ohne Tag“.

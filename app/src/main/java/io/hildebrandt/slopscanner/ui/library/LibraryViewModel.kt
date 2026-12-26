@@ -29,6 +29,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.shareIn
@@ -128,6 +129,11 @@ class LibraryViewModel(application: Application, private val savedState: SavedSt
     fun open(id: String, page: Int? = null) {
         savedState[OPEN_PAGE_KEY] = page
         savedState[OPEN_SCAN_KEY] = id
+    }
+
+    /** Opens a scan that may have been deleted since the user was notified about it. */
+    fun openIfPresent(id: String) {
+        viewModelScope.launch { if (scanner.scans.scans.first().any { it.id == id }) open(id) }
     }
 
     fun close() {

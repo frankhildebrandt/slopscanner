@@ -44,27 +44,16 @@ internal class SeenPage(val corners: PageCorners, val imprint: Imprint, val isWi
 /** Finds the page the same way as it is cut out of the photo later, but also if it is still too small for that. */
 internal fun Pixels.seePage(): SeenPage? {
     val whiteness = toEvenWhiteness()
-    val outline = findPage(this, whiteness, MIN_AREA)?.outline ?: return null
+    val page = findPage(this, whiteness, MIN_AREA) ?: return null
+    val outline = page.outline
     val places = outline.places(COLUMNS, ROWS)
     return SeenPage(
         corners = PageCorners(outline.corners.map { Corner(it.x / width, it.y / height) }),
         imprint = Imprint(places.map { whiteness.at(it) ?: 0 }, COLUMNS),
         isWide = outline.isWide(),
         isSlanted = outline.isSlanted(),
-        hasReflection = hasReflection(places),
+        hasReflection = !page.isDark && hasReflection(places),
     )
-}
-
-/** Evenly spread places on the page, row by row. */
-private fun PageCorners.places(columns: Int, rows: Int): List<Corner> {
-    val (topLeft, topRight, bottomRight, bottomLeft) = corners
-    return List(columns * rows) { index ->
-        val across = (index % columns + 0.5) / columns
-        val down = (index / columns + 0.5) / rows
-        val left = topLeft + (bottomLeft - topLeft) * down
-        val right = topRight + (bottomRight - topRight) * down
-        left + (right - left) * across
-    }
 }
 
 private fun PageCorners.edgeLengths(): List<Double> = edges.map { (start, end) -> start.distanceTo(end) }
@@ -80,7 +69,10 @@ private fun PageCorners.isSlanted(): Boolean {
     return maxOf(top / bottom, bottom / top, left / right, right / left) > MAX_EDGE_RATIO
 }
 
-/** Where a lamp is reflected there is nothing left but white, while the paper around it is darker. */
+/**
+ * Where a lamp is reflected there is nothing left but white, while the paper around it is darker. This does not work for a
+ * blackboard, whose writing is white.
+ */
 private fun Pixels.hasReflection(places: List<Corner>): Boolean {
     val levels = places.map { place -> darkestChannel(place) }
     val median = levels.sorted()[levels.size / 2]

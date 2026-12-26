@@ -34,11 +34,13 @@
     <string name="age_older">De hace más de %d días</string>
     <plurals name="compress_documents">
         <item quantity="one">Comprimir %d documento</item>
+        <item quantity="many">Comprimir %d documentos</item>
         <item quantity="other">Comprimir %d documentos</item>
     </plurals>
     <string name="compress_nothing">Nada que comprimir</string>
     <plurals name="compress_remaining">
         <item quantity="one">Queda %d documento …</item>
+        <item quantity="many">Quedan %d documentos …</item>
         <item quantity="other">Quedan %d documentos …</item>
     </plurals>
     <string name="compress_title">¿Comprimir las fotos?</string>
@@ -54,6 +56,7 @@
     <string name="show_all">Mostrar todos</string>
     <string name="tags">Etiquetas</string>
     <string name="directory">Directorio</string>
+    <string name="pins">PIN</string>
     <string name="phones">Números de teléfono</string>
     <string name="emails">Direcciones de correo</string>
     <string name="websites">Sitios web</string>
@@ -65,12 +68,12 @@
     <string name="capture_manual">Manual</string>
     <string name="capture_auto">Auto</string>
     <string name="capture_assisted">Asistente</string>
-    <string name="hint_find_page">Encuadra toda la hoja</string>
+    <string name="hint_find_page">Encuadra toda la hoja o pizarra</string>
     <string name="hint_more_light">Está oscuro, hace falta más luz</string>
     <string name="hint_closer">Más cerca</string>
     <string name="hint_farther">Más lejos</string>
     <string name="hint_turn">Sujétalo de lado</string>
-    <string name="hint_from_above">Sujétalo justo encima de la hoja</string>
+    <string name="hint_from_above">Sujétalo recto, sin inclinarlo</string>
     <string name="hint_reflection">Hay un reflejo. Muévete un poco a un lado</string>
     <string name="hint_hold_still">No te muevas</string>
     <string name="hint_next_page">Hecho. Página siguiente o Listo</string>
@@ -159,6 +162,7 @@
     <string name="tag_form">Formulario</string>
     <string name="tag_certificate">Certificado</string>
     <string name="tag_identity">Documento de identidad</string>
+    <string name="tag_business_card">Tarjeta de visita</string>
     <string name="tag_book">Libro</string>
     <string name="tag_recipe">Receta</string>
     <string name="tag_letter">Carta</string>
@@ -215,10 +219,13 @@
     <string name="read_accurately">Leer mejor</string>
     <string name="read_again">Texto leído de nuevo.</string>
     <string name="reading_failed">No se pudo leer el texto con precisión.</string>
+    <string name="read_partly">Solo se pudieron volver a leer algunas páginas. Puedes deshacer los cambios en esas páginas.</string>
     <string name="truncated">Una página era demasiado larga y falta texto al final. Escanéala en dos partes.</string>
     <string name="suggestion_title">¿Escrito a mano o difícil de leer?</string>
 
     <!-- Language model -->
+    <!-- What the prompts call the language of this file, always in English -->
+    <string name="prompt_language">Spanish</string>
     <string name="model_missing">Para esto hace falta un modelo de lenguaje. Se descarga una sola vez por wifi (2,5 GB).</string>
     <string name="model_download">Descargar modelo</string>
     <string name="model_download_title">Modelo de lenguaje de Slopscanner</string>
@@ -248,10 +255,12 @@
     <string name="export_failed">La exportación ha fallado.</string>
 
     <!-- Findings -->
+    <string name="pin">PIN</string>
     <string name="bank_account">Cuenta bancaria</string>
     <string name="call">Llamar</string>
     <string name="no_findings">No se encontró nada</string>
     <string name="findings">Datos encontrados</string>
+    <string name="save_contact">Guardar contacto</string>
     <string name="open_code">Código QR · Abrir</string>
     <string name="open_website">Abrir sitio web</string>
     <string name="qr_code">Código QR</string>
@@ -260,24 +269,100 @@
     <string name="write_email">Escribir correo</string>
     <string name="no_app">Ninguna aplicación puede abrir esto.</string>
 
+    <!-- Events -->
+    <string name="events">Eventos</string>
+    <string name="no_events">No se encontraron eventos próximos</string>
+    <string name="add_to_calendar">Añadir al calendario</string>
+    <string name="closer_search">Una búsqueda más detallada también entiende fechas en frases largas y suele encontrar mejores títulos.</string>
+    <string name="search_closer">Buscar con más detalle</string>
+    <string name="finding_events">Buscando eventos…</string>
+    <string name="events_failed">No se pudo terminar la búsqueda de eventos.</string>
+
     <!-- Summary -->
     <string name="summarizing">Escribiendo el resumen…</string>
     <string name="part_of">Parte %1$d de %2$d</string>
     <string name="summary">Resumen</string>
     <string name="summary_missing">Aún no escrito</string>
     <string name="summary_old">Desactualizado</string>
-    <string name="summary_outdated">El texto ha cambiado desde que se escribió este resumen.</string>
+    <string name="summary_outdated">Es posible que este resumen ya no corresponda al texto o al idioma de la aplicación.</string>
     <string name="summarize">Resumir</string>
     <string name="summarize_again">Resumir de nuevo</string>
-    <string name="nothing_to_summarize">No hay texto que resumir.</string>
+    <string name="no_text">Este documento no tiene texto.</string>
     <string name="summary_failed">No se pudo escribir el resumen.</string>
 
+    <!-- Question -->
+    <string name="ask_document">Preguntar al documento</string>
+    <string name="own_question">Tu propia pregunta o tarea</string>
+    <string name="ask">Preguntar</string>
+    <string name="answering">Escribiendo la respuesta…</string>
+    <string name="answer_failed">No se pudo terminar la respuesta. Prueba con una pregunta más concreta.</string>
+
+    <!-- Key card of a hotel -->
+    <string name="stay">Alojamiento</string>
+    <string name="stay_from">Desde el %s</string>
+    <string name="stay_query">Hotel con ciudad o dirección</string>
+    <string name="stay_sends">Al tocar «Recordar cerca del hotel», solo este texto va a la búsqueda de lugares de OpenStreetMap, nunca el PIN. «Estoy aquí ahora», en cambio, guarda tu ubicación en este dispositivo. La notificación muestra hotel, PIN y fechas, según tus ajustes también en la pantalla de bloqueo.</string>
+    <string name="stay_remind">Recordar cerca del hotel</string>
+    <string name="stay_here">Estoy aquí ahora</string>
+    <string name="stay_here_place">Tu ubicación al activarlo</string>
+    <string name="stay_location_unknown">Ahora no se conoce tu ubicación con suficiente precisión. Prueba al aire libre o junto a una ventana, o escribe la dirección.</string>
+    <string name="stay_active">Hasta el %s recibirás el PIN como notificación en cuanto llegues aquí:</string>
+    <string name="stay_stop">Dejar de recordar</string>
+    <string name="stay_over">Esta estancia ha terminado.</string>
+    <string name="stay_remove_pin">El texto podría incluir un PIN. Quítalo antes de buscar el hotel. No se ha enviado nada.</string>
+    <string name="stay_not_found">No se ha encontrado este lugar. Prueba con calle, número y ciudad.</string>
+    <string name="stay_offline">Sin conexión a Internet.</string>
+    <string name="stay_channel">PIN cerca del hotel</string>
+    <string name="stay_denied">Para esto debes permitir las notificaciones y la ubicación precisa «todo el tiempo». Además, la ubicación del dispositivo y su precisión deben estar activadas.</string>
+    <string name="stay_background_title">¿Permitir siempre la ubicación?</string>
+    <string name="stay_background">Solo así tu dispositivo nota que llegas al hotel con la aplicación cerrada. A continuación, elige «Permitir todo el tiempo». Slopscanner no envía tu ubicación.</string>
+    <string name="stay_unavailable">Para un recordatorio cerca del hotel, el dispositivo necesita los Servicios de Google Play.</string>
+
     <!-- Route -->
+    <string name="route">Ruta</string>
     <string name="find_route">Reconocer ruta</string>
     <string name="route_hint">Toca el inicio de la ruta, luego algunos puntos de la línea y por último el final. Amplía el mapa con dos dedos para acertar mejor.</string>
     <string name="route_tracing">Siguiendo la línea …</string>
     <string name="route_check_line">¿Sigue la línea azul toda la ruta? Si no, deshaz el último toque y toca a distancias más cortas.</string>
-    <string name="route_sends">La búsqueda envía nombres de lugares del mapa y la zona de la ruta a servicios gratuitos con datos de OpenStreetMap, pero nunca la foto. Puedes buscar %1$d veces al día.</string>
+    <string name="route_calibrate">Alinear mapa</string>
+    <string name="route_calibrated">Alineación manual · aprox. %s</string>
+    <string name="route_manual_sends">El servicio de datos de OpenStreetMap solo recibe la zona de la ruta. La foto y los puntos de referencia se quedan en el dispositivo. Hasta %1$d búsquedas al día.</string>
+    <string name="route_anchor_count">Puntos de referencia · %1$d</string>
+    <string name="route_anchor_hint">Toca dos lugares bien separados en el mapa. Escribe o pega las coordenadas de cada uno.</string>
+    <string name="route_anchor_third">Puedes aplicar la alineación o tocar un tercer punto para comprobarla.</string>
+    <string name="route_anchor_ready">Los tres puntos concuerdan. Puedes aplicar la alineación.</string>
+    <string name="route_anchor_close">Los puntos están demasiado cerca. Deshaz el último y elige otro más alejado.</string>
+    <string name="route_anchor_scale">La escala no parece correcta. Toca un punto de la lista para comprobar las coordenadas y su orden.</string>
+    <string name="route_anchor_inconsistent">Los puntos no concuerdan. Comprueba las coordenadas de la lista o deshaz el último punto.</string>
+    <string name="route_coordinates">Latitud, longitud</string>
+    <string name="route_coordinate_hint">Grados decimales, por ejemplo 47,1234; 8,5678. Usa el signo menos para el sur o el oeste.</string>
+    <string name="route_coordinate_invalid">Introduce una latitud entre −85 y 85 y una longitud entre −180 y 180.</string>
+    <string name="route_add_anchor">Añadir punto</string>
+    <string name="route_automatic">Usar topónimos</string>
+    <string name="route_apply">Aplicar</string>
+    <string name="route_edit">Editar ruta</string>
+    <string name="route_trail_notes">Notas del camino</string>
+    <string name="route_data_date">Datos de OpenStreetMap consultados el %s</string>
+    <string name="route_no_data">Esta ruta guardada no tiene datos del camino. Edita la ruta y repite la búsqueda para consultarlos.</string>
+    <string name="route_data_note">Los datos de OpenStreetMap pueden estar incompletos o desactualizados. Los cierres no se comprueban en tiempo real. Consulta las normas locales y las condiciones actuales antes de salir.</string>
+    <string name="route_grade_unknown">No consta el grado de dificultad</string>
+    <string name="route_no_warnings">No se encontraron avisos especiales para los caminos identificados. Eso no garantiza que estén abiertos.</string>
+    <string name="route_max_grade">Dificultad máxima registrada · %s</string>
+    <string name="route_osm_rule">Norma en OpenStreetMap · %s</string>
+    <string name="route_access_warning">Consulta las normas locales antes de salir.</string>
+    <string name="route_access_short">Revisar acceso</string>
+    <string name="route_closed">Cerrado al paso peatonal</string>
+    <string name="route_restricted">Acceso restringido</string>
+    <string name="route_conditional">Acceso sujeto a condiciones</string>
+    <string name="route_ferrata">Vía ferrata</string>
+    <string name="route_hiking">T1 Senderismo</string>
+    <string name="route_mountain">T2 Senderismo de montaña</string>
+    <string name="route_demanding_mountain">T3 Senderismo de montaña exigente</string>
+    <string name="route_alpine">T4 Senderismo alpino</string>
+    <string name="route_demanding_alpine">T5 Senderismo alpino exigente</string>
+    <string name="route_difficult_alpine">T6 Senderismo alpino difícil</string>
+    <string name="route_closed_short">Tramo cerrado</string>
+    <string name="route_sends">La búsqueda envía topónimos y la zona de la ruta a servicios gratuitos que usan datos de OpenStreetMap. La foto se queda en el dispositivo. Hasta %1$d búsquedas al día.</string>
     <string name="search_route">Buscar ruta en internet</string>
     <string name="route_reading">Leyendo los nombres de lugares …</string>
     <string name="route_places">Buscando lugares: %1$d de %2$d</string>
@@ -289,12 +374,15 @@
     <string name="route_check_result">Compara la línea con el mapa antes de usarla. Es fácil confundir un camino con otro que va justo al lado.</string>
     <string name="route_gap">Sin camino conocido</string>
     <plurals name="route_gaps">
-        <item quantity="one">%d tramo sin camino conocido, discontinuo</item>
-        <item quantity="other">%d tramos sin camino conocido, discontinuos</item>
+        <item quantity="one">%d tramo sin camino conocido (círculo)</item>
+        <item quantity="many">%d tramos sin camino conocido (círculos)</item>
+        <item quantity="other">%d tramos sin camino conocido (círculos)</item>
     </plurals>
-    <string name="route_limit_reached">Hoy ya has buscado %1$d rutas. Mañana puedes seguir.</string>
-    <string name="route_no_names">No hay nombres de lugares legibles alrededor de la ruta.</string>
-    <string name="route_not_found">Los nombres del mapa no indican con suficiente claridad dónde está.</string>
+    <string name="route_limit_reached">Has alcanzado el límite de %1$d búsquedas diarias. Vuelve a intentarlo mañana.</string>
+    <string name="route_read_failed">No se pudo leer el mapa. Vuelve a intentarlo.</string>
+    <string name="route_no_names">Se han leído menos de tres topónimos. Elige «Alinear mapa» y marca dos puntos de referencia.</string>
+    <string name="route_not_saved">No se pudo guardar la ruta. Aún puedes compartirla como archivo GPX.</string>
+    <string name="route_not_found">Los topónimos no permiten ubicar el mapa. Elige «Alinear mapa» y marca dos puntos de referencia.</string>
     <string name="route_too_large">El mapa muestra una zona demasiado grande. Prueba con una ruta más corta.</string>
     <string name="route_no_trails">No se conocen caminos que coincidan en esta zona.</string>
     <string name="route_busy">El servicio está ocupado en este momento. Inténtalo de nuevo en unos minutos.</string>
@@ -304,4 +392,5 @@
     <string name="route_disclaimer_title">Antes de salir</string>
     <string name="route_disclaimer">Esta ruta se ha reconocido automáticamente a partir de una foto y puede ser errónea o incompleta. No te fíes solo de ella durante el camino y presta atención a las señales, los cierres y el tiempo. Solo para uso propio: el original puede estar protegido por derechos de autor.</string>
     <string name="route_credit">La ruta se ha reconstruido con datos de caminos de OpenStreetMap.</string>
+    <string name="route_fix_map">Informar de un error del mapa</string>
 </resources>

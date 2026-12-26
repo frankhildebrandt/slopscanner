@@ -17,13 +17,16 @@ import okio.Path
 import okio.SYSTEM
 
 /** Photos of new pages. [isCropped] is true if they already show nothing but the paper. */
-data class NewPages(val photos: List<PhotoSource>, val isCropped: Boolean, val splitting: Splitting = Splitting.Automatic)
+data class NewPages(val photos: List<PhotoSource>, val isCropped: Boolean, val splitting: Splitting = Splitting.Automatic) {
+    /** A PDF page always ends at the paper's edge, even when shared together with camera photos. */
+    internal fun isCropped(source: PhotoSource): Boolean = isCropped || source.page != null
+}
 
 /** The pages that were made from [photos], some of which showed an open book. */
 class SplitSpreads(val photos: NewPages, val originals: List<Path>)
 
-/** A clean page and the photo it was made from, if that is known. */
-class NewPage(val photo: Photo, val raw: Photo?)
+/** A clean page and its original photo. A page [turnedFrom] another keeps the route drawn on it. */
+class NewPage(val photo: Photo, val raw: Photo?, val turnedFrom: Path? = null)
 
 /** Turns photos into clean pages and saves them. */
 class PageImporter(private val loader: PhotoLoader, private val preparer: PagePreparer, private val scans: ScanStore) {
@@ -50,13 +53,13 @@ class PageImporter(private val loader: PhotoLoader, private val preparer: PagePr
         rememberSplit(scanId, import, originals)
     }
 
-    /** Turns a page to the right by 90 degrees. That makes it a new page, which has yet to be read. */
-    suspend fun turn(scanId: String, original: Path) {
+    /** Returns the new original after a quarter turn to the right, or null if the scan was deleted. */
+    suspend fun turn(scanId: String, original: Path): Path? {
         val turned = flow {
             val raw = original.rawPhoto().takeIf(FileSystem.SYSTEM::exists)
-            emit(NewPage(loadTurned(original), raw?.let { loadTurned(it) }))
+            emit(NewPage(loadTurned(original), raw?.let { loadTurned(it) }, turnedFrom = original))
         }
-        scans.addPages(scanId, turned, replaced = listOf(original))
+        return scans.addPages(scanId, turned, replaced = listOf(original)).singleOrNull()
     }
 
     /** What the last import split, but only once. It can be undone by adding the photos again. */
@@ -80,7 +83,7 @@ class PageImporter(private val loader: PhotoLoader, private val preparer: PagePr
         fun cleanPages(): Flow<NewPage> = flow {
             pages.photos.forEachIndexed { index, source ->
                 val photo = loader.load(source)
-                val cleanPages = preparer.prepare(photo, pages.isCropped, pages.splitting, followsLines) {
+                val cleanPages = preparer.prepare(photo, pages.isCropped(source), pages.splitting, followsLines) {
                     show(ImportProgress(index, pages.photos.size, it))
                 }
                 for (page in cleanPages) {

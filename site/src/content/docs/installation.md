@@ -10,9 +10,11 @@ Für Android gibt es Slopscanner als APK-Datei zum Herunterladen, nicht im Play 
 
 - Android 12 oder neuer
 - ein Gerät mit 64-Bit-ARM-Prozessor
-- für „Genau lesen“ und Zusammenfassungen zusätzlich 2,5 GB freien Speicher und WLAN
+- für „Genau lesen“, Zusammenfassungen und Fragen zusätzlich 2,5 GB freien Speicher und WLAN
 
 > Auf Android wurde die App bisher nur im Emulator getestet. Wenn auf deinem Gerät etwas nicht geht, [melde es auf GitHub](https://github.com/frankhildebrandt/slopscanner/issues).
+
+Die [Erinnerung an die PIN im Hotel](../hotelkarte/) braucht außerdem die Google-Play-Dienste.
 
 ## Schritt für Schritt
 

@@ -27,7 +27,7 @@ jobs:
           distribution: temurin
           java-version: 17
           cache: gradle
-      - run: ./gradlew :core:testAndroidHostTest :app:assembleDebug
+      - run: ./gradlew :core:testAndroidHostTest :app:testDebugUnitTest :app:assembleDebug
 
   release:
     if: github.ref_type == 'tag'

@@ -1,4 +1,5 @@
 import AVFoundation
+import CoreMotion
 import ScannerCore
 import UIKit
 
@@ -12,6 +13,7 @@ final class PageCamera: NSObject, @unchecked Sendable {
     private let queue = DispatchQueue(label: "camera")
     private let photoOutput = AVCapturePhotoOutput()
     private let videoOutput = AVCaptureVideoDataOutput()
+    private let motion = CMMotionManager()
     private var lastReport: TimeInterval = 0
 
     /// The width of the screen divided by its height.
@@ -29,11 +31,15 @@ final class PageCamera: NSObject, @unchecked Sendable {
         queue.async { [self] in
             if session.inputs.isEmpty { connect() }
             session.startRunning()
+            motion.startAccelerometerUpdates()
         }
     }
 
     func stop() {
-        queue.async { [self] in session.stopRunning() }
+        queue.async { [self] in
+            session.stopRunning()
+            motion.stopAccelerometerUpdates()
+        }
     }
 
     /// Pictures and photos show what fits into the `screen` and nothing else.
@@ -64,9 +70,19 @@ final class PageCamera: NSObject, @unchecked Sendable {
                     AVVideoCodecKey: AVVideoCodecType.jpeg, AVVideoCompressionPropertiesKey: [AVVideoQualityKey: 1.0],
                 ])
                 settings.photoQualityPrioritization = .quality
+                turnPhoto()
                 photoOutput.capturePhoto(with: settings, delegate: self)
             }
         }
+    }
+
+    /// The app is always upright, so only the way down tells how the device is held in front of a wall.
+    private func turnPhoto() {
+        guard let connection = photoOutput.connection(with: .video) else { return }
+        let down = motion.accelerometerData?.acceleration ?? CMAcceleration()
+        let quarters = ScannerCore.capture.quartersToUpright(right: -down.x, top: -down.y, out: -down.z)
+        let angle = (CGFloat.portrait + 90 * CGFloat(quarters)).truncatingRemainder(dividingBy: 360)
+        if connection.isVideoRotationAngleSupported(angle) { connection.videoRotationAngle = angle }
     }
 
     private func connect() {
@@ -129,9 +145,11 @@ private extension AVCaptureDevice {
 }
 
 private extension AVCapturePhoto {
-    /// Loses nothing. How much space a photo may take is only decided when the scan is saved.
+    /// Loses nothing. How much space a photo may take is only decided when the scan is saved. The `aspect` is the one of the
+    /// upright screen, but the photo may have been taken sideways.
     func save(aspect: CGFloat) throws -> URL {
-        guard let image = fileDataRepresentation().flatMap(UIImage.init), let data = image.cut(to: aspect).pngData() else {
+        guard let image = fileDataRepresentation().flatMap(UIImage.init),
+              let data = image.cut(to: image.size.width > image.size.height ? 1 / aspect : aspect).pngData() else {
             throw CocoaError(.fileWriteUnknown)
         }
         let file = URL.newPhoto(type: "png")

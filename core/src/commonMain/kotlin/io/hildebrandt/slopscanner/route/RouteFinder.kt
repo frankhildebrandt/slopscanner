@@ -1,18 +1,14 @@
 package io.hildebrandt.slopscanner.route
 
+import io.hildebrandt.slopscanner.document.today
 import io.hildebrandt.slopscanner.page.Photo
 import io.hildebrandt.slopscanner.recognition.TextLocator
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import okio.IOException
-import okio.Path
-import kotlin.time.Duration.Companion.milliseconds
-
-/** More names take longer and hardly make the result better. */
-private const val MAX_NAMES = 20
-
-/** Nominatim allows one request per second. */
-private val PAUSE = 1_100.milliseconds
 
 /** What is being done to find a route. */
 enum class RouteStep { READING, PLACES, TRAILS, MATCHING }
@@ -21,43 +17,62 @@ enum class RouteStep { READING, PLACES, TRAILS, MATCHING }
 data class RouteProgress(val step: RouteStep, val done: Int = 0, val total: Int = 0)
 
 /**
- * Finds out where on earth a line on a map is. The names on the map tell the region, and the trails there tell the exact
- * course. Only names and the area around the line are sent, never the photo. The [limit] tells whether
- * another search is allowed today.
+ * The region comes from names on the map or from manual calibration. Only the automatic search sends names.
+ * Both searches request trails in the rounded area around the line and share one daily [limit].
  */
 internal class RouteFinder(
     private val textLocator: TextLocator,
     private val web: WebClient,
-    answers: Path,
+    private val places: NominatimSearch,
     private val limit: DailyLimit,
 ) {
-    private val cache = AnswerCache(answers)
-    private val pace = Pace(PAUSE)
+    /** Two documents must not both spend the last search of the day. */
+    private val searches = Mutex()
 
     /** The [line] was traced on a copy of the [photo] that is [photoScale] times smaller. */
-    suspend fun find(photo: Photo, line: TracedLine, photoScale: Double, show: (RouteProgress) -> Unit): FoundRoute = try {
-        if (limit.isReached) throw RouteException(RouteFailure.LIMIT_REACHED)
-        show(RouteProgress(RouteStep.READING))
-        val labels = withContext(Dispatchers.Default) { textLocator.readLabels(photo, line.points, photoScale) }
-        if (labels.isEmpty()) throw RouteException(RouteFailure.NO_NAMES)
-        val addresses = web.findAddresses()
-        val services = CountedWebClient(web, limit)
-        val names = findPlaces(labels, NominatimSearch(services, addresses.places, cache, pace), show)
-        val position = withContext(Dispatchers.Default) { locate(names) } ?: throw RouteException(RouteFailure.NOT_FOUND)
-        show(RouteProgress(RouteStep.TRAILS))
-        val trails = OverpassTrails(services, addresses.trails).findTrails(areaAround(line.points, position))
-        show(RouteProgress(RouteStep.MATCHING))
-        withContext(Dispatchers.Default) { matchTrails(line, position, trails) } ?: throw RouteException(RouteFailure.NO_TRAILS)
-    } catch (_: IOException) {
-        throw RouteException(RouteFailure.OFFLINE)
-    }
-
-    private suspend fun findPlaces(labels: List<MapLabel>, search: PlaceSearch, show: (RouteProgress) -> Unit): List<NamedPlaces> {
-        val names = labels.map { it.name }.distinct().take(MAX_NAMES)
-        val places = names.withIndex().associate { (index, name) ->
-            show(RouteProgress(RouteStep.PLACES, index, names.size))
-            name to search.find(name)
+    suspend fun find(photo: Photo, line: TracedLine, photoScale: Double, show: (RouteProgress) -> Unit): FoundRoute =
+        search(line, show, fixed = null) {
+            show(RouteProgress(RouteStep.READING))
+            val labels = withContext(Dispatchers.Default) { textLocator.readLabels(photo, line.points, photoScale) }
+            if (labels.size < MIN_NAMES) throw RouteException(RouteFailure.NO_NAMES)
+            labels
         }
-        return labels.mapNotNull { label -> places[label.name]?.let { NamedPlaces(label, it) } }
+
+    /** No second photo load, OCR or place lookup, even if no trails are found. */
+    suspend fun findCalibrated(line: TracedLine, position: Similarity, show: (RouteProgress) -> Unit): FoundRoute =
+        search(line, show, fixed = position) { emptyList() }
+
+    private suspend fun search(
+        line: TracedLine,
+        show: (RouteProgress) -> Unit,
+        fixed: Similarity?,
+        readLabels: suspend () -> List<MapLabel>,
+    ): FoundRoute = searches.withLock {
+        try {
+            if (withContext(Dispatchers.IO) { limit.isReached }) throw RouteException(RouteFailure.LIMIT_REACHED)
+            if (line.points.length() == 0.0) throw RouteException(RouteFailure.NO_TRAILS)
+            val labels = readLabels()
+            val addresses = web.findAddresses()
+            val services = CountedWebClient(web, limit)
+            val position = fixed ?: run {
+                val names = labels.mapIndexed { index, label ->
+                    show(RouteProgress(RouteStep.PLACES, index, labels.size))
+                    NamedPlaces(label, places.find(services, addresses.places, label.name).map { it.point })
+                }
+                withContext(Dispatchers.Default) { locate(names) } ?: throw RouteException(RouteFailure.NOT_FOUND)
+            }
+            show(RouteProgress(RouteStep.TRAILS))
+            val trails = withContext(Dispatchers.IO) {
+                OverpassTrails(services, addresses.trails, addresses.spareTrails).findTrails(areaAround(line.points, position))
+            }
+            val date = today().toString()
+            show(RouteProgress(RouteStep.MATCHING))
+            withContext(Dispatchers.Default) {
+                val route = if (fixed == null) matchTrails(line, position, trails) else matchCalibrated(line, position, trails)
+                route?.copy(checkedOn = date) ?: throw RouteException(RouteFailure.NO_TRAILS)
+            }
+        } catch (_: IOException) {
+            throw RouteException(RouteFailure.OFFLINE)
+        }
     }
 }

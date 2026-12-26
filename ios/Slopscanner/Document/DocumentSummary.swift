@@ -18,7 +18,7 @@ struct DocumentSummary: View {
             .task(id: canStart) {
                 guard canStart, !hasStarted else { return }
                 hasStarted = true
-                model.document.summarize()
+                model.summarize()
             }
     }
 
@@ -28,25 +28,25 @@ struct DocumentSummary: View {
             GrowingText(text: growing)
         } else if let summary = state.summary {
             VStack(spacing: 0) {
-                if state.isIdle, state.isSummaryOutdated { outdatedNote }
+                if state.isIdle, model.isSummaryOutdated { outdatedNote }
                 HtmlView(html: ScannerCore.document.renderText(markdown: summary.markdown), page: text)
             }
         } else if state.isIdle {
             if !hasText {
-                Text(.nothingToSummarize).foregroundStyle(Color.muted).padding(24)
+                Text(.noText).foregroundStyle(Color.muted).padding(24)
             } else if model.installer.state != .ready {
                 ModelDownload(installer: model.installer).padding(24)
             } else if hasStarted {
-                Button(.summarize, action: model.document.summarize).glassButton(isProminent: true).padding(24)
+                Button(.summarize, action: model.summarize).glassButton(isProminent: true).padding(24)
             }
         }
     }
 
-    /// Offers a new summary, because the text is not the same any more.
+    /// Offers a new summary, because the text or the language of the app is not the same any more.
     private var outdatedNote: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(.summaryOutdated).font(.subheadline)
-            Button(.summarizeAgain, action: model.document.summarize)
+            Button(.summarizeAgain, action: model.summarize)
                 .fontWeight(.semibold)
                 .frame(maxWidth: .infinity, alignment: .trailing)
         }

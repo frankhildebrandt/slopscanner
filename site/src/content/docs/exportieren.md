@@ -1,7 +1,7 @@
 ---
 title: Exportieren und teilen
 description: Dokumente als PDF, Word oder Markdown speichern, teilen, drucken oder kopieren.
-order: 11
+order: 13
 ---
 
 ## Mit einem Tipp als PDF teilen

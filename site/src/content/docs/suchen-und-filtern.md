@@ -10,7 +10,7 @@ Sie zeigt drei Dinge:
 
 - **Letzte Scans** mit Vorschau. „Alle anzeigen“ führt zur ganzen Liste.
 - **Tags**, die häufigsten zuerst, mit der Anzahl deiner Dokumente.
-- **Verzeichnis** mit allem, was in deinen Scans steht: Telefonnummern, E-Mail-Adressen, Websites, Anschriften, Bankkonten und QR-Codes.
+- **Verzeichnis** mit allem, was in deinen Scans steht: PINs, Telefonnummern, E-Mail-Adressen, Websites, Anschriften, Bankkonten und QR-Codes.
 
 ## Suchen
 

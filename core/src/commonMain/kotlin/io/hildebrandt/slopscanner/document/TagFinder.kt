@@ -62,6 +62,7 @@ private fun tagsWithoutTotal(named: Set<DocumentTag>, lines: List<String>): Set<
     addAll(named - ONLY_WITH_TOTAL)
     if (isLetter(lines)) add(DocumentTag.LETTER)
     if (isShoppingList(lines)) add(DocumentTag.SHOPPING_LIST)
+    if (isBusinessCard(lines)) add(DocumentTag.BUSINESS_CARD)
 }
 
 /** The order in which tags are always shown. */

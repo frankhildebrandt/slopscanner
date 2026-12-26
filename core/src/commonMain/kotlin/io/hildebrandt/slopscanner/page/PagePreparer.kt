@@ -71,14 +71,19 @@ class PagePreparer(private val reader: PhotoReader) {
         val whole = if (cut == null) photo else cutOut(cut, photo)
         val paper = withContext(Dispatchers.Default) { whole.recognizable() }
         val isPaper = isCropped || cut != null
-        return splitter.split(paper, splitting).map { part ->
+        val isBoard = withContext(Dispatchers.Default) { paper.toPixels().isDarkBoard() }
+        suspend fun clean(page: FlatPage, quarters: Int): CleanPage {
+            val preview = page.photo.smallCopy()
+            onStep(Preparation(PreparationStep.CLEANING, preview, result = preview.brightCopy()))
+            return CleanPage(page.photo, page.shape, quarters)
+        }
+        return splitter.split(paper, if (isBoard && splitting == Splitting.Automatic) Splitting.Never else splitting).map { part ->
+            if (isBoard) return@map clean(flattener.cleanBoard(part.photo), part.quarters)
             val reading = part.reading ?: reader.locate(part.photo)
             val bookCut = if (part.binding == null && isPaper) null else findBookPageCut(part.photo, reading, part.binding, isPaper)
             val page = if (bookCut == null) flatten(part.photo, reading, part.binding)
             else cutOut(bookCut, part.photo).let { flatten(it, reader.locate(it), part.binding) }
-            val preview = page.photo.smallCopy()
-            onStep(Preparation(PreparationStep.CLEANING, preview, result = preview.brightCopy()))
-            CleanPage(page.photo, page.shape, part.quarters)
+            clean(page, part.quarters)
         }
     }
 }
@@ -91,5 +96,5 @@ private suspend fun Photo.smallCopy(): Photo = withContext(Dispatchers.Default) 
 
 /** What the page will look like in the end. */
 private suspend fun Photo.brightCopy(): Photo = withContext(Dispatchers.Default) {
-    toPixels().also { it.applyLook(PageLook.COLOR, PaperLight.measureWhite(it)) }.toPhoto()
+    toPixels().also { it.applyLook(PageLook.COLOR) }.toPhoto()
 }

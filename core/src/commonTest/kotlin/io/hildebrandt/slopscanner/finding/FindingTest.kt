@@ -37,6 +37,8 @@ class FindingTest {
         assertEquals(listOf("040 / 555 0199"), phones("040 / **555 0199**"))
         assertEquals(listOf("040 555 01 230", "0171 5550 123"), phones("Telefon 040 555 01 230 Mobil 0171 5550 123"))
         assertEquals(listOf("912 345 678"), phones("|Teléfono|912 345 678|\n|---|---|"))
+        assertEquals(listOf("912 345 678"), phones("T. 912 345 678 · F +34 912 345 679"))
+        assertEquals(listOf("+49 221 5550142"), phones("T+49 221 5550142\nF+49 221 5550143\nDIN+49 221 5550144"))
         assertEquals(listOf("+1 (555) 010-4477"), phones("Call us: +1 (555) 010-4477."))
     }
 
@@ -93,8 +95,21 @@ class FindingTest {
     )
 
     @Test
+    fun `an empty cell does not move the others to another column`() = assertEquals(
+        listOf("Lindenallee 7, 50668 Köln"), addresses("|Hotel Adler|Jonas Weber|\n|---|---|\n||Lindenallee 7|\n|Zimmer 12|50668 Köln|"),
+    )
+
+    @Test
     fun `a number above a city is no street`() =
         assertTrue(addresses("11.222.333/4444\n20095 Hamburg\n\nRechnung Nr. 118\n50668 Köln").isEmpty())
+
+    @Test
+    fun `a labelled PIN above a city never becomes a map link`() {
+        for (line in listOf("PIN 4711", "Türcode 4711", "Door code 4711", "Código de acceso 4711")) {
+            assertEquals(emptyList(), addresses("$line\n88131 Lindau"), line)
+        }
+        assertEquals(listOf("Seestraße 1267, 88131 Lindau"), addresses("PIN 4711\n88131 Lindau\nSeestraße 1267\n88131 Lindau"))
+    }
 
     @Test
     fun `an account with a wrong or hidden digit is left out`() {

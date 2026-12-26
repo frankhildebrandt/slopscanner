@@ -14,6 +14,8 @@ import java.io.File
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.buffer
 import kotlinx.coroutines.flow.flow
@@ -30,11 +32,13 @@ class GemmaModel(private val modelFile: File, private val cacheDir: File) : Lang
     private val mutex = Mutex()
     private var engine: Engine? = null
 
-    override val isInstalled: Boolean get() = modelFile.exists()
+    override val isInstalled: Boolean get() = modelFile.isFile
 
     override fun answer(prompt: String, photo: Path?): Flow<ModelAnswer> = flow {
         mutex.withLock {
+            currentCoroutineContext().ensureActive()
             val engine = engine ?: loadEngine().also { engine = it }
+            currentCoroutineContext().ensureActive()
             engine.createConversation(conversationConfig).use { conversation ->
                 val output = StringBuilder()
                 conversation.ask(prompt, photo).collect { message ->
@@ -58,14 +62,15 @@ class GemmaModel(private val modelFile: File, private val cacheDir: File) : Lang
      * generating after the collector is gone, so the channel is unlimited and a stop is passed on.
      */
     private fun Conversation.ask(prompt: String, photo: Path?) =
-        sendMessageStream(Contents.of(listOfNotNull(photo?.let { Content.ImageBytes(it.toFile().readBytes()) }, Content.Text(prompt))))
+        sendMessageStream(Contents.of(listOfNotNull(photo?.let { Content.ImageFile(it.toFile().absolutePath) }, Content.Text(prompt))))
             .buffer(Channel.UNLIMITED)
             .onCompletion { cause -> if (cause != null) cancelProcess() }
 
     /** Prefers the GPU and falls back to the slower CPU on devices without a suitable driver. */
-    private fun loadEngine(): Engine = try {
+    private suspend fun loadEngine(): Engine = try {
         createEngine(Backend.GPU())
     } catch (e: LiteRtLmJniException) {
+        currentCoroutineContext().ensureActive()
         Log.w(LOG_TAG, "GPU not usable, falling back to the CPU", e)
         createEngine(Backend.CPU())
     }
@@ -75,15 +80,13 @@ class GemmaModel(private val modelFile: File, private val cacheDir: File) : Lang
             modelPath = modelFile.path,
             backend = backend,
             visionBackend = backend,
-            maxNumTokens = MAX_TOKENS,
+            maxNumTokens = MODEL_CONTEXT_TOKENS,
             cacheDir = cacheDir.path,
         )
         return Engine(config).apply { initialize() }
     }
 
     private companion object {
-        const val MAX_TOKENS = 4096
-
         /** Always picks the most likely word, because neither a transcription nor a summary must be creative. */
         val conversationConfig = ConversationConfig(
             samplerConfig = SamplerConfig(topK = 1, topP = 1.0, temperature = 0.0),

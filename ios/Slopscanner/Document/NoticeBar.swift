@@ -27,12 +27,15 @@ private extension Notice {
     var message: LocalizedStringResource {
         switch self {
         case .READ_FAILED: .readingFailed
+        case .READ_PARTLY: .readPartly
         case .TRUNCATED: .truncated
         case .READ_AGAIN: .readAgain
         case .IMPORT_FAILED: .importFailed
         case .SPREADS_SPLIT: .spreadsSplit
         case .SAVE_FAILED: .saveFailed
         case .SUMMARY_FAILED: .summaryFailed
+        case .ANSWER_FAILED: .answerFailed
+        case .EVENTS_FAILED: .eventsFailed
         }
     }
 }

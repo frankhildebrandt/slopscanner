@@ -1,6 +1,6 @@
 ---
 import Page from '../layouts/Page.astro';
-import { COFFEE_PRIVACY, ISSUES, link, MODEL, OSMF_PRIVACY } from '../lib/site';
+import { COFFEE_PRIVACY, FOSSGIS_PRIVACY, ISSUES, link, MODEL, OSMF_PRIVACY } from '../lib/site';
 import '../styles/prose.css';
 ---
 
@@ -19,13 +19,14 @@ import '../styles/prose.css';
         <li>Die Kamera nimmt nur Seiten auf, wenn du „Scannen“ wählst. Aus der Galerie bekommt die App nur, was du auswählst.</li>
         <li>Seiten werden auf dem Gerät gelesen, auch Handschrift. Kein Dokument wird dafür verschickt.</li>
         <li>Deine Scans liegen nur im Speicher der App und gehören nicht zur Sicherung des Geräts. Löschst du die App, sind auch sie gelöscht.</li>
+        <li>Kontakte und Termine übergibt die App an das Formular deines Geräts. Deine Kontakte und deinen Kalender sieht sie dabei nicht.</li>
         <li>Teilst oder exportierst du ein Dokument, bestimmst du, wohin es geht.</li>
       </ul>
 
       <h2>Was aus dem Internet geladen wird</h2>
       <ul>
         <li>
-          Für „Genau lesen“ und Zusammenfassungen lädst du einmal ein <a href={MODEL}>Sprachmodell von Hugging Face</a>. Dabei erfährt Hugging Face wie bei jedem
+          Für „Genau lesen“, Zusammenfassungen, Fragen und die genauere Suche nach Terminen lädst du einmal ein <a href={MODEL}>Sprachmodell von Hugging Face</a>. Dabei erfährt Hugging Face wie bei jedem
           Download deine IP-Adresse. Die App fragt vorher.
         </li>
       </ul>
@@ -33,11 +34,24 @@ import '../styles/prose.css';
       <h2>Was die Suche nach einer Route verschickt</h2>
       <p>
         Nur wenn du bei einer Wanderkarte auf „Route im Netz suchen“ tippst, schickt die App kurze Texte aus der Karte, die wie Ortsnamen aussehen,
-        an Nominatim und die Grenzen des Gebiets an Overpass. Nominatim betreibt die OpenStreetMap Foundation, Overpass der österreichische Verein
-        Private.coffee. Ihre Adressen liest die App vorher aus einer Datei bei GitHub. Alle drei erfahren dabei deine IP-Adresse. Es gelten die
-        Datenschutzerklärungen der <a href={OSMF_PRIVACY}>OpenStreetMap Foundation</a> und von <a href={COFFEE_PRIVACY}>Private.coffee</a>. Das Foto
-        wird nie verschickt.
+        an Nominatim und die Grenzen des Gebiets an Overpass. Hast du die Karte selbst ausgerichtet, entfallen die Ortsnamen. Nominatim betreibt die OpenStreetMap Foundation, Overpass der österreichische Verein
+        Private.coffee. Ist dessen Server ausgelastet, gehen die Grenzen stattdessen an den Overpass-Server des deutschen Vereins FOSSGIS. Die
+        Adressen liest die App vorher aus einer Datei bei GitHub. Wer gefragt wird, erfährt dabei deine IP-Adresse. Es gelten die
+        Datenschutzerklärungen der <a href={OSMF_PRIVACY}>OpenStreetMap Foundation</a>, von <a href={COFFEE_PRIVACY}>Private.coffee</a> und vom
+        <a href={FOSSGIS_PRIVACY}>FOSSGIS e. V.</a> Das Foto wird nie verschickt.
         <a href={link('docs/route-aus-wanderkarte/')}>Was genau an wen geht</a>
+      </p>
+
+      <h2>Die Erinnerung in Hotelnähe</h2>
+      <p>
+        Willst du beim Ankommen im Hotel an die PIN erinnert werden, fragt die App nach Mitteilungen und dem genauen Standort. Tippst du auf „In
+        Hotelnähe erinnern“, schickt sie den Text aus dem Feld darüber an Nominatim, nie die PIN. Mit „Ich bin gerade hier“ merkt sie sich
+        stattdessen deinen Standort. Er bleibt auf dem Gerät, bis du die Erinnerung ausschaltest oder den Scan löschst.
+      </p>
+      <p>
+        Ob du in der Nähe bist, stellt das System fest. Auf Android machen das die Google-Play-Dienste mit der „Standortgenauigkeit“ von Google. Dafür
+        gilt die <a href="https://policies.google.com/privacy?hl=de">Datenschutzerklärung von Google</a>. Slopscanner selbst verschickt deinen Standort nicht.
+        <a href={link('docs/hotelkarte/')}>So funktioniert die Erinnerung</a>
       </p>
 
       <h2>Diese Website</h2>
@@ -59,8 +73,10 @@ import '../styles/prose.css';
           Slopscanner collects no data. Photos, scans and text stay on your device: no account, no ads, no analytics. The only download is an
           optional language model from Hugging Face, which sees your IP address when you start it. If you search for the route on a hiking map,
           place names from the map and the bounds of the area go to Nominatim, run by the <a href={OSMF_PRIVACY}>OpenStreetMap Foundation</a>,
-          and to Overpass, run by <a href={COFFEE_PRIVACY}>Private.coffee</a>, never the photo. Their addresses are read from a file on GitHub. All
-          three see your IP address. You decide where exported documents go.
+          and to Overpass, run by <a href={COFFEE_PRIVACY}>Private.coffee</a> or, if that is busy, by <a href={FOSSGIS_PRIVACY}>FOSSGIS</a>, never the
+          photo. Their addresses are read from a file on GitHub. Whoever is asked sees your IP address. If you ask to be
+          reminded of a PIN near a hotel, the name or address you confirm goes to Nominatim, never the PIN. Your location stays on the device; on
+          Android, Google Play services watch for the arrival. You decide where exported documents go.
           Questions: <a href="mailto:frank@hildebrandt.io">frank@hildebrandt.io</a>.
         </p>
       </div>

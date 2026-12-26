@@ -34,29 +34,30 @@ import io.hildebrandt.slopscanner.session.DocumentState
 fun DocumentSummary(
     state: DocumentState,
     modelState: ModelState,
-    onSummarize: () -> Unit,
+    onSummarize: (language: String) -> Unit,
     onDownload: () -> Unit,
     onCancelDownload: () -> Unit,
 ) {
     val activity = state.activity
     val summary = state.summary
+    val language = stringResource(R.string.prompt_language)
     val canStart = state.isIdle && summary == null && state.markdown.isNotBlank() && modelState == ModelState.Ready
     var hasStarted by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(canStart) {
         if (canStart && !hasStarted) {
             hasStarted = true
-            onSummarize()
+            onSummarize(language)
         }
     }
     when {
         activity is Activity.Summarizing -> GrowingText(activity.progress.text, Modifier.fillMaxSize())
-        summary != null -> WrittenSummary(summary.markdown, canRenew = state.isIdle && state.isSummaryOutdated, onSummarize)
+        summary != null -> WrittenSummary(summary.markdown, canRenew = state.isIdle && state.isSummaryOutdated(language)) { onSummarize(language) }
         !state.isIdle -> Unit
-        state.markdown.isBlank() -> Text(stringResource(R.string.nothing_to_summarize), Modifier.padding(24.dp))
+        state.markdown.isBlank() -> Text(stringResource(R.string.no_text), Modifier.padding(24.dp))
         modelState != ModelState.Ready -> Column(Modifier.padding(24.dp), Arrangement.spacedBy(16.dp)) {
             ModelDownload(modelState, onDownload, onCancelDownload)
         }
-        hasStarted -> Button(onSummarize, Modifier.fillMaxWidth().padding(24.dp)) { Text(stringResource(R.string.summarize)) }
+        hasStarted -> Button({ onSummarize(language) }, Modifier.fillMaxWidth().padding(24.dp)) { Text(stringResource(R.string.summarize)) }
     }
 }
 
@@ -69,7 +70,7 @@ private fun WrittenSummary(markdown: String, canRenew: Boolean, onRenew: () -> U
     }
 }
 
-/** Offers a new summary, because the text is not the same any more. */
+/** Offers a new summary, because the text or the language of the app is not the same any more. */
 @Composable
 private fun OutdatedNote(onRenew: () -> Unit) {
     Card(Modifier.fillMaxWidth().padding(16.dp)) {

@@ -26,6 +26,12 @@ Das geht ganz ohne Internet.
 
 Von selbst löst sie nur aus, wenn alle Ränder zu sehen sind und sich vom Tisch abheben. Liegt weißes Papier auf einem weißen Tisch oder willst du eine einzelne Seite aus einem offenen Buch, drück den Auslöser.
 
+## Whiteboards und Tafeln
+
+Auch Whiteboards, Kreidetafeln und Flipcharts an der Wand schneidet die App aus und rückt sie gerade. Aus Kreide auf dunklem Grund wird dunkle Schrift auf Weiß, farbige Kreide behält ihren Farbton. Willst du die Tafel sehen, wie sie war, wähle die Darstellung „Unbearbeitet“.
+
+> Das ist bisher nur mit gemalten Tafeln ausprobiert. Ein Whiteboard an einer weißen Wand findet die App nur an seinem Rahmen.
+
 ## Zusehen, wie die Seite sauber wird
 
 Während die Seiten geladen werden, siehst du, wo die App das Papier gefunden hat und wie sie es ausrichtet, glättet und aufbereitet. Danach wird der Text gelesen.
@@ -36,7 +42,7 @@ Während die Seiten geladen werden, siehst du, wo die App das Papier gefunden ha
 
 Oben wählst du zwischen drei Ansichten:
 
-- **Seiten** zeigt alle Seiten nebeneinander. Darunter stehen Stellen zum Prüfen, die [gefundenen Daten und die Zusammenfassung](../daten-und-zusammenfassung/).
+- **Seiten** zeigt alle Seiten nebeneinander. Darunter stehen Stellen zum Prüfen, [gefundene Daten, Zusammenfassung und Fragen](../daten-und-zusammenfassung/) sowie [Kontakte und Termine](../kontakte-und-termine/).
 - **Text** zeigt den erkannten Text aller Seiten am Stück.
 - **Nachbau** zeigt die Seiten neu gesetzt, mit echter Schrift.
 

@@ -22,6 +22,16 @@ private const val COLORED = 0.33f
 enum class PageLook { COLOR, GRAY, BLACK_WHITE, ORIGINAL }
 
 /**
+ * Edits a page in the light that its paper is in. A blackboard becomes white paper with dark writing, which can be read and
+ * printed like any other page.
+ */
+fun Pixels.applyLook(look: PageLook) {
+    if (look == PageLook.ORIGINAL) return
+    if (isDarkBoard()) swapLight()
+    applyLook(look, PaperLight.measureWhite(this))
+}
+
+/**
  * Evens out the light, turns the paper white and the writing dark. Photos on the page are treated more gently, and a page
  * without paper keeps its colors.
  */
