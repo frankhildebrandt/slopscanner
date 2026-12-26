@@ -8,16 +8,18 @@ import io.hildebrandt.slopscanner.recognition.TranscribingModel
 import io.hildebrandt.slopscanner.recognition.VisionCodeLocator
 import io.hildebrandt.slopscanner.recognition.VisionTextLocator
 import io.hildebrandt.slopscanner.route.SessionWebClient
+import io.hildebrandt.slopscanner.stay.NotifyingWatcher
+import io.hildebrandt.slopscanner.stay.PlaceNotifier
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
 import okio.Path.Companion.toPath
 
 /** Puts the scanner together from the parts for iOS. All folders are given by their paths. */
-fun createScanner(files: String, cache: String, fonts: String, transcriber: Transcriber): Scanner {
+fun createScanner(files: String, cache: String, fonts: String, transcriber: Transcriber, notifier: PlaceNotifier): Scanner {
     val bundledFonts = BundledFonts(fonts)
     val platform = Platform(
         QuartzPhotoLoader(), VisionTextLocator(), VisionCodeLocator(), bundledFonts, QuartzPrinter(bundledFonts), TranscribingModel(transcriber),
-        SessionWebClient(),
+        SessionWebClient(), NotifyingWatcher(notifier),
     )
     return Scanner(files.toPath(), cache.toPath(), platform)
 }

@@ -1,5 +1,6 @@
 package io.hildebrandt.slopscanner.route
 
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
@@ -11,6 +12,9 @@ internal interface PlaceSearch {
     /** Returns all places with this [name], which can be anywhere. */
     suspend fun find(name: String): List<GeoPoint>
 }
+
+/** A place on earth and its full [name] with the address. */
+internal class NamedPlace(val name: String, val point: GeoPoint)
 
 /** The services may add whatever they like to their answers. */
 internal val tolerantJson = Json {
@@ -25,7 +29,12 @@ internal class NominatimSearch(
     private val cache: AnswerCache,
     private val pace: Pace,
 ) : PlaceSearch {
-    override suspend fun find(name: String): List<GeoPoint> {
+    override suspend fun find(name: String): List<GeoPoint> = ask(name).map { it.point }
+
+    /** Returns the place that fits the [name] best. Null if there is none. */
+    suspend fun findBest(name: String): NamedPlace? = ask(name).firstOrNull()
+
+    private suspend fun ask(name: String): List<NamedPlace> {
         val request = "$address?q=${name.urlEncoded()}&format=jsonv2&limit=40"
         cache[request]?.let { return parsePlaces(it) }
         val answer = pace.next { web.read(request, maxBytes = MAX_BYTES) }
@@ -34,12 +43,12 @@ internal class NominatimSearch(
 }
 
 @Serializable
-private class FoundPlace(val lat: String = "", val lon: String = "")
+private class FoundPlace(val lat: String = "", val lon: String = "", @SerialName("display_name") val name: String = "")
 
 /** Leaves out places without a position. Fails if the answer is something else. */
-internal fun parsePlaces(answer: String): List<GeoPoint> = parse { tolerantJson.decodeFromString<List<FoundPlace>>(answer) }
-    .mapNotNull { place -> place.lat.toDoubleOrNull()?.let { lat -> place.lon.toDoubleOrNull()?.let { lon -> GeoPoint(lat, lon) } } }
-    .filter { it.isValid }
+internal fun parsePlaces(answer: String): List<NamedPlace> = parse { tolerantJson.decodeFromString<List<FoundPlace>>(answer) }
+    .mapNotNull { place -> place.lat.toDoubleOrNull()?.let { lat -> place.lon.toDoubleOrNull()?.let { lon -> NamedPlace(place.name, GeoPoint(lat, lon)) } } }
+    .filter { it.point.isValid }
 
 /** Whatever is wrong with an answer, it is the service that has failed. */
 internal fun <T> parse(action: () -> T): T = try {

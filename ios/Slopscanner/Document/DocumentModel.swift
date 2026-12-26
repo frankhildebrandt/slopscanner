@@ -52,6 +52,7 @@ final class DocumentModel {
     var pageForModel: Int?
     var markedPages: Set<FilePath> = []
 
+    @ObservationIgnored private(set) lazy var reminder = ReminderModel(reminder: document.openReminder())
     @ObservationIgnored private let session: DocumentSession
     @ObservationIgnored private var following: Task<Void, Never>?
 

@@ -1,12 +1,16 @@
 import SwiftUI
 
-/// Everything in the document that is of use on its own: its QR codes, and what can be called, written to, opened or visited.
+/// Everything in the document that is of use on its own: its QR codes, and what can be typed in, called, written to, opened
+/// or visited. If it is the key card of a hotel, the stay comes first.
 struct FindingsList: View {
-    let state: DocumentState
+    let model: DocumentModel
+
+    private var state: DocumentState { model.state }
 
     var body: some View {
         List {
             Group {
+                if let stay = state.stay { StayCard(stay: stay, reminder: model.reminder) }
                 ForEach(state.codes, id: \.content) { CodeRow(code: $0) }
                 ForEach(state.findings, id: \.text) { FindingRow(finding: $0) }
             }

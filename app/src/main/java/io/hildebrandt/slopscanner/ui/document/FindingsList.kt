@@ -20,14 +20,18 @@ import io.hildebrandt.slopscanner.R
 import io.hildebrandt.slopscanner.finding.Finding
 import io.hildebrandt.slopscanner.finding.FindingKind
 import io.hildebrandt.slopscanner.session.DocumentState
+import io.hildebrandt.slopscanner.stay.Stay
 import io.hildebrandt.slopscanner.storage.SavedCode
 import io.hildebrandt.slopscanner.ui.FindingActions
 import io.hildebrandt.slopscanner.ui.FindingItem
 import io.hildebrandt.slopscanner.ui.rememberPhoto
 
-/** Everything in the document that is of use on its own: its QR codes, and what can be called, written to, opened or visited. */
+/**
+ * Everything in the document that is of use on its own: its QR codes, and what can be typed in, called, written to, opened
+ * or visited. If it is the key card of a hotel, the [stayCard] comes first.
+ */
 @Composable
-fun FindingsList(state: DocumentState, actions: FindingActions) {
+fun FindingsList(state: DocumentState, actions: FindingActions, stayCard: @Composable (Stay) -> Unit) {
     if (state.isIdle && state.codes.isEmpty() && state.findings.isEmpty()) {
         Text(stringResource(R.string.no_findings), Modifier.padding(24.dp))
         return
@@ -37,6 +41,7 @@ fun FindingsList(state: DocumentState, actions: FindingActions) {
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
+        state.stay?.let { stay -> item { stayCard(stay) } }
         items(state.codes) { CodeItem(it, actions) }
         items(state.findings) { FindingItem(it, actions) }
     }

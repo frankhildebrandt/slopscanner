@@ -43,6 +43,9 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.compose.material3)
+    implementation(libs.coroutines.play.services)
+    implementation(libs.datetime)
     implementation(libs.litertlm)
     implementation(libs.okio)
+    implementation(libs.play.services.location)
 }

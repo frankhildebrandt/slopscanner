@@ -2,10 +2,7 @@ package io.hildebrandt.slopscanner.ui.capture
 
 import android.Manifest
 import android.content.Context
-import android.content.Intent
 import android.content.pm.PackageManager
-import android.net.Uri
-import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts.RequestPermission
 import androidx.compose.foundation.layout.Arrangement
@@ -30,6 +27,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import io.hildebrandt.slopscanner.R
+import io.hildebrandt.slopscanner.ui.openSettings
 
 /** Shows the [content] once the user has allowed the camera, even if they do so in the settings. */
 @Composable
@@ -65,6 +63,3 @@ private fun CameraDenied(onClose: () -> Unit, onSettings: () -> Unit) {
 
 private fun Context.mayUseCamera(): Boolean =
     checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
-
-private fun Context.openSettings() =
-    startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)))

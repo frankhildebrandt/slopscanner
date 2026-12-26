@@ -1,16 +1,14 @@
 package io.hildebrandt.slopscanner.route
 
+import io.hildebrandt.slopscanner.document.today
 import io.hildebrandt.slopscanner.storage.parseProperties
 import io.hildebrandt.slopscanner.storage.replaceText
 import io.hildebrandt.slopscanner.storage.toProperties
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.TimeZoneContext
-import kotlinx.datetime.todayIn
 import okio.FileSystem
 import okio.IOException
 import okio.Path
 import okio.SYSTEM
-import kotlin.time.Clock
 
 /** How many routes can be searched for in a day, because free services answer the questions. */
 const val SEARCHES_PER_DAY = 5
@@ -21,7 +19,7 @@ private const val COUNT_KEY = "count"
 /** Counts the searches of a day in a [file]. A new day starts at midnight where the user is, which [today] tells. */
 internal class DailyLimit(
     private val file: Path,
-    private val today: () -> LocalDate = { Clock.System.todayIn(TimeZoneContext.System.currentTimeZone()) },
+    private val today: () -> LocalDate = ::today,
 ) {
     val isReached: Boolean get() = count() >= SEARCHES_PER_DAY
 

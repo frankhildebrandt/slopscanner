@@ -15,8 +15,9 @@ Die App ist noch jung: Android wurde bisher nur im Emulator getestet, das iPhone
 - **Bücher:** Doppelseiten werden in zwei Seiten geteilt. Seitenzahlen und Kolumnentitel stehen nicht im Text, Sätze und getrennte Wörter laufen über den Seitenwechsel weiter. Die gedruckte Seitenzahl erscheint als Marke im Text.
 - **Belege:** Rechnungen und Kassenbons heißen von selbst nach Datum und Aussteller, zum Beispiel „2026-03-14 Hotel Adler“. So heißt auch die exportierte Datei. Der Name lässt sich ändern.
 - **Daten:** Telefonnummern, E-Mail-Adressen, Websites, Anschriften und Bankkonten stehen unter „Gefundene Daten“. Ein Tipp ruft an, schreibt eine E-Mail, öffnet die Website oder zeigt den Ort auf der Karte. Alles lässt sich einzeln kopieren. QR-Codes werden ausgeschnitten und gespeichert, ihr Inhalt steht daneben.
+- **Zugangskarten:** Auf der Karte eines Hotels oder einer Ferienwohnung findet die App die PINs, die Tage des Aufenthalts und den Namen des Hauses. Auf Wunsch zeigt eine Mitteilung Hotel, PIN und Datum, sobald du dort ankommst, auch bei geschlossener App. Die Zimmernummer steht nicht darin, weil andere den Sperrbildschirm sehen können.
 - **Ordnen:** alle Seiten auf einen Blick, auch nachträglich hinzufügen, drehen, ersetzen, löschen und durch Halten und Ziehen verschieben. Dokumente lassen sich umbenennen.
-- **Startseite:** die letzten Scans mit Vorschau, die häufigsten Tags mit ihrer Anzahl und ein Verzeichnis. Es sammelt aus allen Scans Telefonnummern, E-Mail-Adressen, Websites, Anschriften, Bankkonten und QR-Codes. Unter jedem Eintrag stehen die Scans, aus denen er stammt.
+- **Startseite:** die letzten Scans mit Vorschau, die häufigsten Tags mit ihrer Anzahl und ein Verzeichnis. Es sammelt aus allen Scans PINs, Telefonnummern, E-Mail-Adressen, Websites, Anschriften, Bankkonten und QR-Codes. Unter jedem Eintrag stehen die Scans, aus denen er stammt.
 - **Tags:** 50 Tags werden am Text erkannt, auf Deutsch, Englisch und Spanisch. Sie sagen, was ein Dokument ist, zum Beispiel Rechnung, Quittung, Vertrag oder Einkaufszettel, und worum es geht, zum Beispiel Tanken, Versicherung, Steuer oder Verein. Ein Dokument kann mehrere haben, und die Liste lässt sich nach jedem filtern. Was nicht sicher ist, bleibt ohne Tag. Im Menü eines Dokuments lassen sich die Tags ändern.
 - **Suchen:** in Titel und Text aller Scans, ohne auf Groß- und Kleinschreibung oder Akzente zu achten. Ein Tipp öffnet gleich die passende Seite.
 - **Prüfen:** durch die Seiten wischen, mit einem Doppeltipp vergrößern und den Text am Stück lesen. Über jeder Seite im Text führt „Original“ zu ihrem Bild und „Bearbeiten“ zu ihrem Text. Ein Tipp auf einen Absatz oder eine Tabellenzeile zeigt die passende Stelle im Foto, und der Text lässt sich gleich dort korrigieren.
@@ -38,6 +39,8 @@ Die Suche nach einer Wanderroute braucht jedes Mal Internet. Sie verbindet sich 
 - An [Nominatim](https://nominatim.openstreetmap.org) gehen bis zu 20 kurze Texte rund um die Route, die wie Ortsnamen aussehen, höchstens einer pro Sekunde.
 - An [Overpass bei Private.coffee](https://overpass.private.coffee) gehen die Grenzen des Gebiets um die Route. Ist der Server ausgelastet, fragt die App stattdessen einmal bei [overpass-api.de](https://overpass-api.de) vom FOSSGIS e. V. nach.
 - Von GitHub kommt vorher [route-services.properties](route-services.properties) aus `main`. Damit lassen sich die Dienste ohne neue Version austauschen. Fehlt die Datei oder steht dort keine gültige `https`-Adresse, bleiben die eingebauten.
+
+Auch für die Erinnerung in Hotelnähe sucht die App bei Nominatim, wo das Haus steht. Das passiert erst beim Tippen auf „In Hotelnähe erinnern“ und schickt nur den Text aus dem Feld darüber, nie die PIN. Vorher kommt auch hier `route-services.properties` von GitHub. Ob du in der Nähe bist, stellt das System fest. Auf Android machen das die Google-Play-Dienste, und sie brauchen dafür die „Standortgenauigkeit“ von Google. Ist sie aus, fragt Android danach. Slopscanner speichert und verschickt deinen Standort nicht.
 
 Als User-Agent schickt die App ihren Namen und die Adresse dieses Repos, damit die Betreiber sich melden können. Jede GPX-Datei nennt OpenStreetMap und die [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) als Quelle der Wegedaten.
 
@@ -101,6 +104,7 @@ Der Kern besteht aus diesen Paketen:
 | `recognition` | Zuschnitt, Texterkennung mit ML Kit oder Vision, Layout, Seitenzahlen und Hervorhebungen |
 | `document` | Markdown als gemeinsames Format, Umwandlung in HTML, Word und PDF |
 | `finding` | Telefonnummern, Adressen und anderes finden, womit man direkt etwas tun kann |
+| `stay` | Zugangskarten von Hotels verstehen und in ihrer Nähe an die PIN erinnern |
 | `route` | Route auf einer Wanderkarte verfolgen, auf der Erde wiederfinden und als GPX schreiben |
 | `summary` | Texte jeder Länge mit dem Sprachmodell zusammenfassen und Fragen dazu beantworten |
 | `rebuild` | Seiten neu setzen: Schrift, Linien und Bilder erkennen und platzieren |
@@ -118,6 +122,9 @@ Der Kern besteht aus diesen Paketen:
 - Ein Buch wird an gedruckten Seitenzahlen ab 10 erkannt, ein Rezept an mindestens drei Zutaten mit Menge, ein Einkaufszettel an mindestens drei bekannten Waren ohne Preis.
 - Andere Tags erkennt die App an festen Begriffen auf der ersten Seite. Steht dort keiner davon oder ist er falsch gelesen, setzt man den Tag von Hand. Danach ändert die App die Tags dieses Dokuments nicht mehr.
 - Eine Anschrift wird nur gefunden, wenn auf Straße und Hausnummer gleich Postleitzahl und Ort folgen. Faxnummern werden ausgelassen. Ein verlesenes Bankkonto fällt durch seine Prüfziffern auf und fehlt dann.
+- Eine PIN braucht eine Beschriftung wie „PIN“, „Türcode“ oder „Door code“ davor oder darüber und hat vier bis acht Ziffern, dazu höchstens `#` oder `*`. Vergleiche sie mit dem Foto, denn einen Lesefehler kann die App nicht erkennen. Wer den Text korrigiert, ändert damit auch die Mitteilung.
+- Steht kein Datum auf der Karte, beginnt der Aufenthalt am Tag des Scans. Ohne Abreisetag endet die Erinnerung nach 14 Tagen. `03/04/2026` gilt als 3. April.
+- Die Mitteilung kommt beim Ankommen, etwa ab 200 Metern, und manchmal ein paar Minuten später. Wer beim Einschalten schon am Hotel ist, bekommt sie erst bei der nächsten Rückkehr. Ist der Standort ausgeschaltet, kommt keine. Auf dem iPhone endet eine Erinnerung erst, wenn die App nach dem Aufenthalt einmal geöffnet wurde. Android braucht dafür die Google-Play-Dienste und die Erlaubnis, den Standort immer zu nutzen.
 - QR-Codes werden im ganzen Foto gesucht, also auch neben der Seite. Auch sehr kleine werden gelesen, solange ein Punkt des Codes im Foto etwa zwei Pixel breit und scharf ist. In älteren Scans ohne Treffer sucht die App beim nächsten Öffnen noch einmal.
 - Nicht jeder Lesefehler wird gelb markiert, und manches Markierte ist richtig. Ist sehr viel unsicher, bietet die App stattdessen „Genau lesen“ an. Dessen Text hat keine Markierungen. Ältere Scans bekommen sie erst mit „Neu verarbeiten“.
 - Unsaubere Handschrift wird nicht fehlerfrei gelesen. Vergleiche den Text mit dem Foto.

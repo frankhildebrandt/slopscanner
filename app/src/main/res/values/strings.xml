@@ -55,6 +55,7 @@
     <string name="show_all">Show all</string>
     <string name="tags">Tags</string>
     <string name="directory">Directory</string>
+    <string name="pins">PINs</string>
     <string name="phones">Phone numbers</string>
     <string name="emails">Email addresses</string>
     <string name="websites">Websites</string>
@@ -251,6 +252,7 @@
     <string name="export_failed">The export failed.</string>
 
     <!-- Findings -->
+    <string name="pin">PIN</string>
     <string name="bank_account">Bank account</string>
     <string name="call">Call</string>
     <string name="no_findings">Nothing found</string>
@@ -281,6 +283,23 @@
     <string name="ask">Ask</string>
     <string name="answering">Writing the answer…</string>
     <string name="answer_failed">The answer could not be finished. Try a narrower question.</string>
+
+    <!-- Key card of a hotel -->
+    <string name="stay">Accommodation</string>
+    <string name="stay_from">From %s</string>
+    <string name="stay_query">Hotel with city, or address</string>
+    <string name="stay_sends">When you tap “Remind me near the hotel”, only this text goes to the place search of OpenStreetMap, never the PIN. The notification shows hotel, PIN and dates, depending on your settings also on the lock screen.</string>
+    <string name="stay_remind">Remind me near the hotel</string>
+    <string name="stay_active">Until %s you get the PIN as a notification as soon as you arrive here:</string>
+    <string name="stay_stop">Stop reminding me</string>
+    <string name="stay_over">This stay is over.</string>
+    <string name="stay_not_found">This place was not found. Try it with street, house number and city.</string>
+    <string name="stay_offline">No internet connection.</string>
+    <string name="stay_channel">PIN near the hotel</string>
+    <string name="stay_denied">This needs notifications and your precise location to be allowed “all the time”. The location of the device and its accuracy also have to be turned on.</string>
+    <string name="stay_background_title">Always allow location?</string>
+    <string name="stay_background">Only then does your device notice that you arrive at the hotel while the app is closed. Choose “Allow all the time” next. Slopscanner neither stores nor sends your location.</string>
+    <string name="stay_unavailable">A reminder near the hotel needs Google Play services on the device.</string>
 
     <!-- Route -->
     <string name="find_route">Find route</string>

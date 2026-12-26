@@ -53,6 +53,7 @@
     <string name="show_all">Alle anzeigen</string>
     <string name="tags">Tags</string>
     <string name="directory">Verzeichnis</string>
+    <string name="pins">PINs</string>
     <string name="phones">Telefonnummern</string>
     <string name="emails">E-Mail-Adressen</string>
     <string name="websites">Websites</string>
@@ -248,6 +249,7 @@
     <string name="export_failed">Der Export ist fehlgeschlagen.</string>
 
     <!-- Findings -->
+    <string name="pin">PIN</string>
     <string name="bank_account">Bankkonto</string>
     <string name="call">Anrufen</string>
     <string name="no_findings">Nichts gefunden</string>
@@ -278,6 +280,23 @@
     <string name="ask">Fragen</string>
     <string name="answering">Antwort wird geschrieben …</string>
     <string name="answer_failed">Die Antwort ist nicht fertig geworden. Versuche es mit einer engeren Frage.</string>
+
+    <!-- Key card of a hotel -->
+    <string name="stay">Unterkunft</string>
+    <string name="stay_from">Ab %s</string>
+    <string name="stay_query">Hotel mit Ort oder Adresse</string>
+    <string name="stay_sends">Beim Tippen auf „In Hotelnähe erinnern“ geht nur dieser Text an die Ortssuche von OpenStreetMap, nie die PIN. Die Mitteilung zeigt Hotel, PIN und Datum, je nach Einstellung auch auf dem Sperrbildschirm.</string>
+    <string name="stay_remind">In Hotelnähe erinnern</string>
+    <string name="stay_active">Bis %s bekommst du die PIN als Mitteilung, sobald du hier ankommst:</string>
+    <string name="stay_stop">Nicht mehr erinnern</string>
+    <string name="stay_over">Dieser Aufenthalt ist vorbei.</string>
+    <string name="stay_not_found">Dieser Ort wurde nicht gefunden. Versuche es mit Straße, Hausnummer und Ort.</string>
+    <string name="stay_offline">Keine Verbindung zum Internet.</string>
+    <string name="stay_channel">PIN in Hotelnähe</string>
+    <string name="stay_denied">Dafür müssen Mitteilungen und „Immer“ der genaue Standort erlaubt sein. Außerdem müssen auf dem Gerät der Standort und die Standortgenauigkeit eingeschaltet sein.</string>
+    <string name="stay_background_title">Standort immer erlauben?</string>
+    <string name="stay_background">Nur so merkt dein Gerät auch bei geschlossener App, dass du am Hotel ankommst. Wähle gleich „Immer zulassen“. Slopscanner speichert und verschickt deinen Standort nicht.</string>
+    <string name="stay_unavailable">Für eine Erinnerung in Hotelnähe braucht das Gerät die Google-Play-Dienste.</string>
 
     <!-- Route -->
     <string name="find_route">Route erkennen</string>

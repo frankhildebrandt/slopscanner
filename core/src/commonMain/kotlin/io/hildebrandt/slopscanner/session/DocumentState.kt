@@ -14,11 +14,14 @@ import io.hildebrandt.slopscanner.finding.findAll
 import io.hildebrandt.slopscanner.page.PageFormat
 import io.hildebrandt.slopscanner.page.PageStyle
 import io.hildebrandt.slopscanner.recognition.LinePlace
+import io.hildebrandt.slopscanner.stay.Stay
+import io.hildebrandt.slopscanner.stay.findStay
 import io.hildebrandt.slopscanner.storage.ImportProgress
 import io.hildebrandt.slopscanner.storage.SavedCode
 import io.hildebrandt.slopscanner.summary.Answer
 import io.hildebrandt.slopscanner.summary.Summary
 import io.hildebrandt.slopscanner.summary.WritingProgress
+import kotlinx.datetime.LocalDate
 import okio.Path
 
 /** What the app is currently doing. Pages are counted from 0. */
@@ -86,7 +89,8 @@ data class DocumentPage(
 
 /**
  * The [name] and the [chosenTags] are null until the user sets them. If it [followsLines], even crumpled pages get flat.
- * The [summary] and the [answer] to the last question are null until they have been written for the first time.
+ * The [summary] and the [answer] to the last question are null until they have been written for the first time. The day it
+ * was [scannedOn] is null until the scan has been loaded.
  */
 data class DocumentState(
     val name: String? = null,
@@ -98,6 +102,7 @@ data class DocumentState(
     val answer: Answer? = null,
     val activity: Activity = Activity.ReadingFast(),
     val notice: Notice? = null,
+    val scannedOn: LocalDate? = null,
 ) {
     /** The text of the whole document. */
     val markdown: String = joinPages(pages.map { it.markdown })
@@ -108,8 +113,11 @@ data class DocumentState(
     /** The name or what the text suggests. Null if there is neither. */
     val title: String? = name ?: documentTitle(markdown, tags)
 
-    /** What can be called, written to, opened or visited. */
+    /** What can be typed in, called, written to, opened or visited. */
     val findings: List<Finding> by lazy { findAll(markdown) }
+
+    /** What the text tells if it is the key card of a hotel. */
+    val stay: Stay? by lazy { scannedOn?.let { findStay(markdown, findings, it) } }
 
     /** The QR codes of all pages. Both pages of an open book have the same ones, because they come from the same photo. */
     val codes: List<SavedCode> by lazy { pages.flatMap { it.codes }.distinctBy { it.content } }

@@ -3,6 +3,7 @@ package io.hildebrandt.slopscanner.session
 import io.hildebrandt.slopscanner.document.BlockPlace
 import io.hildebrandt.slopscanner.document.DocumentTag
 import io.hildebrandt.slopscanner.document.inOrder
+import io.hildebrandt.slopscanner.document.toLocalDate
 import io.hildebrandt.slopscanner.export.ExportFormat
 import io.hildebrandt.slopscanner.page.Fold
 import io.hildebrandt.slopscanner.page.PageStyle
@@ -14,6 +15,7 @@ import io.hildebrandt.slopscanner.recognition.linePlaces
 import io.hildebrandt.slopscanner.recognition.locateAll
 import io.hildebrandt.slopscanner.recognition.toSource
 import io.hildebrandt.slopscanner.route.OpenRoute
+import io.hildebrandt.slopscanner.stay.OpenReminder
 import io.hildebrandt.slopscanner.storage.ImportProgress
 import io.hildebrandt.slopscanner.storage.NewCode
 import io.hildebrandt.slopscanner.storage.NewPages
@@ -186,6 +188,9 @@ class OpenDocument(private val scanId: String, private val app: Scanner, private
     /** Starts to look for a hiking route on a page that shows a map. */
     fun openRoute(page: DocumentPage) = OpenRoute(page.original, app, viewScope)
 
+    /** Lets the user be reminded of the PINs on the key card of a hotel. */
+    fun openReminder() = OpenReminder(scanId, app, viewScope)
+
     /** Adds the [tag] or takes it away. From then on, the tags are no longer recognized from the text. */
     fun toggleTag(tag: DocumentTag) {
         val tags = state.value.tags.let { if (tag in it) it - tag else it + tag }.inOrder()
@@ -313,7 +318,7 @@ class OpenDocument(private val scanId: String, private val app: Scanner, private
                 recognized = it.recognized.orEmpty(), codes = it.codes.orEmpty(), doubts = it.doubts,
             )
         }
-        _state.update { it.copy(name = scan.name, chosenTags = scan.chosenTags, pages = pages, style = scan.style, followsLines = scan.followsLines, summary = scan.summary, answer = scan.answer) }
+        _state.update { it.copy(name = scan.name, chosenTags = scan.chosenTags, pages = pages, style = scan.style, followsLines = scan.followsLines, summary = scan.summary, answer = scan.answer, scannedOn = scan.createdAt.toLocalDate()) }
         val unread = scan.pages.indices.filter { scan.pages[it].markdown == null }
         readFast(unread)
         findCodes(scan.pages.filter { it.codes == null })
