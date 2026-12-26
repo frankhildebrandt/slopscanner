@@ -67,12 +67,12 @@
     <string name="capture_manual">Manual</string>
     <string name="capture_auto">Auto</string>
     <string name="capture_assisted">Full assistant</string>
-    <string name="hint_find_page">Get the whole page into the picture</string>
+    <string name="hint_find_page">Get the whole page or board into the picture</string>
     <string name="hint_more_light">Too dark, more light please</string>
     <string name="hint_closer">Closer</string>
     <string name="hint_farther">Farther away</string>
     <string name="hint_turn">Hold it sideways</string>
-    <string name="hint_from_above">Hold it straight above the page</string>
+    <string name="hint_from_above">Hold it straight, not at an angle</string>
     <string name="hint_reflection">Reflection. Move to the side a little</string>
     <string name="hint_hold_still">Hold still</string>
     <string name="hint_next_page">Got it. Next page or Done</string>

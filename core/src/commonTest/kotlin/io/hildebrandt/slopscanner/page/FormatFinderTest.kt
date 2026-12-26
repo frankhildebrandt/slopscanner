@@ -38,5 +38,11 @@ class FormatFinderTest {
     }
 
     @Test
+    fun `the large writing on a board does not make it a paperback`() {
+        assertNull(findFormat(listOf(PageShape(1.57, 0.04))))
+        assertEquals(PageFormat.A4, findFormat(listOf(PageShape(1.4, 0.04))))
+    }
+
+    @Test
     fun `a receipt has no format`() = assertNull(findFormat(listOf(PageShape(3.2, 0.008))))
 }

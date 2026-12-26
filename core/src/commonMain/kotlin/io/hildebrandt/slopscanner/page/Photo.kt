@@ -43,6 +43,6 @@ expect fun openPhoto(file: Path): Photo
 /** Creates an edited copy of a photo, which is compressed if the photo is. */
 fun renderLook(photo: Path, look: PageLook, target: Path) {
     val page = openPhoto(photo).toPixels()
-    page.applyLook(look, PaperLight.measureWhite(page))
+    page.applyLook(look)
     page.toPhoto().saveTo(target, isCompressed = !photo.isLossless())
 }

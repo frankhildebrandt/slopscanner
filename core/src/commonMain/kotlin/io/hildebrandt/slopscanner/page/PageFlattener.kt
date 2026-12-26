@@ -19,7 +19,7 @@ class PageFlattener {
         photo: Photo, reading: PageReading, binding: Binding?, followsLines: Boolean, onBend: suspend (ShiftGrid) -> Unit,
     ): FlatPage = withContext(Dispatchers.Default) {
         val pixels = photo.toPixels()
-        val ratio = maxOf(photo.width, photo.height).toDouble() / minOf(photo.width, photo.height)
+        val ratio = photo.ratio
         val light = PaperLight.measure(pixels) ?: return@withContext FlatPage(photo, PageShape(ratio, letterHeight = null))
         val page = LitPage(pixels, light, binding)
         val lines = reading.blocks.flatten()
@@ -29,6 +29,17 @@ class PageFlattener {
         straight.cleanMargins(PaperLight.measure(straight) ?: light)
         FlatPage(straight.toPhoto(), PageShape(ratio, page.usualLetterHeight(reading.printedLines())))
     }
+
+    /** Paints over what is left of the frame around a blackboard. The board itself cannot be bent. */
+    suspend fun cleanBoard(photo: Photo): FlatPage = withContext(Dispatchers.Default) {
+        val pixels = photo.toPixels()
+        pixels.swapLight()
+        PaperLight.measure(pixels)?.let(pixels::cleanMargins)
+        pixels.swapLight()
+        FlatPage(pixels.toPhoto(), PageShape(photo.ratio, letterHeight = null))
+    }
+
+    private val Photo.ratio: Double get() = maxOf(width, height).toDouble() / minOf(width, height)
 
     /** The size of handwriting tells nothing about the size of the paper. */
     private fun PageReading.printedLines(): List<TextLine> = if (isHandwritten) emptyList() else blocks.flatten()

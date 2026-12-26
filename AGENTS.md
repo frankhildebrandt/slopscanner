@@ -34,7 +34,7 @@ Der Build und die Tests der iOS-App stehen in der [README](README.md#ios). [Slop
 | Termine; Finden und Prüfen steht in `event` im Kern. Das Formular gehört der Kalender-App, deshalb braucht es keine Berechtigung | `ui/document/Event*`, `export/CalendarForm` | `Document/EventList`, `App/EventLabels`, `Export/CalendarForm` |
 | Eine Seite, Editor, Falz | `ui/document/Page*`, `EditorScreen`, `MarkdownEditor`, `SplitView` | `Page` |
 | Foto mit Zoom, Ablauf beim Import | `ui/ImportView`, `ui/document/Photo*`, `Zoom` | `Photo` |
-| Aufnehmen mit Hinweisen, Modus und Licht | `ui/capture`; `LensWatch` liest Licht und Schärfe | `Capture`; Licht und Schärfe in `PageCamera` |
+| Aufnehmen mit Hinweisen, Modus und Licht; ob ein Foto vor einer Wand gedreht wird, entscheidet `capture/DeviceTilt` im Kern | `ui/capture`; `LensWatch` liest Licht und Schärfe, `TiltSensor` die Haltung des Geräts | `Capture`; Licht, Schärfe und Haltung in `PageCamera` |
 | Wahl zwischen Kamera und Galerie | `ui/PhotoSources` | `Sources` |
 | Teilen, Sichern, Drucken | `export` | `Export` |
 | Fotos und PDFs aus anderen Apps annehmen | `storage/SharedFiles`, `MainActivity` | `ShareExtension` legt sie in `Shared/SharedFolder` ab, `Library/LibraryModel` holt sie dort. |
