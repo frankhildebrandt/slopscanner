@@ -33,6 +33,7 @@ private extension Notice {
         case .SPREADS_SPLIT: .spreadsSplit
         case .SAVE_FAILED: .saveFailed
         case .SUMMARY_FAILED: .summaryFailed
+        case .ANSWER_FAILED: .answerFailed
         }
     }
 }

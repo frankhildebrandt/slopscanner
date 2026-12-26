@@ -22,6 +22,7 @@ enum DocumentDestination: Hashable {
     case page
     case findings
     case summary
+    case question
 }
 
 /// What an open page looks like: cleaned up or set again.
@@ -101,6 +102,16 @@ final class DocumentModel {
         document.readAccurately(page: Int32(page))
         tab = .text
         destination = nil
+    }
+
+    var isSummaryOutdated: Bool { state.isSummaryOutdated(language: String(localized: .promptLanguage)) }
+
+    func summarize() {
+        document.summarize(language: String(localized: .promptLanguage))
+    }
+
+    func ask(_ question: String) {
+        document.ask(question: question, language: String(localized: .promptLanguage))
     }
 
     private func follow() {

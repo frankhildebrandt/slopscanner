@@ -21,8 +21,10 @@ import io.hildebrandt.slopscanner.storage.ScanPage
 import io.hildebrandt.slopscanner.storage.ScanStore
 import io.hildebrandt.slopscanner.storage.SplitSpreads
 import io.hildebrandt.slopscanner.storage.groupByPhoto
-import io.hildebrandt.slopscanner.summary.Summarizer
+import io.hildebrandt.slopscanner.summary.Answer
 import io.hildebrandt.slopscanner.summary.Summary
+import io.hildebrandt.slopscanner.summary.TextAssistant
+import io.hildebrandt.slopscanner.summary.WritingProgress
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -60,7 +62,7 @@ class OpenDocument(private val scanId: String, private val app: Scanner, private
 
     private val loader = app.platform.photoLoader
     private val model = app.platform.languageModel
-    private val summarizer = Summarizer(model)
+    private val assistant = TextAssistant(model)
     private val fastReader = FastReader(loader, app.photoReader)
     private val writer = DocumentWriter(loader, fastReader, app.pageRebuilder, app.platform.printer)
     private var modelWork: Job? = null
@@ -224,28 +226,50 @@ class OpenDocument(private val scanId: String, private val app: Scanner, private
         }
     }
 
-    /** Lets the language model summarize the text and keeps the result until the next summary. */
-    fun summarize() {
+    /**
+     * Lets the language model summarize the text and keeps the result until the next summary. The [language] is the
+     * English name of the one to write in.
+     */
+    fun summarize(language: String) = write(Activity::Summarizing, Notice.SUMMARY_FAILED) { text, onProgress ->
+        val summary = Summary.of(text, language, assistant.summarize(text, language, onProgress))
+        _state.update { it.copy(summary = summary) }
+        save { saveSummary(scanId, summary) }
+    }
+
+    /**
+     * Lets the language model answer a [question] about the text, or do what it asks for, and keeps the result until the
+     * next question. The [language] is the English name of the one to write in.
+     */
+    fun ask(question: String, language: String) = write(Activity::Answering, Notice.ANSWER_FAILED) { text, onProgress ->
+        val answer = Answer(question, assistant.answer(question, text, language, onProgress))
+        _state.update { it.copy(answer = answer) }
+        save { saveAnswer(scanId, answer) }
+    }
+
+    /** Runs [work] of the language model on the text of the document. */
+    private fun write(
+        activity: (WritingProgress) -> Activity,
+        failure: Notice,
+        work: suspend (text: String, onProgress: (WritingProgress) -> Unit) -> Unit,
+    ) {
         if (!state.value.isIdle) return
         val text = state.value.markdown
-        _state.update { it.copy(activity = Activity.Summarizing()) }
+        fun show(progress: WritingProgress) = _state.update { it.copy(activity = activity(progress)) }
+        show(WritingProgress())
         modelWork = viewScope.launch {
             try {
-                val markdown = summarizer.summarize(text) { progress -> _state.update { it.copy(activity = Activity.Summarizing(progress)) } }
-                val summary = Summary.of(text, markdown)
-                _state.update { it.copy(summary = summary) }
-                save { saveSummary(scanId, summary) }
+                work(text, ::show)
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
-                showNotice(Notice.SUMMARY_FAILED)
+                showNotice(failure)
             } finally {
                 _state.update { it.copy(activity = Activity.Idle) }
             }
         }
     }
 
-    /** Stops the language model, whether it is reading or writing a summary. */
+    /** Stops the language model, whether it is reading or writing. */
     fun stopModel() {
         modelWork?.cancel()
     }
@@ -289,7 +313,7 @@ class OpenDocument(private val scanId: String, private val app: Scanner, private
                 recognized = it.recognized.orEmpty(), codes = it.codes.orEmpty(), doubts = it.doubts,
             )
         }
-        _state.update { it.copy(name = scan.name, chosenTags = scan.chosenTags, pages = pages, style = scan.style, followsLines = scan.followsLines, summary = scan.summary) }
+        _state.update { it.copy(name = scan.name, chosenTags = scan.chosenTags, pages = pages, style = scan.style, followsLines = scan.followsLines, summary = scan.summary, answer = scan.answer) }
         val unread = scan.pages.indices.filter { scan.pages[it].markdown == null }
         readFast(unread)
         findCodes(scan.pages.filter { it.codes == null })

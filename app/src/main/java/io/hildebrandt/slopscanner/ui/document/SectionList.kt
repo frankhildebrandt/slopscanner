@@ -53,14 +53,21 @@ fun SectionList(
                 title = DocumentSection.SUMMARY.label,
                 description = stringResource(summaryLabel(state)),
             ) { onOpen(DocumentSection.SUMMARY) }
+            HorizontalDivider(Modifier.padding(horizontal = 16.dp))
+            SectionItem(
+                icon = R.drawable.ic_chat_bubble,
+                title = DocumentSection.QUESTION.label,
+                description = state.answer?.question ?: stringResource(R.string.own_question),
+            ) { onOpen(DocumentSection.QUESTION) }
         }
     }
 }
 
+@Composable
 @StringRes
 private fun summaryLabel(state: DocumentState): Int = when {
     state.summary == null -> R.string.summary_missing
-    state.isSummaryOutdated -> R.string.summary_old
+    state.isSummaryOutdated(stringResource(R.string.prompt_language)) -> R.string.summary_old
     else -> R.string.saved
 }
 

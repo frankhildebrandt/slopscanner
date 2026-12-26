@@ -33,12 +33,18 @@ struct SectionList: View {
             } count: {
                 EmptyView()
             }
+            Divider().padding(.horizontal, 16)
+            SectionRow(title: .askDocument, icon: "text.bubble") { model.destination = .question } description: {
+                if let answer = state.answer { Text(verbatim: answer.question) } else { Text(.ownQuestion) }
+            } count: {
+                EmptyView()
+            }
         }
         .background(Color.container, in: .rect(cornerRadius: 24))
     }
 
     private var summaryLabel: LocalizedStringResource {
-        if state.summary == nil { .summaryMissing } else if state.isSummaryOutdated { .summaryOld } else { .saved }
+        if state.summary == nil { .summaryMissing } else if model.isSummaryOutdated { .summaryOld } else { .saved }
     }
 }
 
