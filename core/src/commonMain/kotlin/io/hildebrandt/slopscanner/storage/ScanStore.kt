@@ -6,6 +6,7 @@ import io.hildebrandt.slopscanner.page.PageStyle
 import io.hildebrandt.slopscanner.page.parallelMap
 import io.hildebrandt.slopscanner.page.renderLook
 import io.hildebrandt.slopscanner.page.saveTo
+import io.hildebrandt.slopscanner.event.EventNotes
 import io.hildebrandt.slopscanner.summary.Answer
 import io.hildebrandt.slopscanner.summary.Summary
 import kotlin.time.Clock
@@ -77,6 +78,9 @@ class ScanStore(private val directory: Path, private val settings: Settings) {
 
     /** Replaces the answer to the last question. */
     suspend fun saveAnswer(id: String, answer: Answer) = changeExisting(id) { it.saveAnswer(answer) }
+
+    /** Replaces what the language model has last written about the events. */
+    suspend fun saveEventNotes(id: String, notes: EventNotes) = changeExisting(id) { it.saveEventNotes(notes) }
 
     /** Null brings back the title from the text. */
     suspend fun saveName(id: String, name: String?) =

@@ -9,6 +9,7 @@ import kotlin.test.assertTrue
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.LocalDate
 import okio.Path
 
 /** Too long for a single question. */
@@ -63,6 +64,14 @@ class TextAssistantTest {
     fun `a long text without anything that helps is still answered`() = runTest {
         val model = Model { question -> ModelAnswer(if ("one part" in question) "-" else "not found") }
         assertEquals("not found", TextAssistant(model).answer("When?", LONG_TEXT, LANGUAGE) {})
+    }
+
+    @Test
+    fun `every part of a long text has its own events`() = runTest {
+        val text = "Fest am 14. März\n" + LONG_TEXT + "Ausflug am 21. März"
+        val model = Model { question -> ModelAnswer(listOf("Fest", "Ausflug").find { "$it am" in question } ?: "-") }
+        assertEquals("Fest\nAusflug", TextAssistant(model).listEvents(text, LocalDate(2026, 2, 13), LANGUAGE) {})
+        assertTrue(model.questions.all { "2026-02-13" in it && LANGUAGE in it })
     }
 
     @Test

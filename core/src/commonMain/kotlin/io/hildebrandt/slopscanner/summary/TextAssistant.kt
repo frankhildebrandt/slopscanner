@@ -4,14 +4,18 @@ import io.hildebrandt.slopscanner.recognition.LanguageModel
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.last
 import kotlinx.coroutines.flow.onEach
+import kotlinx.datetime.LocalDate
 
 /** The model has room for 4096 tokens. The rest is for the prompt and the answer. */
 private const val MAX_TOKENS = 2800
 
+/** A list of events can be longer than the text it comes from, so it needs more room. */
+private const val MAX_EVENT_TOKENS = 1200
+
 /** What the model has written so far. A long text is read in several parts first, counted from 0. */
 data class WritingProgress(val text: String = "", val part: Int = 0, val partCount: Int = 1)
 
-/** Lets the language model summarize texts of any length and answer questions about them. */
+/** Lets the language model summarize texts of any length, answer questions about them and list their events. */
 class TextAssistant(private val model: LanguageModel) {
     /** The [language] is the English name of the one to write in. */
     suspend fun summarize(text: String, language: String, onProgress: (WritingProgress) -> Unit): String =
@@ -20,6 +24,17 @@ class TextAssistant(private val model: LanguageModel) {
     /** Answers in the [language], given by its English name, unless the [question] asks for another one. */
     suspend fun answer(question: String, text: String, language: String, onProgress: (WritingProgress) -> Unit): String =
         work(questionTask(question, language), text, onProgress)
+
+    /**
+     * Lists the events after the day [scannedOn], one per line. The titles are written in the [language], given by its
+     * English name. Every part of a long text has its own.
+     */
+    suspend fun listEvents(text: String, scannedOn: LocalDate, language: String, onProgress: (WritingProgress) -> Unit): String {
+        val parts = splitText(text, MAX_EVENT_TOKENS)
+        return parts.mapIndexed { index, part ->
+            ask(eventPrompt(scannedOn, language), part) { onProgress(WritingProgress(it, index, parts.size)) }
+        }.filter { it != NOTHING }.joinToString("\n")
+    }
 
     /**
      * A text that is too long is replaced by notes about its parts until it fits. Parts that do not help are left out.

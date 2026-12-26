@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Leads to what the app knows about the document, and says what is there. What has been found is left out if there is
-/// nothing. The summary and the question are always there, because this is where the user asks for them.
+/// nothing. The events, the summary and the question are always there, because this is where the user asks for them.
 struct SectionList: View {
     let model: DocumentModel
 
@@ -9,6 +9,7 @@ struct SectionList: View {
 
     var body: some View {
         let found = state.codes.map(\.content) + state.findings.map(\.text)
+        let events = state.events
         let doubts = state.doubtfulPlaces
         VStack(spacing: 0) {
             if state.isIdle, let first = doubts.first {
@@ -49,6 +50,12 @@ struct SectionList: View {
                 }
                 Divider().padding(.horizontal, 16)
             }
+            SectionRow(title: .events, icon: "calendar") { model.destination = .events } description: {
+                if events.isEmpty { Text(.noEvents) } else { Text(verbatim: events.map(\.summary).joined(separator: ", ")) }
+            } count: {
+                if !events.isEmpty { Text(events.count, format: .number).foregroundStyle(Color.muted) }
+            }
+            Divider().padding(.horizontal, 16)
             SectionRow(title: .summary, icon: "text.alignleft") { model.destination = .summary } description: {
                 Text(summaryLabel)
             } count: {

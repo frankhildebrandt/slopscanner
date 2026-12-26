@@ -43,6 +43,9 @@ fun SectionScreen(
                     if (state.pages.isNotEmpty()) PageGrid(state, actions, Modifier.fillMaxSize())
                 }
                 DocumentSection.FINDINGS -> FindingsList(state, rememberFindingActions(snackbar))
+                DocumentSection.EVENTS -> EventList(
+                    state, modelState, snackbar, document::findEvents, viewModel::downloadModel, viewModel::cancelDownload,
+                )
                 DocumentSection.SUMMARY -> DocumentSummary(
                     state, modelState, document::summarize, viewModel::downloadModel, viewModel::cancelDownload,
                 )
