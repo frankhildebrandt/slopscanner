@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.media.MediaActionSound
 import android.os.SystemClock
+import android.view.Surface
 import androidx.camera.camera2.interop.camera2Interop
 import androidx.camera.core.Camera
 import androidx.camera.core.CameraSelector
@@ -35,6 +36,7 @@ import kotlinx.coroutines.flow.asStateFlow
 /** The camera on the back. It reports on the [watcher] what it sees, but not faster than [onView] can take it. */
 class PageCamera(private val context: Context, private val watcher: Executor, private val onView: (CameraView) -> Unit) {
     private val lens = LensWatch()
+    private val tilt = TiltSensor(context)
     private val sound = MediaActionSound().apply { load(MediaActionSound.SHUTTER_CLICK) }
     private var camera: Camera? = null
     private var lastReport = 0L
@@ -73,6 +75,7 @@ class PageCamera(private val context: Context, private val watcher: Executor, pr
 
     /** Takes a photo in full size, with the usual sound. Throws an [androidx.camera.core.ImageCaptureException] if that fails. */
     suspend fun takePhoto(file: File) {
+        capture.targetRotation = surfaceRotation(tilt.quartersToUpright())
         capture.takePicture(
             ImageCapture.OutputFileOptions.Builder(file).build(),
             onCaptureStarted = { sound.play(MediaActionSound.SHUTTER_CLICK) },
@@ -89,6 +92,14 @@ class PageCamera(private val context: Context, private val watcher: Executor, pr
         val pixels = picture.toVisibleBitmap().smallCopy(PICTURE_EDGE)
         onView(CameraView(pixels, now, lens.light, lens.isFocused, lens.isAtNearLimit(info)))
     }
+}
+
+/** The rotations of the system count to the left. */
+private fun surfaceRotation(quarters: Int): Int = when (quarters) {
+    1 -> Surface.ROTATION_270
+    2 -> Surface.ROTATION_180
+    3 -> Surface.ROTATION_90
+    else -> Surface.ROTATION_0
 }
 
 private fun ImageProxy.toVisibleBitmap(): Bitmap =

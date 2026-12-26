@@ -64,12 +64,12 @@
     <string name="capture_manual">Von Hand</string>
     <string name="capture_auto">Auto</string>
     <string name="capture_assisted">Vollassistent</string>
-    <string name="hint_find_page">Ganzes Blatt ins Bild nehmen</string>
+    <string name="hint_find_page">Blatt oder Tafel ganz ins Bild nehmen</string>
     <string name="hint_more_light">Zu dunkel, mehr Licht</string>
     <string name="hint_closer">Näher ran</string>
     <string name="hint_farther">Weiter weg</string>
     <string name="hint_turn">Quer halten</string>
-    <string name="hint_from_above">Gerade von oben halten</string>
+    <string name="hint_from_above">Gerade halten, nicht schräg</string>
     <string name="hint_reflection">Es spiegelt. Etwas zur Seite gehen</string>
     <string name="hint_hold_still">Stillhalten</string>
     <string name="hint_next_page">Im Kasten. Nächste Seite oder Fertig</string>

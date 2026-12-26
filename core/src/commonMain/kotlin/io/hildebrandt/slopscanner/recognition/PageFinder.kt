@@ -46,20 +46,33 @@ data class PageCorners(val corners: List<Corner>) {
 
     /** The same page in a photo of another size. */
     operator fun times(scale: Double) = PageCorners(corners.map { it * scale })
+
+    /** Evenly spread places on the page, row by row. */
+    fun places(columns: Int, rows: Int): List<Corner> {
+        val (topLeft, topRight, bottomRight, bottomLeft) = corners
+        return List(columns * rows) { index ->
+            val across = (index % columns + 0.5) / columns
+            val down = (index / columns + 0.5) / rows
+            val left = topLeft + (bottomLeft - topLeft) * down
+            val right = topRight + (bottomRight - topRight) * down
+            left + (right - left) * across
+        }
+    }
 }
 
 /**
  * A page in a photo. If it is crumpled, its corners enclose some of the table, too. In that case [isTable]
- * tells for every pixel of the photo whether it is outside of the paper.
+ * tells for every pixel of the photo whether it is outside of the paper. It [isDark] if it is a blackboard.
  */
-class FoundPage(val outline: PageCorners, val isTable: BooleanArray? = null)
+class FoundPage(val outline: PageCorners, val isTable: BooleanArray? = null, val isDark: Boolean = false)
 
 /** The whiteness of a photo without its shadows, so that a page is not cut off where they begin. */
 fun Pixels.toEvenWhiteness(): Whiteness = toWhiteness(PaperLight.measureUncropped(this))
 
-/** Finds the page in a photo whose [whiteness] is even. */
+/** Finds the page or the board in a photo whose [whiteness] is even. */
 fun findPage(photo: Pixels, whiteness: Whiteness = photo.toEvenWhiteness(), minArea: Double = MIN_PAGE_AREA): FoundPage? =
     findPage(whiteness, minArea) ?: findPageOnGray(photo.toWhiteness(light = null).withoutFading(), minArea)
+        ?: findDarkBoard(photo) ?: findWhiteboard(photo, whiteness)
 
 /**
  * Finds a page on a smooth gray table, which is mistaken for paper in a shadow, so that the page only shows if the shadows
@@ -98,17 +111,22 @@ fun findPage(photo: Whiteness, minArea: Double = MIN_PAGE_AREA, threshold: Int =
     return findFlatPage(photo, sheet, minArea)?.let { FoundPage(it) } ?: findCrumpledPage(photo, sheet, minArea)
 }
 
-private fun findFlatPage(photo: Whiteness, sheet: IntArray, minArea: Double): PageCorners? {
-    fun corner(rank: (x: Int, y: Int) -> Int): Corner =
-        sheet.maxBy { rank(it % photo.width, it / photo.width) }
-            .let { Corner((it % photo.width).toDouble(), (it / photo.width).toDouble()) }
-    val page = PageCorners(
-        listOf(corner { x, y -> -x - y }, corner { x, y -> x - y }, corner { x, y -> x + y }, corner { x, y -> y - x }),
-    )
+/** The four corners of a [sheet], given by the indices of its pixels. Null unless its edges are sharp. */
+fun findFlatPage(photo: Whiteness, sheet: IntArray, minArea: Double): PageCorners? {
+    val page = photo.cornersOf(sheet)
     val isPlausible = photo.isPlausibleSize(page, minArea) &&
         sheet.size / page.area in MIN_FILL..MAX_FILL &&
         page.edges.all { photo.isSharpEdge(it) }
     return page.takeIf { isPlausible }
+}
+
+/** The outermost pixels of a [sheet] with four straight edges, given by its indices. */
+fun Whiteness.cornersOf(sheet: IntArray): PageCorners {
+    fun corner(rank: (x: Int, y: Int) -> Int): Corner =
+        sheet.maxBy { rank(it % width, it / width) }.let { Corner((it % width).toDouble(), (it / width).toDouble()) }
+    return PageCorners(
+        listOf(corner { x, y -> -x - y }, corner { x, y -> x - y }, corner { x, y -> x + y }, corner { x, y -> y - x }),
+    )
 }
 
 fun Whiteness.isPlausibleSize(page: PageCorners, minArea: Double): Boolean = page.area / (width * height) in minArea..MAX_AREA
