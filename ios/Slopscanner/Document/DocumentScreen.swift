@@ -38,6 +38,9 @@ private struct DocumentSheets: ViewModifier {
             }
             .sheet(isPresented: $model.isEditing) { EditorSheet(model: model) }
             .sheet(item: $model.comparedPlace) { CompareSheet(place: $0, document: model.document) }
+            .sheet(isPresented: Binding { model.savedContact != nil } set: { if !$0 { model.savedContact = nil } }) {
+                if let contact = model.savedContact { ContactSheet(contact: contact).ignoresSafeArea() }
+            }
             .sheet(isPresented: Binding { model.pageForModel != nil } set: { if !$0 { model.pageForModel = nil } }) {
                 ModelSheet(installer: model.installer) {
                     guard let page = model.pageForModel else { return }

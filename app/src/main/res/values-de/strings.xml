@@ -158,6 +158,7 @@
     <string name="tag_form">Formular</string>
     <string name="tag_certificate">Urkunde</string>
     <string name="tag_identity">Ausweis</string>
+    <string name="tag_business_card">Visitenkarte</string>
     <string name="tag_book">Buch</string>
     <string name="tag_recipe">Rezept</string>
     <string name="tag_letter">Brief</string>
@@ -254,6 +255,7 @@
     <string name="call">Anrufen</string>
     <string name="no_findings">Nichts gefunden</string>
     <string name="findings">Gefundene Daten</string>
+    <string name="save_contact">Kontakt übernehmen</string>
     <string name="open_code">QR-Code · Öffnen</string>
     <string name="open_website">Website öffnen</string>
     <string name="qr_code">QR-Code</string>
@@ -299,6 +301,7 @@
     <string name="stay_unavailable">Für eine Erinnerung in Hotelnähe braucht das Gerät die Google-Play-Dienste.</string>
 
     <!-- Route -->
+    <string name="route">Route</string>
     <string name="find_route">Route erkennen</string>
     <string name="route_hint">Tippe auf den Start der Route, dann auf ein paar Stellen der Linie und zuletzt auf das Ziel. Mit zwei Fingern vergrößerst du die Karte und triffst besser.</string>
     <string name="route_tracing">Linie wird verfolgt …</string>

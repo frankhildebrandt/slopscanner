@@ -42,6 +42,11 @@ class DocumentViewModel(scanId: String, private val scanner: Scanner, private va
         viewModelScope.launch { scanner.stayReminders.refresh() }
     }
 
+    /** Forgets what has been tapped, so that the route that was saved is shown the next time. */
+    fun closeRoute() {
+        route = null
+    }
+
     fun downloadModel() = installer.start()
 
     fun cancelDownload() = installer.cancel()

@@ -16,17 +16,24 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.hildebrandt.slopscanner.R
+import io.hildebrandt.slopscanner.contact.Contact
 import io.hildebrandt.slopscanner.document.BlockPlace
 import io.hildebrandt.slopscanner.session.DocumentState
 import io.hildebrandt.slopscanner.ui.MarkerColor
 import io.hildebrandt.slopscanner.ui.SectionItem
+import io.hildebrandt.slopscanner.ui.route.resultOf
 
-/** Leads to what the app knows about the document, and says what is there. */
+/**
+ * Leads to what the app knows about the document, and says what is there. What has been found is left out if there is
+ * nothing. The summary and the question are always there, because this is where the user asks for them.
+ */
 @Composable
 fun SectionList(
     state: DocumentState,
     onOpen: (DocumentSection) -> Unit,
     onCompare: (BlockPlace) -> Unit,
+    onSaveContact: (Contact) -> Unit,
+    onRoute: (page: Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val found = state.codes.map { it.content } + state.findings.map { it.text }
@@ -41,13 +48,34 @@ fun SectionList(
                 ) { onCompare(doubts.first()) }
                 HorizontalDivider(Modifier.padding(horizontal = 16.dp))
             }
-            SectionItem(
-                icon = R.drawable.ic_data,
-                title = DocumentSection.FINDINGS.label,
-                description = found.joinToString().ifEmpty { stringResource(R.string.no_findings) },
-                count = { if (found.isNotEmpty()) Text(found.size.toString(), style = MaterialTheme.typography.labelLarge) },
-            ) { onOpen(DocumentSection.FINDINGS) }
-            HorizontalDivider(Modifier.padding(horizontal = 16.dp))
+            for (contact in state.contacts) {
+                SectionItem(icon = R.drawable.ic_id_card, title = R.string.save_contact, description = contact.label) { onSaveContact(contact) }
+                HorizontalDivider(Modifier.padding(horizontal = 16.dp))
+            }
+            state.pages.forEachIndexed { index, page ->
+                page.route?.let { route ->
+                    SectionItem(
+                        icon = R.drawable.ic_route,
+                        title = R.string.route,
+                        description = resultOf(route),
+                        count = {
+                            if (state.pages.size > 1) {
+                                Text(stringResource(R.string.page_number, index + 1), style = MaterialTheme.typography.labelLarge)
+                            }
+                        },
+                    ) { onRoute(index) }
+                    HorizontalDivider(Modifier.padding(horizontal = 16.dp))
+                }
+            }
+            if (found.isNotEmpty()) {
+                SectionItem(
+                    icon = R.drawable.ic_data,
+                    title = DocumentSection.FINDINGS.label,
+                    description = found.joinToString(),
+                    count = { Text(found.size.toString(), style = MaterialTheme.typography.labelLarge) },
+                ) { onOpen(DocumentSection.FINDINGS) }
+                HorizontalDivider(Modifier.padding(horizontal = 16.dp))
+            }
             SectionItem(
                 icon = R.drawable.ic_description,
                 title = DocumentSection.SUMMARY.label,
