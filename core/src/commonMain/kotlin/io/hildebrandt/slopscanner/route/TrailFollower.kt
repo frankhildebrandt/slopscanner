@@ -7,7 +7,7 @@ import kotlin.math.hypot
 private const val OFF_TRAIL_PRICE = 6.0
 
 /** Discourage cutting corners or following part of an unrelated crossing. */
-private const val CHANGE_PRICE = 4.0
+private const val CHANGE_PRICE = 8.0
 
 /** The distance between two places on the drawn line, in meters on the ground. */
 private const val LINE_STEP = 10.0
@@ -87,7 +87,7 @@ internal class TrailFollower(private val network: TrailNetwork, private val tole
             val change = if (atEnd) minOf(tolerance, distance) else tolerance
             return (distance * OFF_TRAIL_PRICE + CHANGE_PRICE * change).toFloat()
         }
-        fun Int.detour() = (distances[this] / tolerance).let { it * it }
+        fun Int.detour() = distances[this] / tolerance
 
         val way = cheapestWay(trails.size + line.size, start ?: trails.size, trails.size + line.lastIndex) { node, visit ->
             if (node < trails.size) {

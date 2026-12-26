@@ -17,6 +17,8 @@ Vor jedem Commit am Kern beide Seiten testen und beide Apps bauen.
 
 Danach das Xcode-Projekt erzeugen und die [iOS-App im Simulator testen](README.md#ios). Der Gradle-Test für iOS prüft nur den Kern. [SlopscannerTests](ios/SlopscannerTests) prüft nur, was es allein in Swift gibt. Testbilder sind immer synthetisch, nie echte Dokumente.
 
+**Regel: Dokumente von einem echten Handy kommen nie in ein Arbeitsverzeichnis dieses Repos**, auch nicht kurz. T3 Code sichert dort jede Datei in Git, die nicht ignoriert wird. Kopien gehören in den temporären Ordner des Threads und werden nach dem Messen gelöscht. Die `.gitignore` schützt nur die Ordner `phone` und `scans`.
+
 - Gemeinsame Fälle gehören nach `core/src/commonTest`. Für Fotos, die eine echte Grafikbibliothek brauchen, gibt es `core/src/iosTest`. Der Android-Hosttest hat keine Android-Grafik.
 - Bei einer `MutableList` im Kern kann der Android-Compiler für `removeLast()` die neuere Java-Methode wählen. Auf JDK 17 scheitert der Hosttest dann mit `NoSuchMethodError`. `removeAt(list.lastIndex)` funktioniert auch dort.
 - Nach Textänderungen prüft `python3 .github/check_translations.py` die Sprachdateien beider Apps auf fehlende Einträge, Pluralformen und Platzhalter.
