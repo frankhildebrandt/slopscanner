@@ -23,7 +23,7 @@ private const val MIN_TOLERANCE = 25.0
 /** Trails count as close to the line up to this distance, in tolerances. */
 private const val NEAR = 12.0
 
-private const val ROUNDS = 3
+private const val ROUNDS = 5
 private const val PASSES = 5
 
 /** The distance between the points that are compared, in pixels on the line and in meters on the route. */
