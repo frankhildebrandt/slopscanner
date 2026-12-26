@@ -1453,6 +1453,29 @@
         }
       }
     },
+    "save_contact" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save contact"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kontakt übernehmen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardar contacto"
+          }
+        }
+      }
+    },
     "fold_bottom" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4719,6 +4742,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Documento de identidad"
+          }
+        }
+      }
+    },
+    "tag_business_card" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Business card"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Visitenkarte"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tarjeta de visita"
           }
         }
       }
