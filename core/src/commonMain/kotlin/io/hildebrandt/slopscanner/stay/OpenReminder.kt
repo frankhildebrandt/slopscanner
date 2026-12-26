@@ -13,7 +13,7 @@ import kotlinx.coroutines.launch
 import okio.IOException
 
 /** Why there is no reminder. */
-enum class ReminderFailure { NOT_FOUND, BUSY, OFFLINE, SERVICE_FAILED, NOT_SAVED }
+enum class ReminderFailure { NOT_FOUND, BUSY, OFFLINE, SERVICE_FAILED, LOCATION_UNKNOWN, NOT_SAVED }
 
 /** The user is reminded at the [place], which is null as long as they do not want that. */
 data class ReminderState(val place: HotelPlace? = null, val isSearching: Boolean = false, val failure: ReminderFailure? = null)
@@ -32,13 +32,22 @@ class OpenReminder internal constructor(private val scanId: String, private val 
     }
 
     /** Looks up where the hotel is and reminds the user there. The [query] is its name with a city, or its address. */
-    fun turnOn(query: String) {
+    fun turnOn(query: String) = search { save(app.hotelSearch.find(query.trim())) }
+
+    /** Reminds the user where they are right now, without sending anything. The [query] is what they call the hotel, if anything. */
+    fun turnOnHere(query: String) = search {
+        val here = app.platform.deviceLocator.locate()?.takeIf { it.accuracy <= REMINDER_RADIUS }
+        if (here == null) ReminderState(failure = ReminderFailure.LOCATION_UNKNOWN) else save(HotelPlace(query.trim(), address = null, here.point))
+    }
+
+    /** Shows that something is going on until the [action] tells what has come out of it. */
+    private fun search(action: suspend () -> ReminderState) {
         if (state.value.isSearching) return
         _state.update { it.copy(isSearching = true, failure = null) }
         viewScope.launch {
             loading.join()
             _state.value = try {
-                save(app.hotelSearch.find(query.trim()))
+                action()
             } catch (e: RouteException) {
                 ReminderState(failure = e.failure.toReminderFailure())
             } catch (_: IOException) {

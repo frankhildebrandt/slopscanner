@@ -13,6 +13,7 @@ import io.hildebrandt.slopscanner.recognition.TextLocator
 import io.hildebrandt.slopscanner.route.DailyLimit
 import io.hildebrandt.slopscanner.route.RouteFinder
 import io.hildebrandt.slopscanner.route.WebClient
+import io.hildebrandt.slopscanner.stay.DeviceLocator
 import io.hildebrandt.slopscanner.stay.HotelSearch
 import io.hildebrandt.slopscanner.stay.PlaceWatcher
 import io.hildebrandt.slopscanner.stay.StayReminders
@@ -37,6 +38,7 @@ class Platform(
     val languageModel: LanguageModel,
     val webClient: WebClient,
     val placeWatcher: PlaceWatcher,
+    val deviceLocator: DeviceLocator,
 )
 
 /** Holds the objects that live as long as the app. Scans are kept in [files], and the [cache] may be emptied at any time. */

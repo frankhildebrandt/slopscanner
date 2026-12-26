@@ -290,8 +290,11 @@
     <string name="stay">Accommodation</string>
     <string name="stay_from">From %s</string>
     <string name="stay_query">Hotel with city, or address</string>
-    <string name="stay_sends">When you tap “Remind me near the hotel”, only this text goes to the place search of OpenStreetMap, never the PIN. The notification shows hotel, PIN and dates, depending on your settings also on the lock screen.</string>
+    <string name="stay_sends">When you tap “Remind me near the hotel”, only this text goes to the place search of OpenStreetMap, never the PIN. “I am here right now” stores your location on this device instead. The notification shows hotel, PIN and dates, depending on your settings also on the lock screen.</string>
     <string name="stay_remind">Remind me near the hotel</string>
+    <string name="stay_here">I am here right now</string>
+    <string name="stay_here_place">Your location when you turned this on</string>
+    <string name="stay_location_unknown">Your location is not known precisely enough right now. Try it outside or at a window, or enter the address.</string>
     <string name="stay_active">Until %s you get the PIN as a notification as soon as you arrive here:</string>
     <string name="stay_stop">Stop reminding me</string>
     <string name="stay_over">This stay is over.</string>
@@ -300,7 +303,7 @@
     <string name="stay_channel">PIN near the hotel</string>
     <string name="stay_denied">This needs notifications and your precise location to be allowed “all the time”. The location of the device and its accuracy also have to be turned on.</string>
     <string name="stay_background_title">Always allow location?</string>
-    <string name="stay_background">Only then does your device notice that you arrive at the hotel while the app is closed. Choose “Allow all the time” next. Slopscanner neither stores nor sends your location.</string>
+    <string name="stay_background">Only then does your device notice that you arrive at the hotel while the app is closed. Choose “Allow all the time” next. Slopscanner does not send your location.</string>
     <string name="stay_unavailable">A reminder near the hotel needs Google Play services on the device.</string>
 
     <!-- Route -->

@@ -30,7 +30,7 @@ fun Context.notifyOf(reminder: StayReminder) {
     val pins = reminder.stay.pins.joinToString()
     val notification = NotificationCompat.Builder(this, CHANNEL)
         .setSmallIcon(R.drawable.ic_key)
-        .setContentTitle(reminder.title)
+        .setContentTitle(reminder.title ?: getString(R.string.stay))
         .setContentText("${getString(R.string.pin)} $pins · ${reminder.stay.daysText(resources)}")
         .setContentIntent(openScan(reminder.scanId))
         .setPriority(NotificationCompat.PRIORITY_HIGH)

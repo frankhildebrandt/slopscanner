@@ -52,7 +52,7 @@ targets:
         CFBundleLocalizations: [en, de, es]
         UIPrefersShowingLanguageSettings: true
         NSCameraUsageDescription: Slopscanner uses the camera to scan pages. The photos stay on your device.
-        NSLocationWhenInUseUsageDescription: Slopscanner shows you the PIN from your hotel key card as soon as you arrive at the hotel. Your location is neither stored nor sent.
+        NSLocationWhenInUseUsageDescription: Slopscanner shows you the PIN from your hotel key card as soon as you arrive at the hotel. Your location does not leave the device.
         UILaunchScreen:
           UIColorName: Background
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]

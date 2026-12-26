@@ -38,8 +38,9 @@ class StayRemindersTest {
     private val photo = folder / "scans" / id / "0001.jpg"
     private val watched = Channel<List<StayReminder>>(Channel.UNLIMITED)
     private var answer: () -> WebAnswer = { WebAnswer(200, ADLER) }
+    private var measured: MeasuredPlace? = null
     private val web = FakeWeb { address, _ -> if ("search" in address) answer() else throw IOException("offline") }
-    private val scanner by lazy { Scanner(folder, folder / "cache", UnusedPlatform.create(web = web, watcher = Watcher(watched))) }
+    private val scanner by lazy { Scanner(folder, folder / "cache", UnusedPlatform.create(web = web, watcher = Watcher(watched), deviceLocator = Locator { measured })) }
 
     @BeforeTest
     fun createScan() {
@@ -79,6 +80,26 @@ class StayRemindersTest {
     }
 
     @Test
+    fun `the user can be reminded where they are without sending anything`() = runTest {
+        scanner.scans.saveText(id, photo, "Zugangscode: 4711\nZimmer 204", "", emptySet())
+        measured = MeasuredPlace(GeoPoint(47.5, 9.7), accuracy = 30.0)
+        openReminder().run { turnOnHere(" "); state.first { it.place != null } }
+        assertEquals(HotelPlace("", address = null, GeoPoint(47.5, 9.7)), scanner.stayReminders.find(id)?.place)
+        assertNull(scanner.stayReminders.find(id)?.title)
+        assertEquals(emptyList(), web.requests)
+    }
+
+    @Test
+    fun `nobody is reminded where they only might be`() = runTest {
+        for (place in listOf(null, MeasuredPlace(GeoPoint(47.5, 9.7), accuracy = 900.0))) {
+            measured = place
+            val reminder = openReminder()
+            reminder.turnOnHere("Hotel Adler")
+            assertEquals(ReminderState(failure = ReminderFailure.LOCATION_UNKNOWN), reminder.state.first { it.failure != null })
+        }
+    }
+
+    @Test
     fun `a reminder is kept until it is turned off`() = runTest {
         openReminder().run { turnOn("Hotel Adler"); state.first { it.place != null } }
         val reopened = openReminder()
@@ -113,4 +134,8 @@ class StayRemindersTest {
 
 private class Watcher(private val watched: Channel<List<StayReminder>>) : PlaceWatcher {
     override suspend fun watch(reminders: List<StayReminder>) = watched.send(reminders)
+}
+
+private class Locator(private val measure: () -> MeasuredPlace?) : DeviceLocator {
+    override suspend fun locate(): MeasuredPlace? = measure()
 }

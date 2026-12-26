@@ -23,7 +23,7 @@ extension StayReminder {
     /// The number of the room is left out, because others may see the lock screen. The user may come back several times.
     var request: UNNotificationRequest {
         let content = UNMutableNotificationContent()
-        content.title = title
+        content.title = title ?? String(localized: .stay)
         content.body = "\(String(localized: .pin)) \(stay.pins.joined(separator: ", ")) · \(stay.daysText)"
         content.sound = .default
         content.userInfo = [NotificationTaps.scanKey: scanId]

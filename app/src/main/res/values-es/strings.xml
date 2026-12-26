@@ -289,8 +289,11 @@
     <string name="stay">Alojamiento</string>
     <string name="stay_from">Desde el %s</string>
     <string name="stay_query">Hotel con ciudad o dirección</string>
-    <string name="stay_sends">Al tocar «Recordar cerca del hotel», solo este texto va a la búsqueda de lugares de OpenStreetMap, nunca el PIN. La notificación muestra hotel, PIN y fechas, según tus ajustes también en la pantalla de bloqueo.</string>
+    <string name="stay_sends">Al tocar «Recordar cerca del hotel», solo este texto va a la búsqueda de lugares de OpenStreetMap, nunca el PIN. «Estoy aquí ahora», en cambio, guarda tu ubicación en este dispositivo. La notificación muestra hotel, PIN y fechas, según tus ajustes también en la pantalla de bloqueo.</string>
     <string name="stay_remind">Recordar cerca del hotel</string>
+    <string name="stay_here">Estoy aquí ahora</string>
+    <string name="stay_here_place">Tu ubicación al activarlo</string>
+    <string name="stay_location_unknown">Ahora no se conoce tu ubicación con suficiente precisión. Prueba al aire libre o junto a una ventana, o escribe la dirección.</string>
     <string name="stay_active">Hasta el %s recibirás el PIN como notificación en cuanto llegues aquí:</string>
     <string name="stay_stop">Dejar de recordar</string>
     <string name="stay_over">Esta estancia ha terminado.</string>
@@ -299,7 +302,7 @@
     <string name="stay_channel">PIN cerca del hotel</string>
     <string name="stay_denied">Para esto debes permitir las notificaciones y la ubicación precisa «todo el tiempo». Además, la ubicación del dispositivo y su precisión deben estar activadas.</string>
     <string name="stay_background_title">¿Permitir siempre la ubicación?</string>
-    <string name="stay_background">Solo así tu dispositivo nota que llegas al hotel con la aplicación cerrada. A continuación, elige «Permitir todo el tiempo». Slopscanner no guarda ni envía tu ubicación.</string>
+    <string name="stay_background">Solo así tu dispositivo nota que llegas al hotel con la aplicación cerrada. A continuación, elige «Permitir todo el tiempo». Slopscanner no envía tu ubicación.</string>
     <string name="stay_unavailable">Para un recordatorio cerca del hotel, el dispositivo necesita los Servicios de Google Play.</string>
 
     <!-- Route -->

@@ -60,7 +60,7 @@ fun StayCard(stay: Stay, reminder: OpenReminder, onLink: (String) -> Unit, onAll
                 stay.isOver -> Note(stringResource(R.string.stay_over))
                 !hasPlayServices -> Note(stringResource(R.string.stay_unavailable))
                 place != null -> ActiveReminder(stay, place, state.failure, onLink, onAllowed, reminder::turnOff)
-                else -> ReminderForm(stay, state, reminder::turnOn)
+                else -> ReminderForm(stay, state, reminder::turnOn, reminder::turnOnHere)
             }
         }
     }
@@ -68,10 +68,17 @@ fun StayCard(stay: Stay, reminder: OpenReminder, onLink: (String) -> Unit, onAll
 
 /** Lets the user check what will be searched for, because a card does not always tell where the hotel is. */
 @Composable
-private fun ColumnScope.ReminderForm(stay: Stay, state: ReminderState, onSearch: (String) -> Unit) {
+private fun ColumnScope.ReminderForm(stay: Stay, state: ReminderState, onSearch: (String) -> Unit, onHere: (String) -> Unit) {
     var query by rememberSaveable { mutableStateOf(stay.address ?: stay.hotel.orEmpty()) }
-    val access = rememberReminderAccess { onSearch(query) }
+    var isHere by rememberSaveable { mutableStateOf(false) }
+    val access = rememberReminderAccess { if (isHere) onHere(query) else onSearch(query) }
     val canSearch = query.isNotBlank() && !state.isSearching
+
+    fun remind(here: Boolean) {
+        isHere = here
+        access.ask()
+    }
+
     OutlinedTextField(
         value = query,
         onValueChange = { query = it },
@@ -79,14 +86,15 @@ private fun ColumnScope.ReminderForm(stay: Stay, state: ReminderState, onSearch:
         enabled = !state.isSearching,
         label = { Text(stringResource(R.string.stay_query)) },
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-        keyboardActions = KeyboardActions { if (canSearch) access.ask() },
+        keyboardActions = KeyboardActions { if (canSearch) remind(here = false) },
         singleLine = true,
     )
     state.failure?.let { Failure(it.message) }
     if (access.isDenied) AccessDenied()
     Note(stringResource(R.string.stay_sends))
     if (state.isSearching) LinearProgressIndicator(Modifier.fillMaxWidth())
-    Button(access.ask, Modifier.align(Alignment.End), enabled = canSearch) { Text(stringResource(R.string.stay_remind)) }
+    Button({ remind(here = false) }, Modifier.align(Alignment.End), enabled = canSearch) { Text(stringResource(R.string.stay_remind)) }
+    TextButton({ remind(here = true) }, Modifier.align(Alignment.End), enabled = !state.isSearching) { Text(stringResource(R.string.stay_here)) }
 }
 
 /** Shows which place was found, because a hotel of the same name can be anywhere. */
@@ -102,8 +110,8 @@ private fun ColumnScope.ActiveReminder(
     val access = rememberReminderAccess {}
     LaunchedEffect(access.isAllowed) { if (access.isAllowed) onAllowed() }
     if (access.isAllowed) Text(stringResource(R.string.stay_active, stay.endText(LocalResources.current))) else AccessDenied()
-    Text(place.address, style = MaterialTheme.typography.bodyMedium)
-    Note("© OpenStreetMap contributors")
+    Text(place.address ?: stringResource(R.string.stay_here_place), style = MaterialTheme.typography.bodyMedium)
+    if (place.address != null) Note("© OpenStreetMap contributors")
     failure?.let { Failure(it.message) }
     TextButton({ onLink(place.mapLink) }, Modifier.align(Alignment.End)) { Text(stringResource(R.string.show_on_map)) }
     TextButton(onStop, Modifier.align(Alignment.End)) { Text(stringResource(R.string.stay_stop)) }
@@ -129,5 +137,6 @@ private val ReminderFailure.message: Int
         ReminderFailure.BUSY -> R.string.route_busy
         ReminderFailure.OFFLINE -> R.string.stay_offline
         ReminderFailure.SERVICE_FAILED -> R.string.route_service_failed
+        ReminderFailure.LOCATION_UNKNOWN -> R.string.stay_location_unknown
         ReminderFailure.NOT_SAVED -> R.string.save_failed
     }

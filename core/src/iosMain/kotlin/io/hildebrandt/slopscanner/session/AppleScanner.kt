@@ -8,6 +8,7 @@ import io.hildebrandt.slopscanner.recognition.TranscribingModel
 import io.hildebrandt.slopscanner.recognition.VisionCodeLocator
 import io.hildebrandt.slopscanner.recognition.VisionTextLocator
 import io.hildebrandt.slopscanner.route.SessionWebClient
+import io.hildebrandt.slopscanner.stay.AppleLocator
 import io.hildebrandt.slopscanner.stay.NotifyingWatcher
 import io.hildebrandt.slopscanner.stay.PlaceNotifier
 import kotlinx.coroutines.MainScope
@@ -19,7 +20,7 @@ fun createScanner(files: String, cache: String, fonts: String, transcriber: Tran
     val bundledFonts = BundledFonts(fonts)
     val platform = Platform(
         QuartzPhotoLoader(), VisionTextLocator(), VisionCodeLocator(), bundledFonts, QuartzPrinter(bundledFonts), TranscribingModel(transcriber),
-        SessionWebClient(), NotifyingWatcher(notifier),
+        SessionWebClient(), NotifyingWatcher(notifier), AppleLocator(),
     )
     return Scanner(files.toPath(), cache.toPath(), platform)
 }

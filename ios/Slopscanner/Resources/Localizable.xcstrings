@@ -3895,6 +3895,75 @@
         }
       }
     },
+    "stay_here" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I am here right now"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ich bin gerade hier"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estoy aquí ahora"
+          }
+        }
+      }
+    },
+    "stay_here_place" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your location when you turned this on"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Standort beim Einschalten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu ubicación al activarlo"
+          }
+        }
+      }
+    },
+    "stay_location_unknown" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your location is not known precisely enough right now. Try it outside or at a window, or enter the address."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Standort ist gerade nicht genau genug bekannt. Versuche es draußen oder am Fenster, oder gib die Adresse ein."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ahora no se conoce tu ubicación con suficiente precisión. Prueba al aire libre o junto a una ventana, o escribe la dirección."
+          }
+        }
+      }
+    },
     "stay_not_found" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4016,19 +4085,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "When you tap “Remind me near the hotel”, only this text goes to the place search of OpenStreetMap, never the PIN. The notification shows hotel, PIN and dates, depending on your settings also on the lock screen."
+            "value" : "When you tap “Remind me near the hotel”, only this text goes to the place search of OpenStreetMap, never the PIN. “I am here right now” stores your location on this device instead. The notification shows hotel, PIN and dates, depending on your settings also on the lock screen."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Beim Tippen auf „In Hotelnähe erinnern“ geht nur dieser Text an die Ortssuche von OpenStreetMap, nie die PIN. Die Mitteilung zeigt Hotel, PIN und Datum, je nach Einstellung auch auf dem Sperrbildschirm."
+            "value" : "Beim Tippen auf „In Hotelnähe erinnern“ geht nur dieser Text an die Ortssuche von OpenStreetMap, nie die PIN. „Ich bin gerade hier“ speichert stattdessen deinen Standort auf diesem Gerät. Die Mitteilung zeigt Hotel, PIN und Datum, je nach Einstellung auch auf dem Sperrbildschirm."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Al tocar «Recordar cerca del hotel», solo este texto va a la búsqueda de lugares de OpenStreetMap, nunca el PIN. La notificación muestra hotel, PIN y fechas, según tus ajustes también en la pantalla de bloqueo."
+            "value" : "Al tocar «Recordar cerca del hotel», solo este texto va a la búsqueda de lugares de OpenStreetMap, nunca el PIN. «Estoy aquí ahora», en cambio, guarda tu ubicación en este dispositivo. La notificación muestra hotel, PIN y fechas, según tus ajustes también en la pantalla de bloqueo."
           }
         }
       }

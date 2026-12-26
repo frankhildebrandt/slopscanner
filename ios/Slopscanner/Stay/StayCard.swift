@@ -49,6 +49,9 @@ private struct ReminderForm: View {
             Button(.stayRemind, systemImage: "bell", action: turnOn).glassButton(isProminent: true).disabled(!canSearch)
             if reminder.state.isSearching { ProgressView() }
         }
+        Button(.stayHere, systemImage: "location") { Task { await reminder.turnOnHere(query) } }
+            .buttonStyle(.borderless)
+            .disabled(reminder.state.isSearching)
     }
 
     private func turnOn() {
@@ -67,8 +70,12 @@ private struct ActiveReminder: View {
     var body: some View {
         if reminder.isAllowed { Text(.stayActive(stay.endText)) }
         ReminderProblems(reminder: reminder)
-        Text(verbatim: place.address).font(.subheadline)
-        Text(verbatim: "© OpenStreetMap contributors").font(.footnote).foregroundStyle(Color.muted)
+        if let address = place.address {
+            Text(verbatim: address).font(.subheadline)
+            Text(verbatim: "© OpenStreetMap contributors").font(.footnote).foregroundStyle(Color.muted)
+        } else {
+            Text(.stayHerePlace).font(.subheadline)
+        }
         ViewThatFits(in: .horizontal) {
             HStack(spacing: 24) { actions }
             VStack(alignment: .leading, spacing: 12) { actions }
@@ -102,6 +109,7 @@ private extension ReminderFailure {
         case .BUSY: .routeBusy
         case .OFFLINE: .stayOffline
         case .SERVICE_FAILED: .routeServiceFailed
+        case .LOCATION_UNKNOWN: .stayLocationUnknown
         case .NOT_SAVED: .saveFailed
         }
     }

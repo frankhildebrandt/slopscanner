@@ -13,7 +13,8 @@ const val REMINDER_RADIUS = 200.0
 
 /** Tells the PINs of a [stay] as soon as the user is near the [place]. It belongs to the scan of the key card. */
 data class StayReminder(val scanId: String, val stay: Stay, val place: HotelPlace) {
-    val title: String get() = stay.hotel ?: place.query
+    /** Null if neither the card nor the user has told what the hotel is called. */
+    val title: String? get() = stay.hotel ?: place.query.ifEmpty { null }
 }
 
 /** Watches for the user to come near a place, even while the app is closed. That is up to the system. */

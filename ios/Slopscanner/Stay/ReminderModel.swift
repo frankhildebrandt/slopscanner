@@ -26,8 +26,11 @@ final class ReminderModel {
     deinit { following?.cancel() }
 
     func turnOn(_ query: String) async {
-        isAllowed = await access.ask()
-        if isAllowed { reminder.turnOn(query: query) }
+        if await askForAccess() { reminder.turnOn(query: query) }
+    }
+
+    func turnOnHere(_ query: String) async {
+        if await askForAccess() { reminder.turnOnHere(query: query) }
     }
 
     func turnOff() {
@@ -37,5 +40,10 @@ final class ReminderModel {
     /// The user can change their mind in the settings at any time.
     func checkAccess() async {
         if state.place != nil || !isAllowed { isAllowed = await access.isAllowed() }
+    }
+
+    private func askForAccess() async -> Bool {
+        isAllowed = await access.ask()
+        return isAllowed
     }
 }

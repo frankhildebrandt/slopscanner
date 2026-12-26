@@ -9,6 +9,7 @@ import io.hildebrandt.slopscanner.recognition.GemmaModel
 import io.hildebrandt.slopscanner.recognition.MlKitCodeLocator
 import io.hildebrandt.slopscanner.recognition.MlKitTextLocator
 import io.hildebrandt.slopscanner.reminder.GeofenceWatcher
+import io.hildebrandt.slopscanner.reminder.PlayLocator
 import io.hildebrandt.slopscanner.route.UrlWebClient
 import io.hildebrandt.slopscanner.session.Platform
 import io.hildebrandt.slopscanner.session.Scanner
@@ -39,7 +40,7 @@ class ScannerApplication : Application() {
         val fonts = AssetFonts(assets)
         return Platform(
             AndroidPhotoLoader(contentResolver), MlKitTextLocator(), MlKitCodeLocator(), fonts, CanvasPrinter(fonts), gemma,
-            UrlWebClient(), GeofenceWatcher(this),
+            UrlWebClient(), GeofenceWatcher(this), PlayLocator(this),
         )
     }
 }
