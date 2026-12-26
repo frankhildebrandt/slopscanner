@@ -18,5 +18,23 @@ internal class PlaceIndex(private val places: List<Corner>, private val size: Do
         }
     }
 
+    fun hasPlaceNear(place: Corner): Boolean {
+        forEachNear(place) { _, _ -> return true }
+        return false
+    }
+
+    /** Like minBy, including the first point on a tie. Only distant places need a search of the whole line. */
+    fun nearest(place: Corner): Corner {
+        var best = -1
+        var shortest = Double.POSITIVE_INFINITY
+        forEachNear(place) { index, distance ->
+            if (distance < shortest || distance == shortest && index < best) {
+                best = index
+                shortest = distance
+            }
+        }
+        return places.getOrElse(best) { places.minBy(place::distanceTo) }
+    }
+
     private fun Corner.cell() = floor(x / size).toInt() to floor(y / size).toInt()
 }

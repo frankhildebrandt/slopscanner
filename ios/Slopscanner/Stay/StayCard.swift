@@ -105,6 +105,7 @@ private struct ReminderProblems: View {
 private extension ReminderFailure {
     var message: LocalizedStringResource {
         switch self {
+        case .CONTAINS_PIN: .stayRemovePin
         case .NOT_FOUND: .stayNotFound
         case .BUSY: .routeBusy
         case .OFFLINE: .stayOffline

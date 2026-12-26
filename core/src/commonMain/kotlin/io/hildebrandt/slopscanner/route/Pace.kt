@@ -12,7 +12,9 @@ internal class Pace(private val pause: Duration, private val clock: TimeSource =
     private val turn = Mutex()
     private var lastEnd: TimeMark? = null
 
-    suspend fun <T> next(action: suspend () -> T): T = turn.withLock {
+    /** A waiting caller can use the preceding answer straight away, without another pause or request. */
+    suspend fun <T : Any> next(cached: suspend () -> T?, action: suspend () -> T): T = turn.withLock {
+        cached()?.let { return@withLock it }
         lastEnd?.let { delay(pause - it.elapsedNow()) }
         try {
             action()

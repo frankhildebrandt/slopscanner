@@ -5,7 +5,7 @@ import SwiftUI
 /// Follows the search for a route on a page.
 @MainActor
 @Observable
-final class RouteModel {
+final class RouteModel: Identifiable {
     private(set) var state: RouteState
     @ObservationIgnored let route: OpenRoute
     @ObservationIgnored private var following: Task<Void, Never>?
@@ -25,16 +25,22 @@ final class RouteModel {
 
     deinit { following?.cancel() }
 
-    /// Continues the line to a place that is given in shares of the width and height of the photo.
+    /// Marks a place on the line or a landmark, in shares of the width and height of the photo.
     func tap(_ place: CGPoint) {
         route.tap(place: ScannerCore.recognition.Corner(x: place.x, y: place.y))
     }
 
     /// Writes the route to a file. The notes and the title go into it.
     func write(title: String) async throws -> URL {
-        let note = state.route?.fitsTrails == false ? String(localized: .routeUncertainNote) + " " : ""
+        var notes = [String]()
+        if let result = state.route {
+            if !result.geometryMatches { notes.append(String(localized: .routeUncertainNote)) }
+            notes.append(String(localized: result.dataDate))
+            notes.append(String(localized: .routeDataNote))
+        }
+        notes.append(String(localized: .routeDisclaimer))
         let texts = ScannerCore.route.GpxTexts(
-            name: title, description: note + String(localized: .routeDisclaimer), gap: String(localized: .routeGap)
+            name: title, description: notes.joined(separator: " "), gap: String(localized: .routeGap), trails: trailLabels
         )
         return try await route.export(name: ScannerCore.document.fileNameOf(title: title), texts: texts).url
     }

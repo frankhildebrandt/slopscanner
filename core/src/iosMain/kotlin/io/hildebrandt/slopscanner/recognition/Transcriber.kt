@@ -1,10 +1,13 @@
 package io.hildebrandt.slopscanner.recognition
 
-import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.buffer
 import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import okio.IOException
 import okio.Path
 
@@ -26,7 +29,15 @@ interface Transcriber {
 internal class TranscribingModel(private val transcriber: Transcriber) : LanguageModel {
     override val isInstalled: Boolean get() = transcriber.isInstalled
 
-    override fun answer(prompt: String, photo: Path?): Flow<ModelAnswer> = callbackFlow {
+    // The Swift transcriber has a single stop button. Finish cleaning up one caller before starting another.
+    private val turn = Mutex()
+
+    override fun answer(prompt: String, photo: Path?): Flow<ModelAnswer> = flow {
+        turn.withLock { emitAll(stream(prompt, photo)) }
+    }
+
+    /** Each callback contains the whole answer so far. A slower reader only needs the latest one. */
+    private fun stream(prompt: String, photo: Path?): Flow<ModelAnswer> = callbackFlow {
         var markdown = ""
         transcriber.start(
             photo = photo?.toString(),
@@ -41,5 +52,5 @@ internal class TranscribingModel(private val transcriber: Transcriber) : Languag
             },
         )
         awaitClose { transcriber.stop() }
-    }.buffer(Channel.UNLIMITED)
+    }.conflate()
 }

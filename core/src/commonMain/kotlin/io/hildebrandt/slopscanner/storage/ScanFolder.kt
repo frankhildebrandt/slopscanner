@@ -6,6 +6,7 @@ import io.hildebrandt.slopscanner.page.Photo
 import io.hildebrandt.slopscanner.page.isLossless
 import io.hildebrandt.slopscanner.page.openPhoto
 import io.hildebrandt.slopscanner.page.saveTo
+import io.hildebrandt.slopscanner.route.RouteFile
 import io.hildebrandt.slopscanner.stay.HotelPlace
 import io.hildebrandt.slopscanner.stay.parseHotelPlace
 import io.hildebrandt.slopscanner.stay.toText
@@ -81,9 +82,18 @@ class ScanFolder(private val directory: Path) {
      * the end. Returns where they are now.
      */
     fun add(photos: List<Path>, replaced: List<Path>): List<Path> {
+        // An interrupted deletion may have left text, codes, a route or an edited copy under a reused number.
+        val numbers = photos.map { it.pageName }.toSet()
         val pages = originals()
+        check(pages.none { it.pageName in numbers })
+        files.list(directory).filter { it.name.substringBefore('.') in numbers }.forEach(files::delete)
+
+        fun moveCompanion(source: Path) {
+            if (files.exists(source)) files.atomicMove(source, directory / source.name)
+        }
         val added = photos.map { photo ->
-            photo.rawPhoto().takeIf(files::exists)?.let { files.atomicMove(it, directory / it.name) }
+            moveCompanion(photo.rawPhoto())
+            moveCompanion(RouteFile(photo).file)
             (directory / photo.name).also { files.atomicMove(photo, it) }
         }
         val place = pages.indexOfFirst { it in replaced }.takeIf { it >= 0 } ?: pages.size
@@ -129,7 +139,10 @@ class ScanFolder(private val directory: Path) {
 
     /** Null if the page has yet to be searched, or if an older version of the app has found nothing. */
     private fun loadCodes(original: Path): List<SavedCode>? = codesFile(original).readTextOrNull()?.ifEmpty { null }?.let { text ->
-        parseProperties(text).map { (index, content) -> SavedCode(content, codePicture(original, index.toInt())) }
+        parseProperties(text).mapNotNull { (index, content) ->
+            val number = index.toIntOrNull()?.takeIf { it >= 0 } ?: return@mapNotNull null
+            SavedCode(content, codePicture(original, number))
+        }
     }
 
     fun saveSummary(summary: Summary) =
@@ -196,7 +209,9 @@ class ScanFolder(private val directory: Path) {
     }
 
     private fun photos(): List<Path> =
-        files.listOrNull(directory).orEmpty().filter { it.name.substringAfter('.') == PHOTO_EXTENSION }
+        files.listOrNull(directory).orEmpty().filter {
+            it.name.substringAfter('.') == PHOTO_EXTENSION && it.pageName.toIntOrNull() in 1 until Int.MAX_VALUE
+        }
 
     private fun textFile(original: Path) = original.sibling("${original.pageName}.md")
 

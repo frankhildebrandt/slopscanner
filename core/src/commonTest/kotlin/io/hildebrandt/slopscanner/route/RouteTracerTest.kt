@@ -1,6 +1,7 @@
 package io.hildebrandt.slopscanner.route
 
 import io.hildebrandt.slopscanner.recognition.Corner
+import kotlinx.coroutines.CancellationException
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -8,6 +9,16 @@ import kotlin.test.assertTrue
 
 class RouteTracerTest {
     private val bend = way(40, 250, 90, 120, 200, 60, 340, 90, 360, 240)
+
+    @Test
+    fun `a newer tap can interrupt the expensive part of tracing`() {
+        var checks = 0
+        assertFailsWith<CancellationException> {
+            traceLine(PaintedMap().line(bend).toPixels(), bend) {
+                if (++checks == 10) throw CancellationException("new tap")
+            }
+        }
+    }
 
     @Test
     fun `a line is followed around its bends`() = assertFollows(bend, PaintedMap().line(bend), taps = way(40, 250, 200, 60, 360, 240))

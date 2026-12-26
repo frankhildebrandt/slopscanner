@@ -104,6 +104,14 @@ class FindingTest {
         assertTrue(addresses("11.222.333/4444\n20095 Hamburg\n\nRechnung Nr. 118\n50668 Köln").isEmpty())
 
     @Test
+    fun `a labelled PIN above a city never becomes a map link`() {
+        for (line in listOf("PIN 4711", "Türcode 4711", "Door code 4711", "Código de acceso 4711")) {
+            assertEquals(emptyList(), addresses("$line\n88131 Lindau"), line)
+        }
+        assertEquals(listOf("Seestraße 1267, 88131 Lindau"), addresses("PIN 4711\n88131 Lindau\nSeestraße 1267\n88131 Lindau"))
+    }
+
+    @Test
     fun `an account with a wrong or hidden digit is left out`() {
         assertEquals(listOf("DE89 3704 0044 0532 0130 00"), texts(FindingKind.IBAN, "DE89370400440532013000"))
         assertTrue(findAll("DE89 3704 0044 0532 0130 01").isEmpty())

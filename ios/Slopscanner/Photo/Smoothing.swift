@@ -4,8 +4,21 @@ import SwiftUI
 /// get straight. They fade away in the end.
 struct Smoothing: View, Animatable {
     let image: UIImage
-    let grid: ShiftGrid
+    private let columns: Int
+    private let rows: Int
+    private let shifts: [Float]
+    private let largestShift: CGFloat
     var share: Double
+
+    // Read the grid from Kotlin once. The shader and the shape use the same snapshot on every frame.
+    init(image: UIImage, grid: ShiftGrid, share: Double) {
+        self.image = image
+        columns = Int(grid.columns)
+        rows = Int(grid.rows)
+        shifts = grid.shifts
+        largestShift = CGFloat(shifts.lazy.map(abs).max() ?? 0)
+        self.share = share
+    }
 
     var animatableData: Double {
         get { share }
@@ -13,16 +26,20 @@ struct Smoothing: View, Animatable {
     }
 
     var body: some View {
+        let cells = CGSize(width: columns, height: rows)
         Image(uiImage: image)
             .resizable()
-            .visualEffect { [shifts = grid.shifts, cells = CGSize(width: Int(grid.columns), height: Int(grid.rows)), share] photo, space in
+            .visualEffect { [shifts, share, largestShift] photo, space in
                 photo.distortionEffect(
                     ShaderLibrary.smoothing(.float2(space.size), .float2(cells), .float(share), .floatArray(shifts)),
-                    maxSampleOffset: space.size.largestShift(in: shifts)
+                    maxSampleOffset: CGSize(width: space.size.width * largestShift, height: space.size.height * largestShift)
                 )
             }
             .clipped()
-            .overlay { GridLines(grid: grid, share: share).stroke(Color.highlight, lineWidth: 1.5).opacity(1 - share) }
+            .overlay {
+                GridLines(columns: columns, rows: rows, shifts: shifts, share: share)
+                    .stroke(Color.highlight, lineWidth: 1.5).opacity(1 - share)
+            }
             .aspectRatio(image.size, contentMode: .fit)
     }
 }
@@ -31,11 +48,12 @@ struct Smoothing: View, Animatable {
 private struct GridLines: Shape {
     private static let step = 3
 
-    let grid: ShiftGrid
+    let columns: Int
+    let rows: Int
+    let shifts: [Float]
     let share: Double
 
     func path(in space: CGRect) -> Path {
-        let (columns, rows, shifts) = (Int(grid.columns), Int(grid.rows), grid.shifts)
         func point(_ column: Int, _ row: Int) -> CGPoint {
             let index = 2 * (row * (columns + 1) + column)
             return CGPoint(
@@ -47,12 +65,5 @@ private struct GridLines: Shape {
             for row in stride(from: 0, through: rows, by: Self.step) { path.addLines((0...columns).map { point($0, row) }) }
             for column in stride(from: 0, through: columns, by: Self.step) { path.addLines((0...rows).map { point(column, $0) }) }
         }
-    }
-}
-
-private extension CGSize {
-    func largestShift(in shifts: [Float]) -> CGSize {
-        let share = CGFloat(shifts.map(abs).max() ?? 0)
-        return CGSize(width: width * share, height: height * share)
     }
 }

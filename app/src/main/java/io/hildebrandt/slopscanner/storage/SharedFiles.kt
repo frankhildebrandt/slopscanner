@@ -27,9 +27,9 @@ fun Uri.toSource() = PhotoSource(toString())
  * is broken or protected.
  */
 suspend fun ContentResolver.toNewPages(files: List<Uri>): NewPages = withContext(Dispatchers.IO) {
-    val pdfs = files.filter { getType(it) == PDF }
     try {
-        NewPages(files.flatMap { if (it in pdfs) findPdfPages(it) else listOf(it.toSource()) }, isCropped = pdfs.size == files.size)
+        val sources = files.flatMap { if (getType(it) == PDF) findPdfPages(it) else listOf(it.toSource()) }
+        NewPages(sources, isCropped = false)
     } catch (e: SecurityException) {
         throw IOException(e)
     }

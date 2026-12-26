@@ -22,6 +22,7 @@ class ServiceAddressesTest {
             "http://example.org/search", "https://", "https://localhost/search", "ftp://example.org", "example.org/search", "",
             "https://user:secret@example.org/search", "https://example.org/search?key=1", "https://example.org/search#part",
             "https://example.org/a b", "https://example.org/search https://other.example.org", "javascript:alert(1)", "file:///etc/hosts",
+            "https://example.org:0/search", "https://example.org:65536/search", "https://-places.example.org", "https://places-.example.org",
         )
         for (address in strange) assertEquals(usual, parseAddresses("places=$address\ntrails=$address\nspareTrails=$address\n"), address)
     }

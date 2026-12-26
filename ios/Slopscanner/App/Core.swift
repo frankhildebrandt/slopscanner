@@ -111,10 +111,6 @@ extension DocumentState {
     var tagList: [DocumentTag] { ScannerCore.storage.getTagNames(self).compactMap { DocumentTag($0) } }
 }
 
-extension OpenDocument {
-    static var maxQuestionLength: Int { Int(ScannerCore.summary.MAX_QUESTION_LENGTH) }
-}
-
 extension NewPages {
     /// Photos that may show a table around the page, or scans that show `isCropped` paper only.
     convenience init(photos: [URL], isCropped: Bool) {
@@ -124,12 +120,11 @@ extension NewPages {
 
     /// Takes PDFs apart into their pages, which show nothing but paper. Fails if one of them is broken or protected.
     convenience init(files: [URL]) throws {
-        let pdfs = Set(files.filter { $0.pathExtension.lowercased() == "pdf" })
         let sources = try files.flatMap { file in
             let path = file.path(percentEncoded: false)
-            return pdfs.contains(file) ? try ScannerCore.recognition.findPdfPages(path: path)
+            return file.pathExtension.lowercased() == "pdf" ? try ScannerCore.recognition.findPdfPages(path: path)
                 : [ScannerCore.recognition.PhotoSource(address: path, page: nil)]
         }
-        self.init(photos: sources, isCropped: pdfs.count == files.count, splitting: ScannerCore.page.Splitting.Automatic.shared)
+        self.init(photos: sources, isCropped: false, splitting: ScannerCore.page.Splitting.Automatic.shared)
     }
 }

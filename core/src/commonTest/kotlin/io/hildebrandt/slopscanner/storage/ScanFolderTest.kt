@@ -2,6 +2,7 @@ package io.hildebrandt.slopscanner.storage
 
 import io.hildebrandt.slopscanner.page.PageLook
 import io.hildebrandt.slopscanner.page.PageStyle
+import io.hildebrandt.slopscanner.route.RouteFile
 import io.hildebrandt.slopscanner.summary.Answer
 import io.hildebrandt.slopscanner.summary.Summary
 import okio.Path
@@ -56,6 +57,37 @@ class ScanFolderTest {
         assertEquals(listOf(null, null, null, "raw 4", null), folder.load()?.pages?.map { it.raw?.readText() })
         folder.remove(page(4))
         assertFalse(files.exists(page(4).rawPhoto()))
+    }
+
+    @Test
+    fun `a new photo cannot inherit files left by an interrupted move`() {
+        val number = folder.nextNumber
+        val original = page(number)
+        val route = RouteFile(original).file
+        route.writeText("previous route")
+        original.rawPhoto().writeText("previous raw photo")
+        (directory / "0004.md").writeText("previous text")
+        (directory / "0004.codes.properties").writeText("0=previous code")
+        (directory / "0004.gray.jpg").writeText("previous photo")
+        assertEquals(number, folder.nextNumber)
+
+        folder.add(newPhotos(number), replaced = emptyList())
+        assertEquals("photo $number", original.readText())
+        assertFalse(files.exists(route))
+        assertFalse(files.exists(original.rawPhoto()))
+        assertNull(folder.load()?.pages?.last()?.markdown)
+        assertNull(folder.load()?.pages?.last()?.codes)
+        assertFalse(files.exists(directory / "0004.gray.jpg"))
+    }
+
+    @Test
+    fun `a damaged code index and unnumbered photos do not break a scan`() {
+        (directory / "0001.codes.properties").writeText("0=first\nbroken=wrong\n-1=wrong\n3=second")
+        (directory / "thumbnail.jpg").writeText("preview")
+        (directory / "99999999999999999999.jpg").writeText("invalid")
+        assertEquals(4, folder.nextNumber)
+        assertEquals(listOf("0001", "0002", "0003"), pages())
+        assertEquals(listOf("first", "second"), folder.load()?.pages?.first()?.codes?.map { it.content })
     }
 
     @Test

@@ -53,19 +53,21 @@ private fun toneOf(color: Int): Tone {
 }
 
 /** What every pixel of a map costs on the way along the line whose color is learned at the [taps]. */
-internal class LineCosts(private val map: Pixels, taps: List<Corner>) {
+internal class LineCosts(private val map: Pixels, taps: List<Corner>, checkActive: () -> Unit) {
     private val costs: FloatArray
 
     init {
-        val lines = taps.map(::learn)
-        val differences = FloatArray(map.colors.size) { index ->
+        val lines = taps.map { checkActive(); learn(it) }
+        // Reuse the differences for the final costs, saving one float per pixel.
+        costs = FloatArray(map.colors.size) { index ->
+            if (index % 4096 == 0) checkActive()
             val tone = toneOf(map.colors[index])
             lines.minOf { tone.distanceTo(it.tone) / it.reach }
         }
-        val gaps = distancesTo(map.width, map.height) { differences[it] <= MAX_DIFFERENCE }
-        costs = FloatArray(differences.size) { index ->
-            when {
-                gaps[index] == 0f -> 1 + differences[index]
+        val gaps = distancesTo(map.width, map.height, checkActive) { costs[it] <= MAX_DIFFERENCE }
+        for (index in costs.indices) {
+            costs[index] = when {
+                gaps[index] == 0f -> 1 + costs[index]
                 gaps[index] <= MAX_GAP -> GAP_COST + GAP_STEP_COST * gaps[index]
                 else -> OUTSIDE_COST
             }

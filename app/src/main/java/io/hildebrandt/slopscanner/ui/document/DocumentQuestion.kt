@@ -30,7 +30,7 @@ import io.hildebrandt.slopscanner.model.ModelState
 import io.hildebrandt.slopscanner.session.Activity
 import io.hildebrandt.slopscanner.session.DocumentState
 import io.hildebrandt.slopscanner.summary.Answer
-import io.hildebrandt.slopscanner.summary.MAX_QUESTION_LENGTH
+import io.hildebrandt.slopscanner.summary.limitedQuestion
 
 private const val MAX_LINES = 4
 
@@ -74,7 +74,7 @@ private fun QuestionField(isEnabled: Boolean, onAsk: (String) -> Unit) {
     Column(Modifier.padding(16.dp), Arrangement.spacedBy(8.dp), Alignment.End) {
         OutlinedTextField(
             value = question,
-            onValueChange = { question = it.take(MAX_QUESTION_LENGTH) },
+            onValueChange = { question = limitedQuestion(it) },
             modifier = Modifier.fillMaxWidth(),
             enabled = isEnabled,
             label = { Text(stringResource(R.string.own_question)) },

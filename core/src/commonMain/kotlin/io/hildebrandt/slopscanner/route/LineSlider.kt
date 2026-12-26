@@ -55,15 +55,28 @@ internal class LineSlider(line: List<Corner>, private val trails: TrailMap, priv
     }
 
     private fun tryShifts(shape: Similarity, start: Corner, width: Double): List<Fit> {
+        // All shifts share the same rotation and scale. Only the four best need to be kept.
+        val places = samples.map(shape::toMap)
+        val best = mutableListOf<Fit>()
         val shifts = steps(width, SHIFTS)
-        return shifts.flatMap { y -> shifts.map { x -> Corner(x, y) } }
-            .map { shift ->
-                val far = (shift.x * shift.x + shift.y * shift.y) / (width * width)
-                shift to cost(shape, shift) + SHIFT_COST * limit * far
+        for (y in shifts) next@ for (x in shifts) {
+            val worst = if (best.size < STARTS_PER_SHAPE) Double.POSITIVE_INFINITY else best.last().cost
+            val bound = worst * places.size
+            var sum = 0.0
+            for (place in places) {
+                sum += trails.distanceAt(place.x + x, place.y + y, limit.toFloat())
+                // The remaining distances and the penalty for moving can only increase the cost.
+                if (sum > bound) continue@next
             }
-            .sortedBy { it.second }
-            .take(STARTS_PER_SHAPE)
-            .map { (shift, cost) -> Fit(shape.changed(middle, start + shift, NO_TURN), start + shift, cost) }
+            val far = (x * x + y * y) / (width * width)
+            val cost = sum / places.size + SHIFT_COST * limit * far
+            if (cost >= worst) continue
+            val center = start + Corner(x, y)
+            val index = best.indexOfLast { it.cost <= cost } + 1
+            best.add(index, Fit(shape.changed(middle, center, NO_TURN), center, cost))
+            if (best.size > STARTS_PER_SHAPE) best.removeAt(best.lastIndex)
+        }
+        return best
     }
 
     /** Takes smaller and smaller steps as long as they bring the line closer to the trails. */
@@ -93,15 +106,10 @@ internal class LineSlider(line: List<Corner>, private val trails: TrailMap, priv
         }
     }
 
-    private fun cost(position: Similarity, shift: Corner = Corner(0.0, 0.0)): Double {
-        var sum = 0.0
-        for (sample in samples) {
-            val x = position.real * sample.x + position.imaginary * sample.y + position.shift.x + shift.x
-            val y = position.imaginary * sample.x - position.real * sample.y + position.shift.y + shift.y
-            sum += trails.distanceAt(x, y, limit.toFloat())
-        }
-        return sum / samples.size
-    }
+    private fun cost(position: Similarity) = samples.sumOf { sample ->
+        val place = position.toMap(sample)
+        trails.distanceAt(place.x, place.y, limit.toFloat()).toDouble()
+    } / samples.size
 }
 
 private val NO_TURN = Corner(1.0, 0.0)

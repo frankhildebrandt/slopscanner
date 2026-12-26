@@ -30,7 +30,9 @@ struct SlopscannerApp: App {
             default: break
             }
         }
-        .backgroundTask(.urlSession(ModelInstaller.sessionId)) { }
+        .backgroundTask(.urlSession(ModelInstaller.sessionId)) { [installer = services.installer] in
+            await installer.waitForBackgroundEvents()
+        }
     }
 
     private func enter() {

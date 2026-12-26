@@ -10,9 +10,10 @@ internal fun textLines(markdown: String): List<String> = markdown.lines().filter
 
 /**
  * The whole text with its tables read column by column. In a letterhead that is how the lines of an address
- * belong together.
+ * belong together. For PINs, [fenceColumns] keeps a label at the bottom of one column from
+ * being paired with a number at the top of the next.
  */
-internal fun columnText(markdown: String): String {
+internal fun columnText(markdown: String, fenceColumns: Boolean = false): String {
     val text = mutableListOf<String>()
     val rows = mutableListOf<List<String>>()
     for (line in textLines(markdown)) {
@@ -20,12 +21,15 @@ internal fun columnText(markdown: String): String {
         if (cells.size > 1) {
             rows += cells
         } else {
-            text += rows.columns() + line
+            text += rows.columns(fenceColumns) + line
             rows.clear()
         }
     }
-    return (text + rows.columns()).map { it.trim() }.filter { it.isNotEmpty() }.joinToString("\n")
+    return (text + rows.columns(fenceColumns)).map { it.trim() }.filter { it.isNotEmpty() }.joinToString("\n")
 }
 
-private fun List<List<String>>.columns(): List<String> =
-    (0 until (maxOfOrNull { it.size } ?: 0)).flatMap { column -> mapNotNull { it.getOrNull(column) } }
+private fun List<List<String>>.columns(fenced: Boolean): List<String> =
+    (0 until (maxOfOrNull { it.size } ?: 0)).flatMap { column ->
+        val cells = mapNotNull { it.getOrNull(column) }
+        if (fenced) listOf("|") + cells + "|" else cells
+    }

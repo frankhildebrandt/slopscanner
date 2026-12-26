@@ -48,4 +48,6 @@ dependencies {
     implementation(libs.litertlm)
     implementation(libs.okio)
     implementation(libs.play.services.location)
+    testImplementation(libs.kotlin.test.junit)
+    testImplementation(libs.coroutines.test)
 }
