@@ -13,3 +13,7 @@ ios/*.xcodeproj/
 ios/Slopscanner/Info.plist
 ios/ShareExtension/Info.plist
 ios/build/
+
+# Documents from a real phone must never get into Git. The apps keep them in a folder called scans.
+phone/
+scans/
