@@ -18,9 +18,12 @@ fun documentTitle(markdown: String, tags: Set<DocumentTag>): String? = when {
 private fun firstHeading(markdown: String): String? {
     val lines = markdown.replace('|', ' ').lines().filter { plainWords(it).isNotEmpty() }
     val line = lines.firstOrNull { it.startsWith('#') } ?: lines.firstOrNull() ?: return null
-    val title = plainWords(line).joinToString(" ")
-    return if (title.length <= MAX_LENGTH) title else title.take(MAX_LENGTH).substringBeforeLast(' ') + " …"
+    return plainWords(line).joinToString(" ").shortenedTo(MAX_LENGTH)
 }
+
+/** Ends with a whole word if something has to be left out. */
+internal fun String.shortenedTo(maxLength: Int): String =
+    if (length <= maxLength) this else take(maxLength).substringBeforeLast(' ') + " …"
 
 /** Turns a title into a file name that is valid on all common systems. */
 fun fileNameOf(title: String): String = title.replace(FORBIDDEN_IN_FILE_NAMES, " ").trim(' ', '.', '…')

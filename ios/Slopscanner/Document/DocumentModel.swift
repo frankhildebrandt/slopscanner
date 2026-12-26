@@ -21,6 +21,7 @@ enum DocumentTab: CaseIterable {
 enum DocumentDestination: Hashable {
     case page
     case findings
+    case events
     case summary
     case question
 }
@@ -120,6 +121,10 @@ final class DocumentModel {
 
     func ask(_ question: String) {
         document.ask(question: question, language: String(localized: .promptLanguage))
+    }
+
+    func findEvents() {
+        document.findEvents(language: String(localized: .promptLanguage))
     }
 
     private func follow() {

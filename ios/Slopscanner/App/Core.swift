@@ -20,6 +20,7 @@ typealias DocumentPage = ScannerCore.session.DocumentPage
 typealias DocumentSession = ScannerCore.session.DocumentSession
 typealias DocumentState = ScannerCore.session.DocumentState
 typealias DocumentTag = ScannerCore.document.DocumentTag
+typealias Event = ScannerCore.event.Event
 typealias Excerpt = ScannerCore.storage.Excerpt
 typealias ExportFormat = ScannerCore.export.ExportFormat
 typealias FilePath = ExportedKotlinPackages.okio.Path

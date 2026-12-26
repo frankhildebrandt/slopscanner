@@ -1,5 +1,6 @@
 package io.hildebrandt.slopscanner.storage
 
+import io.hildebrandt.slopscanner.event.EventNotes
 import io.hildebrandt.slopscanner.page.PageLook
 import io.hildebrandt.slopscanner.page.Photo
 import io.hildebrandt.slopscanner.page.isLossless
@@ -19,10 +20,12 @@ private const val PHOTO_EXTENSION = "jpg"
 private const val DETAILS_FILE = "scan.properties"
 private const val SUMMARY_FILE = "summary.properties"
 private const val ANSWER_FILE = "answer.properties"
+private const val EVENTS_FILE = "events.properties"
 private const val HOTEL_FILE = "hotel.properties"
 private const val MARKDOWN_KEY = "markdown"
 private const val SOURCE_KEY = "source"
 private const val QUESTION_KEY = "question"
+private const val LINES_KEY = "lines"
 
 /** Version 0.7.0 and older left the file empty, but they missed tiny codes. */
 private const val NO_CODES = "# none\n"
@@ -43,7 +46,7 @@ class NewCode(val content: String, val picture: Photo)
 
 /**
  * The files of one scan: a numbered photo per page, once it has been read a text file and a list of its codes, both of
- * the same name, the details and maybe a summary, an answer and the place of a hotel. Edited copies of a photo are named after their look, like 0001.gray.jpg.
+ * the same name, the details and maybe a summary, an answer, notes about events and the place of a hotel. Edited copies of a photo are named after their look, like 0001.gray.jpg.
  * The route on a map is also kept here, but only read when the document is open.
  */
 class ScanFolder(private val directory: Path) {
@@ -51,6 +54,7 @@ class ScanFolder(private val directory: Path) {
     private val detailsFile = directory / DETAILS_FILE
     private val summaryFile = directory / SUMMARY_FILE
     private val answerFile = directory / ANSWER_FILE
+    private val eventsFile = directory / EVENTS_FILE
     private val hotelFile = directory / HOTEL_FILE
 
     var details: ScanDetails
@@ -144,6 +148,14 @@ class ScanFolder(private val directory: Path) {
         return Answer(properties[QUESTION_KEY] ?: return null, properties[MARKDOWN_KEY] ?: return null)
     }
 
+    fun saveEventNotes(notes: EventNotes) =
+        eventsFile.replaceText(mapOf(SOURCE_KEY to notes.source, LINES_KEY to notes.lines).toProperties())
+
+    private fun loadEventNotes(): EventNotes? {
+        val properties = parseProperties(eventsFile.readTextOrNull() ?: return null)
+        return EventNotes(properties[LINES_KEY] ?: return null, properties[SOURCE_KEY] ?: return null)
+    }
+
     /** Null forgets where the hotel is. */
     fun saveHotelPlace(place: HotelPlace?) = if (place == null) files.delete(hotelFile) else hotelFile.replaceText(place.toText())
 
@@ -177,7 +189,10 @@ class ScanFolder(private val directory: Path) {
                 doubts = loadDoubts(original),
             )
         }
-        return Scan(directory.name, details.name, details.style, pages, details.tags, details.followsLines, loadSummary(), loadAnswer(), hotelFile.readTextOrNull()?.let(::parseHotelPlace))
+        return Scan(
+            directory.name, details.name, details.style, pages, details.tags, details.followsLines, loadSummary(), loadAnswer(), loadEventNotes(),
+            hotelFile.readTextOrNull()?.let(::parseHotelPlace),
+        )
     }
 
     private fun photos(): List<Path> =

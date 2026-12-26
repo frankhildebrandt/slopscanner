@@ -13,6 +13,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.hildebrandt.slopscanner.R
@@ -25,7 +26,7 @@ import io.hildebrandt.slopscanner.ui.route.resultOf
 
 /**
  * Leads to what the app knows about the document, and says what is there. What has been found is left out if there is
- * nothing. The summary and the question are always there, because this is where the user asks for them.
+ * nothing. The events, the summary and the question are always there, because this is where the user asks for them.
  */
 @Composable
 fun SectionList(
@@ -36,6 +37,7 @@ fun SectionList(
     onRoute: (page: Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val context = LocalContext.current
     val found = state.codes.map { it.content } + state.findings.map { it.text }
     Card(modifier, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
         Column {
@@ -76,6 +78,13 @@ fun SectionList(
                 ) { onOpen(DocumentSection.FINDINGS) }
                 HorizontalDivider(Modifier.padding(horizontal = 16.dp))
             }
+            SectionItem(
+                icon = R.drawable.ic_event,
+                title = DocumentSection.EVENTS.label,
+                description = state.events.joinToString { it.summary(context) }.ifEmpty { stringResource(R.string.no_events) },
+                count = { if (state.events.isNotEmpty()) Text(state.events.size.toString(), style = MaterialTheme.typography.labelLarge) },
+            ) { onOpen(DocumentSection.EVENTS) }
+            HorizontalDivider(Modifier.padding(horizontal = 16.dp))
             SectionItem(
                 icon = R.drawable.ic_description,
                 title = DocumentSection.SUMMARY.label,

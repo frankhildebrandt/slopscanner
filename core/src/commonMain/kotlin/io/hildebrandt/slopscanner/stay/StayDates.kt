@@ -1,26 +1,15 @@
 package io.hildebrandt.slopscanner.stay
 
 import io.hildebrandt.slopscanner.document.FoundDate
-import io.hildebrandt.slopscanner.document.dateOf
-import io.hildebrandt.slopscanner.document.findDates
-import io.hildebrandt.slopscanner.document.monthOf
+import io.hildebrandt.slopscanner.document.WrittenDate
+import io.hildebrandt.slopscanner.document.findWrittenDates
+import io.hildebrandt.slopscanner.document.localDate
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.daysUntil
 import kotlin.math.abs
 
-/** In front of a year that already belongs to the date. */
-private const val NO_YEAR = """(?!\p{L}|[.,]{0,2}\s?(?:de\s)?\d{4}(?!\d))"""
-
-/** Without a year, only what cannot be anything else is a month, because "Markt 14" is an address. */
-private const val MONTH =
-    """((?:jan(?:uar|uary)?|enero|ene|feb(?:ruar|ruary|rero)?|märz?|mrz|mar(?:ch|zo)?|apr(?:il)?|abr(?:il)?|mai|mayo?|juni?|june|junio|juli?|july|julio|aug(?:ust)?|ago(?:sto)?|sept?(?:ember|iembre)?|o[kc]t(?:ober|ubre)?|nov(?:ember|iembre)?|de[zc](?:ember)?|dic(?:iembre)?))"""
-
 /** Two days of the same month, like 14.–17.03.2026 or 14 – 17 March. */
 private val DAY_RANGE = Regex("""(?<![\d.,/-])(\d{1,2})\.?\s?[–-]\s?(\d{1,2})(\.\d{1,2}\.(?:\d{4}|\d{2}(?!\d))?|\.?\s(?:de\s)?\p{L}{3,10}\.?(?:,?\s(?:de\s)?\d{4})?)""")
-private val DAY_AND_MONTH = Regex("""(?<![\d.,/-])(\d{1,2})\.(\d{1,2})\.(?!\d{2}(?!\d)|\s?\d{4}(?!\d))""")
-private val DAY_AND_NAME = Regex("""(?<!\d)(\d{1,2})\.?\s(?:de\s)?$MONTH$NO_YEAR""", RegexOption.IGNORE_CASE)
-private val NAME_AND_DAY = Regex("""(?<!\p{L})$MONTH\.?\s(\d{1,2})(?!\d|[.,]?\s?\d{4}(?!\d)|[.:]\d)""", RegexOption.IGNORE_CASE)
-
 private val END = Regex("""(?:abreise|check-?out|departure|until|through|salida|hasta|(?<!\p{L})(?:bis|to|al)|g[üu]ltig|valid\p{L}*)\W*$""", RegexOption.IGNORE_CASE)
 
 /** The days that a key card names. One of them can be missing, but not both. */
@@ -39,18 +28,17 @@ internal fun findStayDates(lines: List<String>, scannedOn: LocalDate): StayDates
     }
 }
 
-/** With the day first, as in Europe, or else with the month first. The time after a day without a year is not taken for one. */
+/** With the day first, as in Europe, or else with the month first. */
 private fun datesIn(line: String, scannedOn: LocalDate): List<FoundDate> {
     val spread = line.replace(DAY_RANGE) { it.groupValues[1] + it.groupValues[3] + " – " + it.groupValues[2] + it.groupValues[3] }
-    val near = findDates(spread.replace(DAY_AND_MONTH, " "), isMonthFirst = false).maxOfOrNull { it.date } ?: scannedOn
-    val complete = spread
-        .replace(DAY_AND_MONTH) { it.withYear(near, day = it.groupValues[1], month = it.groupValues[2].toInt()) }
-        .replace(DAY_AND_NAME) { it.withYear(near, day = it.groupValues[1], month = monthOf(it.groupValues[2])) }
-        .replace(NAME_AND_DAY) { it.withYear(near, day = it.groupValues[2], month = monthOf(it.groupValues[1])) }
-    return findDates(complete, isMonthFirst = false).ifEmpty { findDates(complete, isMonthFirst = true) }
+    val dates = findWrittenDates(spread, isMonthFirst = false).ifEmpty { findWrittenDates(spread, isMonthFirst = true) }
+    val complete = dates.mapNotNull { date -> date.year?.let { localDate(it, date.month, date.day) } }
+    val near = complete.maxOrNull() ?: scannedOn
+    return dates.mapNotNull { date -> date.closestTo(near)?.let { FoundDate(it, spread.substring(0, date.place.first)) } }
 }
 
-/** Writes the date with the year that brings it closest to the day [near] it. */
-private fun MatchResult.withYear(near: LocalDate, day: String, month: Int): String =
-    (near.year - 1..near.year + 1).mapNotNull { dateOf(it, month, day.toInt()) }.minByOrNull { abs(it.daysUntil(near)) }
-        ?.let { "$it " } ?: value
+/** If the year is missing, it is the one that brings the date closest to the [other] day. */
+private fun WrittenDate.closestTo(other: LocalDate): LocalDate? {
+    val years = year?.let(::listOf) ?: (other.year - 1..other.year + 1)
+    return years.mapNotNull { localDate(it, month, day) }.minByOrNull { abs(it.daysUntil(other)) }
+}

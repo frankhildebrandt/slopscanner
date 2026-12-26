@@ -69,7 +69,7 @@ class StayTest {
     fun `days are found in all usual forms`() {
         for (text in listOf(
             "14.03.2026 - 17.03.2026", "14.03. - 17.03.2026", "14.03.–17.03.", "14.-17.03.2026", "14.–17. März 2026", "14 – 17 March", "14. März bis 17. März",
-            "Check-in: March 14, 15:00\nCheck-out: March 17, 11:00", "Anreise 14.03. 15 Uhr\nAbreise 17.03. 11 Uhr", "03/14/2026 – 03/17/2026",
+            "Check-in: March 14, 15:00\nCheck-out: March 17, 11:00", "Anreise 14.03. 15 Uhr\nAbreise 17.03. 11 Uhr", "03/14/2026 – 03/17/2026", "Anreise: 14.3.\nAbreise: 17.3.",
             "14 de marzo al 17 de marzo de 2026", "|Anreise|Abreise|\n|---|---|\n|14.03.26|17.03.26|",
         )) {
             assertEquals(SCAN_DAY to LAST_DAY, days(text), text)

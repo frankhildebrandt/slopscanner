@@ -10,6 +10,11 @@ import io.hildebrandt.slopscanner.document.tagsOf
 import io.hildebrandt.slopscanner.document.remainingDoubts
 import io.hildebrandt.slopscanner.document.renderPages
 import io.hildebrandt.slopscanner.document.wordsOfBlocks
+import io.hildebrandt.slopscanner.event.Event
+import io.hildebrandt.slopscanner.event.EventNotes
+import io.hildebrandt.slopscanner.event.findEvents
+import io.hildebrandt.slopscanner.event.readEvents
+import io.hildebrandt.slopscanner.event.with
 import io.hildebrandt.slopscanner.finding.Finding
 import io.hildebrandt.slopscanner.finding.findAll
 import io.hildebrandt.slopscanner.page.PageFormat
@@ -23,7 +28,10 @@ import io.hildebrandt.slopscanner.storage.SavedCode
 import io.hildebrandt.slopscanner.summary.Answer
 import io.hildebrandt.slopscanner.summary.Summary
 import io.hildebrandt.slopscanner.summary.WritingProgress
-import kotlinx.datetime.LocalDate
+import kotlin.time.Instant
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.TimeZoneContext
+import kotlinx.datetime.toLocalDateTime
 import okio.Path
 
 /** What the app is currently doing. Pages are counted from 0. */
@@ -47,12 +55,15 @@ sealed interface Activity {
 
     /** The language model answers a question. */
     data class Answering(val progress: WritingProgress = WritingProgress()) : Activity
+
+    /** The language model looks for events. */
+    data class FindingEvents(val progress: WritingProgress = WritingProgress()) : Activity
 }
 
 /** Something the user should be told once. If it [canUndo], it is about what the app did on its own. */
 enum class Notice(val canUndo: Boolean) {
     READ_FAILED(false), TRUNCATED(true), READ_AGAIN(true), IMPORT_FAILED(false), SPREADS_SPLIT(true), SAVE_FAILED(false), SUMMARY_FAILED(false),
-    ANSWER_FAILED(false)
+    ANSWER_FAILED(false), EVENTS_FAILED(false)
 }
 
 /**
@@ -93,8 +104,7 @@ data class DocumentPage(
 
 /**
  * The [name] and the [chosenTags] are null until the user sets them. If it [followsLines], even crumpled pages get flat.
- * The [summary] and the [answer] to the last question are null until they have been written for the first time. The day it
- * was [scannedOn] is null until the scan has been loaded.
+ * The [summary], the [answer] to the last question and the [eventNotes] are null until they have been written for the first time.
  */
 data class DocumentState(
     val name: String? = null,
@@ -104,9 +114,10 @@ data class DocumentState(
     val followsLines: Boolean = false,
     val summary: Summary? = null,
     val answer: Answer? = null,
+    val eventNotes: EventNotes? = null,
+    val createdAt: Instant = Instant.fromEpochMilliseconds(0),
     val activity: Activity = Activity.ReadingFast(),
     val notice: Notice? = null,
-    val scannedOn: LocalDate? = null,
 ) {
     /** The text of the whole document. */
     val markdown: String = joinPages(pages.map { it.markdown })
@@ -121,7 +132,19 @@ data class DocumentState(
     val findings: List<Finding> by lazy { findAll(markdown) }
 
     /** What the text tells if it is the key card of a hotel. */
-    val stay: Stay? by lazy { scannedOn?.let { findStay(markdown, findings, it) } }
+    val stay: Stay? by lazy { findStay(markdown, findings, scannedAt.date) }
+
+    /** When the document was scanned, by the clock of this device. */
+    internal val scannedAt: LocalDateTime get() = createdAt.toLocalDateTime(TimeZoneContext.System.currentTimeZone())
+
+    /** Whether the language model has already looked for events in exactly this text. */
+    val hasEventNotes: Boolean get() = eventNotes?.isOf(markdown) == true
+
+    /** What took place or was due after the document was scanned, in this order. Notes about another text do not count. */
+    val events: List<Event> by lazy {
+        val found = findEvents(markdown, title, scannedAt)
+        eventNotes?.takeIf { hasEventNotes }?.let { readEvents(it, markdown, scannedAt).with(found) } ?: found
+    }
 
     /** Whose business cards were scanned, ready to be added to the contacts on the device. */
     val contacts: List<Contact> by lazy { contactsOf(pages, tags) }
@@ -149,7 +172,8 @@ data class DocumentState(
     val isIdle: Boolean get() = activity == Activity.Idle
 
     /** Whether the language model is at work, which can be stopped. */
-    val usesModel: Boolean get() = activity is Activity.ReadingAccurately || activity is Activity.Summarizing || activity is Activity.Answering
+    val usesModel: Boolean get() = activity is Activity.ReadingAccurately || activity is Activity.Summarizing || activity is Activity.Answering ||
+        activity is Activity.FindingEvents
 
     /** How far the language model has read the page with this [index], if it is reading that one. */
     fun readingPosition(index: Int): Float? =

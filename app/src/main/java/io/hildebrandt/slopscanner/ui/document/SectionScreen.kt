@@ -47,6 +47,9 @@ fun SectionScreen(
                     val actions = rememberFindingActions(snackbar)
                     FindingsList(state, actions) { StayCard(it, viewModel.reminder, actions.open, viewModel::refreshReminders) }
                 }
+                DocumentSection.EVENTS -> EventList(
+                    state, modelState, snackbar, document::findEvents, viewModel::downloadModel, viewModel::cancelDownload,
+                )
                 DocumentSection.SUMMARY -> DocumentSummary(
                     state, modelState, document::summarize, viewModel::downloadModel, viewModel::cancelDownload,
                 )

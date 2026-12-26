@@ -36,4 +36,5 @@ private val Notice.message: Int
         Notice.SAVE_FAILED -> R.string.save_failed
         Notice.SUMMARY_FAILED -> R.string.summary_failed
         Notice.ANSWER_FAILED -> R.string.answer_failed
+        Notice.EVENTS_FAILED -> R.string.events_failed
     }

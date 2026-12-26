@@ -264,6 +264,15 @@
     <string name="write_email">E-Mail schreiben</string>
     <string name="no_app">Dafür gibt es keine App auf dem Gerät.</string>
 
+    <!-- Events -->
+    <string name="events">Termine</string>
+    <string name="no_events">Keine kommenden Termine gefunden</string>
+    <string name="add_to_calendar">In den Kalender übernehmen</string>
+    <string name="closer_search">Eine genauere Suche versteht auch Termine in längeren Sätzen und findet oft bessere Titel.</string>
+    <string name="search_closer">Genauer suchen</string>
+    <string name="finding_events">Termine werden gesucht …</string>
+    <string name="events_failed">Die Suche nach Terminen ist nicht fertig geworden.</string>
+
     <!-- Summary -->
     <string name="summarizing">Zusammenfassung wird geschrieben …</string>
     <string name="part_of">Teil %1$d von %2$d</string>

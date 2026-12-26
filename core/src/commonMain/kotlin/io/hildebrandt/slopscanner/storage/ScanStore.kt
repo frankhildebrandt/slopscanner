@@ -1,6 +1,7 @@
 package io.hildebrandt.slopscanner.storage
 
 import io.hildebrandt.slopscanner.document.DocumentTag
+import io.hildebrandt.slopscanner.event.EventNotes
 import io.hildebrandt.slopscanner.page.PageLook
 import io.hildebrandt.slopscanner.page.PageStyle
 import io.hildebrandt.slopscanner.page.parallelMap
@@ -78,6 +79,9 @@ class ScanStore(private val directory: Path, private val settings: Settings) {
 
     /** Replaces the answer to the last question. */
     suspend fun saveAnswer(id: String, answer: Answer) = changeExisting(id) { it.saveAnswer(answer) }
+
+    /** Replaces what the language model has last written about the events. */
+    suspend fun saveEventNotes(id: String, notes: EventNotes) = changeExisting(id) { it.saveEventNotes(notes) }
 
     /** Saves where the user wants to be reminded, or null if they do not. */
     suspend fun saveHotelPlace(id: String, place: HotelPlace?) = changeExisting(id) { it.saveHotelPlace(place) }

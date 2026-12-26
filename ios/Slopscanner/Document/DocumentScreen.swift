@@ -28,6 +28,7 @@ private struct DocumentSheets: ViewModifier {
                 switch destination {
                 case .page: PageScreen(model: model)
                 case .findings: SectionScreen(model: model, title: .findings) { FindingsList(model: model) }
+                case .events: SectionScreen(model: model, title: .events) { EventList(model: model) }
                 case .summary: SectionScreen(model: model, title: .summary) { DocumentSummary(model: model) }
                 case .question: SectionScreen(model: model, title: .askDocument) { DocumentQuestion(model: model) }
                 }

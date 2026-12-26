@@ -42,6 +42,7 @@ private fun messageOf(activity: Activity, pageCount: Int): String = when (activi
     )
     is Activity.Summarizing -> messageOf(activity.progress, R.string.summarizing)
     is Activity.Answering -> messageOf(activity.progress, R.string.answering)
+    is Activity.FindingEvents -> messageOf(activity.progress, R.string.finding_events)
 }
 
 /** The [message] only applies once the language model has begun to write. */
