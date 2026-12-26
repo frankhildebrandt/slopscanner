@@ -157,6 +157,7 @@
     <string name="tag_form">Formular</string>
     <string name="tag_certificate">Urkunde</string>
     <string name="tag_identity">Ausweis</string>
+    <string name="tag_business_card">Visitenkarte</string>
     <string name="tag_book">Buch</string>
     <string name="tag_recipe">Rezept</string>
     <string name="tag_letter">Brief</string>
@@ -252,6 +253,7 @@
     <string name="call">Anrufen</string>
     <string name="no_findings">Nichts gefunden</string>
     <string name="findings">Gefundene Daten</string>
+    <string name="save_contact">Kontakt übernehmen</string>
     <string name="open_code">QR-Code · Öffnen</string>
     <string name="open_website">Website öffnen</string>
     <string name="qr_code">QR-Code</string>

@@ -23,6 +23,14 @@ struct SectionList: View {
                 }
                 Divider().padding(.horizontal, 16)
             }
+            ForEach(state.contacts, id: \.label) { contact in
+                SectionRow(title: .saveContact, icon: "person.text.rectangle") { model.savedContact = contact } description: {
+                    Text(verbatim: contact.label)
+                } count: {
+                    EmptyView()
+                }
+                Divider().padding(.horizontal, 16)
+            }
             ForEach(Array(state.pages.enumerated()), id: \.offset) { index, page in
                 if let route = page.route {
                     SectionRow(title: .route, icon: "point.topleft.down.to.point.bottomright.curvepath") { model.showRoute(on: page) } description: {

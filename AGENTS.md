@@ -24,6 +24,7 @@ Der Build und die Tests der iOS-App stehen in der [README](README.md#ios). [Slop
 | Text und Zeilen finden | `core/src/androidMain` ML Kit | `core/src/iosMain` Vision; `BlockFinder` fügt Zeilen zu Absätzen zusammen, das macht ML Kit selbst |
 | Route auf einer Wanderkarte; alles außer Oberfläche und Netzzugriff steht in `route` im Kern | `ui/route`, `route/UrlWebClient` in `core/src/androidMain` | `Route`, `route/SessionWebClient` in `core/src/iosMain` |
 | QR-Codes finden; das Vergrößern für sehr kleine steht in `recognition/CodeSearch` im Kern | `recognition/MlKitCodeLocator` in `core/src/androidMain` | `recognition/VisionCodeLocator` in `core/src/iosMain` |
+| Kontakt aus einer Visitenkarte; was darauf steht, finden `contact` und `session/DocumentContacts` im Kern | `contact/ContactIntent`, `ui/document/ContactSaver` | `Document/ContactSheet`, `Document/SystemContact` |
 | Fotos und PDFs laden, Pixel, Schriften, Zeichnen | `core/src/androidMain` Bitmap, Canvas | `core/src/iosMain` Core Graphics, Core Text |
 | Sprachmodell für „Genau lesen“, Zusammenfassungen und Fragen; die Prompts stehen in `summary` und `recognition` im Kern. Die Sprache der Antwort kommt aus dem Text `prompt_language` | `recognition/GemmaModel`, `model` | `Model` |
 | Startseite, Bibliothek, Suche, Tags, Verzeichnis | `ui/library`; was sie zeigen, sammelt `Overview` im Kern | `Library` |
