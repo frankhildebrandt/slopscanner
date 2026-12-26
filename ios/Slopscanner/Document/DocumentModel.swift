@@ -49,6 +49,7 @@ final class DocumentModel {
     var findsRoute = false
     private(set) var route: RouteModel?
     var comparedPlace: BlockPlace?
+    var savedContact: Contact?
     var pageForModel: Int?
     var markedPages: Set<FilePath> = []
 

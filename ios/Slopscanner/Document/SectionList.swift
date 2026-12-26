@@ -22,6 +22,14 @@ struct SectionList: View {
                 }
                 Divider().padding(.horizontal, 16)
             }
+            ForEach(state.contacts, id: \.label) { contact in
+                SectionRow(title: .saveContact, icon: "person.text.rectangle") { model.savedContact = contact } description: {
+                    Text(verbatim: contact.label)
+                } count: {
+                    EmptyView()
+                }
+                Divider().padding(.horizontal, 16)
+            }
             SectionRow(title: .findings, icon: "tablecells") { model.destination = .findings } description: {
                 if found.isEmpty { Text(.noFindings) } else { Text(verbatim: found.joined(separator: ", ")) }
             } count: {

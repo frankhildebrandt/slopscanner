@@ -159,6 +159,7 @@
     <string name="tag_form">Formulario</string>
     <string name="tag_certificate">Certificado</string>
     <string name="tag_identity">Documento de identidad</string>
+    <string name="tag_business_card">Tarjeta de visita</string>
     <string name="tag_book">Libro</string>
     <string name="tag_recipe">Receta</string>
     <string name="tag_letter">Carta</string>
@@ -254,6 +255,7 @@
     <string name="call">Llamar</string>
     <string name="no_findings">No se encontró nada</string>
     <string name="findings">Datos encontrados</string>
+    <string name="save_contact">Guardar contacto</string>
     <string name="open_code">Código QR · Abrir</string>
     <string name="open_website">Abrir sitio web</string>
     <string name="qr_code">Código QR</string>

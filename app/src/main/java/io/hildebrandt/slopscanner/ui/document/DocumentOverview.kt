@@ -20,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.hildebrandt.slopscanner.R
+import io.hildebrandt.slopscanner.contact.Contact
 import io.hildebrandt.slopscanner.document.BlockPlace
 import io.hildebrandt.slopscanner.export.ExportFormat
 import io.hildebrandt.slopscanner.session.Activity
@@ -49,6 +50,7 @@ fun DocumentOverview(
     var dialog by rememberSaveable { mutableStateOf<Dialog?>(null) }
     val title = state.title ?: stringResource(R.string.untitled)
     val export = rememberExportActions(title, document, snackbar)
+    val saveContact = rememberContactSaver(snackbar)
 
     when (dialog) {
         Dialog.EXPORT -> ExportSheet(export, onDismiss = { dialog = null })
@@ -114,6 +116,7 @@ fun DocumentOverview(
                     onOpen = { onPlace(place.copy(openPage = it, image = PageImage.SCAN)) },
                     onSection = { onPlace(place.copy(section = it)) },
                     onCompare = onCompare,
+                    onSaveContact = saveContact,
                     onAdd = document::addPages,
                 )
                 DocumentTab.TEXT -> DocumentText(
@@ -138,12 +141,13 @@ private fun DocumentPages(
     onOpen: (page: Int) -> Unit,
     onSection: (DocumentSection) -> Unit,
     onCompare: (BlockPlace) -> Unit,
+    onSaveContact: (Contact) -> Unit,
     onAdd: (NewPages) -> Unit,
 ) {
     if (state.pages.isEmpty()) return
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(vertical = 8.dp)) {
         PageStripHeader(state, onArrange = { onSection(DocumentSection.ARRANGE) }, onAdd)
         PageStrip(state, onOpen)
-        SectionList(state, onSection, onCompare, Modifier.padding(horizontal = 16.dp, vertical = 12.dp))
+        SectionList(state, onSection, onCompare, onSaveContact, Modifier.padding(horizontal = 16.dp, vertical = 12.dp))
     }
 }

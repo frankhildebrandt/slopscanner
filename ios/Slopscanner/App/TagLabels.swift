@@ -20,6 +20,7 @@ extension DocumentTag {
         case .FORM: .tagForm
         case .CERTIFICATE: .tagCertificate
         case .IDENTITY: .tagIdentity
+        case .BUSINESS_CARD: .tagBusinessCard
         case .BOOK: .tagBook
         case .RECIPE: .tagRecipe
         case .LETTER: .tagLetter
@@ -65,6 +66,7 @@ extension DocumentTag {
         switch self {
         case .RECEIPT, .INVOICE, .REMINDER, .OFFER, .ORDER: "receipt"
         case .CONTRACT, .CANCELLATION, .FORM, .CERTIFICATE, .MINUTES: "text.document"
+        case .IDENTITY, .BUSINESS_CARD: "person.text.rectangle"
         case .BOOK, .MANUAL: "book.closed"
         case .RECIPE, .MENU, .RESTAURANT: "fork.knife"
         case .LETTER, .INVITATION: "envelope.open"

@@ -1,5 +1,6 @@
 package io.hildebrandt.slopscanner.session
 
+import io.hildebrandt.slopscanner.contact.Contact
 import io.hildebrandt.slopscanner.document.BlockPlace
 import io.hildebrandt.slopscanner.document.DocumentTag
 import io.hildebrandt.slopscanner.document.PageLabel
@@ -110,6 +111,9 @@ data class DocumentState(
 
     /** What can be called, written to, opened or visited. */
     val findings: List<Finding> by lazy { findAll(markdown) }
+
+    /** Whose business cards were scanned, ready to be added to the contacts on the device. */
+    val contacts: List<Contact> by lazy { contactsOf(pages, tags) }
 
     /** The QR codes of all pages. Both pages of an open book have the same ones, because they come from the same photo. */
     val codes: List<SavedCode> by lazy { pages.flatMap { it.codes }.distinctBy { it.content } }

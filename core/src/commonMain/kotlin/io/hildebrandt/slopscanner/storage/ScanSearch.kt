@@ -43,7 +43,9 @@ private fun findExcerpt(index: Int, markdown: String, terms: List<String>): Exce
 
 /** What two spellings of the same word have in common. */
 private fun String.searchForm(): String =
-    decomposed().replace(ACCENTS, "").lowercase().replace("ß", "ss")
+    withoutAccents().lowercase().replace("ß", "ss")
+
+internal fun String.withoutAccents(): String = decomposed().replace(ACCENTS, "")
 
 /** Writes accents as characters of their own behind their letters. */
 internal expect fun String.decomposed(): String

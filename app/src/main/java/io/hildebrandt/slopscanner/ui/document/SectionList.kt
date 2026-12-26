@@ -16,6 +16,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.hildebrandt.slopscanner.R
+import io.hildebrandt.slopscanner.contact.Contact
 import io.hildebrandt.slopscanner.document.BlockPlace
 import io.hildebrandt.slopscanner.session.DocumentState
 import io.hildebrandt.slopscanner.ui.MarkerColor
@@ -27,6 +28,7 @@ fun SectionList(
     state: DocumentState,
     onOpen: (DocumentSection) -> Unit,
     onCompare: (BlockPlace) -> Unit,
+    onSaveContact: (Contact) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val found = state.codes.map { it.content } + state.findings.map { it.text }
@@ -39,6 +41,10 @@ fun SectionList(
                     title = R.string.doubts,
                     count = { MarkedCount(doubts.size) },
                 ) { onCompare(doubts.first()) }
+                HorizontalDivider(Modifier.padding(horizontal = 16.dp))
+            }
+            for (contact in state.contacts) {
+                SectionItem(icon = R.drawable.ic_id_card, title = R.string.save_contact, description = contact.label) { onSaveContact(contact) }
                 HorizontalDivider(Modifier.padding(horizontal = 16.dp))
             }
             SectionItem(
