@@ -65,12 +65,12 @@
     <string name="capture_manual">Manual</string>
     <string name="capture_auto">Auto</string>
     <string name="capture_assisted">Asistente</string>
-    <string name="hint_find_page">Encuadra toda la hoja</string>
+    <string name="hint_find_page">Encuadra toda la hoja o pizarra</string>
     <string name="hint_more_light">Está oscuro, hace falta más luz</string>
     <string name="hint_closer">Más cerca</string>
     <string name="hint_farther">Más lejos</string>
     <string name="hint_turn">Sujétalo de lado</string>
-    <string name="hint_from_above">Sujétalo justo encima de la hoja</string>
+    <string name="hint_from_above">Sujétalo recto, sin inclinarlo</string>
     <string name="hint_reflection">Hay un reflejo. Muévete un poco a un lado</string>
     <string name="hint_hold_still">No te muevas</string>
     <string name="hint_next_page">Hecho. Página siguiente o Listo</string>

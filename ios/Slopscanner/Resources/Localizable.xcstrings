@@ -1758,19 +1758,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Get the whole page into the picture"
+            "value" : "Get the whole page or board into the picture"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ganzes Blatt ins Bild nehmen"
+            "value" : "Blatt oder Tafel ganz ins Bild nehmen"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Encuadra toda la hoja"
+            "value" : "Encuadra toda la hoja o pizarra"
           }
         }
       }
@@ -1781,19 +1781,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hold it straight above the page"
+            "value" : "Hold it straight, not at an angle"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gerade von oben halten"
+            "value" : "Gerade halten, nicht schräg"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sujétalo justo encima de la hoja"
+            "value" : "Sujétalo recto, sin inclinarlo"
           }
         }
       }
