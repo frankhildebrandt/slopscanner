@@ -9,6 +9,7 @@ import io.hildebrandt.slopscanner.finding.FindingKind
 import io.hildebrandt.slopscanner.finding.codeLink
 import io.hildebrandt.slopscanner.finding.findAll
 import io.hildebrandt.slopscanner.page.PageStyle
+import io.hildebrandt.slopscanner.summary.Answer
 import io.hildebrandt.slopscanner.summary.Summary
 import kotlin.time.Instant
 import okio.Path
@@ -39,8 +40,8 @@ data class ScanPage(
 
 /**
  * A saved document of at least one page. The [name] and the [chosenTags] are null until the user sets them. If it
- * [followsLines], its pages are warped until everything that looks like a line is straight. The [summary] is null until
- * the user asks for it.
+ * [followsLines], its pages are warped until everything that looks like a line is straight. The [summary] and
+ * the [answer] are null until the user asks for them.
  */
 data class Scan(
     val id: String,
@@ -50,6 +51,7 @@ data class Scan(
     val chosenTags: Set<DocumentTag>? = null,
     val followsLines: Boolean = false,
     val summary: Summary? = null,
+    val answer: Answer? = null,
 ) {
     val createdAt: Instant = Instant.fromEpochMilliseconds(id.toLong())
 

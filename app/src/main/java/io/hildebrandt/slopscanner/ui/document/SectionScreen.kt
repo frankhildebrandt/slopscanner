@@ -46,6 +46,9 @@ fun SectionScreen(
                 DocumentSection.SUMMARY -> DocumentSummary(
                     state, modelState, document::summarize, viewModel::downloadModel, viewModel::cancelDownload,
                 )
+                DocumentSection.QUESTION -> DocumentQuestion(
+                    state, modelState, document::ask, viewModel::downloadModel, viewModel::cancelDownload,
+                )
             }
         }
     }

@@ -6,8 +6,10 @@ import io.hildebrandt.slopscanner.storage.files
 import io.hildebrandt.slopscanner.storage.newFolder
 import io.hildebrandt.slopscanner.storage.readText
 import io.hildebrandt.slopscanner.storage.writeText
+import io.hildebrandt.slopscanner.summary.Answer
 import kotlin.test.AfterTest
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlinx.coroutines.Dispatchers
@@ -64,18 +66,31 @@ class OpenDocumentTest {
     }
 
     @Test
-    fun `a summary is kept and known to be outdated once the text has changed`() = runTest {
+    fun `a summary is kept and known to be outdated once the text or the language has changed`() = runTest {
         val scanner = Scanner(folder, folder / "cache", UnusedPlatform.create(AnsweringModel { flowOf(ModelAnswer("summary")) }))
         val document = OpenDocument(SCAN, scanner, backgroundScope)
         document.state.first { it.isIdle }
-        document.summarize()
+        document.summarize("German")
         val state = document.state.first { it.summary != null }
-        assertEquals("summary" to false, state.summary?.markdown to state.isSummaryOutdated)
+        assertEquals("summary" to false, state.summary?.markdown to state.isSummaryOutdated("German"))
+        assertTrue(state.isSummaryOutdated("English"))
 
         document.edit(photo, "changed")
         scanner.scans.saveName(SCAN, "saved after the summary")
         val reopened = OpenDocument(SCAN, scanner, backgroundScope).state.first { it.isIdle }
-        assertEquals("summary" to true, reopened.summary?.markdown to reopened.isSummaryOutdated)
+        assertEquals("summary" to true, reopened.summary?.markdown to reopened.isSummaryOutdated("German"))
+    }
+
+    @Test
+    fun `the answer to the last question is kept`() = runTest {
+        val scanner = Scanner(folder, folder / "cache", UnusedPlatform.create(AnsweringModel { flowOf(ModelAnswer("tomorrow")) }))
+        val document = OpenDocument(SCAN, scanner, backgroundScope)
+        document.state.first { it.isIdle }
+        document.ask("When?", "German")
+        document.state.first { it.answer != null }
+        scanner.scans.saveName(SCAN, "saved after the answer")
+        val reopened = OpenDocument(SCAN, scanner, backgroundScope).state.first { it.isIdle }
+        assertEquals(Answer("When?", "tomorrow"), reopened.answer)
     }
 
     @Test
@@ -83,7 +98,7 @@ class OpenDocumentTest {
         val scanner = Scanner(folder, folder / "cache", UnusedPlatform.create(AnsweringModel { flow { throw IOException("failed") } }))
         val document = OpenDocument(SCAN, scanner, backgroundScope)
         document.state.first { it.isIdle }
-        document.summarize()
+        document.summarize("German")
         val state = document.state.first { it.notice != null && it.isIdle }
         assertEquals(Notice.SUMMARY_FAILED to null, state.notice to state.summary)
     }

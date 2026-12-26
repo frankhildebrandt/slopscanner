@@ -219,6 +219,8 @@
     <string name="suggestion_title">¿Escrito a mano o difícil de leer?</string>
 
     <!-- Language model -->
+    <!-- What the prompts call the language of this file, always in English -->
+    <string name="prompt_language">Spanish</string>
     <string name="model_missing">Para esto hace falta un modelo de lenguaje. Se descarga una sola vez por wifi (2,5 GB).</string>
     <string name="model_download">Descargar modelo</string>
     <string name="model_download_title">Modelo de lenguaje de Slopscanner</string>
@@ -266,11 +268,18 @@
     <string name="summary">Resumen</string>
     <string name="summary_missing">Aún no escrito</string>
     <string name="summary_old">Desactualizado</string>
-    <string name="summary_outdated">El texto ha cambiado desde que se escribió este resumen.</string>
+    <string name="summary_outdated">Es posible que este resumen ya no corresponda al texto o al idioma de la aplicación.</string>
     <string name="summarize">Resumir</string>
     <string name="summarize_again">Resumir de nuevo</string>
-    <string name="nothing_to_summarize">No hay texto que resumir.</string>
+    <string name="no_text">Este documento no tiene texto.</string>
     <string name="summary_failed">No se pudo escribir el resumen.</string>
+
+    <!-- Question -->
+    <string name="ask_document">Preguntar al documento</string>
+    <string name="own_question">Tu propia pregunta o tarea</string>
+    <string name="ask">Preguntar</string>
+    <string name="answering">Escribiendo la respuesta…</string>
+    <string name="answer_failed">No se pudo terminar la respuesta. Prueba con una pregunta más concreta.</string>
 
     <!-- Route -->
     <string name="find_route">Reconocer ruta</string>
