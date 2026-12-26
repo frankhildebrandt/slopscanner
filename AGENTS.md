@@ -17,6 +17,8 @@ Vor jedem Commit am Kern beide Seiten testen und beide Apps bauen:
 
 Der Build und die Tests der iOS-App stehen in der [README](README.md#ios). [SlopscannerTests](ios/SlopscannerTests) prüft nur, was es allein in Swift gibt. Testbilder sind immer synthetisch, nie echte Dokumente.
 
+**Regel: Dokumente von einem echten Handy kommen nie in ein Arbeitsverzeichnis dieses Repos**, auch nicht kurz. T3 Code sichert dort jede Datei in Git, die nicht ignoriert wird. Kopien gehören in den temporären Ordner des Threads und werden nach dem Messen gelöscht. Die `.gitignore` schützt nur die Ordner `phone` und `scans`.
+
 ## Wo steht was?
 
 | Aufgabe | Android | iOS |
