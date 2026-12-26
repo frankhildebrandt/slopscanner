@@ -40,7 +40,7 @@ class OpenDocumentTest {
         files.createDirectories(scan)
         photo.writeText("photo")
         text.writeText("read")
-        (scan / "0001.codes.properties").writeText("")
+        (scan / "0001.codes.properties").writeText("# none\n")
     }
 
     @AfterTest
