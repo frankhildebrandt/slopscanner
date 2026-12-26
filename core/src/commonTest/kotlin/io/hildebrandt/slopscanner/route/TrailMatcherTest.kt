@@ -43,6 +43,18 @@ class TrailMatcherTest {
     }
 
     @Test
+    fun `a bend that the map leaves out is still walked`() {
+        val start = route[60]
+        val end = route[68]
+        val bend = listOf(start, start + Corner(0.0, 11.0), end + Corner(0.0, 11.0), end)
+        val trail = route.take(60) + bend + route.drop(69)
+        val shortened = drawn.take(60) + start + end + drawn.drop(69)
+        val found = assertNotNull(matchTrails(TracedLine(listOf(shortened)), guess, listOf(trail.onEarth())))
+        assertEquals(listOf(true), found.parts.map { it.isOnTrail })
+        assertEquals(trail.map(truth::toMap).length() * origin.groundScale, found.meters, absoluteTolerance = 150.0)
+    }
+
+    @Test
     fun `there and back again is walked twice`() {
         val found = assertNotNull(matchTrails(TracedLine(listOf(drawn, drawn.asReversed())), guess, listOf(route.onEarth())))
         assertEquals(2 * route.map(truth::toMap).length() * origin.groundScale, found.meters, absoluteTolerance = 300.0)
