@@ -17,6 +17,7 @@ enum class DocumentTag {
     FORM,
     CERTIFICATE,
     IDENTITY,
+    BUSINESS_CARD,
     BOOK,
     RECIPE,
     LETTER,

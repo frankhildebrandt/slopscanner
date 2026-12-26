@@ -159,6 +159,7 @@
     <string name="tag_form">Form</string>
     <string name="tag_certificate">Certificate</string>
     <string name="tag_identity">ID</string>
+    <string name="tag_business_card">Business card</string>
     <string name="tag_book">Book</string>
     <string name="tag_recipe">Recipe</string>
     <string name="tag_letter">Letter</string>
@@ -255,6 +256,7 @@
     <string name="call">Call</string>
     <string name="no_findings">Nothing found</string>
     <string name="findings">Found details</string>
+    <string name="save_contact">Save contact</string>
     <string name="open_code">QR code · Open</string>
     <string name="open_website">Open website</string>
     <string name="qr_code">QR code</string>
@@ -292,6 +294,7 @@
     <string name="answer_failed">The answer could not be finished. Try a narrower question.</string>
 
     <!-- Route -->
+    <string name="route">Route</string>
     <string name="find_route">Find route</string>
     <string name="route_hint">Tap the start of the route, then a few places on its line and finally the end. Enlarge the map with two fingers to hit the line.</string>
     <string name="route_tracing">Following the line …</string>

@@ -1568,6 +1568,29 @@
         }
       }
     },
+    "save_contact" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save contact"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kontakt übernehmen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardar contacto"
+          }
+        }
+      }
+    },
     "fold_bottom" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4884,6 +4907,29 @@
         }
       }
     },
+    "tag_business_card" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Business card"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Visitenkarte"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tarjeta de visita"
+          }
+        }
+      }
+    },
     "tag_insurance" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5846,6 +5892,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Siguiendo la línea …"
+          }
+        }
+      }
+    },
+    "route" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Route"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Route"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ruta"
           }
         }
       }

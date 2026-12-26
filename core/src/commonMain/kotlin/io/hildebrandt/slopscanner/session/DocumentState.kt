@@ -1,5 +1,6 @@
 package io.hildebrandt.slopscanner.session
 
+import io.hildebrandt.slopscanner.contact.Contact
 import io.hildebrandt.slopscanner.document.BlockPlace
 import io.hildebrandt.slopscanner.document.DocumentTag
 import io.hildebrandt.slopscanner.document.PageLabel
@@ -19,6 +20,7 @@ import io.hildebrandt.slopscanner.finding.findAll
 import io.hildebrandt.slopscanner.page.PageFormat
 import io.hildebrandt.slopscanner.page.PageStyle
 import io.hildebrandt.slopscanner.recognition.LinePlace
+import io.hildebrandt.slopscanner.route.FoundRoute
 import io.hildebrandt.slopscanner.storage.ImportProgress
 import io.hildebrandt.slopscanner.storage.SavedCode
 import io.hildebrandt.slopscanner.summary.Answer
@@ -65,7 +67,8 @@ enum class Notice(val canUndo: Boolean) {
 /**
  * A page and its text. The [original] identifies it, [raw] is the photo it was made from, [number] is what is
  * printed on it. [recognized] is the text before the user changed it. [isUncertain] is true if the fast reading probably got it wrong. The [newLines] of text have just
- * been found in the photo. The [doubts] are the words of the [recognized] text that may be wrong, counted from 0.
+ * been found in the photo. The [doubts] are the words of the [recognized] text that may be wrong, counted from 0. The [route]
+ * is the one that was found last on the map that the page shows.
  */
 data class DocumentPage(
     val original: Path,
@@ -78,6 +81,7 @@ data class DocumentPage(
     val recognized: String = markdown,
     val codes: List<SavedCode> = emptyList(),
     val doubts: Set<Int> = emptySet(),
+    val route: FoundRoute? = null,
 ) {
     /** The photo as it was taken. Older scans have only kept the page. */
     val uncut: Path get() = raw ?: original
@@ -136,6 +140,9 @@ data class DocumentState(
         val found = findEvents(markdown, title, scannedAt)
         eventNotes?.takeIf { hasEventNotes }?.let { readEvents(it, markdown, scannedAt).with(found) } ?: found
     }
+
+    /** Whose business cards were scanned, ready to be added to the contacts on the device. */
+    val contacts: List<Contact> by lazy { contactsOf(pages, tags) }
 
     /** The QR codes of all pages. Both pages of an open book have the same ones, because they come from the same photo. */
     val codes: List<SavedCode> by lazy { pages.flatMap { it.codes }.distinctBy { it.content } }

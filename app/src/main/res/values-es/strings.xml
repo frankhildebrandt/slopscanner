@@ -159,6 +159,7 @@
     <string name="tag_form">Formulario</string>
     <string name="tag_certificate">Certificado</string>
     <string name="tag_identity">Documento de identidad</string>
+    <string name="tag_business_card">Tarjeta de visita</string>
     <string name="tag_book">Libro</string>
     <string name="tag_recipe">Receta</string>
     <string name="tag_letter">Carta</string>
@@ -254,6 +255,7 @@
     <string name="call">Llamar</string>
     <string name="no_findings">No se encontró nada</string>
     <string name="findings">Datos encontrados</string>
+    <string name="save_contact">Guardar contacto</string>
     <string name="open_code">Código QR · Abrir</string>
     <string name="open_website">Abrir sitio web</string>
     <string name="qr_code">Código QR</string>
@@ -291,6 +293,7 @@
     <string name="answer_failed">No se pudo terminar la respuesta. Prueba con una pregunta más concreta.</string>
 
     <!-- Route -->
+    <string name="route">Ruta</string>
     <string name="find_route">Reconocer ruta</string>
     <string name="route_hint">Toca el inicio de la ruta, luego algunos puntos de la línea y por último el final. Amplía el mapa con dos dedos para acertar mejor.</string>
     <string name="route_tracing">Siguiendo la línea …</string>

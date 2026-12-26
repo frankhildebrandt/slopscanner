@@ -1,7 +1,12 @@
 package io.hildebrandt.slopscanner.session
 
+import io.hildebrandt.slopscanner.recognition.Corner
 import io.hildebrandt.slopscanner.recognition.LanguageModel
 import io.hildebrandt.slopscanner.recognition.ModelAnswer
+import io.hildebrandt.slopscanner.route.FoundRoute
+import io.hildebrandt.slopscanner.route.GeoPoint
+import io.hildebrandt.slopscanner.route.RouteFile
+import io.hildebrandt.slopscanner.route.RoutePart
 import io.hildebrandt.slopscanner.storage.files
 import io.hildebrandt.slopscanner.storage.newFolder
 import io.hildebrandt.slopscanner.storage.readText
@@ -79,6 +84,15 @@ class OpenDocumentTest {
         scanner.scans.saveName(SCAN, "saved after the summary")
         val reopened = OpenDocument(SCAN, scanner, backgroundScope).state.first { it.isIdle }
         assertEquals("summary" to true, reopened.summary?.markdown to reopened.isSummaryOutdated("German"))
+    }
+
+    @Test
+    fun `a page has the route that was saved with it`() = runTest {
+        val points = listOf(GeoPoint(46.6, 8.4), GeoPoint(46.61, 8.42))
+        val route = FoundRoute(listOf(RoutePart(points, listOf(Corner(0.1, 0.2), Corner(0.5, 0.25)), true)), offset = 0.7)
+        RouteFile(photo).save(emptyList(), emptyList(), route)
+        val scanner = Scanner(folder, folder / "cache", UnusedPlatform.create())
+        assertEquals(route, OpenDocument(SCAN, scanner, backgroundScope).state.first { it.isIdle }.pages.single().route)
     }
 
     @Test

@@ -50,6 +50,7 @@ final class DocumentModel {
     var findsRoute = false
     private(set) var route: RouteModel?
     var comparedPlace: BlockPlace?
+    var savedContact: Contact?
     var pageForModel: Int?
     var markedPages: Set<FilePath> = []
 
@@ -90,6 +91,12 @@ final class DocumentModel {
     func findRoute() {
         let page = state.pages[openPage]
         if route?.file != page.original { route = RouteModel(route: document.openRoute(page: page)) }
+        findsRoute = true
+    }
+
+    /// Shows the route that was saved with a page, whatever has been tapped there since.
+    func showRoute(on page: DocumentPage) {
+        route = RouteModel(route: document.openRoute(page: page))
         findsRoute = true
     }
 

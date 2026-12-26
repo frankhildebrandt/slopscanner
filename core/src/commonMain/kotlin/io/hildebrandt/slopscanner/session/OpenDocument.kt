@@ -15,6 +15,7 @@ import io.hildebrandt.slopscanner.recognition.linePlaces
 import io.hildebrandt.slopscanner.recognition.locateAll
 import io.hildebrandt.slopscanner.recognition.toSource
 import io.hildebrandt.slopscanner.route.OpenRoute
+import io.hildebrandt.slopscanner.route.RouteFile
 import io.hildebrandt.slopscanner.storage.ImportProgress
 import io.hildebrandt.slopscanner.storage.NewCode
 import io.hildebrandt.slopscanner.storage.NewPages
@@ -185,8 +186,10 @@ class OpenDocument(private val scanId: String, private val app: Scanner, private
         }
     }
 
-    /** Starts to look for a hiking route on a page that shows a map. */
-    fun openRoute(page: DocumentPage) = OpenRoute(page.original, app, viewScope)
+    /** Opens the hiking route on a page that shows a map, or starts to look for one. */
+    fun openRoute(page: DocumentPage) = OpenRoute(page.original, app, viewScope) { route ->
+        _state.update { state -> state.withPage(page.original) { it.copy(route = route) } }
+    }
 
     /** Adds the [tag] or takes it away. From then on, the tags are no longer recognized from the text. */
     fun toggleTag(tag: DocumentTag) {
@@ -319,10 +322,11 @@ class OpenDocument(private val scanId: String, private val app: Scanner, private
     private suspend fun showAndRead() {
         val scan = app.scans.find(scanId) ?: return
         val uncertain = state.value.pages.filter { it.isUncertain }.map { it.original }.toSet()
-        val pages = scan.pages.map {
+        val routes = withContext(Dispatchers.IO) { scan.pages.map { RouteFile(it.original).load()?.route } }
+        val pages = scan.pages.zip(routes) { page, route ->
             DocumentPage(
-                it.original, it.photo, it.raw, it.markdown.orEmpty(), it.number, it.original in uncertain,
-                recognized = it.recognized.orEmpty(), codes = it.codes.orEmpty(), doubts = it.doubts,
+                page.original, page.photo, page.raw, page.markdown.orEmpty(), page.number, page.original in uncertain,
+                recognized = page.recognized.orEmpty(), codes = page.codes.orEmpty(), doubts = page.doubts, route = route,
             )
         }
         _state.update { it.copy(name = scan.name, chosenTags = scan.chosenTags, pages = pages, style = scan.style, followsLines = scan.followsLines, summary = scan.summary, answer = scan.answer, eventNotes = scan.eventNotes) }

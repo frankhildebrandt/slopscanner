@@ -26,6 +26,7 @@ val DocumentTag.label: Int
         DocumentTag.FORM -> R.string.tag_form
         DocumentTag.CERTIFICATE -> R.string.tag_certificate
         DocumentTag.IDENTITY -> R.string.tag_identity
+        DocumentTag.BUSINESS_CARD -> R.string.tag_business_card
         DocumentTag.BOOK -> R.string.tag_book
         DocumentTag.RECIPE -> R.string.tag_recipe
         DocumentTag.LETTER -> R.string.tag_letter
@@ -71,6 +72,7 @@ val DocumentTag.icon: Int
     get() = when (this) {
         DocumentTag.RECEIPT, DocumentTag.INVOICE, DocumentTag.REMINDER, DocumentTag.OFFER, DocumentTag.ORDER -> R.drawable.ic_receipt
         DocumentTag.CONTRACT, DocumentTag.CANCELLATION, DocumentTag.FORM, DocumentTag.CERTIFICATE, DocumentTag.MINUTES -> R.drawable.ic_description
+        DocumentTag.IDENTITY, DocumentTag.BUSINESS_CARD -> R.drawable.ic_id_card
         DocumentTag.BOOK, DocumentTag.MANUAL -> R.drawable.ic_book
         DocumentTag.RECIPE, DocumentTag.MENU, DocumentTag.RESTAURANT -> R.drawable.ic_restaurant
         DocumentTag.LETTER, DocumentTag.INVITATION -> R.drawable.ic_drafts
