@@ -39,6 +39,13 @@ class MapLocatorTest {
     fun `two names are not enough`() = assertNull(locate(names.take(2).map { named(it, truth.toMap(it).toGeo()) }))
 
     @Test
+    fun `more names can be asked for`() {
+        val three = names.take(3).map { named(it, truth.toMap(it).toGeo()) }
+        assertNear(assertNotNull(locate(three)))
+        assertNull(locate(three, minNames = 4))
+    }
+
+    @Test
     fun `names without a common region tell nothing`() = assertNull(locate(names.map { NamedPlaces(label(it), places(3)) }))
 
     @Test

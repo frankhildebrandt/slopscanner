@@ -8,7 +8,7 @@ private const val MAX_BYTES = 500_000
 
 /** Tells where on earth something is called by a name. */
 internal interface PlaceSearch {
-    /** Returns all places with this [name], which can be anywhere. */
+    /** Returns the places with this [name], which can be anywhere. Some searches also return places whose name is only similar. */
     suspend fun find(name: String): List<GeoPoint>
 }
 

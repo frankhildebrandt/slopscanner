@@ -27,7 +27,7 @@ internal interface TrailSource {
 /** Asks Overpass at this [address] for the paths and small roads of OpenStreetMap. If it has too much to do, the [spare] one is asked. */
 internal class OverpassTrails(private val web: WebClient, private val address: String, private val spare: String) : TrailSource {
     override suspend fun findTrails(area: Area): List<List<GeoPoint>> {
-        if (area.size > MAX_SIZE) throw RouteException(RouteFailure.TOO_LARGE)
+        area.checkSize()
         val box = listOf(area.south.roundedDown(), area.west.roundedDown(), area.north.roundedUp(), area.east.roundedUp()).joinToString(",")
         val query = "[out:json][timeout:40][maxsize:134217728];way[\"highway\"~\"^($WALKABLE)$\"]($box);out ids geom;"
         return try {
@@ -43,6 +43,11 @@ internal class OverpassTrails(private val web: WebClient, private val address: S
 private fun Double.roundedDown() = floor(this * PARTS_PER_DEGREE) / PARTS_PER_DEGREE
 
 private fun Double.roundedUp() = ceil(this * PARTS_PER_DEGREE) / PARTS_PER_DEGREE
+
+/** Fails if there are more trails than can be handled. */
+internal fun Area.checkSize() {
+    if (size > MAX_SIZE) throw RouteException(RouteFailure.TOO_LARGE)
+}
 
 private val Area.size: Double
     get() = (north - south) * (east - west) * cos((north + south) / 2 * PI / 180) * KILOMETERS_PER_DEGREE * KILOMETERS_PER_DEGREE

@@ -32,16 +32,16 @@ private class Hit(val label: MapLabel, val place: Corner)
 
 /**
  * Finds out where a map lies on earth. Two names with a place for each tell where all others have to be, so every such
- * pair is tried. The one wins that puts the most names next to a place that is really called so. Returns null if too
- * few names agree or if the map could just as well lie somewhere else.
+ * pair is tried. The one wins that puts the most names next to a place that is really called so. Returns null if fewer
+ * than [minNames] agree or if the map could just as well lie somewhere else.
  */
-internal fun locate(names: List<NamedPlaces>): Similarity? {
+internal fun locate(names: List<NamedPlaces>, minNames: Int = MIN_NAMES): Similarity? {
     val known = names.filter { it.places.isNotEmpty() }
     val guesses = known.flatMapIndexed { index, first -> known.drop(index + 1).flatMap { guess(first, it) } }
     val scored = guesses.map { it to known.score(it) }
     val (best, score) = scored.maxByOrNull { it.second } ?: return null
     val hits = known.hits(best)
-    if (hits.distinctBy { it.place }.size < MIN_NAMES) return null
+    if (hits.distinctBy { it.place }.size < minNames) return null
     val middle = known.map { it.label.middle }.reduce(Corner::plus) * (1.0 / known.size)
     val here = best.toMap(middle)
     val nextScore = scored.filter { (guess) -> guess.toMap(middle).distanceTo(here) > OTHER_REGION }.maxOfOrNull { it.second } ?: 0.0
