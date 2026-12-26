@@ -15,7 +15,9 @@ import io.hildebrandt.slopscanner.event.EventNotes
 import io.hildebrandt.slopscanner.event.findEvents
 import io.hildebrandt.slopscanner.event.readEvents
 import io.hildebrandt.slopscanner.event.with
+import io.hildebrandt.slopscanner.event.withoutPins
 import io.hildebrandt.slopscanner.finding.Finding
+import io.hildebrandt.slopscanner.finding.PinNumbers
 import io.hildebrandt.slopscanner.finding.findAll
 import io.hildebrandt.slopscanner.page.PageFormat
 import io.hildebrandt.slopscanner.page.PageStyle
@@ -62,7 +64,7 @@ sealed interface Activity {
 
 /** Something the user should be told once. If it [canUndo], it is about what the app did on its own. */
 enum class Notice(val canUndo: Boolean) {
-    READ_FAILED(false), TRUNCATED(true), READ_AGAIN(true), IMPORT_FAILED(false), SPREADS_SPLIT(true), SAVE_FAILED(false), SUMMARY_FAILED(false),
+    READ_FAILED(false), READ_PARTLY(true), TRUNCATED(true), READ_AGAIN(true), IMPORT_FAILED(false), SPREADS_SPLIT(true), SAVE_FAILED(false), SUMMARY_FAILED(false),
     ANSWER_FAILED(false), EVENTS_FAILED(false)
 }
 
@@ -91,6 +93,9 @@ data class DocumentPage(
     /** Whether the user has changed the text, which is lost if the page is read again. */
     val isCorrected: Boolean get() = markdown != recognized
 
+    /** A correction takes precedence over an automatic suggestion to read the page again. */
+    val needsAccurateReading: Boolean get() = isUncertain && !isCorrected
+
     /** The words that are still in doubt, and which ones they were in the recognized text. */
     val doubtfulWords: Map<Int, Int> by lazy { remainingDoubts(recognized, markdown, doubts) }
 
@@ -117,16 +122,20 @@ data class DocumentState(
     val eventNotes: EventNotes? = null,
     val createdAt: Instant = Instant.fromEpochMilliseconds(0),
     val activity: Activity = Activity.ReadingFast(),
-    val notice: Notice? = null,
+    private val actionNotice: Notice? = null,
+    private val saveFailed: Boolean = false,
 ) {
+    /** A write can fail before or after a model run finishes. Show the failure first, then offer undo. */
+    val notice: Notice? get() = if (saveFailed) Notice.SAVE_FAILED else actionNotice
+
     /** The text of the whole document. */
-    val markdown: String = joinPages(pages.map { it.markdown })
+    val markdown: String by lazy { joinPages(pages.map { it.markdown }) }
 
     /** What the user has chosen or else what the text suggests. */
-    val tags: Set<DocumentTag> = chosenTags ?: tagsOf(markdown, pages.map { it.number })
+    val tags: Set<DocumentTag> by lazy { chosenTags ?: tagsOf(markdown, pages.map { it.number }) }
 
     /** The name or what the text suggests. Null if there is neither. */
-    val title: String? = name ?: documentTitle(markdown, tags)
+    val title: String? by lazy { name ?: documentTitle(markdown, tags) }
 
     /** What can be typed in, called, written to, opened or visited. */
     val findings: List<Finding> by lazy { findAll(markdown) }
@@ -143,7 +152,10 @@ data class DocumentState(
     /** What took place or was due after the document was scanned, in this order. Notes about another text do not count. */
     val events: List<Event> by lazy {
         val found = findEvents(markdown, title, scannedAt)
-        eventNotes?.takeIf { hasEventNotes }?.let { readEvents(it, markdown, scannedAt).with(found) } ?: found
+        val events = eventNotes?.takeIf { hasEventNotes }?.let { readEvents(it, markdown, scannedAt).with(found) } ?: found
+        if (events.isEmpty()) return@lazy events
+        val pins = PinNumbers(findings)
+        events.map { it.withoutPins(pins) }
     }
 
     /** Whose business cards were scanned, ready to be added to the contacts on the device. */

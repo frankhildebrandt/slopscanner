@@ -9,13 +9,25 @@
 
 ## Prüfen
 
-Vor jedem Commit am Kern beide Seiten testen und beide Apps bauen:
+Vor jedem Commit am Kern beide Seiten testen und beide Apps bauen.
 
 ```sh
-./gradlew :core:testAndroidHostTest :core:iosSimulatorArm64Test :app:assembleDebug
+./gradlew :core:testAndroidHostTest :core:iosSimulatorArm64Test :app:testDebugUnitTest :app:assembleDebug
 ```
 
-Der Build und die Tests der iOS-App stehen in der [README](README.md#ios). [SlopscannerTests](ios/SlopscannerTests) prüft nur, was es allein in Swift gibt. Testbilder sind immer synthetisch, nie echte Dokumente.
+Danach das Xcode-Projekt erzeugen und die [iOS-App im Simulator testen](README.md#ios). Der Gradle-Test für iOS prüft nur den Kern. [SlopscannerTests](ios/SlopscannerTests) prüft nur, was es allein in Swift gibt. Testbilder sind immer synthetisch, nie echte Dokumente.
+
+- Gemeinsame Fälle gehören nach `core/src/commonTest`. Für Fotos, die eine echte Grafikbibliothek brauchen, gibt es `core/src/iosTest`. Der Android-Hosttest hat keine Android-Grafik.
+- Bei einer `MutableList` im Kern kann der Android-Compiler für `removeLast()` die neuere Java-Methode wählen. Auf JDK 17 scheitert der Hosttest dann mit `NoSuchMethodError`. `removeAt(list.lastIndex)` funktioniert auch dort.
+- Nach Textänderungen prüft `python3 .github/check_translations.py` die Sprachdateien beider Apps auf fehlende Einträge, Pluralformen und Platzhalter.
+- Für Routen simuliert `FakeWeb` die Dienste. Nachzeichnen und Kalibrieren bleiben offline. Die manuelle Suche überspringt OCR und Ortssuche. Prüfe auch Abbruch, Drehen, erneutes Öffnen und ältere Routendateien. Teste Zugangsbeschränkungen in beiden Richtungen und an Kreuzungen. Unbekannte Lücken und bekannte Sperrungen haben unterschiedliche Markierungen. Die Abschnittsnummern auf Karte, in Weghinweisen und im GPX müssen übereinstimmen.
+- Für das Sprachmodell liefern Testimplementierungen von `LanguageModel` die Antworten. Die Installer-Tests arbeiten mit kleinen Testdateien. Dafür braucht es weder das Modell noch einen Zugang zu Hugging Face.
+
+## Lokales Sprachmodell
+
+Dateiname, feste Revision, Download-Adresse, Prüfsumme und Kontextgröße für beide Apps stehen in [Gemma.kt](core/src/commonMain/kotlin/io/hildebrandt/slopscanner/recognition/Gemma.kt). Bei einem Modellwechsel prüfen, ob eine bereits installierte Datei weiterverwendet werden darf. Die Apps erkennen sie am Dateinamen.
+
+Der Auftrag für „Genau lesen“ steht in [LanguageModel.kt](core/src/commonMain/kotlin/io/hildebrandt/slopscanner/recognition/LanguageModel.kt). [TextTask.kt](core/src/commonMain/kotlin/io/hildebrandt/slopscanner/summary/TextTask.kt) enthält die Aufträge für Fragen, Zusammenfassungen und Termine. `prompt_language` bestimmt die Antwortsprache. Jede Ausgabe enthält den gesamten bisherigen Text. Eine leere Antwort darf keine Korrektur löschen.
 
 ## Wo steht was?
 
@@ -27,7 +39,7 @@ Der Build und die Tests der iOS-App stehen in der [README](README.md#ios). [Slop
 | QR-Codes finden; das Vergrößern für sehr kleine steht in `recognition/CodeSearch` im Kern | `recognition/MlKitCodeLocator` in `core/src/androidMain` | `recognition/VisionCodeLocator` in `core/src/iosMain` |
 | Kontakt aus einer Visitenkarte; was darauf steht, finden `contact` und `session/DocumentContacts` im Kern | `contact/ContactIntent`, `ui/document/ContactSaver` | `Document/ContactSheet`, `Document/SystemContact` |
 | Fotos und PDFs laden, Pixel, Schriften, Zeichnen | `core/src/androidMain` Bitmap, Canvas | `core/src/iosMain` Core Graphics, Core Text |
-| Sprachmodell für „Genau lesen“, Zusammenfassungen, Fragen und Termine; die Prompts stehen in `summary` und `recognition` im Kern. Die Sprache der Antwort kommt aus dem Text `prompt_language` | `recognition/GemmaModel`, `model` | `Model` |
+| [Lokales Sprachmodell](#lokales-sprachmodell) laden, prüfen und ausführen | `recognition/GemmaModel`, `model` | `Model` |
 | Startseite, Bibliothek, Suche, Tags, Verzeichnis | `ui/library`; was sie zeigen, sammelt `Overview` im Kern | `Library` |
 | Einstellungen für die ganze App; gespeichert in `storage/Settings` im Kern, älteres komprimiert dort `storage/PhotoCompressor` | `ui/settings` | `Settings` |
 | Übersicht, Tags ändern, Text, Nachbau, Daten, Zusammenfassung, Fragen, Vergleichen | `ui/document/Document*`, `TagSheet`, `Section*`, `Finding*`, `CompareSheet`, `HtmlView` | `Document` |

@@ -50,7 +50,7 @@ fun DocumentText(
             )
         }
     }
-    val uncertainPage = state.pages.indexOfFirst { it.isUncertain }
+    val uncertainPage = state.pages.indexOfFirst { it.needsAccurateReading }
     Column(Modifier.fillMaxSize()) {
         if (state.isIdle && uncertainPage >= 0) AccurateSuggestion { onReadAccurately(uncertainPage) }
         HtmlView(

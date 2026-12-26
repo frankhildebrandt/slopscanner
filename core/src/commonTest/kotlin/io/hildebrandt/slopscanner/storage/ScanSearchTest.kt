@@ -36,6 +36,24 @@ class ScanSearchTest {
     }
 
     @Test
+    fun `search and excerpt see the same words across formatting and table boundaries`() {
+        val document = scan(3, "|Rech**nung**|Ma`ß`e|\n|:---|---:|\n|12|14|").copy(name = "Beleg")
+        val excerpt = listOf(document).search("rechnung masse").single().excerpt!!
+        assertEquals(listOf("Rechnung", "Maße", "12", "14"), excerpt.words)
+        assertEquals(setOf(0, 1), excerpt.hits)
+        for (markup in listOf("**", "---", "|")) assertEquals(emptyList(), listOf(document).search(markup))
+    }
+
+    @Test
+    fun `editing a page replaces the text used for a previous search`() {
+        val before = scan(3, "Rech**nung**").copy(name = "Beleg")
+        assertEquals(1, listOf(before).search("rechnung").size)
+        val after = before.copy(pages = listOf(before.pages.single().copy(markdown = "Quit**tung**")))
+        assertEquals(emptyList(), listOf(after).search("rechnung"))
+        assertEquals(listOf("Quittung"), listOf(after).search("quittung").single().excerpt?.words)
+    }
+
+    @Test
     fun `a title that is not in the text has no excerpt`() =
         assertNull(listOf(recipe.copy(name = "Omas Bester")).search("omas").single().excerpt)
 

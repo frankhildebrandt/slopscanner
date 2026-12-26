@@ -133,6 +133,7 @@ private fun Note(text: String) = Text(text, color = MaterialTheme.colorScheme.on
 
 private val ReminderFailure.message: Int
     @StringRes get() = when (this) {
+        ReminderFailure.CONTAINS_PIN -> R.string.stay_remove_pin
         ReminderFailure.NOT_FOUND -> R.string.stay_not_found
         ReminderFailure.BUSY -> R.string.route_busy
         ReminderFailure.OFFLINE -> R.string.stay_offline

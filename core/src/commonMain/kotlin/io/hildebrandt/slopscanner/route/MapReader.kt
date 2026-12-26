@@ -11,6 +11,7 @@ import io.hildebrandt.slopscanner.recognition.Box
 import io.hildebrandt.slopscanner.recognition.Corner
 import io.hildebrandt.slopscanner.recognition.MAX_EDGE
 import io.hildebrandt.slopscanner.recognition.TextLocator
+import kotlinx.coroutines.CancellationException
 import kotlin.math.roundToInt
 
 /** How much of the map around the line is read, as a share of the size of the line and at least of the photo. */
@@ -25,7 +26,15 @@ internal suspend fun TextLocator.readLabels(photo: Photo, line: List<Corner>, ph
     val part = photo.partAround(line.map { it * photoScale })
     val zoom = minOf(MAX_EDGE.toDouble() / maxOf(part.width, part.height), MAX_ZOOM)
     val excerpt = Pixels(part.width, part.height, photo.colorsIn(part)).toPhoto()
-    val reading = locate(excerpt.scaled((part.width * zoom).roundToInt(), (part.height * zoom).roundToInt()))
+    val reading = try {
+        fun scaledSide(side: Int) = (side * zoom).roundToInt().coerceAtLeast(1)
+        locate(excerpt.scaled(scaledSide(part.width), scaledSide(part.height)))
+    } catch (e: CancellationException) {
+        throw e
+    } catch (_: Exception) {
+        // A failure of the local recognizer, even an IOException, says nothing about the network.
+        throw RouteException(RouteFailure.READ_FAILED)
+    }
     return findLabels(reading, line) { box ->
         fun place(value: Int, start: Int) = ((value / zoom + start) / photoScale).roundToInt()
         Box(place(box.left, part.left), place(box.top, part.top), place(box.right, part.left), place(box.bottom, part.top))

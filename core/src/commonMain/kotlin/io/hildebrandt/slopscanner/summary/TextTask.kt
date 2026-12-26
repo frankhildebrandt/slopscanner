@@ -3,7 +3,10 @@ package io.hildebrandt.slopscanner.summary
 import kotlinx.datetime.LocalDate
 
 /** Keeps room for the text and the answer. */
-const val MAX_QUESTION_LENGTH = 500
+private const val MAX_QUESTION_LENGTH = 500
+
+/** Counts the same way in both apps and never sends half of a supplementary character to the model. */
+fun limitedQuestion(text: String): String = text.take(MAX_QUESTION_LENGTH).trimEnd { it.isHighSurrogate() }
 
 /** What the model writes about a part that does not help. Otherwise it would claim that the whole text says nothing. */
 internal const val NOTHING = "-"
@@ -29,6 +32,7 @@ internal fun summaryTask(language: String): TextTask {
 
 /** Does what the user asks for in a [question] of their own. It may ask for another language than the given one. */
 internal fun questionTask(question: String, language: String): TextTask {
+    require(question.isNotBlank() && question.length <= MAX_QUESTION_LENGTH) { "Invalid question length" }
     val request = "Request: $question"
     val rules = "Write in $language, unless the request asks for another language. $FACTS $FORMAT"
     return TextTask(

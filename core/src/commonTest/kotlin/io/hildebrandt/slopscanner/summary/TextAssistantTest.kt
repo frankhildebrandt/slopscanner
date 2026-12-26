@@ -19,6 +19,24 @@ private const val LANGUAGE = "Spanish"
 
 class TextAssistantTest {
     @Test
+    fun `questions are limited without splitting a character`() {
+        val prefix = "A".repeat(499)
+        assertEquals(prefix, limitedQuestion(prefix + "🌲?"))
+        assertEquals(prefix + "?", limitedQuestion(prefix + "?!"))
+    }
+
+    @Test
+    fun `an empty text or an invalid question starts no model work`() = runTest {
+        val model = Model { error("must not start") }
+        val assistant = TextAssistant(model)
+        assertFailsWith<IllegalStateException> { assistant.summarize("\n ", LANGUAGE) {} }
+        for (question in listOf(" ", "a".repeat(501))) {
+            assertFailsWith<IllegalArgumentException> { assistant.answer(question, "text", LANGUAGE) {} }
+        }
+        assertTrue(model.questions.isEmpty())
+    }
+
+    @Test
     fun `a short text is summarized at once`() = runTest {
         val model = Model { ModelAnswer("summary") }
         assertEquals("summary", TextAssistant(model).summarize("text", LANGUAGE) {})

@@ -44,7 +44,7 @@ struct DocumentQuestion: View {
                 .lineLimit(1...4)
                 .focused($isWriting)
                 .disabled(!state.isIdle)
-                .onChange(of: question) { question = String(question.prefix(OpenDocument.maxQuestionLength)) }
+                .onChange(of: question) { question = ScannerCore.summary.limitedQuestion(text: question) }
             Button(.ask, action: ask).glassButton(isProminent: true).disabled(!canAsk)
         }
         .padding(16)

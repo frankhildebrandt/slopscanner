@@ -1,5 +1,6 @@
 package io.hildebrandt.slopscanner.route
 
+import io.hildebrandt.slopscanner.storage.replaceText
 import okio.ByteString.Companion.encodeUtf8
 import okio.FileSystem
 import okio.IOException
@@ -22,7 +23,7 @@ internal class AnswerCache(private val folder: Path) {
     operator fun set(request: String, answer: String) {
         try {
             files.createDirectories(folder)
-            files.write(fileOf(request)) { writeUtf8(answer) }
+            fileOf(request).replaceText(answer)
             files.list(folder).sortedByDescending { files.metadata(it).lastModifiedAtMillis }.drop(MAX_ANSWERS).forEach(files::delete)
         } catch (_: IOException) {
         }

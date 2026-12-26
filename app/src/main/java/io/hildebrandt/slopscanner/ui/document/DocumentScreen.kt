@@ -61,7 +61,7 @@ fun DocumentScreen(viewModel: DocumentViewModel, startPage: Int?, onClose: () ->
     when {
         editedPage != null -> EditorScreen(document, state, editedPage, snackbar, onClose = { place = place.back() })
         routePage != null -> RouteScreen(
-            route = viewModel.openRoute(state.pages[routePage]),
+            route = document.openRoute(state.pages[routePage]),
             title = state.title ?: stringResource(R.string.untitled),
             onClose = { place = place.back() },
         )
@@ -89,7 +89,7 @@ fun DocumentScreen(viewModel: DocumentViewModel, startPage: Int?, onClose: () ->
                 viewModel, state, place, snackbar,
                 onPlace = { place = it },
                 onCompare = { comparedPlace = it.toString() },
-                onRoute = { viewModel.closeRoute(); place = place.copy(routePage = it) },
+                onRoute = { document.closeRoute(); place = place.copy(routePage = it) },
                 onReadAccurately = ::readAccurately,
                 onClose = onClose,
                 onDelete = onDelete,

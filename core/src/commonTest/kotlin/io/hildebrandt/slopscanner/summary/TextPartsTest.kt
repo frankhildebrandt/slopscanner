@@ -20,4 +20,11 @@ class TextPartsTest {
 
     @Test
     fun `an empty text has no parts`() = assertEquals(emptyList(), splitText("\n \n", maxTokens = 4))
+
+    @Test
+    fun `a long line keeps whole words and supplementary characters together`() {
+        assertEquals(listOf("12", "3456", "78"), splitText("12 3456 78", 4))
+        assertEquals(listOf("123", "🌲45", "67"), splitText("123🌲4567", 4))
+        assertEquals(listOf("🌲", "1"), splitText("🌲1", 1))
+    }
 }

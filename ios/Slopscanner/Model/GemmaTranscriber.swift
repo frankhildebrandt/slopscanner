@@ -23,7 +23,7 @@ final class GemmaTranscriber: KotlinBase, Transcriber {
             do {
                 onEnd(try await model.answer(prompt, about: photo, onOutput: onOutput))
             } catch {
-                Logger.model.error("The language model failed: \(error)")
+                if !Task.isCancelled { Logger.model.error("The language model failed: \(error)") }
                 onEnd(nil)
             }
         }

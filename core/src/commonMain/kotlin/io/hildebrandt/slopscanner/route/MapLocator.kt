@@ -19,7 +19,7 @@ private val SCALES = 1.0..150.0
 private const val OTHER_REGION = 20_000.0
 
 /** So many names have to agree, because two always do. The next best region must not be nearly as good. */
-private const val MIN_NAMES = 3
+internal const val MIN_NAMES = 3
 private const val MIN_LEAD = 1.2
 
 /** A name on the map and all places on earth that are called so. */
@@ -37,6 +37,7 @@ private class Hit(val label: MapLabel, val place: Corner)
  */
 internal fun locate(names: List<NamedPlaces>): Similarity? {
     val known = names.filter { it.places.isNotEmpty() }
+    if (known.size < MIN_NAMES) return null
     val guesses = known.flatMapIndexed { index, first -> known.drop(index + 1).flatMap { guess(first, it) } }
     val scored = guesses.map { it to known.score(it) }
     val (best, score) = scored.maxByOrNull { it.second } ?: return null

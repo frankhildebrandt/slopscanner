@@ -16,10 +16,16 @@ private val EARLIER = listOf(
 )
 
 /** How far each cell of a grid is from the nearest one that [isTarget], in cells. */
-internal fun distancesTo(width: Int, height: Int, isTarget: (Int) -> Boolean): FloatArray {
+internal fun distancesTo(width: Int, height: Int, checkActive: () -> Unit = {}, isTarget: (Int) -> Boolean): FloatArray {
     val distances = FloatArray(width * height) { if (isTarget(it)) 0f else FAR }
-    for (y in 0 until height) for (x in 0 until width) distances.relax(x, y, width, height, direction = 1)
-    for (y in height - 1 downTo 0) for (x in width - 1 downTo 0) distances.relax(x, y, width, height, direction = -1)
+    for (y in 0 until height) {
+        checkActive()
+        for (x in 0 until width) distances.relax(x, y, width, height, direction = 1)
+    }
+    for (y in height - 1 downTo 0) {
+        checkActive()
+        for (x in width - 1 downTo 0) distances.relax(x, y, width, height, direction = -1)
+    }
     return distances
 }
 

@@ -105,6 +105,17 @@ class StayTest {
     }
 
     @Test
+    fun `a PIN by the hotel name or city stays out of the search suggestion`() {
+        for (line in listOf("Hotel Adler PIN4711", "PIN4711 Hotel Adler", "Hotel Adler Türcode 4711", "Hotel Adler Código de acceso 4711")) {
+            val card = stay("$line\n88131 Lindau")
+            assertEquals(listOf("4711"), card?.pins, line)
+            assertEquals("Hotel Adler", card?.hotel, line)
+            assertNull(card?.address, line)
+        }
+        assertNull(stay("Hotel Adler\nPIN 4711\n88131 Lindau")?.address)
+    }
+
+    @Test
     fun `only a PIN for a room is a stay`() {
         assertNull(stay("Ihre neue PIN: 4711\nBewahren Sie sie getrennt von der Karte auf."))
         assertNull(stay("Hotel Adler\nZimmer 204"))

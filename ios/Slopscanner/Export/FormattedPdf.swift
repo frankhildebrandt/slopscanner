@@ -15,10 +15,9 @@ final class FormattedPdf: NSObject, WKNavigationDelegate {
         let paper = CGRect(
             x: 0, y: 0, width: Double(format.width) * Self.pointsPerMillimeter, height: Double(format.height) * Self.pointsPerMillimeter
         )
-        let folder = URL.cachesDirectory.appending(path: "formatted")
-        try? FileManager.default.removeItem(at: folder)
-        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        let file = folder.appending(path: name).appendingPathExtension("pdf")
+        let file = try await ScannerCore.export.reserveExportFile(
+            cache: URL.cachesDirectory.path(percentEncoded: false), name: "\(name).pdf"
+        ).url
         try PagePrinter(content: view.viewPrintFormatter(), paper: paper, margin: Self.margin).pdf().write(to: file)
         return file
     }

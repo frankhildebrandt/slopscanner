@@ -15,7 +15,7 @@ import io.hildebrandt.slopscanner.recognition.linePlaces
 import io.hildebrandt.slopscanner.recognition.locateAll
 import io.hildebrandt.slopscanner.recognition.toSource
 import io.hildebrandt.slopscanner.route.OpenRoute
-import io.hildebrandt.slopscanner.route.RouteFile
+import io.hildebrandt.slopscanner.route.RouteState
 import io.hildebrandt.slopscanner.stay.OpenReminder
 import io.hildebrandt.slopscanner.storage.ImportProgress
 import io.hildebrandt.slopscanner.storage.NewCode
@@ -40,7 +40,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.lastOrNull
+import kotlinx.coroutines.flow.last
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.updateAndGet
@@ -70,8 +70,9 @@ class OpenDocument(private val scanId: String, private val app: Scanner, private
     private val fastReader = FastReader(loader, app.photoReader)
     private val writer = DocumentWriter(loader, fastReader, app.pageRebuilder, app.platform.printer)
     private var modelWork: Job? = null
-    private var pagesBeforeReading = emptyList<DocumentPage>()
+    private val pagesBeforeReading = mutableMapOf<Path, DocumentPage>()
     private var splitSpreads: SplitSpreads? = null
+    private var route: OpenRoute? = null
     private val opening = viewScope.launch { showAndRead() }
 
     /** A blank name brings back the title from the text. */
@@ -84,6 +85,7 @@ class OpenDocument(private val scanId: String, private val app: Scanner, private
     /** Replaces the text of a page. */
     fun edit(original: Path, markdown: String) {
         val page = state.value.pages.find { it.original == original } ?: return
+        pagesBeforeReading.remove(original)
         changeText(original, markdown, page.recognized, page.doubts)
     }
 
@@ -112,6 +114,7 @@ class OpenDocument(private val scanId: String, private val app: Scanner, private
     /** Replaces the text of a block that the user has compared with the photo, so nothing in it is in doubt any more. */
     fun confirm(comparison: Comparison, parts: List<String>) {
         val page = comparison.page
+        pagesBeforeReading.remove(page.original)
         val markdown = if (parts == comparison.texts) page.markdown else comparison.block.replaceIn(page.markdown, parts)
         changeText(page.original, markdown, page.recognized, comparison.otherDoubts)
     }
@@ -122,9 +125,15 @@ class OpenDocument(private val scanId: String, private val app: Scanner, private
     }
 
     fun deletePage(original: Path) {
-        fastReader.forget(original)
+        forgetPage(original)
         _state.update { state -> state.copy(pages = state.pages.filter { it.original != original }) }
         save { deletePage(scanId, original) }
+    }
+
+    private fun forgetPage(original: Path) {
+        fastReader.forget(original)
+        pagesBeforeReading.remove(original)
+        if (route?.file == original) closeRoute()
     }
 
     /** Adds pages at the end or in place of [replaced] and reads them. */
@@ -132,8 +141,13 @@ class OpenDocument(private val scanId: String, private val app: Scanner, private
         app.pageImporter.add(pages, scanId, replaced, ::showProgress)
     }
 
-    /** Turns a page to the right by 90 degrees and reads it again. */
-    fun turnPage(original: Path) = changePages(listOf(original)) { app.pageImporter.turn(scanId, original) }
+    /** Only discard the old page after a successful turn. The user may have opened another map in the meantime. */
+    fun turnPage(original: Path) = changePages(emptyList()) {
+        val turned = app.pageImporter.turn(scanId, original) ?: return@changePages
+        val draft = route?.takeIf { it.file == original }?.draftForTurn()
+        forgetPage(original)
+        if (draft != null) route = routeFor(turned, draft)
+    }
 
     /** Makes all pages once more from their photos and reads them again. Changes to their text are lost. */
     fun remakePages() = changeAllPages { app.pageRemaker.remake(scanId, ::showProgress) }
@@ -156,14 +170,14 @@ class OpenDocument(private val scanId: String, private val app: Scanner, private
         app.scope.launch {
             opening.join()
             modelWork?.cancelAndJoin()
-            replaced.forEach(fastReader::forget)
+            replaced.forEach(::forgetPage)
             val notice = try {
                 change()
                 null
             } catch (_: IOException) {
                 Notice.IMPORT_FAILED
             }
-            _state.update { it.copy(activity = Activity.Idle, notice = notice) }
+            _state.update { it.copy(activity = Activity.Idle, actionNotice = notice) }
             viewScope.launch { showAndRead() }
         }
     }
@@ -187,13 +201,26 @@ class OpenDocument(private val scanId: String, private val app: Scanner, private
         }
     }
 
-    /** Opens the hiking route on a page that shows a map, or starts to look for one. */
-    fun openRoute(page: DocumentPage) = OpenRoute(page.original, app, viewScope) { route ->
-        _state.update { state -> state.withPage(page.original) { it.copy(route = route) } }
+    /** Keeps the last draft as long as it belongs to this page. A deleted page's file name can be used again. */
+    fun openRoute(page: DocumentPage): OpenRoute {
+        route?.takeIf { it.file == page.original }?.let { return it }
+        closeRoute()
+        return routeFor(page.original).also { route = it }
+    }
+
+    private fun routeFor(original: Path, draft: RouteState? = null) =
+        OpenRoute(original, app, viewScope, onFound = { found ->
+            _state.update { state -> state.withPage(original) { it.copy(route = found) } }
+        }, draft = draft)
+
+    /** Forgets the draft. Opening the page from its entry in the overview always shows the saved route. */
+    fun closeRoute() {
+        route?.close()
+        route = null
     }
 
     /** Lets the user be reminded of the PINs on the key card of a hotel. */
-    fun openReminder() = OpenReminder(scanId, app, viewScope)
+    fun openReminder() = OpenReminder(scanId, app, viewScope, state)
 
     /** Adds the [tag] or takes it away. From then on, the tags are no longer recognized from the text. */
     fun toggleTag(tag: DocumentTag) {
@@ -214,23 +241,29 @@ class OpenDocument(private val scanId: String, private val app: Scanner, private
         }
     }
 
-    /** Reads a page again with the language model. If it is an uncertain one, all of those are read. */
+    /** Reads a page again, including other uncertain pages only if their text has not been corrected. */
     fun readAccurately(page: Int) {
         val pages = state.value.pages
-        val targets = if (pages[page].isUncertain) pages.indices.filter { pages[it].isUncertain } else listOf(page)
-        pagesBeforeReading = pages
+        if (!state.value.isIdle || modelWork?.isActive == true || page !in pages.indices) return
+        val targets = if (pages[page].needsAccurateReading) pages.indices.filter { pages[it].needsAccurateReading } else listOf(page)
+        pagesBeforeReading.clear()
         modelWork = viewScope.launch {
+            _state.update { it.copy(actionNotice = null) }
             var notice: Notice? = null
             try {
-                val isTruncated = targets.map { transcribe(it) }.any { it }
-                notice = if (isTruncated) Notice.TRUNCATED else Notice.READ_AGAIN
+                val isTruncated = targets.map { transcribe(it, pages[it]) }.any { it }
+                notice = when {
+                    pagesBeforeReading.isEmpty() -> null
+                    isTruncated -> Notice.TRUNCATED
+                    else -> Notice.READ_AGAIN
+                }
             } catch (e: CancellationException) {
-                notice = Notice.READ_AGAIN.takeIf { state.value.pages != pagesBeforeReading }
+                notice = Notice.READ_AGAIN.takeIf { pagesBeforeReading.isNotEmpty() }
                 throw e
             } catch (_: Exception) {
-                notice = Notice.READ_FAILED
+                notice = if (pagesBeforeReading.isEmpty()) Notice.READ_FAILED else Notice.READ_PARTLY
             } finally {
-                _state.update { it.copy(activity = Activity.Idle, notice = notice) }
+                _state.update { it.copy(activity = Activity.Idle, actionNotice = notice) }
             }
         }
     }
@@ -271,12 +304,12 @@ class OpenDocument(private val scanId: String, private val app: Scanner, private
         failure: Notice,
         work: suspend (text: String, onProgress: (WritingProgress) -> Unit) -> Unit,
     ) {
-        if (!state.value.isIdle) return
+        if (!state.value.isIdle || modelWork?.isActive == true) return
         val text = state.value.markdown
         fun show(progress: WritingProgress) = _state.update { it.copy(activity = activity(progress)) }
-        show(WritingProgress())
         modelWork = viewScope.launch {
             try {
+                show(WritingProgress())
                 work(text, ::show)
             } catch (e: CancellationException) {
                 throw e
@@ -298,14 +331,25 @@ class OpenDocument(private val scanId: String, private val app: Scanner, private
         val spreads = splitSpreads
         if (state.value.notice == Notice.SPREADS_SPLIT && spreads != null) {
             addPages(spreads.photos.copy(splitting = Splitting.Never), spreads.originals)
-        } else {
-            pagesBeforeReading.forEach { changeText(it.original, it.markdown, it.recognized, it.doubts) }
+        } else if (state.value.notice?.canUndo == true) {
+            for (page in pagesBeforeReading.values) {
+                changeText(page.original, page.markdown, page.recognized, page.doubts)
+                _state.update { state -> state.withPage(page.original) { it.copy(isUncertain = page.isUncertain) } }
+            }
+            pagesBeforeReading.clear()
         }
     }
 
-    fun noticeShown() = _state.update { it.copy(notice = null) }
+    fun noticeShown() {
+        if (state.value.notice == Notice.SAVE_FAILED) {
+            _state.update { it.copy(saveFailed = false) }
+            return
+        }
+        if (state.value.isIdle) pagesBeforeReading.clear()
+        _state.update { it.copy(actionNotice = null) }
+    }
 
-    /** Writes the document to a file, which replaces the one from the last export. Its [name] has no extension. */
+    /** Writes a separate file for each export. Its [name] has no extension. */
     @Throws(IOException::class, CancellationException::class)
     suspend fun export(name: String, format: ExportFormat): Path = onMain { writeFile(name, format) }
 
@@ -326,7 +370,7 @@ class OpenDocument(private val scanId: String, private val app: Scanner, private
     private suspend fun showAndRead() {
         val scan = app.scans.find(scanId) ?: return
         val uncertain = state.value.pages.filter { it.isUncertain }.map { it.original }.toSet()
-        val routes = withContext(Dispatchers.IO) { scan.pages.map { RouteFile(it.original).load()?.route } }
+        val routes = withContext(Dispatchers.IO) { scan.pages.map { app.scans.loadRoute(it.original)?.route } }
         val pages = scan.pages.zip(routes) { page, route ->
             DocumentPage(
                 page.original, page.photo, page.raw, page.markdown.orEmpty(), page.number, page.original in uncertain,
@@ -344,7 +388,7 @@ class OpenDocument(private val scanId: String, private val app: Scanner, private
         findCodes(scan.pages.filter { it.codes == null })
         app.pageImporter.takeSplit(scanId)?.let { splitSpreads = it; showNotice(Notice.SPREADS_SPLIT) }
         _state.update { it.copy(activity = Activity.Idle) }
-        val difficult = unread.firstOrNull { state.value.pages[it].isUncertain }
+        val difficult = unread.firstOrNull { state.value.pages[it].needsAccurateReading }
         if (difficult != null && model.isInstalled) readAccurately(difficult)
     }
 
@@ -393,17 +437,26 @@ class OpenDocument(private val scanId: String, private val app: Scanner, private
      * Returns true if the text of the page did not fit. The model may write faster than its place in the photo
      * can be found, so only the latest text counts.
      */
-    private suspend fun transcribe(index: Int): Boolean {
+    private suspend fun transcribe(index: Int, page: DocumentPage): Boolean {
+        // A route may finish saving in the meantime, but a new photo or a manual edit invalidates this answer.
+        fun stillCurrent() = state.value.pages.getOrNull(index)?.let {
+            it.original == page.original && it.photo == page.photo && it.markdown == page.markdown && it.doubts == page.doubts
+        } == true
+        if (!stillCurrent()) return false
         _state.update { it.copy(activity = Activity.ReadingAccurately(index)) }
-        val page = state.value.pages[index]
         val result = model.answer(TRANSCRIPTION_PROMPT, page.photo)
             .conflate()
             .onEach { recognized ->
+                if (recognized.markdown.isBlank()) return@onEach
                 val position = fastReader.findPosition(page, recognized.markdown)
                 _state.update { it.copy(activity = Activity.ReadingAccurately(index, recognized.markdown, position)) }
             }
-            .lastOrNull() ?: return false
-        showRecognized(page.original, fastReader.addEmphasis(page, result.markdown))
+            .last()
+        check(result.markdown.isNotBlank()) { "The model returned no text" }
+        val markdown = fastReader.addEmphasis(page, result.markdown)
+        if (!stillCurrent()) return false
+        pagesBeforeReading[page.original] = page
+        showRecognized(page.original, markdown)
         _state.update { state -> state.withPage(page.original) { it.copy(isUncertain = false) } }
         return result.truncated
     }
@@ -411,7 +464,7 @@ class OpenDocument(private val scanId: String, private val app: Scanner, private
     /** Swift does not call from the main thread, on which everything about the document has to happen. */
     private suspend fun <T> onMain(action: suspend () -> T): T = withContext(Dispatchers.Main.immediate) { action() }
 
-    private fun showNotice(notice: Notice) = _state.update { it.copy(notice = notice) }
+    private fun showNotice(notice: Notice) = _state.update { it.copy(actionNotice = notice) }
 
     private fun save(change: suspend ScanStore.() -> Unit): Job = app.scope.launch { saveNow(change) }
 
@@ -419,7 +472,7 @@ class OpenDocument(private val scanId: String, private val app: Scanner, private
     private suspend fun saveNow(change: suspend ScanStore.() -> Unit) = try {
         app.scans.change()
     } catch (_: IOException) {
-        showNotice(Notice.SAVE_FAILED)
+        _state.update { it.copy(saveFailed = true) }
     }
 }
 

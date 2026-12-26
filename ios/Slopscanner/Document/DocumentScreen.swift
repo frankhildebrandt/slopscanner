@@ -14,7 +14,7 @@ struct DocumentScreen: View {
         }
         .navigationBarTitleDisplayMode(.inline)
         .task { if model == nil { model = DocumentModel(scan: scan, services: services) } }
-        .onDisappear { if model?.destination == nil { model?.close() } }
+        .onDisappear { if let model, model.destination == nil, model.route == nil { model.close() } }
     }
 }
 
@@ -34,8 +34,8 @@ private struct DocumentSheets: ViewModifier {
                 }
             }
             .sheet(isPresented: $model.isArranging) { ArrangeSheet(model: model) }
-            .fullScreenCover(isPresented: $model.findsRoute) {
-                if let route = model.route { RouteScreen(model: route, title: model.state.displayTitle) }
+            .fullScreenCover(item: $model.route) { route in
+                RouteScreen(model: route, title: model.state.displayTitle)
             }
             .sheet(isPresented: $model.isEditing) { EditorSheet(model: model) }
             .sheet(item: $model.comparedPlace) { CompareSheet(place: $0, document: model.document) }
