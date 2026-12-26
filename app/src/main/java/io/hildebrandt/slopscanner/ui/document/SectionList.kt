@@ -13,6 +13,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.hildebrandt.slopscanner.R
@@ -29,6 +30,7 @@ fun SectionList(
     onCompare: (BlockPlace) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val context = LocalContext.current
     val found = state.codes.map { it.content } + state.findings.map { it.text }
     Card(modifier, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
         Column {
@@ -47,6 +49,13 @@ fun SectionList(
                 description = found.joinToString().ifEmpty { stringResource(R.string.no_findings) },
                 count = { if (found.isNotEmpty()) Text(found.size.toString(), style = MaterialTheme.typography.labelLarge) },
             ) { onOpen(DocumentSection.FINDINGS) }
+            HorizontalDivider(Modifier.padding(horizontal = 16.dp))
+            SectionItem(
+                icon = R.drawable.ic_event,
+                title = DocumentSection.EVENTS.label,
+                description = state.events.joinToString { it.summary(context) }.ifEmpty { stringResource(R.string.no_events) },
+                count = { if (state.events.isNotEmpty()) Text(state.events.size.toString(), style = MaterialTheme.typography.labelLarge) },
+            ) { onOpen(DocumentSection.EVENTS) }
             HorizontalDivider(Modifier.padding(horizontal = 16.dp))
             SectionItem(
                 icon = R.drawable.ic_description,

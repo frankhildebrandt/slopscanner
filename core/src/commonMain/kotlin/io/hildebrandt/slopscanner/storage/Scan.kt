@@ -4,6 +4,7 @@ import io.hildebrandt.slopscanner.document.DocumentTag
 import io.hildebrandt.slopscanner.document.documentTitle
 import io.hildebrandt.slopscanner.document.joinPages
 import io.hildebrandt.slopscanner.document.tagsOf
+import io.hildebrandt.slopscanner.event.EventNotes
 import io.hildebrandt.slopscanner.finding.Finding
 import io.hildebrandt.slopscanner.finding.FindingKind
 import io.hildebrandt.slopscanner.finding.codeLink
@@ -40,8 +41,8 @@ data class ScanPage(
 
 /**
  * A saved document of at least one page. The [name] and the [chosenTags] are null until the user sets them. If it
- * [followsLines], its pages are warped until everything that looks like a line is straight. The [summary] and
- * the [answer] are null until the user asks for them.
+ * [followsLines], its pages are warped until everything that looks like a line is straight. The [summary],
+ * the [answer] and the [eventNotes] of the language model are null until the user asks for them.
  */
 data class Scan(
     val id: String,
@@ -52,6 +53,7 @@ data class Scan(
     val followsLines: Boolean = false,
     val summary: Summary? = null,
     val answer: Answer? = null,
+    val eventNotes: EventNotes? = null,
 ) {
     val createdAt: Instant = Instant.fromEpochMilliseconds(id.toLong())
 

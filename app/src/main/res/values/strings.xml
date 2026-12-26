@@ -263,6 +263,15 @@
     <string name="write_email">Write email</string>
     <string name="no_app">No app can open this.</string>
 
+    <!-- Events -->
+    <string name="events">Events</string>
+    <string name="no_events">No upcoming events found</string>
+    <string name="add_to_calendar">Add to calendar</string>
+    <string name="closer_search">A closer search also understands dates in longer sentences and often finds better titles.</string>
+    <string name="search_closer">Search more closely</string>
+    <string name="finding_events">Looking for events…</string>
+    <string name="events_failed">The search for events could not be finished.</string>
+
     <!-- Summary -->
     <string name="summarizing">Writing the summary…</string>
     <string name="part_of">Part %1$d of %2$d</string>

@@ -94,6 +94,24 @@ class OpenDocumentTest {
     }
 
     @Test
+    fun `events of the language model are kept until the text changes`() = runTest {
+        val model = AnsweringModel { flowOf(ModelAnswer("2023-12-02 | - | 19:00 | - | Party | Oxford")) }
+        val scanner = Scanner(folder, folder / "cache", UnusedPlatform.create(model))
+        val document = OpenDocument(SCAN, scanner, backgroundScope)
+        document.state.first { it.isIdle }
+        document.edit(photo, "Fest am 2. Dezember um 19 Uhr")
+        assertEquals("Fest am 2. Dezember um 19 Uhr" to false, document.state.value.let { it.events.single().title to it.hasEventNotes })
+        document.findEvents("English")
+        document.state.first { it.hasEventNotes }
+
+        scanner.scans.saveName(SCAN, "saved after the events")
+        val reopened = OpenDocument(SCAN, scanner, backgroundScope)
+        assertEquals("Party", reopened.state.first { it.isIdle }.events.single().title)
+        reopened.edit(photo, "Fest am 3. Dezember um 19 Uhr")
+        assertEquals(1 to false, reopened.state.value.let { it.events.size to it.hasEventNotes })
+    }
+
+    @Test
     fun `a summary that fails is reported and leaves the document usable`() = runTest {
         val scanner = Scanner(folder, folder / "cache", UnusedPlatform.create(AnsweringModel { flow { throw IOException("failed") } }))
         val document = OpenDocument(SCAN, scanner, backgroundScope)

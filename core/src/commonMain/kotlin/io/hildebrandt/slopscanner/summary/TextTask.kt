@@ -1,5 +1,7 @@
 package io.hildebrandt.slopscanner.summary
 
+import kotlinx.datetime.LocalDate
+
 /** Keeps room for the text and the answer. */
 const val MAX_QUESTION_LENGTH = 500
 
@@ -36,3 +38,13 @@ internal fun questionTask(question: String, language: String): TextTask {
             "If it does, note that as at most six short bullet points. $rules\n\n$request",
     )
 }
+
+/** Asks for the events after the day [scannedOn] in the form that EventNotes can read. The [language] is the one for the titles. */
+internal fun eventPrompt(scannedOn: LocalDate, language: String): String = """
+    List all events, appointments and deadlines in the text below that are after $scannedOn. Go through the text from beginning to end and leave none out. In a table, every row with a date is one.
+    Write one line for each, with exactly these six fields, and "-" for what the text does not tell:
+    first day | last day | start time | end time | title | place
+    Write days as YYYY-MM-DD and times as HH:MM with 24 hours. Take the day from the same sentence or row as the event. If its year is missing, take the next one after $scannedOn.
+    The title says in a few words in $language what takes place or is due, with all names as they are written.
+    Do not add anything that is not in the text. If there is nothing to list, answer only with "$NOTHING". Output no heading, no table and no code fence.
+""".trimIndent()

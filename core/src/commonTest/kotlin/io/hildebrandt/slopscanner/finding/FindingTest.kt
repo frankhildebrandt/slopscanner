@@ -93,6 +93,11 @@ class FindingTest {
     )
 
     @Test
+    fun `an empty cell does not move the others to another column`() = assertEquals(
+        listOf("Lindenallee 7, 50668 Köln"), addresses("|Hotel Adler|Jonas Weber|\n|---|---|\n||Lindenallee 7|\n|Zimmer 12|50668 Köln|"),
+    )
+
+    @Test
     fun `a number above a city is no street`() =
         assertTrue(addresses("11.222.333/4444\n20095 Hamburg\n\nRechnung Nr. 118\n50668 Köln").isEmpty())
 

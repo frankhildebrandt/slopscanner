@@ -3,6 +3,7 @@ package io.hildebrandt.slopscanner.session
 import io.hildebrandt.slopscanner.document.BlockPlace
 import io.hildebrandt.slopscanner.document.DocumentTag
 import io.hildebrandt.slopscanner.document.inOrder
+import io.hildebrandt.slopscanner.event.EventNotes
 import io.hildebrandt.slopscanner.export.ExportFormat
 import io.hildebrandt.slopscanner.page.Fold
 import io.hildebrandt.slopscanner.page.PageStyle
@@ -25,6 +26,7 @@ import io.hildebrandt.slopscanner.summary.Answer
 import io.hildebrandt.slopscanner.summary.Summary
 import io.hildebrandt.slopscanner.summary.TextAssistant
 import io.hildebrandt.slopscanner.summary.WritingProgress
+import kotlin.time.Instant
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -57,7 +59,7 @@ private const val NEIGHBOUR_DISTANCE = 2
  * the [viewScope], which has to run on the main thread.
  */
 class OpenDocument(private val scanId: String, private val app: Scanner, private val viewScope: CoroutineScope) {
-    private val _state = MutableStateFlow(DocumentState())
+    private val _state = MutableStateFlow(DocumentState(createdAt = Instant.fromEpochMilliseconds(scanId.toLong())))
     val state: StateFlow<DocumentState> = _state.asStateFlow()
 
     private val loader = app.platform.photoLoader
@@ -246,6 +248,16 @@ class OpenDocument(private val scanId: String, private val app: Scanner, private
         save { saveAnswer(scanId, answer) }
     }
 
+    /**
+     * Lets the language model look for events that the app has missed or not understood, and keeps the result until the
+     * text changes. The [language] is the English name of the one for the titles.
+     */
+    fun findEvents(language: String) = write(Activity::FindingEvents, Notice.EVENTS_FAILED) { text, onProgress ->
+        val notes = EventNotes.of(text, assistant.listEvents(text, state.value.scannedAt.date, language, onProgress))
+        _state.update { it.copy(eventNotes = notes) }
+        save { saveEventNotes(scanId, notes) }
+    }
+
     /** Runs [work] of the language model on the text of the document. */
     private fun write(
         activity: (WritingProgress) -> Activity,
@@ -313,7 +325,7 @@ class OpenDocument(private val scanId: String, private val app: Scanner, private
                 recognized = it.recognized.orEmpty(), codes = it.codes.orEmpty(), doubts = it.doubts,
             )
         }
-        _state.update { it.copy(name = scan.name, chosenTags = scan.chosenTags, pages = pages, style = scan.style, followsLines = scan.followsLines, summary = scan.summary, answer = scan.answer) }
+        _state.update { it.copy(name = scan.name, chosenTags = scan.chosenTags, pages = pages, style = scan.style, followsLines = scan.followsLines, summary = scan.summary, answer = scan.answer, eventNotes = scan.eventNotes) }
         val unread = scan.pages.indices.filter { scan.pages[it].markdown == null }
         readFast(unread)
         findCodes(scan.pages.filter { it.codes == null })

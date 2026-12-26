@@ -34,6 +34,7 @@ private extension Notice {
         case .SAVE_FAILED: .saveFailed
         case .SUMMARY_FAILED: .summaryFailed
         case .ANSWER_FAILED: .answerFailed
+        case .EVENTS_FAILED: .eventsFailed
         }
     }
 }
