@@ -283,6 +283,7 @@
     <string name="answer_failed">The answer could not be finished. Try a narrower question.</string>
 
     <!-- Route -->
+    <string name="route">Route</string>
     <string name="find_route">Find route</string>
     <string name="route_hint">Tap the start of the route, then a few places on its line and finally the end. Enlarge the map with two fingers to hit the line.</string>
     <string name="route_tracing">Following the line …</string>

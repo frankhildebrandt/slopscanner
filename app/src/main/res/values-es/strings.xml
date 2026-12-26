@@ -282,6 +282,7 @@
     <string name="answer_failed">No se pudo terminar la respuesta. Prueba con una pregunta más concreta.</string>
 
     <!-- Route -->
+    <string name="route">Ruta</string>
     <string name="find_route">Reconocer ruta</string>
     <string name="route_hint">Toca el inicio de la ruta, luego algunos puntos de la línea y por último el final. Amplía el mapa con dos dedos para acertar mejor.</string>
     <string name="route_tracing">Siguiendo la línea …</string>
