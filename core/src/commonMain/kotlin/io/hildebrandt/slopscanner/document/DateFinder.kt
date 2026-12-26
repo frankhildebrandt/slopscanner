@@ -1,6 +1,10 @@
 package io.hildebrandt.slopscanner.document
 
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZoneContext
+import kotlinx.datetime.toLocalDateTime
+import kotlin.time.Clock
+import kotlin.time.Instant
 
 private const val ORDINAL = """(?:\.|st|nd|rd|th|º)?"""
 
@@ -21,7 +25,7 @@ private val DAY_AND_MONTH = Regex("""(?<![\d.,/:])(\d{1,2})(?:\.\s?(\d{1,2})\.|/
 
 /** Without them, a few digits like 3.1. are the number of a section. */
 private val BEFORE_A_DATE = Regex(
-    """(?<!\p{L})(?:$WEEKDAY[.,]*|am|vom|von|bis|ab|zum|den|der|on|from|to|until|by|el|del|al|hasta)\s*$|[–-]\s*$""", RegexOption.IGNORE_CASE,
+    """(?<!\p{L})(?:$WEEKDAY[.,]*|am|vom|von|bis|ab|zum|den|der|on|from|to|until|by|el|del|al|hasta)\s*$|[–-]\s*$|(?:(?:an|ab)reise|check-?(?:in|out)|arrival|departure|llegada|salida)[:\s]*$""", RegexOption.IGNORE_CASE,
 )
 private const val TWO_DIGITS_EACH = 4
 
@@ -40,6 +44,11 @@ private val WORD = Regex("""\p{L}+""")
 
 /** A date and the text in front of it. */
 class FoundDate(val date: LocalDate, val label: String)
+
+/** The day it is where the user is. */
+internal fun today(): LocalDate = Clock.System.now().toLocalDate()
+
+internal fun Instant.toLocalDate(): LocalDate = toLocalDateTime(TimeZoneContext.System.currentTimeZone()).date
 
 /** A date and its [place] in a line. The [year] is null if it is left out. */
 internal class WrittenDate(val year: Int?, val month: Int, val day: Int, val place: IntRange)

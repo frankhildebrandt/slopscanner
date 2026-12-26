@@ -54,6 +54,7 @@
     <string name="show_all">Mostrar todos</string>
     <string name="tags">Etiquetas</string>
     <string name="directory">Directorio</string>
+    <string name="pins">PIN</string>
     <string name="phones">Números de teléfono</string>
     <string name="emails">Direcciones de correo</string>
     <string name="websites">Sitios web</string>
@@ -251,6 +252,7 @@
     <string name="export_failed">La exportación ha fallado.</string>
 
     <!-- Findings -->
+    <string name="pin">PIN</string>
     <string name="bank_account">Cuenta bancaria</string>
     <string name="call">Llamar</string>
     <string name="no_findings">No se encontró nada</string>
@@ -291,6 +293,26 @@
     <string name="ask">Preguntar</string>
     <string name="answering">Escribiendo la respuesta…</string>
     <string name="answer_failed">No se pudo terminar la respuesta. Prueba con una pregunta más concreta.</string>
+
+    <!-- Key card of a hotel -->
+    <string name="stay">Alojamiento</string>
+    <string name="stay_from">Desde el %s</string>
+    <string name="stay_query">Hotel con ciudad o dirección</string>
+    <string name="stay_sends">Al tocar «Recordar cerca del hotel», solo este texto va a la búsqueda de lugares de OpenStreetMap, nunca el PIN. «Estoy aquí ahora», en cambio, guarda tu ubicación en este dispositivo. La notificación muestra hotel, PIN y fechas, según tus ajustes también en la pantalla de bloqueo.</string>
+    <string name="stay_remind">Recordar cerca del hotel</string>
+    <string name="stay_here">Estoy aquí ahora</string>
+    <string name="stay_here_place">Tu ubicación al activarlo</string>
+    <string name="stay_location_unknown">Ahora no se conoce tu ubicación con suficiente precisión. Prueba al aire libre o junto a una ventana, o escribe la dirección.</string>
+    <string name="stay_active">Hasta el %s recibirás el PIN como notificación en cuanto llegues aquí:</string>
+    <string name="stay_stop">Dejar de recordar</string>
+    <string name="stay_over">Esta estancia ha terminado.</string>
+    <string name="stay_not_found">No se ha encontrado este lugar. Prueba con calle, número y ciudad.</string>
+    <string name="stay_offline">Sin conexión a Internet.</string>
+    <string name="stay_channel">PIN cerca del hotel</string>
+    <string name="stay_denied">Para esto debes permitir las notificaciones y la ubicación precisa «todo el tiempo». Además, la ubicación del dispositivo y su precisión deben estar activadas.</string>
+    <string name="stay_background_title">¿Permitir siempre la ubicación?</string>
+    <string name="stay_background">Solo así tu dispositivo nota que llegas al hotel con la aplicación cerrada. A continuación, elige «Permitir todo el tiempo». Slopscanner no envía tu ubicación.</string>
+    <string name="stay_unavailable">Para un recordatorio cerca del hotel, el dispositivo necesita los Servicios de Google Play.</string>
 
     <!-- Route -->
     <string name="route">Ruta</string>

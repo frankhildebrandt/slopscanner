@@ -15,6 +15,7 @@ import io.hildebrandt.slopscanner.session.Activity
 import io.hildebrandt.slopscanner.session.DocumentState
 import io.hildebrandt.slopscanner.ui.ImportView
 import io.hildebrandt.slopscanner.ui.rememberFindingActions
+import io.hildebrandt.slopscanner.ui.stay.StayCard
 
 /** Shows one [section] of the document on a screen of its own. */
 @Composable
@@ -42,7 +43,10 @@ fun SectionScreen(
                     val actions = remember(document) { PageGridActions(onOpen, document::movePage, document::addPages) }
                     if (state.pages.isNotEmpty()) PageGrid(state, actions, Modifier.fillMaxSize())
                 }
-                DocumentSection.FINDINGS -> FindingsList(state, rememberFindingActions(snackbar))
+                DocumentSection.FINDINGS -> {
+                    val actions = rememberFindingActions(snackbar)
+                    FindingsList(state, actions) { StayCard(it, viewModel.reminder, actions.open, viewModel::refreshReminders) }
+                }
                 DocumentSection.EVENTS -> EventList(
                     state, modelState, snackbar, document::findEvents, viewModel::downloadModel, viewModel::cancelDownload,
                 )

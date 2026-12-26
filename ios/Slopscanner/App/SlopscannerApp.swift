@@ -1,16 +1,21 @@
 import SwiftUI
+import UserNotifications
 
 @main
 struct SlopscannerApp: App {
     @Environment(\.scenePhase) private var phase
     @State private var library: LibraryModel
     private let services: Services
+    private let notificationTaps: NotificationTaps
 
     init() {
         URL.deleteOldPhotos()
         let services = Services()
         self.services = services
-        _library = State(initialValue: LibraryModel(services: services))
+        let library = LibraryModel(services: services)
+        _library = State(initialValue: library)
+        notificationTaps = NotificationTaps(onOpen: library.openIfPresent)
+        UNUserNotificationCenter.current().delegate = notificationTaps
     }
 
     var body: some Scene {
@@ -20,12 +25,17 @@ struct SlopscannerApp: App {
         }
         .onChange(of: phase) {
             switch phase {
-            case .active: library.importShared()
+            case .active: enter()
             case .background: leave()
             default: break
             }
         }
         .backgroundTask(.urlSession(ModelInstaller.sessionId)) { }
+    }
+
+    private func enter() {
+        library.importShared()
+        services.refreshReminders()
     }
 
     private func leave() {

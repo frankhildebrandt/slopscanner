@@ -60,6 +60,14 @@ final class LibraryModel {
         path.append(.scan(scan))
     }
 
+    /// Opens a scan that may have been deleted since the user was notified about it.
+    func openIfPresent(_ id: String) {
+        Task {
+            guard try await services.scanner.scans.find(id: id) != nil else { return }
+            path = [.scan(OpenScan(id: id))]
+        }
+    }
+
     /// Shows the scans with a tag, or all of them.
     func showScans(with tag: DocumentTag?) {
         self.tag = tag

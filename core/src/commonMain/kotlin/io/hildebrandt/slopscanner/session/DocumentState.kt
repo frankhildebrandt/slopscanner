@@ -21,6 +21,8 @@ import io.hildebrandt.slopscanner.page.PageFormat
 import io.hildebrandt.slopscanner.page.PageStyle
 import io.hildebrandt.slopscanner.recognition.LinePlace
 import io.hildebrandt.slopscanner.route.FoundRoute
+import io.hildebrandt.slopscanner.stay.Stay
+import io.hildebrandt.slopscanner.stay.findStay
 import io.hildebrandt.slopscanner.storage.ImportProgress
 import io.hildebrandt.slopscanner.storage.SavedCode
 import io.hildebrandt.slopscanner.summary.Answer
@@ -126,8 +128,11 @@ data class DocumentState(
     /** The name or what the text suggests. Null if there is neither. */
     val title: String? = name ?: documentTitle(markdown, tags)
 
-    /** What can be called, written to, opened or visited. */
+    /** What can be typed in, called, written to, opened or visited. */
     val findings: List<Finding> by lazy { findAll(markdown) }
+
+    /** What the text tells if it is the key card of a hotel. */
+    val stay: Stay? by lazy { findStay(markdown, findings, scannedAt.date) }
 
     /** When the document was scanned, by the clock of this device. */
     internal val scannedAt: LocalDateTime get() = createdAt.toLocalDateTime(TimeZoneContext.System.currentTimeZone())

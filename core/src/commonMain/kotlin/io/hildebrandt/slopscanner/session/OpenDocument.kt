@@ -16,6 +16,7 @@ import io.hildebrandt.slopscanner.recognition.locateAll
 import io.hildebrandt.slopscanner.recognition.toSource
 import io.hildebrandt.slopscanner.route.OpenRoute
 import io.hildebrandt.slopscanner.route.RouteFile
+import io.hildebrandt.slopscanner.stay.OpenReminder
 import io.hildebrandt.slopscanner.storage.ImportProgress
 import io.hildebrandt.slopscanner.storage.NewCode
 import io.hildebrandt.slopscanner.storage.NewPages
@@ -191,6 +192,9 @@ class OpenDocument(private val scanId: String, private val app: Scanner, private
         _state.update { state -> state.withPage(page.original) { it.copy(route = route) } }
     }
 
+    /** Lets the user be reminded of the PINs on the key card of a hotel. */
+    fun openReminder() = OpenReminder(scanId, app, viewScope)
+
     /** Adds the [tag] or takes it away. From then on, the tags are no longer recognized from the text. */
     fun toggleTag(tag: DocumentTag) {
         val tags = state.value.tags.let { if (tag in it) it - tag else it + tag }.inOrder()
@@ -329,7 +333,12 @@ class OpenDocument(private val scanId: String, private val app: Scanner, private
                 recognized = page.recognized.orEmpty(), codes = page.codes.orEmpty(), doubts = page.doubts, route = route,
             )
         }
-        _state.update { it.copy(name = scan.name, chosenTags = scan.chosenTags, pages = pages, style = scan.style, followsLines = scan.followsLines, summary = scan.summary, answer = scan.answer, eventNotes = scan.eventNotes) }
+        _state.update {
+            it.copy(
+                name = scan.name, chosenTags = scan.chosenTags, pages = pages, style = scan.style, followsLines = scan.followsLines,
+                summary = scan.summary, answer = scan.answer, eventNotes = scan.eventNotes,
+            )
+        }
         val unread = scan.pages.indices.filter { scan.pages[it].markdown == null }
         readFast(unread)
         findCodes(scan.pages.filter { it.codes == null })
