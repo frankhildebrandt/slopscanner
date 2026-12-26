@@ -59,7 +59,7 @@ class RoutePackageTest {
         assertEquals(RouteFailure.TOO_LARGE, failure)
     }
 
-    /** Writes numbers as route-package/build.py does. The number of points has a sign bit like all others. */
+    /** Writes numbers as build.py in the repository slopscanner-maps does. The number of points has a sign bit like all others. */
     private fun cell(x: Int, y: Int, vararg numbers: Int) {
         val bytes = Buffer()
         for (number in numbers) {
