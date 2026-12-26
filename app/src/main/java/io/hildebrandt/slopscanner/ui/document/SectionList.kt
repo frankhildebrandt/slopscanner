@@ -20,6 +20,7 @@ import io.hildebrandt.slopscanner.document.BlockPlace
 import io.hildebrandt.slopscanner.session.DocumentState
 import io.hildebrandt.slopscanner.ui.MarkerColor
 import io.hildebrandt.slopscanner.ui.SectionItem
+import io.hildebrandt.slopscanner.ui.route.resultOf
 
 /** Leads to what the app knows about the document, and says what is there. */
 @Composable
@@ -27,6 +28,7 @@ fun SectionList(
     state: DocumentState,
     onOpen: (DocumentSection) -> Unit,
     onCompare: (BlockPlace) -> Unit,
+    onRoute: (page: Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val found = state.codes.map { it.content } + state.findings.map { it.text }
@@ -40,6 +42,21 @@ fun SectionList(
                     count = { MarkedCount(doubts.size) },
                 ) { onCompare(doubts.first()) }
                 HorizontalDivider(Modifier.padding(horizontal = 16.dp))
+            }
+            state.pages.forEachIndexed { index, page ->
+                page.route?.let { route ->
+                    SectionItem(
+                        icon = R.drawable.ic_route,
+                        title = R.string.route,
+                        description = resultOf(route),
+                        count = {
+                            if (state.pages.size > 1) {
+                                Text(stringResource(R.string.page_number, index + 1), style = MaterialTheme.typography.labelLarge)
+                            }
+                        },
+                    ) { onRoute(index) }
+                    HorizontalDivider(Modifier.padding(horizontal = 16.dp))
+                }
             }
             SectionItem(
                 icon = R.drawable.ic_data,

@@ -17,7 +17,7 @@ Auf einer Wanderkarte, in einem Wanderführer oder auf einer Infotafel ist eine 
 
 Bei einem Rundweg tippst du zum Schluss wieder auf den Start.
 
-Die gefundene Route bleibt bei der Seite gespeichert. Wählst du dort wieder „Route erkennen“, siehst du sie sofort und kannst sie auch ohne Internet teilen. Eine neue Suche ersetzt sie, und mit der Seite wird sie gelöscht. Auch „Neu verarbeiten“ entfernt sie.
+Die gefundene Route bleibt bei der Seite gespeichert. In der Übersicht des Dokuments steht sie als eigener Punkt „Route“ mit Länge und Einschätzung. Ein Tipp öffnet sie sofort, auch ohne Internet, und du kannst sie dort teilen. Eine neue Suche ersetzt sie, und mit der Seite wird sie gelöscht. Auch „Neu verarbeiten“ entfernt sie.
 
 ## Was das Ergebnis bedeutet
 
