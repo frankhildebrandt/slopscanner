@@ -34,6 +34,7 @@ extension Activity {
         case let .readingFast(reading): String(localized: .readingFast).with(page: reading.value.page, of: pageCount)
         case let .summarizing(summarizing): summarizing.value.progress.message(.summarizing)
         case let .answering(answering): answering.value.progress.message(.answering)
+        case let .findingEvents(finding): finding.value.progress.message(.findingEvents)
         case let .creatingPdf(creating): String(localized: .creatingPdf).with(page: creating.value.page, of: pageCount)
         case let .readingAccurately(reading):
             String(localized: reading.value.text.isEmpty ? .startingModel : .readingAccurately).with(page: reading.value.page, of: pageCount)

@@ -16,6 +16,7 @@ Die App ist noch jung: Android wurde bisher nur im Emulator getestet, das iPhone
 - **Bücher:** Doppelseiten werden in zwei Seiten geteilt. Seitenzahlen und Kolumnentitel stehen nicht im Text, Sätze und getrennte Wörter laufen über den Seitenwechsel weiter. Die gedruckte Seitenzahl erscheint als Marke im Text.
 - **Belege:** Rechnungen und Kassenbons heißen von selbst nach Datum und Aussteller, zum Beispiel „2026-03-14 Hotel Adler“. So heißt auch die exportierte Datei. Der Name lässt sich ändern.
 - **Daten:** Telefonnummern, E-Mail-Adressen, Websites, Anschriften und Bankkonten stehen unter „Gefundene Daten“. Ein Tipp ruft an, schreibt eine E-Mail, öffnet die Website oder zeigt den Ort auf der Karte. Alles lässt sich einzeln kopieren. QR-Codes werden ausgeschnitten und gespeichert, ihr Inhalt steht daneben.
+- **Termine:** Termine aus Einladungen, Briefen und Kalenderseiten stehen in der Übersicht des Dokuments, mit Uhrzeit und Ort, wenn sie dabeistehen. Ein Tipp öffnet das ausgefüllte Formular des Kalenders. Gespeichert wird erst dort. „Genauer suchen“ liest den Text zusätzlich mit dem Sprachmodell.
 - **Visitenkarten:** Name, Firma, Position, Telefonnummern, E-Mail-Adressen, Website und Anschrift werden erkannt, auch aus QR-Codes mit einer vCard. „Kontakt übernehmen“ öffnet damit die Kontakte des Geräts. Dort legst du einen neuen Kontakt an oder ergänzt einen vorhandenen. Mehrere Karten in einem Dokument werden zu mehreren Kontakten. Deine Kontakte bekommt die App dabei nie zu sehen.
 - **Ordnen:** alle Seiten auf einen Blick, auch nachträglich hinzufügen, drehen, ersetzen, löschen und durch Halten und Ziehen verschieben. Dokumente lassen sich umbenennen.
 - **Startseite:** die letzten Scans mit Vorschau, die häufigsten Tags mit ihrer Anzahl und ein Verzeichnis. Es sammelt aus allen Scans Telefonnummern, E-Mail-Adressen, Websites, Anschriften, Bankkonten und QR-Codes. Unter jedem Eintrag stehen die Scans, aus denen er stammt.
@@ -33,7 +34,7 @@ Die App ist noch jung: Android wurde bisher nur im Emulator getestet, das iPhone
 
 ## Was braucht Internet?
 
-Aufnehmen und Lesen laufen immer auf dem Gerät. Nur das Sprachmodell [Gemma 4 E2B](https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm) für „Genau lesen“, Zusammenfassungen und Fragen wird einmal geladen (2,5 GB, nur über WLAN).
+Aufnehmen und Lesen laufen immer auf dem Gerät. Nur das Sprachmodell [Gemma 4 E2B](https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm) für „Genau lesen“, Zusammenfassungen, Fragen und „Genauer suchen“ bei Terminen wird einmal geladen (2,5 GB, nur über WLAN).
 
 Die Suche nach einer Wanderroute braucht jedes Mal Internet. Sie verbindet sich erst, wenn du auf „Route im Netz suchen“ tippst, und schickt nie das Foto. Weil freie Dienste antworten, sind auf jedem Gerät höchstens 5 Suchen am Tag möglich:
 
@@ -103,6 +104,7 @@ Der Kern besteht aus diesen Paketen:
 | `recognition` | Zuschnitt, Texterkennung mit ML Kit oder Vision, Layout, Seitenzahlen und Hervorhebungen |
 | `document` | Markdown als gemeinsames Format, Umwandlung in HTML, Word und PDF |
 | `finding` | Telefonnummern, Adressen und anderes finden, womit man direkt etwas tun kann |
+| `event` | Termine mit Tag, Uhrzeit und Ort finden und die Funde des Sprachmodells am Text prüfen |
 | `contact` | Aus dem Text oder QR-Code einer Visitenkarte einen Kontakt machen |
 | `route` | Route auf einer Wanderkarte verfolgen, auf der Erde wiederfinden und als GPX schreiben |
 | `summary` | Texte jeder Länge mit dem Sprachmodell zusammenfassen und Fragen dazu beantworten |
@@ -121,6 +123,7 @@ Der Kern besteht aus diesen Paketen:
 - Ein Buch wird an gedruckten Seitenzahlen ab 10 erkannt, ein Rezept an mindestens drei Zutaten mit Menge, ein Einkaufszettel an mindestens drei bekannten Waren ohne Preis.
 - Andere Tags erkennt die App an festen Begriffen auf der ersten Seite. Steht dort keiner davon oder ist er falsch gelesen, setzt man den Tag von Hand. Danach ändert die App die Tags dieses Dokuments nicht mehr.
 - Eine Anschrift wird nur gefunden, wenn auf Straße und Hausnummer gleich Postleitzahl und Ort folgen. Faxnummern werden ausgelassen. Ein verlesenes Bankkonto fällt durch seine Prüfziffern auf und fehlt dann.
+- Termine zeigt die App nur, wenn sie nach dem Scan liegen. Fehlt das Jahr, nimmt sie das nächste passende. Vergleiche Tag und Uhrzeit mit dem Foto, bevor du speicherst. Vom Sprachmodell übernimmt sie nur Tage, die auch im Text stehen. Bei Uhrzeiten prüft sie nur, ob die Stunde irgendwo vorkommt.
 - Eine Visitenkarte wird daran erkannt, dass außer Kontaktdaten kaum etwas darauf steht und eine E-Mail-Adresse oder Website dabei ist. Bei anderen setzt man den Tag „Visitenkarte“ von Hand. Name, Firma und Position können vertauscht sein oder fehlen, vor allem ohne persönliche E-Mail-Adresse. Vor dem Speichern lässt sich alles ändern.
 - Beim Ergänzen eines Kontakts kommen alle Angaben der Karte dazu. Veraltete löscht man selbst, und was schon im Kontakt stand, kann danach doppelt dort stehen.
 - QR-Codes werden im ganzen Foto gesucht, also auch neben der Seite. Auch sehr kleine werden gelesen, solange ein Punkt des Codes im Foto etwa zwei Pixel breit und scharf ist. In älteren Scans ohne Treffer sucht die App beim nächsten Öffnen noch einmal.

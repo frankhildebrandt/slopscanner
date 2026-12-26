@@ -26,10 +26,11 @@ Der Build und die Tests der iOS-App stehen in der [README](README.md#ios). [Slop
 | QR-Codes finden; das Vergrößern für sehr kleine steht in `recognition/CodeSearch` im Kern | `recognition/MlKitCodeLocator` in `core/src/androidMain` | `recognition/VisionCodeLocator` in `core/src/iosMain` |
 | Kontakt aus einer Visitenkarte; was darauf steht, finden `contact` und `session/DocumentContacts` im Kern | `contact/ContactIntent`, `ui/document/ContactSaver` | `Document/ContactSheet`, `Document/SystemContact` |
 | Fotos und PDFs laden, Pixel, Schriften, Zeichnen | `core/src/androidMain` Bitmap, Canvas | `core/src/iosMain` Core Graphics, Core Text |
-| Sprachmodell für „Genau lesen“, Zusammenfassungen und Fragen; die Prompts stehen in `summary` und `recognition` im Kern. Die Sprache der Antwort kommt aus dem Text `prompt_language` | `recognition/GemmaModel`, `model` | `Model` |
+| Sprachmodell für „Genau lesen“, Zusammenfassungen, Fragen und Termine; die Prompts stehen in `summary` und `recognition` im Kern. Die Sprache der Antwort kommt aus dem Text `prompt_language` | `recognition/GemmaModel`, `model` | `Model` |
 | Startseite, Bibliothek, Suche, Tags, Verzeichnis | `ui/library`; was sie zeigen, sammelt `Overview` im Kern | `Library` |
 | Einstellungen für die ganze App; gespeichert in `storage/Settings` im Kern, älteres komprimiert dort `storage/PhotoCompressor` | `ui/settings` | `Settings` |
 | Übersicht, Tags ändern, Text, Nachbau, Daten, Zusammenfassung, Fragen, Vergleichen | `ui/document/Document*`, `TagSheet`, `Section*`, `Finding*`, `CompareSheet`, `HtmlView` | `Document` |
+| Termine; Finden und Prüfen steht in `event` im Kern. Das Formular gehört der Kalender-App, deshalb braucht es keine Berechtigung | `ui/document/Event*`, `export/CalendarForm` | `Document/EventList`, `App/EventLabels`, `Export/CalendarForm` |
 | Eine Seite, Editor, Falz | `ui/document/Page*`, `EditorScreen`, `MarkdownEditor`, `SplitView` | `Page` |
 | Foto mit Zoom, Ablauf beim Import | `ui/ImportView`, `ui/document/Photo*`, `Zoom` | `Photo` |
 | Aufnehmen mit Hinweisen, Modus und Licht; ob ein Foto vor einer Wand gedreht wird, entscheidet `capture/DeviceTilt` im Kern | `ui/capture`; `LensWatch` liest Licht und Schärfe, `TiltSensor` die Haltung des Geräts | `Capture`; Licht, Schärfe und Haltung in `PageCamera` |
