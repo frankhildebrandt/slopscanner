@@ -1,7 +1,11 @@
 package io.hildebrandt.slopscanner.capture
 
+import io.hildebrandt.slopscanner.page.CHALK
+import io.hildebrandt.slopscanner.page.GREEN_BOARD
+import io.hildebrandt.slopscanner.page.PaintedBoard
 import io.hildebrandt.slopscanner.page.Pixels
 import io.hildebrandt.slopscanner.page.opaqueColor
+import io.hildebrandt.slopscanner.recognition.Corner
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -143,6 +147,15 @@ class CaptureGuideTest {
             }
         }
         assertEquals(Hint.REFLECTION, watch(page, CaptureMode.ASSISTED).last().hint)
+    }
+
+    @Test
+    fun `takes a blackboard once the device is held sideways`() {
+        fun board(corners: List<Corner>) = PaintedBoard(GREEN_BOARD, listOf(CHALK), corners = corners).photograph(WIDTH, HEIGHT)
+        val across = board(listOf(Corner(.05, .3), Corner(.95, .3), Corner(.95, .7), Corner(.05, .7)))
+        assertEquals(Hint.TURN, watch(across).last().hint)
+        val upright = board(listOf(Corner(.9, .05), Corner(.9, .95), Corner(.1, .95), Corner(.1, .05)))
+        assertTrue(watch(upright, CaptureMode.ASSISTED).any { it.takesPhoto })
     }
 
     @Test

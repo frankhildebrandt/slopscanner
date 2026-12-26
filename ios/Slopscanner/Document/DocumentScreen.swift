@@ -27,8 +27,10 @@ private struct DocumentSheets: ViewModifier {
             .navigationDestination(item: $model.destination) { destination in
                 switch destination {
                 case .page: PageScreen(model: model)
-                case .findings: SectionScreen(model: model, title: .findings) { FindingsList(state: model.state) }
+                case .findings: SectionScreen(model: model, title: .findings) { FindingsList(model: model) }
+                case .events: SectionScreen(model: model, title: .events) { EventList(model: model) }
                 case .summary: SectionScreen(model: model, title: .summary) { DocumentSummary(model: model) }
+                case .question: SectionScreen(model: model, title: .askDocument) { DocumentQuestion(model: model) }
                 }
             }
             .sheet(isPresented: $model.isArranging) { ArrangeSheet(model: model) }
@@ -37,6 +39,9 @@ private struct DocumentSheets: ViewModifier {
             }
             .sheet(isPresented: $model.isEditing) { EditorSheet(model: model) }
             .sheet(item: $model.comparedPlace) { CompareSheet(place: $0, document: model.document) }
+            .sheet(isPresented: Binding { model.savedContact != nil } set: { if !$0 { model.savedContact = nil } }) {
+                if let contact = model.savedContact { ContactSheet(contact: contact).ignoresSafeArea() }
+            }
             .sheet(isPresented: Binding { model.pageForModel != nil } set: { if !$0 { model.pageForModel = nil } }) {
                 ModelSheet(installer: model.installer) {
                     guard let page = model.pageForModel else { return }

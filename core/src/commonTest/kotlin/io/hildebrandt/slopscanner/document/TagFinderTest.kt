@@ -124,6 +124,14 @@ class TagFinderTest {
         assertTags(emptySet(), "Milch\nBrot\nEier\n\n$prose\n\n$prose\n\n$prose\n\n$prose")
     }
 
+    @Test
+    fun `business cards have little more than ways to reach someone`() {
+        assertTags(setOf(DocumentTag.BUSINESS_CARD), "Jonas Weber\nLeiter Vertrieb\n\nTel. 0221 5550142\njonas@adler.example")
+        assertTags(emptySet(), "Jonas Weber\nSeestraße 14\n88131 Lindau")
+        assertTags(emptySet(), "$prose\n\n$prose\n\n$prose\n\nTel. 0221 5550142\njonas@adler.example")
+        assertTags(setOf(DocumentTag.RECEIPT), "Tel. 0221 5550142\nwww.adler.example\n\n|Summe|12,40|")
+    }
+
     private fun assertTags(expected: Set<DocumentTag>, markdown: String, vararg numbers: Int?) =
         assertEquals(expected, tagsOf(markdown, numbers.toList()), markdown)
 }

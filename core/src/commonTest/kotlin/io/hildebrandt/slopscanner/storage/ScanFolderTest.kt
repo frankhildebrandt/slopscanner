@@ -2,6 +2,7 @@ package io.hildebrandt.slopscanner.storage
 
 import io.hildebrandt.slopscanner.page.PageLook
 import io.hildebrandt.slopscanner.page.PageStyle
+import io.hildebrandt.slopscanner.summary.Answer
 import io.hildebrandt.slopscanner.summary.Summary
 import okio.Path
 import kotlin.test.assertEquals
@@ -130,12 +131,14 @@ class ScanFolderTest {
     }
 
     @Test
-    fun `the summary is kept even if the pages change`() {
+    fun `the summary and the answer are kept even if the pages change`() {
         assertNull(folder.load()?.summary)
-        val summary = Summary.of("text", "An invoice:\n\n- 14.03.2026\n- 1.876,00 €")
+        val summary = Summary.of("text", "English", "An invoice:\n\n- 14.03.2026\n- 1.876,00 €")
+        val answer = Answer("When is it due?\nAnd how much?", "- 14.03.2026\n- 1.876,00 €")
         folder.saveSummary(summary)
+        folder.saveAnswer(answer)
         folder.remove(page(1))
-        assertEquals(summary, folder.load()?.summary)
+        assertEquals(summary to answer, folder.load()?.let { it.summary to it.answer })
     }
 
     @Test

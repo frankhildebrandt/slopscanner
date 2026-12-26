@@ -55,6 +55,7 @@
     <string name="show_all">Show all</string>
     <string name="tags">Tags</string>
     <string name="directory">Directory</string>
+    <string name="pins">PINs</string>
     <string name="phones">Phone numbers</string>
     <string name="emails">Email addresses</string>
     <string name="websites">Websites</string>
@@ -66,12 +67,12 @@
     <string name="capture_manual">Manual</string>
     <string name="capture_auto">Auto</string>
     <string name="capture_assisted">Full assistant</string>
-    <string name="hint_find_page">Get the whole page into the picture</string>
+    <string name="hint_find_page">Get the whole page or board into the picture</string>
     <string name="hint_more_light">Too dark, more light please</string>
     <string name="hint_closer">Closer</string>
     <string name="hint_farther">Farther away</string>
     <string name="hint_turn">Hold it sideways</string>
-    <string name="hint_from_above">Hold it straight above the page</string>
+    <string name="hint_from_above">Hold it straight, not at an angle</string>
     <string name="hint_reflection">Reflection. Move to the side a little</string>
     <string name="hint_hold_still">Hold still</string>
     <string name="hint_next_page">Got it. Next page or Done</string>
@@ -159,6 +160,7 @@
     <string name="tag_form">Form</string>
     <string name="tag_certificate">Certificate</string>
     <string name="tag_identity">ID</string>
+    <string name="tag_business_card">Business card</string>
     <string name="tag_book">Book</string>
     <string name="tag_recipe">Recipe</string>
     <string name="tag_letter">Letter</string>
@@ -220,6 +222,8 @@
     <string name="suggestion_title">Handwriting or hard to read?</string>
 
     <!-- Language model -->
+    <!-- What the prompts call the language of this file, always in English -->
+    <string name="prompt_language">English</string>
     <string name="model_missing">This needs a language model. It is downloaded once over Wi-Fi (2.5 GB).</string>
     <string name="model_download">Download model</string>
     <string name="model_download_title">Slopscanner language model</string>
@@ -249,10 +253,12 @@
     <string name="export_failed">The export failed.</string>
 
     <!-- Findings -->
+    <string name="pin">PIN</string>
     <string name="bank_account">Bank account</string>
     <string name="call">Call</string>
     <string name="no_findings">Nothing found</string>
     <string name="findings">Found details</string>
+    <string name="save_contact">Save contact</string>
     <string name="open_code">QR code · Open</string>
     <string name="open_website">Open website</string>
     <string name="qr_code">QR code</string>
@@ -261,19 +267,56 @@
     <string name="write_email">Write email</string>
     <string name="no_app">No app can open this.</string>
 
+    <!-- Events -->
+    <string name="events">Events</string>
+    <string name="no_events">No upcoming events found</string>
+    <string name="add_to_calendar">Add to calendar</string>
+    <string name="closer_search">A closer search also understands dates in longer sentences and often finds better titles.</string>
+    <string name="search_closer">Search more closely</string>
+    <string name="finding_events">Looking for events…</string>
+    <string name="events_failed">The search for events could not be finished.</string>
+
     <!-- Summary -->
     <string name="summarizing">Writing the summary…</string>
     <string name="part_of">Part %1$d of %2$d</string>
     <string name="summary">Summary</string>
     <string name="summary_missing">Not written yet</string>
     <string name="summary_old">Outdated</string>
-    <string name="summary_outdated">The text has changed since this summary was written.</string>
+    <string name="summary_outdated">This summary may no longer match the text or the language of the app.</string>
     <string name="summarize">Summarize</string>
     <string name="summarize_again">Summarize again</string>
-    <string name="nothing_to_summarize">There is no text to summarize.</string>
+    <string name="no_text">This document has no text.</string>
     <string name="summary_failed">The summary could not be written.</string>
 
+    <!-- Question -->
+    <string name="ask_document">Ask the document</string>
+    <string name="own_question">Your own question or task</string>
+    <string name="ask">Ask</string>
+    <string name="answering">Writing the answer…</string>
+    <string name="answer_failed">The answer could not be finished. Try a narrower question.</string>
+
+    <!-- Key card of a hotel -->
+    <string name="stay">Accommodation</string>
+    <string name="stay_from">From %s</string>
+    <string name="stay_query">Hotel with city, or address</string>
+    <string name="stay_sends">When you tap “Remind me near the hotel”, only this text goes to the place search of OpenStreetMap, never the PIN. “I am here right now” stores your location on this device instead. The notification shows hotel, PIN and dates, depending on your settings also on the lock screen.</string>
+    <string name="stay_remind">Remind me near the hotel</string>
+    <string name="stay_here">I am here right now</string>
+    <string name="stay_here_place">Your location when you turned this on</string>
+    <string name="stay_location_unknown">Your location is not known precisely enough right now. Try it outside or at a window, or enter the address.</string>
+    <string name="stay_active">Until %s you get the PIN as a notification as soon as you arrive here:</string>
+    <string name="stay_stop">Stop reminding me</string>
+    <string name="stay_over">This stay is over.</string>
+    <string name="stay_not_found">This place was not found. Try it with street, house number and city.</string>
+    <string name="stay_offline">No internet connection.</string>
+    <string name="stay_channel">PIN near the hotel</string>
+    <string name="stay_denied">This needs notifications and your precise location to be allowed “all the time”. The location of the device and its accuracy also have to be turned on.</string>
+    <string name="stay_background_title">Always allow location?</string>
+    <string name="stay_background">Only then does your device notice that you arrive at the hotel while the app is closed. Choose “Allow all the time” next. Slopscanner does not send your location.</string>
+    <string name="stay_unavailable">A reminder near the hotel needs Google Play services on the device.</string>
+
     <!-- Route -->
+    <string name="route">Route</string>
     <string name="find_route">Find route</string>
     <string name="route_hint">Tap the start of the route, then a few places on its line and finally the end. Enlarge the map with two fingers to hit the line.</string>
     <string name="route_tracing">Following the line …</string>

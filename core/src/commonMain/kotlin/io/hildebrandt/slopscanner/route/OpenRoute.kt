@@ -56,9 +56,14 @@ private class RouteMap(val pixels: Pixels, val photoScale: Double) {
 /**
  * The search for a hiking route on the map of a [file]. The user taps along the route, which works without a network.
  * Nothing is sent before [search]. The route that was found last is kept with the page and shown again the next time.
- * Everything else ends with the [viewScope], which has to run on the main thread.
+ * Everything else ends with the [viewScope], which has to run on the main thread. Every new route is given to [onFound].
  */
-class OpenRoute(val file: Path, private val app: Scanner, private val viewScope: CoroutineScope) {
+class OpenRoute internal constructor(
+    val file: Path,
+    private val app: Scanner,
+    private val viewScope: CoroutineScope,
+    private val onFound: (FoundRoute) -> Unit = {},
+) {
     private val _state = MutableStateFlow(RouteState())
     val state: StateFlow<RouteState> = _state.asStateFlow()
 
@@ -120,6 +125,7 @@ class OpenRoute(val file: Path, private val app: Scanner, private val viewScope:
     private suspend fun show(route: FoundRoute) {
         withContext(Dispatchers.IO) { saved.save(state.value.taps, state.value.line, route) }
         _state.update { it.copy(progress = null, route = route) }
+        onFound(route)
     }
 
     private fun changeTaps(taps: List<Corner>) {

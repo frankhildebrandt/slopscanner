@@ -12,7 +12,7 @@ import kotlin.time.Duration.Companion.milliseconds
 private const val MAX_NAMES = 20
 
 /** Nominatim allows one request per second. */
-private val PAUSE = 1_100.milliseconds
+internal val SEARCH_PAUSE = 1_100.milliseconds
 
 /** What is being done to find a route. */
 enum class RouteStep { READING, PLACES, TRAILS, MATCHING }
@@ -32,7 +32,7 @@ internal class RouteFinder(
     private val limit: DailyLimit,
 ) {
     private val cache = AnswerCache(answers)
-    private val pace = Pace(PAUSE)
+    private val pace = Pace(SEARCH_PAUSE)
 
     /** The [line] was traced on a copy of the [photo] that is [photoScale] times smaller. */
     suspend fun find(photo: Photo, line: TracedLine, photoScale: Double, show: (RouteProgress) -> Unit): FoundRoute = try {

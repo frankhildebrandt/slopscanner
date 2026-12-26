@@ -27,5 +27,14 @@ class DocumentTitleTest {
     }
 
     @Test
+    fun `a business card is named after its owner`() =
+        assertEquals("Jonas Weber", documentTitle("# Adler GmbH\n\nJonas Weber\n\nTel. 0221 5550142", setOf(DocumentTag.BUSINESS_CARD)))
+
+    @Test
+    fun `several business cards are named after the first one`() = assertEquals(
+        "Julia Brandt", documentTitle("JULIA BRANDT\nj.brandt@adler.example\n\nJonas Weber\njonas.weber@adler.example", setOf(DocumentTag.BUSINESS_CARD)),
+    )
+
+    @Test
     fun `file names are valid on every system`() = assertEquals("Rechnung 2026 118", fileNameOf("Rechnung 2026/118 …"))
 }

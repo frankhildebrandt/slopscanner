@@ -25,6 +25,7 @@ extension FindingKind {
     /// Names many of a kind.
     var label: LocalizedStringResource {
         switch self {
+        case .PIN: .pins
         case .PHONE: .phones
         case .EMAIL: .emails
         case .WEBSITE: .websites
@@ -36,6 +37,7 @@ extension FindingKind {
 
     var icon: String {
         switch self {
+        case .PIN: "key"
         case .PHONE: "phone"
         case .EMAIL: "envelope"
         case .WEBSITE: "globe"
@@ -47,9 +49,10 @@ extension FindingKind {
 }
 
 extension Finding {
-    /// What a tap does. A bank account and some codes can only be copied.
+    /// What a tap does. A PIN, a bank account and some codes can only be copied.
     var action: LocalizedStringResource {
         switch kind {
+        case .PIN: .pin
         case .PHONE: .call
         case .EMAIL: .writeEmail
         case .WEBSITE: .openWebsite

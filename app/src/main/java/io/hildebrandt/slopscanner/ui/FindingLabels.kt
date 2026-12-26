@@ -9,6 +9,7 @@ import io.hildebrandt.slopscanner.finding.FindingKind
 @get:DrawableRes
 val FindingKind.icon: Int
     get() = when (this) {
+        FindingKind.PIN -> R.drawable.ic_key
         FindingKind.PHONE -> R.drawable.ic_call
         FindingKind.EMAIL -> R.drawable.ic_mail
         FindingKind.WEBSITE -> R.drawable.ic_language
@@ -21,6 +22,7 @@ val FindingKind.icon: Int
 @get:StringRes
 val FindingKind.label: Int
     get() = when (this) {
+        FindingKind.PIN -> R.string.pins
         FindingKind.PHONE -> R.string.phones
         FindingKind.EMAIL -> R.string.emails
         FindingKind.WEBSITE -> R.string.websites
@@ -29,10 +31,11 @@ val FindingKind.label: Int
         FindingKind.CODE -> R.string.qr_codes
     }
 
-/** What a tap does. A bank account and some codes can only be copied. */
+/** What a tap does. A PIN, a bank account and some codes can only be copied. */
 @get:StringRes
 val Finding.action: Int
     get() = when (kind) {
+        FindingKind.PIN -> R.string.pin
         FindingKind.PHONE -> R.string.call
         FindingKind.EMAIL -> R.string.write_email
         FindingKind.WEBSITE -> R.string.open_website

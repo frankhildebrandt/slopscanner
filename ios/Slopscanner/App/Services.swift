@@ -19,8 +19,15 @@ final class Services {
             files: files.path(percentEncoded: false),
             cache: cache,
             fonts: Bundle.main.bundleURL.appending(path: "fonts").path(percentEncoded: false),
-            transcriber: transcriber
+            transcriber: transcriber,
+            notifier: StayNotifier()
         )
+        scanner.followStays()
+    }
+
+    /// Forgets the reminders of stays that have ended since the app was used last.
+    func refreshReminders() {
+        Task { [scanner] in try? await scanner.stayReminders.refresh() }
     }
 
     /// The language model takes a lot of memory, so it is only kept while the app is visible.

@@ -3,6 +3,7 @@ package io.hildebrandt.slopscanner.session
 import io.hildebrandt.slopscanner.document.BlockPlace
 import io.hildebrandt.slopscanner.document.DocumentTag
 import io.hildebrandt.slopscanner.document.inOrder
+import io.hildebrandt.slopscanner.event.EventNotes
 import io.hildebrandt.slopscanner.export.ExportFormat
 import io.hildebrandt.slopscanner.page.Fold
 import io.hildebrandt.slopscanner.page.PageStyle
@@ -11,16 +12,23 @@ import io.hildebrandt.slopscanner.page.Splitting
 import io.hildebrandt.slopscanner.recognition.TRANSCRIPTION_PROMPT
 import io.hildebrandt.slopscanner.recognition.cutOut
 import io.hildebrandt.slopscanner.recognition.linePlaces
+import io.hildebrandt.slopscanner.recognition.locateAll
 import io.hildebrandt.slopscanner.recognition.toSource
 import io.hildebrandt.slopscanner.route.OpenRoute
+import io.hildebrandt.slopscanner.route.RouteFile
+import io.hildebrandt.slopscanner.stay.OpenReminder
 import io.hildebrandt.slopscanner.storage.ImportProgress
 import io.hildebrandt.slopscanner.storage.NewCode
 import io.hildebrandt.slopscanner.storage.NewPages
 import io.hildebrandt.slopscanner.storage.ScanPage
 import io.hildebrandt.slopscanner.storage.ScanStore
 import io.hildebrandt.slopscanner.storage.SplitSpreads
-import io.hildebrandt.slopscanner.summary.Summarizer
+import io.hildebrandt.slopscanner.storage.groupByPhoto
+import io.hildebrandt.slopscanner.summary.Answer
 import io.hildebrandt.slopscanner.summary.Summary
+import io.hildebrandt.slopscanner.summary.TextAssistant
+import io.hildebrandt.slopscanner.summary.WritingProgress
+import kotlin.time.Instant
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -53,12 +61,12 @@ private const val NEIGHBOUR_DISTANCE = 2
  * the [viewScope], which has to run on the main thread.
  */
 class OpenDocument(private val scanId: String, private val app: Scanner, private val viewScope: CoroutineScope) {
-    private val _state = MutableStateFlow(DocumentState())
+    private val _state = MutableStateFlow(DocumentState(createdAt = Instant.fromEpochMilliseconds(scanId.toLong())))
     val state: StateFlow<DocumentState> = _state.asStateFlow()
 
     private val loader = app.platform.photoLoader
     private val model = app.platform.languageModel
-    private val summarizer = Summarizer(model)
+    private val assistant = TextAssistant(model)
     private val fastReader = FastReader(loader, app.photoReader)
     private val writer = DocumentWriter(loader, fastReader, app.pageRebuilder, app.platform.printer)
     private var modelWork: Job? = null
@@ -179,8 +187,13 @@ class OpenDocument(private val scanId: String, private val app: Scanner, private
         }
     }
 
-    /** Starts to look for a hiking route on a page that shows a map. */
-    fun openRoute(page: DocumentPage) = OpenRoute(page.original, app, viewScope)
+    /** Opens the hiking route on a page that shows a map, or starts to look for one. */
+    fun openRoute(page: DocumentPage) = OpenRoute(page.original, app, viewScope) { route ->
+        _state.update { state -> state.withPage(page.original) { it.copy(route = route) } }
+    }
+
+    /** Lets the user be reminded of the PINs on the key card of a hotel. */
+    fun openReminder() = OpenReminder(scanId, app, viewScope)
 
     /** Adds the [tag] or takes it away. From then on, the tags are no longer recognized from the text. */
     fun toggleTag(tag: DocumentTag) {
@@ -222,28 +235,60 @@ class OpenDocument(private val scanId: String, private val app: Scanner, private
         }
     }
 
-    /** Lets the language model summarize the text and keeps the result until the next summary. */
-    fun summarize() {
+    /**
+     * Lets the language model summarize the text and keeps the result until the next summary. The [language] is the
+     * English name of the one to write in.
+     */
+    fun summarize(language: String) = write(Activity::Summarizing, Notice.SUMMARY_FAILED) { text, onProgress ->
+        val summary = Summary.of(text, language, assistant.summarize(text, language, onProgress))
+        _state.update { it.copy(summary = summary) }
+        save { saveSummary(scanId, summary) }
+    }
+
+    /**
+     * Lets the language model answer a [question] about the text, or do what it asks for, and keeps the result until the
+     * next question. The [language] is the English name of the one to write in.
+     */
+    fun ask(question: String, language: String) = write(Activity::Answering, Notice.ANSWER_FAILED) { text, onProgress ->
+        val answer = Answer(question, assistant.answer(question, text, language, onProgress))
+        _state.update { it.copy(answer = answer) }
+        save { saveAnswer(scanId, answer) }
+    }
+
+    /**
+     * Lets the language model look for events that the app has missed or not understood, and keeps the result until the
+     * text changes. The [language] is the English name of the one for the titles.
+     */
+    fun findEvents(language: String) = write(Activity::FindingEvents, Notice.EVENTS_FAILED) { text, onProgress ->
+        val notes = EventNotes.of(text, assistant.listEvents(text, state.value.scannedAt.date, language, onProgress))
+        _state.update { it.copy(eventNotes = notes) }
+        save { saveEventNotes(scanId, notes) }
+    }
+
+    /** Runs [work] of the language model on the text of the document. */
+    private fun write(
+        activity: (WritingProgress) -> Activity,
+        failure: Notice,
+        work: suspend (text: String, onProgress: (WritingProgress) -> Unit) -> Unit,
+    ) {
         if (!state.value.isIdle) return
         val text = state.value.markdown
-        _state.update { it.copy(activity = Activity.Summarizing()) }
+        fun show(progress: WritingProgress) = _state.update { it.copy(activity = activity(progress)) }
+        show(WritingProgress())
         modelWork = viewScope.launch {
             try {
-                val markdown = summarizer.summarize(text) { progress -> _state.update { it.copy(activity = Activity.Summarizing(progress)) } }
-                val summary = Summary.of(text, markdown)
-                _state.update { it.copy(summary = summary) }
-                save { saveSummary(scanId, summary) }
+                work(text, ::show)
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
-                showNotice(Notice.SUMMARY_FAILED)
+                showNotice(failure)
             } finally {
                 _state.update { it.copy(activity = Activity.Idle) }
             }
         }
     }
 
-    /** Stops the language model, whether it is reading or writing a summary. */
+    /** Stops the language model, whether it is reading or writing. */
     fun stopModel() {
         modelWork?.cancel()
     }
@@ -281,16 +326,22 @@ class OpenDocument(private val scanId: String, private val app: Scanner, private
     private suspend fun showAndRead() {
         val scan = app.scans.find(scanId) ?: return
         val uncertain = state.value.pages.filter { it.isUncertain }.map { it.original }.toSet()
-        val pages = scan.pages.map {
+        val routes = withContext(Dispatchers.IO) { scan.pages.map { RouteFile(it.original).load()?.route } }
+        val pages = scan.pages.zip(routes) { page, route ->
             DocumentPage(
-                it.original, it.photo, it.raw, it.markdown.orEmpty(), it.number, it.original in uncertain,
-                recognized = it.recognized.orEmpty(), codes = it.codes.orEmpty(), doubts = it.doubts,
+                page.original, page.photo, page.raw, page.markdown.orEmpty(), page.number, page.original in uncertain,
+                recognized = page.recognized.orEmpty(), codes = page.codes.orEmpty(), doubts = page.doubts, route = route,
             )
         }
-        _state.update { it.copy(name = scan.name, chosenTags = scan.chosenTags, pages = pages, style = scan.style, followsLines = scan.followsLines, summary = scan.summary) }
+        _state.update {
+            it.copy(
+                name = scan.name, chosenTags = scan.chosenTags, pages = pages, style = scan.style, followsLines = scan.followsLines,
+                summary = scan.summary, answer = scan.answer, eventNotes = scan.eventNotes,
+            )
+        }
         val unread = scan.pages.indices.filter { scan.pages[it].markdown == null }
         readFast(unread)
-        scan.pages.filter { it.codes == null }.forEach { findCodes(it) }
+        findCodes(scan.pages.filter { it.codes == null })
         app.pageImporter.takeSplit(scanId)?.let { splitSpreads = it; showNotice(Notice.SPREADS_SPLIT) }
         _state.update { it.copy(activity = Activity.Idle) }
         val difficult = unread.firstOrNull { state.value.pages[it].isUncertain }
@@ -317,18 +368,25 @@ class OpenDocument(private val scanId: String, private val app: Scanner, private
         }
     }
 
+    /** The pages of an open book share a photo, which is searched only once. */
+    private suspend fun findCodes(pages: List<ScanPage>) {
+        val shared = withContext(Dispatchers.IO) { pages.groupByPhoto() }
+        val single = pages.filter { it.raw == null }.map { listOf(it) }
+        (shared + single).forEach { findCodesInPhoto(it) }
+    }
+
     /**
-     * Looks for codes in the photo as it was taken, because straightening a page can bend them until nothing can read
-     * them. If that fails, it is tried again the next time the document is opened.
+     * Looks for codes in the photo of these [pages] as it was taken, because straightening a page can bend them until
+     * nothing can read them. If that fails, it is tried again the next time the document is opened.
      */
-    private suspend fun findCodes(page: ScanPage) {
-        val photo = loader.load(page.raw ?: page.original)
+    private suspend fun findCodesInPhoto(pages: List<ScanPage>) {
+        val photo = loader.load(pages.first().let { it.raw ?: it.original })
         val codes = withContext(Dispatchers.Default) {
-            app.platform.codeLocator.locate(photo)?.map { NewCode(it.content, photo.cutOut(it)) }
+            app.platform.codeLocator.locateAll(photo)?.map { NewCode(it.content, photo.cutOut(it)) }
         } ?: return
-        saveNow { saveCodes(scanId, page.original, codes) }
-        val saved = app.scans.find(scanId)?.pages?.find { it.original == page.original }?.codes.orEmpty()
-        _state.update { state -> state.withPage(page.original) { it.copy(codes = saved) } }
+        pages.forEach { page -> saveNow { saveCodes(scanId, page.original, codes) } }
+        val saved = app.scans.find(scanId)?.pages.orEmpty().associate { it.original to it.codes.orEmpty() }
+        pages.forEach { page -> _state.update { state -> state.withPage(page.original) { it.copy(codes = saved[page.original].orEmpty()) } } }
     }
 
     /**

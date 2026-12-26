@@ -45,7 +45,7 @@ struct LibraryView: View {
             screen { DirectoryList(entries: library.overview?.entriesOf(kind: kind) ?? []) { library.open(OpenScan(id: $0)) } }
                 .navigationTitle(Text(kind.label))
         case .scan(let scan):
-            DocumentScreen(scan: scan, services: library.services) { library.delete(scan.id) }
+            DocumentScreen(scan: scan, services: library.services) { library.delete(scan.id) }.id(scan)
         }
     }
 

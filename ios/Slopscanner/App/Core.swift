@@ -4,18 +4,23 @@ import UIKit
 /// The names of the shared Kotlin core as the rest of the app uses them. No other file has to know its packages.
 typealias Activity = ScannerCore.session.Activity
 typealias BlockPlace = ScannerCore.document.BlockPlace
+typealias CalendarDay = ExportedKotlinPackages.kotlinx.datetime.LocalDate
 typealias CameraView = ScannerCore.capture.CameraView
 typealias CaptureGuide = ScannerCore.capture.CaptureGuide
 typealias CaptureHint = ScannerCore.capture.Hint
 typealias CaptureMode = ScannerCore.capture.CaptureMode
 typealias Comparison = ScannerCore.session.Comparison
 typealias CompressionState = ScannerCore.storage.CompressionState
+typealias Contact = ScannerCore.contact.Contact
+typealias ContactAddress = ScannerCore.contact.ContactAddress
+typealias ContactPhone = ScannerCore.contact.ContactPhone
 typealias DirectoryEntry = ScannerCore.storage.DirectoryEntry
 typealias DirectorySection = ScannerCore.storage.DirectorySection
 typealias DocumentPage = ScannerCore.session.DocumentPage
 typealias DocumentSession = ScannerCore.session.DocumentSession
 typealias DocumentState = ScannerCore.session.DocumentState
 typealias DocumentTag = ScannerCore.document.DocumentTag
+typealias Event = ScannerCore.event.Event
 typealias Excerpt = ScannerCore.storage.Excerpt
 typealias ExportFormat = ScannerCore.export.ExportFormat
 typealias FilePath = ExportedKotlinPackages.okio.Path
@@ -24,19 +29,24 @@ typealias FindingKind = ScannerCore.finding.FindingKind
 typealias Fold = ScannerCore.page.Fold
 typealias FoundRoute = ScannerCore.route.FoundRoute
 typealias Guidance = ScannerCore.capture.Guidance
+typealias HotelPlace = ScannerCore.stay.HotelPlace
 typealias ImportProgress = ScannerCore.storage.ImportProgress
 typealias LinePlace = ScannerCore.recognition.LinePlace
 typealias NewPages = ScannerCore.storage.NewPages
 typealias Notice = ScannerCore.session.Notice
 typealias OpenDocument = ScannerCore.session.OpenDocument
+typealias OpenReminder = ScannerCore.stay.OpenReminder
 typealias OpenRoute = ScannerCore.route.OpenRoute
 typealias Overview = ScannerCore.storage.Overview
 typealias PageFormat = ScannerCore.page.PageFormat
 typealias PageLook = ScannerCore.page.PageLook
 typealias PageStyle = ScannerCore.page.PageStyle
 typealias PhotoCompressor = ScannerCore.storage.PhotoCompressor
+typealias PlaceNotifier = ScannerCore.stay.PlaceNotifier
 typealias Preparation = ScannerCore.page.Preparation
 typealias PreparationStep = ScannerCore.page.PreparationStep
+typealias ReminderFailure = ScannerCore.stay.ReminderFailure
+typealias ReminderState = ScannerCore.stay.ReminderState
 typealias RouteFailure = ScannerCore.route.RouteFailure
 typealias RouteProgress = ScannerCore.route.RouteProgress
 typealias RouteState = ScannerCore.route.RouteState
@@ -46,11 +56,13 @@ typealias ScanMatch = ScannerCore.storage.ScanMatch
 typealias ScanSelection = ScannerCore.storage.ScanSelection
 typealias Scanner = ScannerCore.session.Scanner
 typealias ScannerSettings = ScannerCore.storage.Settings
-typealias ShiftGrid = ScannerCore.page.ShiftGrid
 typealias Sheet = ScannerCore.page.Sheet
-typealias SummaryProgress = ScannerCore.summary.SummaryProgress
+typealias ShiftGrid = ScannerCore.page.ShiftGrid
+typealias Stay = ScannerCore.stay.Stay
+typealias StayReminder = ScannerCore.stay.StayReminder
 typealias TagCount = ScannerCore.storage.TagCount
 typealias Transcriber = ScannerCore.recognition.Transcriber
+typealias WritingProgress = ScannerCore.summary.WritingProgress
 
 extension FilePath {
     var url: URL { URL(filePath: description) }
@@ -97,6 +109,10 @@ extension Scan {
 
 extension DocumentState {
     var tagList: [DocumentTag] { ScannerCore.storage.getTagNames(self).compactMap { DocumentTag($0) } }
+}
+
+extension OpenDocument {
+    static var maxQuestionLength: Int { Int(ScannerCore.summary.MAX_QUESTION_LENGTH) }
 }
 
 extension NewPages {

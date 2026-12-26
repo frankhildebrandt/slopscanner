@@ -18,7 +18,7 @@ class PlaceSearchTest {
     private val folder = newFolder()
 
     @Test
-    fun `places without a usable position are left out`() = assertEquals(listOf(GeoPoint(46.5, 8.6)), parsePlaces(ANSWER))
+    fun `places without a usable position are left out`() = assertEquals(listOf(GeoPoint(46.5, 8.6)), parsePlaces(ANSWER).map { it.point })
 
     @Test
     fun `something else than a list of places is a failure of the service`() {

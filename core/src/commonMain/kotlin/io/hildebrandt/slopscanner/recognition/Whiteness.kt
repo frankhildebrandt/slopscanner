@@ -72,8 +72,14 @@ class Whiteness(val width: Int, val height: Int, private val values: IntArray) {
  * Takes the darkest color channel, because a wooden table may be bright but is never as white as paper.
  * If the [light] is known, shadows are removed.
  */
-fun Pixels.toWhiteness(light: PaperLight?): Whiteness {
-    val whiteness = IntArray(colors.size)
+fun Pixels.toWhiteness(light: PaperLight?): Whiteness = measure(light) { red, green, blue -> minOf(red, green, blue, 1f) }
+
+/** The opposite of whiteness. A green board is as dark as its brightest color channel. */
+fun Pixels.toDarkness(light: PaperLight?): Whiteness = measure(light) { red, green, blue -> 1 - minOf(maxOf(red, green, blue), 1f) }
+
+/** Goes by how bright each channel of a pixel is compared to paper in this [light]. */
+private inline fun Pixels.measure(light: PaperLight?, share: (red: Float, green: Float, blue: Float) -> Float): Whiteness {
+    val values = IntArray(colors.size)
     val paper = FloatArray(width * CHANNELS.size) { 255f }
     for (y in 0 until height) {
         light?.readRow(y, width, paper)
@@ -82,8 +88,8 @@ fun Pixels.toWhiteness(light: PaperLight?): Whiteness {
             val red = color.channel(RED) / paper[x * CHANNELS.size]
             val green = color.channel(GREEN) / paper[x * CHANNELS.size + 1]
             val blue = color.channel(BLUE) / paper[x * CHANNELS.size + 2]
-            whiteness[y * width + x] = (minOf(red, green, blue, 1f) * 255).toInt()
+            values[y * width + x] = (share(red, green, blue) * 255).toInt()
         }
     }
-    return Whiteness(width, height, whiteness)
+    return Whiteness(width, height, values)
 }

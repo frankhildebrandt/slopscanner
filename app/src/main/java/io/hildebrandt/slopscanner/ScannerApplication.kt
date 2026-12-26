@@ -8,6 +8,8 @@ import io.hildebrandt.slopscanner.recognition.AndroidPhotoLoader
 import io.hildebrandt.slopscanner.recognition.GemmaModel
 import io.hildebrandt.slopscanner.recognition.MlKitCodeLocator
 import io.hildebrandt.slopscanner.recognition.MlKitTextLocator
+import io.hildebrandt.slopscanner.reminder.GeofenceWatcher
+import io.hildebrandt.slopscanner.reminder.PlayLocator
 import io.hildebrandt.slopscanner.route.UrlWebClient
 import io.hildebrandt.slopscanner.session.Platform
 import io.hildebrandt.slopscanner.session.Scanner
@@ -25,6 +27,7 @@ class ScannerApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         scanner.scope.launch(Dispatchers.IO) { deleteOldPhotos() }
+        scanner.followStays()
     }
 
     /** The language model takes a lot of memory, so it is only kept while the app is visible. */
@@ -35,6 +38,9 @@ class ScannerApplication : Application() {
 
     private fun createPlatform(): Platform {
         val fonts = AssetFonts(assets)
-        return Platform(AndroidPhotoLoader(contentResolver), MlKitTextLocator(), MlKitCodeLocator(), fonts, CanvasPrinter(fonts), gemma, UrlWebClient())
+        return Platform(
+            AndroidPhotoLoader(contentResolver), MlKitTextLocator(), MlKitCodeLocator(), fonts, CanvasPrinter(fonts), gemma,
+            UrlWebClient(), GeofenceWatcher(this), PlayLocator(this),
+        )
     }
 }

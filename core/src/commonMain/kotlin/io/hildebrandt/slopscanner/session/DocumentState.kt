@@ -1,5 +1,6 @@
 package io.hildebrandt.slopscanner.session
 
+import io.hildebrandt.slopscanner.contact.Contact
 import io.hildebrandt.slopscanner.document.BlockPlace
 import io.hildebrandt.slopscanner.document.DocumentTag
 import io.hildebrandt.slopscanner.document.PageLabel
@@ -9,15 +10,28 @@ import io.hildebrandt.slopscanner.document.tagsOf
 import io.hildebrandt.slopscanner.document.remainingDoubts
 import io.hildebrandt.slopscanner.document.renderPages
 import io.hildebrandt.slopscanner.document.wordsOfBlocks
+import io.hildebrandt.slopscanner.event.Event
+import io.hildebrandt.slopscanner.event.EventNotes
+import io.hildebrandt.slopscanner.event.findEvents
+import io.hildebrandt.slopscanner.event.readEvents
+import io.hildebrandt.slopscanner.event.with
 import io.hildebrandt.slopscanner.finding.Finding
 import io.hildebrandt.slopscanner.finding.findAll
 import io.hildebrandt.slopscanner.page.PageFormat
 import io.hildebrandt.slopscanner.page.PageStyle
 import io.hildebrandt.slopscanner.recognition.LinePlace
+import io.hildebrandt.slopscanner.route.FoundRoute
+import io.hildebrandt.slopscanner.stay.Stay
+import io.hildebrandt.slopscanner.stay.findStay
 import io.hildebrandt.slopscanner.storage.ImportProgress
 import io.hildebrandt.slopscanner.storage.SavedCode
+import io.hildebrandt.slopscanner.summary.Answer
 import io.hildebrandt.slopscanner.summary.Summary
-import io.hildebrandt.slopscanner.summary.SummaryProgress
+import io.hildebrandt.slopscanner.summary.WritingProgress
+import kotlin.time.Instant
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.TimeZoneContext
+import kotlinx.datetime.toLocalDateTime
 import okio.Path
 
 /** What the app is currently doing. Pages are counted from 0. */
@@ -37,18 +51,26 @@ sealed interface Activity {
     data class CreatingPdf(val page: Int) : Activity
 
     /** The language model writes a summary. */
-    data class Summarizing(val progress: SummaryProgress = SummaryProgress()) : Activity
+    data class Summarizing(val progress: WritingProgress = WritingProgress()) : Activity
+
+    /** The language model answers a question. */
+    data class Answering(val progress: WritingProgress = WritingProgress()) : Activity
+
+    /** The language model looks for events. */
+    data class FindingEvents(val progress: WritingProgress = WritingProgress()) : Activity
 }
 
 /** Something the user should be told once. If it [canUndo], it is about what the app did on its own. */
 enum class Notice(val canUndo: Boolean) {
-    READ_FAILED(false), TRUNCATED(true), READ_AGAIN(true), IMPORT_FAILED(false), SPREADS_SPLIT(true), SAVE_FAILED(false), SUMMARY_FAILED(false)
+    READ_FAILED(false), TRUNCATED(true), READ_AGAIN(true), IMPORT_FAILED(false), SPREADS_SPLIT(true), SAVE_FAILED(false), SUMMARY_FAILED(false),
+    ANSWER_FAILED(false), EVENTS_FAILED(false)
 }
 
 /**
  * A page and its text. The [original] identifies it, [raw] is the photo it was made from, [number] is what is
  * printed on it. [recognized] is the text before the user changed it. [isUncertain] is true if the fast reading probably got it wrong. The [newLines] of text have just
- * been found in the photo. The [doubts] are the words of the [recognized] text that may be wrong, counted from 0.
+ * been found in the photo. The [doubts] are the words of the [recognized] text that may be wrong, counted from 0. The [route]
+ * is the one that was found last on the map that the page shows.
  */
 data class DocumentPage(
     val original: Path,
@@ -61,6 +83,7 @@ data class DocumentPage(
     val recognized: String = markdown,
     val codes: List<SavedCode> = emptyList(),
     val doubts: Set<Int> = emptySet(),
+    val route: FoundRoute? = null,
 ) {
     /** The photo as it was taken. Older scans have only kept the page. */
     val uncut: Path get() = raw ?: original
@@ -81,7 +104,7 @@ data class DocumentPage(
 
 /**
  * The [name] and the [chosenTags] are null until the user sets them. If it [followsLines], even crumpled pages get flat.
- * The [summary] is null until it has been written for the first time.
+ * The [summary], the [answer] to the last question and the [eventNotes] are null until they have been written for the first time.
  */
 data class DocumentState(
     val name: String? = null,
@@ -90,6 +113,9 @@ data class DocumentState(
     val style: PageStyle = PageStyle(),
     val followsLines: Boolean = false,
     val summary: Summary? = null,
+    val answer: Answer? = null,
+    val eventNotes: EventNotes? = null,
+    val createdAt: Instant = Instant.fromEpochMilliseconds(0),
     val activity: Activity = Activity.ReadingFast(),
     val notice: Notice? = null,
 ) {
@@ -102,14 +128,32 @@ data class DocumentState(
     /** The name or what the text suggests. Null if there is neither. */
     val title: String? = name ?: documentTitle(markdown, tags)
 
-    /** What can be called, written to, opened or visited. */
+    /** What can be typed in, called, written to, opened or visited. */
     val findings: List<Finding> by lazy { findAll(markdown) }
+
+    /** What the text tells if it is the key card of a hotel. */
+    val stay: Stay? by lazy { findStay(markdown, findings, scannedAt.date) }
+
+    /** When the document was scanned, by the clock of this device. */
+    internal val scannedAt: LocalDateTime get() = createdAt.toLocalDateTime(TimeZoneContext.System.currentTimeZone())
+
+    /** Whether the language model has already looked for events in exactly this text. */
+    val hasEventNotes: Boolean get() = eventNotes?.isOf(markdown) == true
+
+    /** What took place or was due after the document was scanned, in this order. Notes about another text do not count. */
+    val events: List<Event> by lazy {
+        val found = findEvents(markdown, title, scannedAt)
+        eventNotes?.takeIf { hasEventNotes }?.let { readEvents(it, markdown, scannedAt).with(found) } ?: found
+    }
+
+    /** Whose business cards were scanned, ready to be added to the contacts on the device. */
+    val contacts: List<Contact> by lazy { contactsOf(pages, tags) }
 
     /** The QR codes of all pages. Both pages of an open book have the same ones, because they come from the same photo. */
     val codes: List<SavedCode> by lazy { pages.flatMap { it.codes }.distinctBy { it.content } }
 
-    /** Whether the text has changed since the summary was written. */
-    val isSummaryOutdated: Boolean by lazy { summary?.isOf(markdown) == false }
+    /** Whether the summary was written for another text or in another [language], given by its English name. */
+    fun isSummaryOutdated(language: String): Boolean = summary?.isOf(markdown, language) == false
 
     /** Everything that the user should compare with the photo, in reading order. */
     val doubtfulPlaces: List<BlockPlace> by lazy {
@@ -128,7 +172,8 @@ data class DocumentState(
     val isIdle: Boolean get() = activity == Activity.Idle
 
     /** Whether the language model is at work, which can be stopped. */
-    val usesModel: Boolean get() = activity is Activity.ReadingAccurately || activity is Activity.Summarizing
+    val usesModel: Boolean get() = activity is Activity.ReadingAccurately || activity is Activity.Summarizing || activity is Activity.Answering ||
+        activity is Activity.FindingEvents
 
     /** How far the language model has read the page with this [index], if it is reading that one. */
     fun readingPosition(index: Int): Float? =

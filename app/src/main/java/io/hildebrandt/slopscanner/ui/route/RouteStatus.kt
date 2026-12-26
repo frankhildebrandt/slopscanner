@@ -61,11 +61,15 @@ private fun Working(message: String) {
     LinearProgressIndicator(Modifier.fillMaxWidth())
 }
 
+/** Tells how long a [route] is and how well it fits the known trails. */
+@Composable
+fun resultOf(route: FoundRoute): String =
+    stringResource(if (route.fitsTrails) R.string.route_fits else R.string.route_uncertain, route.meters.toKilometers(LocalConfiguration.current.locales[0]))
+
 @Composable
 private fun Result(route: FoundRoute) {
-    val length = route.meters.toKilometers(LocalConfiguration.current.locales[0])
     Text(
-        stringResource(if (route.fitsTrails) R.string.route_fits else R.string.route_uncertain, length),
+        resultOf(route),
         color = if (route.fitsTrails) Color.Unspecified else MaterialTheme.colorScheme.error,
         style = MaterialTheme.typography.titleMedium,
     )

@@ -13,6 +13,10 @@ import io.hildebrandt.slopscanner.recognition.TextLocator
 import io.hildebrandt.slopscanner.route.DailyLimit
 import io.hildebrandt.slopscanner.route.RouteFinder
 import io.hildebrandt.slopscanner.route.WebClient
+import io.hildebrandt.slopscanner.stay.DeviceLocator
+import io.hildebrandt.slopscanner.stay.HotelSearch
+import io.hildebrandt.slopscanner.stay.PlaceWatcher
+import io.hildebrandt.slopscanner.stay.StayReminders
 import io.hildebrandt.slopscanner.storage.PageImporter
 import io.hildebrandt.slopscanner.storage.PageRemaker
 import io.hildebrandt.slopscanner.storage.PhotoCompressor
@@ -21,6 +25,7 @@ import io.hildebrandt.slopscanner.storage.Settings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import okio.Path
 
 /** What every platform does in its own way. */
@@ -32,6 +37,8 @@ class Platform(
     val printer: PagePrinter,
     val languageModel: LanguageModel,
     val webClient: WebClient,
+    val placeWatcher: PlaceWatcher,
+    val deviceLocator: DeviceLocator,
 )
 
 /** Holds the objects that live as long as the app. Scans are kept in [files], and the [cache] may be emptied at any time. */
@@ -48,5 +55,12 @@ class Scanner(files: Path, val cache: Path, val platform: Platform) {
     val pageRemaker = PageRemaker(platform.photoLoader, pagePreparer, scans)
     val pageRebuilder = PageRebuilder(platform.fonts)
     internal val routeFinder = RouteFinder(platform.textLocator, platform.webClient, cache / "answers", DailyLimit(files / "route-searches.properties"))
+    internal val hotelSearch = HotelSearch(platform.webClient, cache / "answers")
+    val stayReminders = StayReminders(scans, platform.placeWatcher)
     internal val exports = ExportFolder(cache / "shared")
+
+    /** Has to be called once when the app starts, because the system may have forgotten its reminders. */
+    fun followStays() {
+        scope.launch { stayReminders.follow() }
+    }
 }

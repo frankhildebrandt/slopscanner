@@ -55,12 +55,13 @@ fun DocumentScreen(viewModel: DocumentViewModel, startPage: Int?, onClose: () ->
 
     BackHandler(enabled = !place.isOverview) { place = place.back() }
     val editedPage = place.editedPage?.takeIf { it in state.pages.indices }
+    val routePage = place.routePage?.takeIf { it in state.pages.indices }
     val openPage = place.openPage?.takeIf { it in state.pages.indices }
     val section = place.section
     when {
         editedPage != null -> EditorScreen(document, state, editedPage, snackbar, onClose = { place = place.back() })
-        openPage != null && place.findsRoute -> RouteScreen(
-            route = viewModel.openRoute(state.pages[openPage]),
+        routePage != null -> RouteScreen(
+            route = viewModel.openRoute(state.pages[routePage]),
             title = state.title ?: stringResource(R.string.untitled),
             onClose = { place = place.back() },
         )
@@ -73,7 +74,7 @@ fun DocumentScreen(viewModel: DocumentViewModel, startPage: Int?, onClose: () ->
             onPage = { place = place.copy(openPage = it) },
             onEdit = { place = place.copy(editedPage = openPage) },
             onReadAccurately = { readAccurately(openPage) },
-            onFindRoute = { place = place.copy(findsRoute = true) },
+            onFindRoute = { place = place.copy(routePage = openPage) },
             onClose = { place = place.back() },
         )
         section != null -> screens.SaveableStateProvider(section) {
@@ -88,6 +89,7 @@ fun DocumentScreen(viewModel: DocumentViewModel, startPage: Int?, onClose: () ->
                 viewModel, state, place, snackbar,
                 onPlace = { place = it },
                 onCompare = { comparedPlace = it.toString() },
+                onRoute = { viewModel.closeRoute(); place = place.copy(routePage = it) },
                 onReadAccurately = ::readAccurately,
                 onClose = onClose,
                 onDelete = onDelete,

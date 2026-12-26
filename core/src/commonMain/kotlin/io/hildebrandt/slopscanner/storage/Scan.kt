@@ -4,11 +4,17 @@ import io.hildebrandt.slopscanner.document.DocumentTag
 import io.hildebrandt.slopscanner.document.documentTitle
 import io.hildebrandt.slopscanner.document.joinPages
 import io.hildebrandt.slopscanner.document.tagsOf
+import io.hildebrandt.slopscanner.document.toLocalDate
+import io.hildebrandt.slopscanner.event.EventNotes
 import io.hildebrandt.slopscanner.finding.Finding
 import io.hildebrandt.slopscanner.finding.FindingKind
 import io.hildebrandt.slopscanner.finding.codeLink
 import io.hildebrandt.slopscanner.finding.findAll
 import io.hildebrandt.slopscanner.page.PageStyle
+import io.hildebrandt.slopscanner.stay.HotelPlace
+import io.hildebrandt.slopscanner.stay.Stay
+import io.hildebrandt.slopscanner.stay.findStay
+import io.hildebrandt.slopscanner.summary.Answer
 import io.hildebrandt.slopscanner.summary.Summary
 import kotlin.time.Instant
 import okio.Path
@@ -39,8 +45,9 @@ data class ScanPage(
 
 /**
  * A saved document of at least one page. The [name] and the [chosenTags] are null until the user sets them. If it
- * [followsLines], its pages are warped until everything that looks like a line is straight. The [summary] is null until
- * the user asks for it.
+ * [followsLines], its pages are warped until everything that looks like a line is straight. The [summary],
+ * the [answer] and the [eventNotes] of the language model are null until the user asks for them.
+ * The [hotelPlace] is where they want to be reminded of a PIN.
  */
 data class Scan(
     val id: String,
@@ -50,6 +57,9 @@ data class Scan(
     val chosenTags: Set<DocumentTag>? = null,
     val followsLines: Boolean = false,
     val summary: Summary? = null,
+    val answer: Answer? = null,
+    val eventNotes: EventNotes? = null,
+    val hotelPlace: HotelPlace? = null,
 ) {
     val createdAt: Instant = Instant.fromEpochMilliseconds(id.toLong())
 
@@ -63,6 +73,9 @@ data class Scan(
 
     /** Everything in the text and the QR codes that is of use on its own, without repetitions. */
     val findings: List<Finding> by lazy { findAll(markdown) + codes.map { Finding(FindingKind.CODE, it.content, it.link) } }
+
+    /** What the text tells if it is the key card of a hotel. */
+    val stay: Stay? by lazy { findStay(markdown, findings, createdAt.toLocalDate()) }
 
     /** Both pages of an open book have the same ones, because they come from the same photo. */
     private val codes: List<SavedCode> get() = pages.flatMap { it.codes.orEmpty() }.distinctBy { it.content }

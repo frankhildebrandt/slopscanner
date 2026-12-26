@@ -53,6 +53,7 @@
     <string name="show_all">Alle anzeigen</string>
     <string name="tags">Tags</string>
     <string name="directory">Verzeichnis</string>
+    <string name="pins">PINs</string>
     <string name="phones">Telefonnummern</string>
     <string name="emails">E-Mail-Adressen</string>
     <string name="websites">Websites</string>
@@ -64,12 +65,12 @@
     <string name="capture_manual">Von Hand</string>
     <string name="capture_auto">Auto</string>
     <string name="capture_assisted">Vollassistent</string>
-    <string name="hint_find_page">Ganzes Blatt ins Bild nehmen</string>
+    <string name="hint_find_page">Blatt oder Tafel ganz ins Bild nehmen</string>
     <string name="hint_more_light">Zu dunkel, mehr Licht</string>
     <string name="hint_closer">Näher ran</string>
     <string name="hint_farther">Weiter weg</string>
     <string name="hint_turn">Quer halten</string>
-    <string name="hint_from_above">Gerade von oben halten</string>
+    <string name="hint_from_above">Gerade halten, nicht schräg</string>
     <string name="hint_reflection">Es spiegelt. Etwas zur Seite gehen</string>
     <string name="hint_hold_still">Stillhalten</string>
     <string name="hint_next_page">Im Kasten. Nächste Seite oder Fertig</string>
@@ -157,6 +158,7 @@
     <string name="tag_form">Formular</string>
     <string name="tag_certificate">Urkunde</string>
     <string name="tag_identity">Ausweis</string>
+    <string name="tag_business_card">Visitenkarte</string>
     <string name="tag_book">Buch</string>
     <string name="tag_recipe">Rezept</string>
     <string name="tag_letter">Brief</string>
@@ -217,6 +219,8 @@
     <string name="suggestion_title">Handschrift oder schwer lesbar?</string>
 
     <!-- Language model -->
+    <!-- What the prompts call the language of this file, always in English -->
+    <string name="prompt_language">German</string>
     <string name="model_missing">Dafür braucht die App ein Sprachmodell. Es wird einmalig über WLAN geladen (2,5 GB).</string>
     <string name="model_download">Modell laden</string>
     <string name="model_download_title">Slopscanner-Sprachmodell</string>
@@ -246,10 +250,12 @@
     <string name="export_failed">Der Export ist fehlgeschlagen.</string>
 
     <!-- Findings -->
+    <string name="pin">PIN</string>
     <string name="bank_account">Bankkonto</string>
     <string name="call">Anrufen</string>
     <string name="no_findings">Nichts gefunden</string>
     <string name="findings">Gefundene Daten</string>
+    <string name="save_contact">Kontakt übernehmen</string>
     <string name="open_code">QR-Code · Öffnen</string>
     <string name="open_website">Website öffnen</string>
     <string name="qr_code">QR-Code</string>
@@ -258,19 +264,56 @@
     <string name="write_email">E-Mail schreiben</string>
     <string name="no_app">Dafür gibt es keine App auf dem Gerät.</string>
 
+    <!-- Events -->
+    <string name="events">Termine</string>
+    <string name="no_events">Keine kommenden Termine gefunden</string>
+    <string name="add_to_calendar">In den Kalender übernehmen</string>
+    <string name="closer_search">Eine genauere Suche versteht auch Termine in längeren Sätzen und findet oft bessere Titel.</string>
+    <string name="search_closer">Genauer suchen</string>
+    <string name="finding_events">Termine werden gesucht …</string>
+    <string name="events_failed">Die Suche nach Terminen ist nicht fertig geworden.</string>
+
     <!-- Summary -->
     <string name="summarizing">Zusammenfassung wird geschrieben …</string>
     <string name="part_of">Teil %1$d von %2$d</string>
     <string name="summary">Zusammenfassung</string>
     <string name="summary_missing">Noch nicht erstellt</string>
     <string name="summary_old">Veraltet</string>
-    <string name="summary_outdated">Der Text hat sich seit dieser Zusammenfassung geändert.</string>
+    <string name="summary_outdated">Diese Zusammenfassung passt vielleicht nicht mehr zum Text oder zur Sprache der App.</string>
     <string name="summarize">Zusammenfassen</string>
     <string name="summarize_again">Neu zusammenfassen</string>
-    <string name="nothing_to_summarize">Es gibt keinen Text zum Zusammenfassen.</string>
+    <string name="no_text">Dieses Dokument hat keinen Text.</string>
     <string name="summary_failed">Die Zusammenfassung konnte nicht geschrieben werden.</string>
 
+    <!-- Question -->
+    <string name="ask_document">Dokument fragen</string>
+    <string name="own_question">Eigene Frage oder Aufgabe</string>
+    <string name="ask">Fragen</string>
+    <string name="answering">Antwort wird geschrieben …</string>
+    <string name="answer_failed">Die Antwort ist nicht fertig geworden. Versuche es mit einer engeren Frage.</string>
+
+    <!-- Key card of a hotel -->
+    <string name="stay">Unterkunft</string>
+    <string name="stay_from">Ab %s</string>
+    <string name="stay_query">Hotel mit Ort oder Adresse</string>
+    <string name="stay_sends">Beim Tippen auf „In Hotelnähe erinnern“ geht nur dieser Text an die Ortssuche von OpenStreetMap, nie die PIN. „Ich bin gerade hier“ speichert stattdessen deinen Standort auf diesem Gerät. Die Mitteilung zeigt Hotel, PIN und Datum, je nach Einstellung auch auf dem Sperrbildschirm.</string>
+    <string name="stay_remind">In Hotelnähe erinnern</string>
+    <string name="stay_here">Ich bin gerade hier</string>
+    <string name="stay_here_place">Dein Standort beim Einschalten</string>
+    <string name="stay_location_unknown">Dein Standort ist gerade nicht genau genug bekannt. Versuche es draußen oder am Fenster, oder gib die Adresse ein.</string>
+    <string name="stay_active">Bis %s bekommst du die PIN als Mitteilung, sobald du hier ankommst:</string>
+    <string name="stay_stop">Nicht mehr erinnern</string>
+    <string name="stay_over">Dieser Aufenthalt ist vorbei.</string>
+    <string name="stay_not_found">Dieser Ort wurde nicht gefunden. Versuche es mit Straße, Hausnummer und Ort.</string>
+    <string name="stay_offline">Keine Verbindung zum Internet.</string>
+    <string name="stay_channel">PIN in Hotelnähe</string>
+    <string name="stay_denied">Dafür müssen Mitteilungen und „Immer“ der genaue Standort erlaubt sein. Außerdem müssen auf dem Gerät der Standort und die Standortgenauigkeit eingeschaltet sein.</string>
+    <string name="stay_background_title">Standort immer erlauben?</string>
+    <string name="stay_background">Nur so merkt dein Gerät auch bei geschlossener App, dass du am Hotel ankommst. Wähle gleich „Immer zulassen“. Slopscanner verschickt deinen Standort nicht.</string>
+    <string name="stay_unavailable">Für eine Erinnerung in Hotelnähe braucht das Gerät die Google-Play-Dienste.</string>
+
     <!-- Route -->
+    <string name="route">Route</string>
     <string name="find_route">Route erkennen</string>
     <string name="route_hint">Tippe auf den Start der Route, dann auf ein paar Stellen der Linie und zuletzt auf das Ziel. Mit zwei Fingern vergrößerst du die Karte und triffst besser.</string>
     <string name="route_tracing">Linie wird verfolgt …</string>

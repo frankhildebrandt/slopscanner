@@ -37,6 +37,8 @@ class FindingTest {
         assertEquals(listOf("040 / 555 0199"), phones("040 / **555 0199**"))
         assertEquals(listOf("040 555 01 230", "0171 5550 123"), phones("Telefon 040 555 01 230 Mobil 0171 5550 123"))
         assertEquals(listOf("912 345 678"), phones("|Teléfono|912 345 678|\n|---|---|"))
+        assertEquals(listOf("912 345 678"), phones("T. 912 345 678 · F +34 912 345 679"))
+        assertEquals(listOf("+49 221 5550142"), phones("T+49 221 5550142\nF+49 221 5550143\nDIN+49 221 5550144"))
         assertEquals(listOf("+1 (555) 010-4477"), phones("Call us: +1 (555) 010-4477."))
     }
 
@@ -90,6 +92,11 @@ class FindingTest {
     fun `addresses side by side are not mixed up`() = assertEquals(
         listOf("Seestraße 14, 88131 Lindau", "Lindenallee 7, 50668 Köln"),
         addresses("|Hotel Adler|Jonas Weber|\n|---|---|\n|Seestraße 14|Lindenallee 7|\n|88131 Lindau|50668 Köln|"),
+    )
+
+    @Test
+    fun `an empty cell does not move the others to another column`() = assertEquals(
+        listOf("Lindenallee 7, 50668 Köln"), addresses("|Hotel Adler|Jonas Weber|\n|---|---|\n||Lindenallee 7|\n|Zimmer 12|50668 Köln|"),
     )
 
     @Test

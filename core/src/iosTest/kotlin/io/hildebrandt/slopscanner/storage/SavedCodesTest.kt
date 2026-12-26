@@ -48,6 +48,12 @@ class SavedCodesTest {
     }
 
     @Test
+    fun `a page is searched again if an older version has found nothing`() {
+        (directory / "0001.codes.properties").writeText("")
+        assertNull(codes())
+    }
+
+    @Test
     fun `a removed page takes its codes along`() {
         folder.saveCodes(page, listOf(NewCode("code", photo)))
         folder.remove(page)

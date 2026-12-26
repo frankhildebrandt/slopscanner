@@ -11,7 +11,7 @@ private val ADDRESS = Regex(
     """\s*([·•,;|(]|\s[-–]\s|\d|\bC/|\b\p{L}+\s+(str\.|straße|strasse|weg|platz|allee)|\S*(str\.|stra[sß]+e|weg|platz|allee|gasse)(\s|$)).*""",
     RegexOption.IGNORE_CASE,
 )
-private val LEGAL_FORM = Regex(
+internal val LEGAL_FORM = Regex(
     """(\s+(&\s*Co\.?|g?GmbH|mbH|KG|AG|OHG|UG|GbR|SE|e\.\s?K\.|e\.\s?V\.|Ltd\.?|Limited|Inc\.?|LLC|PLC|S\.?L\.?U?\.?|S\.?A\.?))+\s*$""",
     RegexOption.IGNORE_CASE,
 )

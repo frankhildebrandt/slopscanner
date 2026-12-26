@@ -23,6 +23,29 @@
           }
         }
       }
+    },
+    "NSLocationWhenInUseUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slopscanner shows you the PIN from your hotel key card as soon as you arrive at the hotel. Your location does not leave the device."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slopscanner zeigt dir die PIN von deiner Hotelkarte, sobald du am Hotel ankommst. Dein Standort verlässt das Gerät nicht."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slopscanner te muestra el PIN de tu tarjeta del hotel en cuanto llegas a él. Tu ubicación no sale del dispositivo."
+          }
+        }
+      }
     }
   },
   "version": "1.0"
