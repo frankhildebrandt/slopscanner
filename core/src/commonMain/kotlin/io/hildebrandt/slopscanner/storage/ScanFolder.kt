@@ -40,7 +40,7 @@ class NewCode(val content: String, val picture: Photo)
 /**
  * The files of one scan: a numbered photo per page, once it has been read a text file and a list of its codes, both of
  * the same name, the details and maybe a summary and an answer. Edited copies of a photo are named after their look, like 0001.gray.jpg.
- * The route on a map is also kept here, but only read when the user looks at it.
+ * The route on a map is also kept here, but only read when the document is open.
  */
 class ScanFolder(private val directory: Path) {
     private val files = FileSystem.SYSTEM

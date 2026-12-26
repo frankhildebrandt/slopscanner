@@ -39,20 +39,24 @@ struct RouteStatus: View {
 private struct RouteResult: View {
     let route: FoundRoute
 
-    private var length: String {
-        Measurement(value: route.meters / 1000, unit: UnitLength.kilometers)
-            .formatted(.measurement(width: .abbreviated, usage: .asProvided, numberFormatStyle: .number.precision(.fractionLength(1))))
-    }
-
     var body: some View {
         if route.fitsTrails {
-            Text(.routeFits(length)).font(.headline)
+            Text(route.result).font(.headline)
         } else {
-            Text(.routeUncertain(length)).font(.headline).foregroundStyle(.red)
+            Text(route.result).font(.headline).foregroundStyle(.red)
             Text(.routeUncertainNote)
         }
         if !route.gaps.isEmpty { Text(.routeGaps(route.gaps.count)).foregroundStyle(RoutePhoto.gapColor) }
         Text(.routeCheckResult)
+    }
+}
+
+extension FoundRoute {
+    /// Tells how long the route is and how well it fits the known trails.
+    var result: LocalizedStringResource {
+        let length = Measurement(value: meters / 1000, unit: UnitLength.kilometers)
+            .formatted(.measurement(width: .abbreviated, usage: .asProvided, numberFormatStyle: .number.precision(.fractionLength(1))))
+        return fitsTrails ? .routeFits(length) : .routeUncertain(length)
     }
 }
 

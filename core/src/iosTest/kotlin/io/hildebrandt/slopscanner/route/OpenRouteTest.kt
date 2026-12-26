@@ -62,7 +62,8 @@ class OpenRouteTest {
     @Test
     fun `a tapped route is found on earth and written to a file`() = runTest(timeout = 60.seconds) {
         val web = FakeWeb { address, _ -> WebAnswer(200, answerTo(address)) }
-        val route = OpenRoute(folder / "map.jpg", scanner(web), backgroundScope)
+        val reported = mutableListOf<FoundRoute>()
+        val route = OpenRoute(folder / "map.jpg", scanner(web), backgroundScope, reported::add)
         taps.take(2).forEach(route::tap)
         assertEquals(true to emptyList(), route.state.value.run { needsTaps to line })
         taps.drop(2).forEach(route::tap)
@@ -75,6 +76,7 @@ class OpenRouteTest {
         assertTrue(found.fitsTrails)
         assertTrue(found.parts.flatMap { it.line }.map { Corner(it.x * WIDTH, it.y * HEIGHT) }.distanceTo(line) < 6)
         assertEquals(1 + names.size + 1, web.requests.size)
+        assertEquals(listOf(found), reported)
         assertContains(searches.readText(), "count=1")
 
         val file = route.export("Tour", GpxTexts("Tour", "Careful", "Gap"))

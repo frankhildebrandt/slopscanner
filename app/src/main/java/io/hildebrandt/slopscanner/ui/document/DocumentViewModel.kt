@@ -33,6 +33,11 @@ class DocumentViewModel(scanId: String, scanner: Scanner, private val installer:
     fun openRoute(page: DocumentPage): OpenRoute =
         route?.takeIf { it.file == page.original } ?: document.openRoute(page).also { route = it }
 
+    /** Forgets what has been tapped, so that the route that was saved is shown the next time. */
+    fun closeRoute() {
+        route = null
+    }
+
     fun downloadModel() = installer.start()
 
     fun cancelDownload() = installer.cancel()

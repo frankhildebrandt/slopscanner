@@ -93,6 +93,12 @@ final class DocumentModel {
         findsRoute = true
     }
 
+    /// Shows the route that was saved with a page, whatever has been tapped there since.
+    func showRoute(on page: DocumentPage) {
+        route = RouteModel(route: document.openRoute(page: page))
+        findsRoute = true
+    }
+
     func compare(_ place: BlockPlace) {
         if state.isIdle { comparedPlace = place }
     }

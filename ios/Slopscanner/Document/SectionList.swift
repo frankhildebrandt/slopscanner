@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// Leads to what the app knows about the document, and says what is there.
+/// Leads to what the app knows about the document, and says what is there. What has been found is left out if there is
+/// nothing. The summary and the question are always there, because this is where the user asks for them.
 struct SectionList: View {
     let model: DocumentModel
 
@@ -30,12 +31,24 @@ struct SectionList: View {
                 }
                 Divider().padding(.horizontal, 16)
             }
-            SectionRow(title: .findings, icon: "tablecells") { model.destination = .findings } description: {
-                if found.isEmpty { Text(.noFindings) } else { Text(verbatim: found.joined(separator: ", ")) }
-            } count: {
-                if !found.isEmpty { Text(found.count, format: .number).foregroundStyle(Color.muted) }
+            ForEach(Array(state.pages.enumerated()), id: \.offset) { index, page in
+                if let route = page.route {
+                    SectionRow(title: .route, icon: "point.topleft.down.to.point.bottomright.curvepath") { model.showRoute(on: page) } description: {
+                        Text(route.result)
+                    } count: {
+                        if state.pages.count > 1 { Text(.pageNumber(index + 1)).foregroundStyle(Color.muted) }
+                    }
+                    Divider().padding(.horizontal, 16)
+                }
             }
-            Divider().padding(.horizontal, 16)
+            if !found.isEmpty {
+                SectionRow(title: .findings, icon: "tablecells") { model.destination = .findings } description: {
+                    Text(verbatim: found.joined(separator: ", "))
+                } count: {
+                    Text(found.count, format: .number).foregroundStyle(Color.muted)
+                }
+                Divider().padding(.horizontal, 16)
+            }
             SectionRow(title: .summary, icon: "text.alignleft") { model.destination = .summary } description: {
                 Text(summaryLabel)
             } count: {
