@@ -1,7 +1,7 @@
 ---
 title: Grenzen und Fragen
 description: Was Slopscanner nicht kann, was mit deinen Daten passiert und Antworten auf häufige Fragen.
-order: 11
+order: 14
 ---
 
 ## Was die App nicht kann
@@ -13,28 +13,32 @@ order: 11
 - **Fehlerfrei lesen.** Auch bei gedrucktem Text gehen einzelne Zeichen daneben, vor allem kleine Ziffern in Tabellen. [Vergleiche wichtige Stellen mit dem Foto](../text-pruefen/). „PDF: Scan“ zeigt immer die Seite selbst.
 - **Schriften genau nachbauen.** Der Nachbau nutzt die ähnlichste von fünf Schriften und übernimmt Lesefehler.
 - **Eine Route sicher erkennen.** Eine [Route aus einer Wanderkarte](../route-aus-wanderkarte/) kann falsch oder unvollständig sein. Vergleiche sie mit der Karte und verlass dich unterwegs nicht allein darauf.
-- **Beliebige Formate drucken.** Android druckt nur auf Standardgrößen.
+- **Rechnen.** Das Sprachmodell fasst zusammen und beantwortet Fragen, rechnet aber nicht zuverlässig.
+- **Beliebige Formate drucken.** Android druckt nur auf Standardgrößen, das iPhone auch in Buchformaten.
 
 ## Wohin gehen meine Fotos?
 
 Nirgendwohin. Fotos und Text bleiben auf deinem Gerät, bis du sie selbst teilst oder exportierst. Das Lesen läuft immer auf dem Gerät, auch mit dem Sprachmodell.
 
-Eine Ausnahme gibt es beim Text, und nur wenn du sie auslöst: „Route im Netz suchen“ schickt Ortsnamen aus einer Karte an freie Dienste mit Daten von OpenStreetMap. Das Foto wird auch dabei nie verschickt. [Was genau an wen geht](../route-aus-wanderkarte/#was-wird-verschickt)
+Zwei Ausnahmen gibt es beim Text, und nur wenn du sie auslöst. Das Foto wird auch dabei nie verschickt.
+
+- „Route im Netz suchen“ schickt Ortsnamen aus einer Karte und den Bereich um die Route an freie Dienste mit Daten von OpenStreetMap. [Was genau an wen geht](../route-aus-wanderkarte/#was-wird-verschickt)
+- „In Hotelnähe erinnern“ schickt Name oder Adresse des Hotels an die Ortssuche von OpenStreetMap, nie die PIN. [Mehr dazu](../hotelkarte/#was-wird-verschickt)
 
 ## Wofür braucht die App dann Internet?
 
-Für zwei Dinge, die je einmal geladen werden:
+Für vier Dinge, die du selbst auslöst:
 
-- das Scanner-Modul der Google-Play-Dienste beim ersten „Scannen“
-- das Sprachmodell für „Genau lesen“ (2,5 GB, nur über WLAN)
+- das Sprachmodell für „Genau lesen“, Zusammenfassungen, Fragen und „Genauer suchen“ bei Terminen. Es wird einmal geladen (2,5 GB, nur über WLAN).
+- [Wanderkarten](../route-aus-wanderkarte/#routen-ohne-internet-finden) in den Einstellungen. Einmal geladen, findest du damit Routen ohne Internet.
+- „Route im Netz suchen“ bei einer Wanderkarte. Das braucht jedes Mal Internet und geht höchstens 5-mal am Tag. Eine gefundene Route bleibt danach auch ohne Internet da.
+- „In Hotelnähe erinnern“, um das Hotel zu finden. Mit „Ich bin gerade hier“ geht es ohne.
 
-Willst du beides nicht, importiere Fotos über „Galerie“ und lies ohne Sprachmodell.
-
-Dazu kommt „Route im Netz suchen“. Das braucht bei jeder Suche Internet und verbindet sich erst, wenn du darauf tippst.
+Alles andere geht ohne.
 
 ## Werden meine Scans gesichert?
 
-Nein. Die App legt keine Sicherung in der Cloud an. Wenn du sie deinstallierst oder das Gerät verlierst, sind auch die Scans weg. Exportiere, was du behalten willst.
+Nein. Die App legt keine Sicherung in der Cloud an. Auch beim Umzug auf ein neues Gerät kommen die Scans nicht mit. Wenn du die App deinstallierst oder das Gerät verlierst, sind sie weg. Exportiere, was du behalten willst.
 
 ## Warum brauchen meine Scans so viel Platz?
 
@@ -45,13 +49,9 @@ Die App speichert Fotos ab Werk ohne jeden Verlust. Brauchst du Platz, tippe auf
 
 Beim Komprimieren verlieren die Fotos etwas Qualität, und das lässt sich nicht rückgängig machen. Der Text bleibt, wie er ist.
 
-## Warum zeigt „Foto“ schon ein zugeschnittenes Bild?
+## Warum steht die App in keinem Store?
 
-Der Scanner der Google-Play-Dienste liefert bereits zugeschnittene Bilder. Dann erscheint dieses Bild als „Foto“. Beim Import über „Galerie“ siehst du dein ganzes Foto.
-
-## Warum steht die App nicht im Play Store?
-
-Es gibt sie bisher nur als APK auf GitHub. Sie ist noch jung und wurde bisher nur im Emulator getestet.
+Sie ist noch jung. Für Android gibt es sie als APK auf GitHub, getestet wurde sie dort nur im Emulator. Die App für das iPhone lief bisher auf einem einzigen Gerät. Du kannst sie [selbst bauen](../installation/#iphone).
 
 ## Was kostet die App?
 
@@ -59,4 +59,4 @@ Nichts. Der Quelltext steht unter der [MIT-Lizenz](https://github.com/frankhilde
 
 ## Wo melde ich einen Fehler?
 
-In den [Issues auf GitHub](https://github.com/frankhildebrandt/slopscanner/issues). Schreib dazu, welches Gerät und welche Android-Version du hast. Die Issues sind öffentlich, lade dort also keine privaten Dokumente hoch.
+In den [Issues auf GitHub](https://github.com/frankhildebrandt/slopscanner/issues). Schreib dazu, welches Gerät und welche Version von Android oder iOS du hast. Die Issues sind öffentlich, lade dort also keine privaten Dokumente hoch.

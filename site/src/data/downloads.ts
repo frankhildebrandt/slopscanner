@@ -12,6 +12,12 @@ export interface Download {
  */
 export const downloads: [Download, ...Download[]] = [
   {
+    version: '0.7.0',
+    file: 'slopscanner-0.7.0.apk',
+    bytes: 88_725_037,
+    sha256: 'ce355cc31dc5f0d62aa141bcdeeda5fd8056f0d452f37f220a51445584d46a19',
+  },
+  {
     version: '0.6.0',
     file: 'slopscanner-0.6.0.apk',
     bytes: 76_648_852,
