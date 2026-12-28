@@ -27,9 +27,10 @@ Zwei Ausnahmen gibt es beim Text, und nur wenn du sie auslöst. Das Foto wird au
 
 ## Wofür braucht die App dann Internet?
 
-Für drei Dinge, die du selbst auslöst:
+Für vier Dinge, die du selbst auslöst:
 
 - das Sprachmodell für „Genau lesen“, Zusammenfassungen, Fragen und „Genauer suchen“ bei Terminen. Es wird einmal geladen (2,5 GB, nur über WLAN).
+- [Wanderkarten](../route-aus-wanderkarte/#routen-ohne-internet-finden) in den Einstellungen. Einmal geladen, findest du damit Routen ohne Internet.
 - „Route im Netz suchen“ bei einer Wanderkarte. Das braucht jedes Mal Internet und geht höchstens 5-mal am Tag. Eine gefundene Route bleibt danach auch ohne Internet da.
 - „In Hotelnähe erinnern“, um das Hotel zu finden. Mit „Ich bin gerade hier“ geht es ohne.
 

@@ -29,6 +29,10 @@ import '../styles/prose.css';
           Für „Genau lesen“, Zusammenfassungen, Fragen und die genauere Suche nach Terminen lädst du einmal ein <a href={MODEL}>Sprachmodell von Hugging Face</a>. Dabei erfährt Hugging Face wie bei jedem
           Download deine IP-Adresse. Die App fragt vorher.
         </li>
+        <li>
+          Lädst du in den Einstellungen Wanderkarten, kommen sie von GitHub. GitHub erfährt dabei deine IP-Adresse und welches Gebiet du lädst. Eine
+          neue Fassung holt die App nur, wenn du darauf tippst.
+        </li>
       </ul>
 
       <h2>Was die Suche nach einer Route verschickt</h2>
@@ -39,7 +43,7 @@ import '../styles/prose.css';
         Adressen liest die App vorher aus einer Datei bei GitHub. Wer gefragt wird, erfährt dabei deine IP-Adresse. Es gelten die
         Datenschutzerklärungen der <a href={OSMF_PRIVACY}>OpenStreetMap Foundation</a>, von <a href={COFFEE_PRIVACY}>Private.coffee</a> und vom
         <a href={FOSSGIS_PRIVACY}>FOSSGIS e. V.</a> Das Foto wird nie verschickt.
-        <a href={link('docs/route-aus-wanderkarte/')}>Was genau an wen geht</a>
+        Die Suche in geladenen Wanderkarten verschickt nichts. <a href={link('docs/route-aus-wanderkarte/')}>Was genau an wen geht</a>
       </p>
 
       <h2>Die Erinnerung in Hotelnähe</h2>
@@ -70,8 +74,9 @@ import '../styles/prose.css';
       <div lang="en">
         <h2>Privacy in short</h2>
         <p>
-          Slopscanner collects no data. Photos, scans and text stay on your device: no account, no ads, no analytics. The only download is an
-          optional language model from Hugging Face, which sees your IP address when you start it. If you search for the route on a hiking map,
+          Slopscanner collects no data. Photos, scans and text stay on your device: no account, no ads, no analytics. The only downloads are
+          an optional language model from Hugging Face and optional hiking maps from GitHub, which see your IP address when you start them. A search in
+          those maps sends nothing. If you search online for the route on a hiking map,
           place names from the map and the bounds of the area go to Nominatim, run by the <a href={OSMF_PRIVACY}>OpenStreetMap Foundation</a>,
           and to Overpass, run by <a href={COFFEE_PRIVACY}>Private.coffee</a> or, if that is busy, by <a href={FOSSGIS_PRIVACY}>FOSSGIS</a>, never the
           photo. Their addresses are read from a file on GitHub. Whoever is asked sees your IP address. If you ask to be
