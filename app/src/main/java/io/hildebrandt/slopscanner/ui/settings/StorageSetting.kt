@@ -35,10 +35,7 @@ fun StorageSetting(compressor: PhotoCompressor) {
     var isAsking by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(compressor) { compressor.measure() }
 
-    Text(
-        stringResource(R.string.storage), Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-        color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.titleSmall,
-    )
+    SettingsTitle(R.string.storage)
     ListItem(
         headlineContent = { Text(stringResource(R.string.documents)) },
         trailingContent = { state.use?.let { Text(Formatter.formatShortFileSize(LocalContext.current, it.bytes)) } },

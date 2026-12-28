@@ -487,6 +487,75 @@ class OpenRouteTest {
         assertTrue(route.state.first { !it.isTracing }.canSearch)
     }
 
+    @Test
+    fun `a map on the device is searched first and nothing is sent`() = runTest(timeout = 60.seconds) {
+        repeat(SEARCHES_PER_DAY) { DailyLimit(searches).add() }
+        saveMap("austria", GeoPoint(47.0, 15.0).toMap(), names = mapOf("Graz" to GeoPoint(47.0, 15.4)))
+        saveMap("switzerland", origin)
+        val web = FakeWeb { _, _ -> error("Nothing should be sent") }
+        val route = OpenRoute(folder / "map.jpg", scanner(web), backgroundScope)
+        taps.forEach(route::tap)
+        assertTrue(route.state.first { it.canSearch }.usesMaps)
+        route.search()
+        val state = route.state.first { !it.isSaving && (it.route != null || it.failure != null) }
+        val found = assertNotNull(state.route, state.failure?.name)
+        assertTrue(found.geometryMatches)
+        assertEquals("2026-12-27", found.checkedOn)
+        assertEquals(TrailAccess.CLOSED, found.report.access)
+        assertEquals(emptyList(), web.requests)
+        route.undo()
+        assertFalse(route.state.value.usesMaps, "The services may know it better")
+    }
+
+    @Test
+    fun `an aligned photo needs no names to be found in a map on the device`() = runTest(timeout = 60.seconds) {
+        saveMap("switzerland", origin)
+        val route = OpenRoute(folder / "map.jpg", scanner(FakeWeb { _, _ -> error("Nothing should be sent") }, PaintedPhoto(nameCount = 0)), backgroundScope)
+        taps.forEach(route::tap)
+        route.state.first { it.canSearch }
+        route.search()
+        assertEquals(RouteFailure.NO_NAMES, route.state.first { it.failure != null }.failure)
+        route.beginCalibration()
+        for (place in names.values.take(2)) {
+            route.tap(Corner(place.x / WIDTH, place.y / HEIGHT))
+            route.addAnchor(truth.toMap(place).toGeo())
+        }
+        route.applyCalibration()
+        assertTrue(route.state.value.usesMaps)
+        route.search()
+        val found = assertNotNull(route.state.first { it.route != null || it.failure != null }.route)
+        assertTrue(found.gaps.isEmpty() && found.offset < 3.0)
+    }
+
+    @Test
+    fun `a route that is in no map on the device can be searched for online`() = runTest(timeout = 60.seconds) {
+        saveMap("austria", GeoPoint(47.0, 15.0).toMap(), names = mapOf("Graz" to GeoPoint(47.0, 15.4)))
+        (folder / "maps" / "bremen.zip").writeText("damaged")
+        val web = FakeWeb { address, _ -> WebAnswer(200, answerTo(address)) }
+        val route = OpenRoute(folder / "map.jpg", scanner(web), backgroundScope)
+        taps.forEach(route::tap)
+        route.state.first { it.canSearch }
+        route.search()
+        val missed = route.state.first { it.failure != null }
+        assertEquals(RouteFailure.NOT_IN_MAPS to false, missed.run { failure to usesMaps })
+        assertEquals(emptyList(), web.requests)
+        route.search()
+        assertEquals(today().toString(), assertNotNull(route.state.first { it.route != null }.route).checkedOn)
+    }
+
+    /** Saves a map with the names and the line of the photo, moved to another [place], where walking is not allowed. */
+    private fun saveMap(area: String, place: Corner, names: Map<String, GeoPoint>? = null) {
+        val there = Similarity(10 / place.groundScale, 0.0, place)
+        writePackage(
+            folder / "maps" / "$area.zip",
+            names ?: this.names.mapValues { (_, pixel) -> there.toMap(pixel).toGeo() },
+            line.map { there.toMap(it).toGeo().toJoint() }.zipWithNext { from, to -> PackedTrail(listOf(from.joined(), to.joined()), rule = 1) },
+            rules = listOf("{}", """{"foot":"no"}"""),
+        )
+    }
+
+    private fun Joint.joined() = Joint(x, y, isJoined = true)
+
     private fun answerTo(address: String): String = when {
         "q=" in address -> names.entries.first { it.key in address }.value.let { truth.toMap(it).toGeo() }
             .let { """[{"lat":"${it.latitude}","lon":"${it.longitude}"},{"lat":"10.5","lon":"20.5"}]""" }

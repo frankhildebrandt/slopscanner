@@ -1,6 +1,7 @@
 package io.hildebrandt.slopscanner.route
 
 import kotlinx.coroutines.withTimeoutOrNull
+import okio.Path
 import kotlin.time.Duration.Companion.seconds
 
 /** What a server has said. The [text] only matters if the [status] tells that all went well. */
@@ -13,6 +14,12 @@ interface WebClient {
      * null if it has more than [maxBytes]. It ends at once if the coroutine is cancelled.
      */
     suspend fun fetch(address: String, form: String?, maxBytes: Int): WebAnswer
+
+    /**
+     * Saves what is at an [address] to a [file] and replaces an older one. Meanwhile it shows the share that is done, if the
+     * server tells the size. Throws an [okio.IOException] if that fails. It ends at once if the coroutine is cancelled.
+     */
+    suspend fun download(address: String, file: Path, show: (Double) -> Unit)
 }
 
 /** The app and where to reach those who make it, which the services want to know. Nothing in it tells who uses the app. */
@@ -22,7 +29,7 @@ internal const val USER_AGENT = "Slopscanner (+https://github.com/frankhildebran
 private val TIMEOUT = 60.seconds
 
 /** Why a route could not be found or saved. */
-enum class RouteFailure { LIMIT_REACHED, READ_FAILED, NO_NAMES, NOT_FOUND, TOO_LARGE, NO_TRAILS, BUSY, OFFLINE, SERVICE_FAILED, NOT_SAVED }
+enum class RouteFailure { LIMIT_REACHED, READ_FAILED, NO_NAMES, NOT_FOUND, NOT_IN_MAPS, TOO_LARGE, NO_TRAILS, BUSY, OFFLINE, SERVICE_FAILED, NOT_SAVED }
 
 internal class RouteException(val failure: RouteFailure) : Exception(failure.name)
 

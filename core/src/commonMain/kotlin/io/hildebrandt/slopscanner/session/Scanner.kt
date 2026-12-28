@@ -13,6 +13,7 @@ import io.hildebrandt.slopscanner.recognition.TextLocator
 import io.hildebrandt.slopscanner.route.AnswerCache
 import io.hildebrandt.slopscanner.route.DailyLimit
 import io.hildebrandt.slopscanner.route.NominatimSearch
+import io.hildebrandt.slopscanner.route.OfflineMaps
 import io.hildebrandt.slopscanner.route.RouteFinder
 import io.hildebrandt.slopscanner.route.WebClient
 import io.hildebrandt.slopscanner.stay.DeviceLocator
@@ -57,7 +58,9 @@ class Scanner(files: Path, val cache: Path, val platform: Platform) {
     val pageRemaker = PageRemaker(platform.photoLoader, pagePreparer, scans)
     val pageRebuilder = PageRebuilder(platform.fonts)
     private val places = NominatimSearch(AnswerCache(cache / "answers"))
-    internal val routeFinder = RouteFinder(platform.textLocator, platform.webClient, places, DailyLimit(files / "route-searches.properties"))
+    val offlineMaps = OfflineMaps(files / "maps", platform.webClient, scope)
+    internal val routeFinder =
+        RouteFinder(platform.textLocator, platform.webClient, places, DailyLimit(files / "route-searches.properties"), offlineMaps)
     internal val hotelSearch = HotelSearch(platform.webClient, places)
     val stayReminders = StayReminders(scans, platform.placeWatcher)
     internal val exports = ExportFolder(cache / "shared")

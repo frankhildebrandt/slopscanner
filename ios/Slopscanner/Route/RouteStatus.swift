@@ -54,7 +54,7 @@ struct RouteStatus: View {
                         }
                     }
                     Text(.routeCheckLine)
-                    Text(state.anchors.isEmpty ? .routeSends(searchesPerDay) : .routeManualSends(searchesPerDay))
+                    Text(state.searchNote)
                         .font(.footnote).foregroundStyle(Color.muted)
                 }
             }
@@ -151,6 +151,14 @@ private extension RouteProgress {
     }
 }
 
+private extension RouteState {
+    /// What the search sends.
+    var searchNote: LocalizedStringResource {
+        if usesMaps { return .routeMapsFirst }
+        return anchors.isEmpty ? .routeSends(searchesPerDay) : .routeManualSends(searchesPerDay)
+    }
+}
+
 private let searchesPerDay = Int(ScannerCore.route.SEARCHES_PER_DAY)
 
 private extension RouteFailure {
@@ -160,6 +168,7 @@ private extension RouteFailure {
         case .READ_FAILED: .routeReadFailed
         case .NO_NAMES: .routeNoNames
         case .NOT_FOUND: .routeNotFound
+        case .NOT_IN_MAPS: .routeNotInMaps
         case .TOO_LARGE: .routeTooLarge
         case .NO_TRAILS: .routeNoTrails
         case .BUSY: .routeBusy
