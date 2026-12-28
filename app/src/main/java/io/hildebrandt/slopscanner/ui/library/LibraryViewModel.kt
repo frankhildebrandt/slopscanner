@@ -15,6 +15,7 @@ import io.hildebrandt.slopscanner.finding.FindingKind
 import io.hildebrandt.slopscanner.storage.ImportProgress
 import io.hildebrandt.slopscanner.storage.NewPages
 import io.hildebrandt.slopscanner.storage.Overview
+import io.hildebrandt.slopscanner.route.OfflineMaps
 import io.hildebrandt.slopscanner.storage.PhotoCompressor
 import io.hildebrandt.slopscanner.storage.ScanSelection
 import io.hildebrandt.slopscanner.storage.Settings
@@ -53,6 +54,7 @@ class LibraryViewModel(application: Application, private val savedState: SavedSt
 
     val settings: Settings get() = scanner.settings
     val photoCompressor: PhotoCompressor get() = scanner.photoCompressor
+    val offlineMaps: OfflineMaps get() = scanner.offlineMaps
 
     var place by mutableStateOf<LibraryPlace>(LibraryPlace.Start)
         private set

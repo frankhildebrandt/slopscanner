@@ -8,7 +8,7 @@ import kotlinx.coroutines.withContext
  * Talks to the services for a single search. The search counts for the [limit] once, as soon as one of them has answered
  * well. So a search without a connection is free, even if the names on the map are known from an earlier one.
  */
-internal class CountedWebClient(private val web: WebClient, private val limit: DailyLimit) : WebClient {
+internal class CountedWebClient(private val web: WebClient, private val limit: DailyLimit) : WebClient by web {
     private var isCounted = false
 
     override suspend fun fetch(address: String, form: String?, maxBytes: Int): WebAnswer {

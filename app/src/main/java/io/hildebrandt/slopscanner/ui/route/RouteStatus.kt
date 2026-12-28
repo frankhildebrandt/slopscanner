@@ -78,7 +78,7 @@ fun RouteStatus(route: OpenRoute, state: RouteState, modifier: Modifier = Modifi
                 if (manual) TextButton(route::clearCalibration) { Text(stringResource(R.string.route_automatic)) }
             }
             Text(stringResource(R.string.route_check_line), style = MaterialTheme.typography.bodyMedium)
-            Note(stringResource(if (manual) R.string.route_manual_sends else R.string.route_sends, SEARCHES_PER_DAY))
+            Note(stringResource(state.searchNote, SEARCHES_PER_DAY))
         }
     }
 }
@@ -138,12 +138,21 @@ private fun messageOf(progress: RouteProgress): String = when (progress.step) {
     RouteStep.MATCHING -> stringResource(R.string.route_matching)
 }
 
+/** What the search sends. */
+private val RouteState.searchNote: Int
+    @StringRes get() = when {
+        usesMaps -> R.string.route_maps_first
+        anchors.isEmpty() -> R.string.route_sends
+        else -> R.string.route_manual_sends
+    }
+
 private val RouteFailure.message: Int
     @StringRes get() = when (this) {
         RouteFailure.LIMIT_REACHED -> R.string.route_limit_reached
         RouteFailure.READ_FAILED -> R.string.route_read_failed
         RouteFailure.NO_NAMES -> R.string.route_no_names
         RouteFailure.NOT_FOUND -> R.string.route_not_found
+        RouteFailure.NOT_IN_MAPS -> R.string.route_not_in_maps
         RouteFailure.TOO_LARGE -> R.string.route_too_large
         RouteFailure.NO_TRAILS -> R.string.route_no_trails
         RouteFailure.BUSY -> R.string.route_busy

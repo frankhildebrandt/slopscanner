@@ -10,7 +10,10 @@ private const val LABEL = """(?:$PIN|(?:$GERMAN_DOOR|$ENGLISH_DOOR)[ -]?(?:pin[ 
 
 /** What a code is for, like "for room 204:", so that the number of the room is not taken for it. */
 private const val PURPOSE = """(?: (?:für|fuer|for|para|de)\b[^\n\t|:]{1,40}(?=:))?"""
-private const val INTRO = """(?<![\p{L}\d])$LABEL$PURPOSE(?:\s*(?:lautet|ist|is|es)(?!\p{L}))?"""
+
+/** Looks behind only where a label begins, because that is slow on iOS. */
+private const val INTRO = """(?=$LABEL)(?<![\p{L}\d])$LABEL$PURPOSE(?:\s*(?:lautet|ist|is|es)(?!\p{L}))?"""
+
 private const val KEY_STAR = '✱'
 
 /** Four to eight digits, maybe written one by one. Some locks want a # or a star with them. */
