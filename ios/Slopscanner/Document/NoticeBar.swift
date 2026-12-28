@@ -27,6 +27,7 @@ private extension Notice {
     var message: LocalizedStringResource {
         switch self {
         case .READ_FAILED: .readingFailed
+        case .READ_PARTLY: .readPartly
         case .TRUNCATED: .truncated
         case .READ_AGAIN: .readAgain
         case .IMPORT_FAILED: .importFailed

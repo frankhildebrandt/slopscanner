@@ -21,7 +21,12 @@ import io.hildebrandt.slopscanner.stay.MeasuredPlace
 import io.hildebrandt.slopscanner.stay.PlaceWatcher
 import io.hildebrandt.slopscanner.stay.StayReminder
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.job
+import kotlinx.coroutines.joinAll
 import okio.Path
+
+/** Writes can outlive a view. Let them finish before a test resets the main dispatcher. */
+internal suspend fun Scanner.awaitChanges() = scope.coroutineContext.job.children.toList().joinAll()
 
 /** A platform for tests that fails if anything but the given parts is used. */
 internal object UnusedPlatform : PhotoLoader, TextLocator, CodeLocator, Fonts, PagePrinter, LanguageModel, WebClient, PlaceWatcher, DeviceLocator {

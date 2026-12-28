@@ -1,5 +1,6 @@
 package io.hildebrandt.slopscanner.event
 
+import io.hildebrandt.slopscanner.finding.PinNumbers
 import kotlin.time.Instant
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
@@ -37,6 +38,10 @@ data class Event(
             else -> lastDay.at(endTime)
         }
 }
+
+/** All three fields go to the calendar, including notes that are not shown in the event list. */
+internal fun Event.withoutPins(pins: PinNumbers): Event =
+    copy(title = pins.hideIn(title), place = place?.let(pins::hideIn), note = pins.hideIn(note))
 
 private val MIDNIGHT = LocalTime(0, 0)
 

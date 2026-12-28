@@ -22,11 +22,11 @@ private val NAMES_FILE = "names.txt".toPath()
 private class PackedName(val name: String, val places: List<GeoPoint>)
 
 /** Finds names in the [entries] of a [RoutePackage], also if the text recognition has misread a few letters. */
-internal class PackedPlaces(entries: FileSystem) : PlaceSearch {
+internal class PackedPlaces(entries: FileSystem) {
     private val names by lazy { entries.read(NAMES_FILE) { readNames() } }
 
     /** The most similar names come first. */
-    override suspend fun find(name: String): List<GeoPoint> = withContext(Dispatchers.Default) {
+    suspend fun find(name: String): List<GeoPoint> = withContext(Dispatchers.Default) {
         val wanted = foldName(name)
         val limit = minOf(wanted.length / LETTERS_PER_MISTAKE, MAX_MISTAKES)
         names.map { it to editDistance(wanted, it.name, limit) }

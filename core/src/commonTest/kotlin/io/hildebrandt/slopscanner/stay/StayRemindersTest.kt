@@ -7,6 +7,7 @@ import io.hildebrandt.slopscanner.route.WebAnswer
 import io.hildebrandt.slopscanner.session.OpenDocument
 import io.hildebrandt.slopscanner.session.Scanner
 import io.hildebrandt.slopscanner.session.UnusedPlatform
+import io.hildebrandt.slopscanner.session.awaitChanges
 import io.hildebrandt.slopscanner.storage.files
 import io.hildebrandt.slopscanner.storage.newFolder
 import io.hildebrandt.slopscanner.storage.writeText
@@ -77,6 +78,37 @@ class StayRemindersTest {
         openReminder().run { turnOn("Hotel Adler, Lindau"); state.first { it.place != null } }
         assertEquals("https://nominatim.openstreetmap.org/search?q=Hotel%20Adler%2C%20Lindau&format=jsonv2&limit=40", web.requests.last())
         assertTrue(web.requests.none { "4711" in it || "204" in it })
+    }
+
+    @Test
+    fun `a pasted PIN or the number on the card stops the lookup before any request`() = runTest {
+        val reminder = openReminder()
+        for (query in listOf(
+            "Hotel Adler PIN: 580146, Lindau", "Türcode 1234, 88131 Lindau", "Door code: *580146# London",
+            "Código de acceso 3947 Madrid", "4711 Lindau", "Hotel Adler 4 7 1 1#", "PIN 58-01-46,88131 Lindau", "Hotel Post PIN 580146",
+            "Hotel Adler 47-11", "Hotel 12 47 11 Lindau", "Hotel Adler 4\u202f7\u202f1\u202f1", "Hotel Adler 47‑11",
+        )) {
+            reminder.turnOn(query)
+            assertEquals(ReminderState(failure = ReminderFailure.CONTAINS_PIN), reminder.state.first { !it.isSearching }, query)
+            assertTrue(web.requests.isEmpty())
+        }
+
+        reminder.turnOn("Seestraße 1267, 47110 Lindau")
+        val place = reminder.state.first { !it.isSearching }.place
+        assertEquals("Seestraße 1267, 47110 Lindau", place?.query)
+        assertTrue("1267%2C%2047110%20Lindau" in web.requests.last())
+    }
+
+    @Test
+    fun `a corrected PIN is protected as soon as the edit is visible`() = runTest {
+        val document = OpenDocument(id, scanner, backgroundScope)
+        val reminder = document.openReminder()
+        document.state.first { it.isIdle }
+        document.edit(photo, "Hotel Adler\nPIN: 5629")
+        reminder.turnOn("5629 Lindau")
+        assertEquals(ReminderFailure.CONTAINS_PIN, reminder.state.first { !it.isSearching }.failure)
+        assertTrue(web.requests.isEmpty())
+        scanner.awaitChanges()
     }
 
     @Test

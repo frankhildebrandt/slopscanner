@@ -45,7 +45,7 @@ Antworten merkt sich die App auf deinem Gerät, damit sie dasselbe nicht zweimal
 
 ## Wenn es nicht klappt
 
-- **„Rund um die Route sind keine Ortsnamen lesbar.“** Fotografiere die Karte näher oder schärfer. Mindestens drei Orte, Gipfel oder Hütten müssen lesbar sein.
+- **Zu wenige Ortsnamen sind lesbar.** Fotografiere die Karte so, dass mindestens drei Namen von Orten, Gipfeln oder Hütten scharf zu sehen sind.
 - **„Aus den Namen auf der Karte geht nicht klar genug hervor, wo sie liegt.“** Nimm mehr von der Karte auf. Gezeichnete Übersichten ohne festen Maßstab gehen nicht.
 - **„Die Karte zeigt ein zu großes Gebiet.“** Suche die Route in kürzeren Abschnitten.
 - **„Heute hast du schon 5 Routen gesucht.“** Mehr als 5 Suchen am Tag gehen nicht, damit die kostenlosen Dienste nicht überlastet werden. Es zählt jede Suche, auf die ein Dienst geantwortet hat, auch wenn sie nichts gefunden hat. Ab Mitternacht geht es weiter.

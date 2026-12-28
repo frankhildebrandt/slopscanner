@@ -7,6 +7,8 @@ import io.hildebrandt.slopscanner.page.PageStyle
 import io.hildebrandt.slopscanner.page.parallelMap
 import io.hildebrandt.slopscanner.page.renderLook
 import io.hildebrandt.slopscanner.page.saveTo
+import io.hildebrandt.slopscanner.route.RouteFile
+import io.hildebrandt.slopscanner.route.RouteState
 import io.hildebrandt.slopscanner.stay.HotelPlace
 import io.hildebrandt.slopscanner.summary.Answer
 import io.hildebrandt.slopscanner.summary.Summary
@@ -22,6 +24,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import okio.FileSystem
+import okio.IOException
 import okio.Path
 import okio.SYSTEM
 
@@ -62,6 +65,19 @@ class ScanStore(private val directory: Path, private val settings: Settings) {
     suspend fun saveOrder(id: String, originals: List<Path>) = changeExisting(id) { it.saveOrder(originals) }
 
     suspend fun deletePage(id: String, original: Path) = changeExisting(id) { it.remove(original) }
+
+    /** Reopening a map right away must wait for the last result to be written. */
+    internal suspend fun loadRoute(original: Path): RouteState? = mutex.withLock {
+        withContext(Dispatchers.IO) { RouteFile(original).load() }
+    }
+
+    /** A route belongs only to its page. Finish saving it before the page can be turned, replaced or deleted. */
+    internal suspend fun saveRoute(original: Path, state: RouteState) = mutex.withLock {
+        withContext(Dispatchers.IO) {
+            if (!files.exists(original)) throw IOException("The map has been deleted")
+            RouteFile(original).save(state.taps, state.line, checkNotNull(state.route), state.anchors)
+        }
+    }
 
     suspend fun saveText(id: String, original: Path, markdown: String, recognized: String, doubts: Set<Int>) =
         changeExisting(id) { it.saveText(original, markdown, recognized, doubts) }
@@ -106,7 +122,7 @@ class ScanStore(private val directory: Path, private val settings: Settings) {
 
     /** What all scans take on the disk. */
     suspend fun measure(): StorageUse = withContext(Dispatchers.IO) {
-        StorageUse(files.listOrNull(directory).orEmpty().map { ScanFolder(it).measure() })
+        StorageUse(scanFolders().map { ScanFolder(it).measure() })
     }
 
     /** Compresses the photos of a scan. That cannot be undone. */
@@ -139,6 +155,7 @@ class ScanStore(private val directory: Path, private val settings: Settings) {
             val original = incoming / photoName(firstNumber + index)
             page.photo.saveTo(original, settings.compressesPhotos)
             page.raw?.saveTo(original.rawPhoto(), settings.compressesPhotos)
+            page.turnedFrom?.let { RouteFile(it).turnOnto(original) }
         }
     }
 
@@ -149,9 +166,14 @@ class ScanStore(private val directory: Path, private val settings: Settings) {
         }
     }
 
-    private suspend fun loadAll() = withContext(Dispatchers.IO) {
-        cache.value = files.listOrNull(directory).orEmpty().parallelMap { ScanFolder(it).load() }.filterNotNull().newestFirst()
+    /** A late library refresh must not replace a more recent change with an older copy of the same scan. */
+    private suspend fun loadAll() = mutex.withLock {
+        withContext(Dispatchers.IO) {
+            cache.value = scanFolders().parallelMap { ScanFolder(it).load() }.filterNotNull().newestFirst()
+        }
     }
+
+    private fun scanFolders() = files.listOrNull(directory).orEmpty().filter { it.name.toLongOrNull() != null }
 
     private fun folderOf(id: String) = ScanFolder(directory / id)
 

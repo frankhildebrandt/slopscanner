@@ -739,6 +739,12 @@
                   "value" : "Comprimir %lld documento"
                 }
               },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Comprimir %lld documentos"
+                }
+              },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -888,6 +894,12 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "Queda %lld documento …"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Quedan %lld documentos …"
                 }
               },
               "other" : {
@@ -2835,6 +2847,12 @@
                   "value" : "%lld página"
                 }
               },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld de páginas"
+                }
+              },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -2984,6 +3002,12 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld foto"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld fotos"
                 }
               },
               "other" : {
@@ -3247,6 +3271,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Leer con precisión ahora"
+          }
+        }
+      }
+    },
+    "read_partly" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reading stopped after some pages. You can undo the changes to those pages."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur ein Teil der Seiten wurde neu gelesen. Du kannst diese Änderungen rückgängig machen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo se pudieron volver a leer algunas páginas. Puedes deshacer los cambios en esas páginas."
           }
         }
       }
@@ -4236,6 +4283,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Recordar cerca del hotel"
+          }
+        }
+      }
+    },
+    "stay_remove_pin" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your search may include a PIN. Remove it before searching for the hotel. Nothing was sent."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Eingabe könnte eine PIN enthalten. Entferne sie vor der Ortssuche. Es wurde nichts gesendet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El texto podría incluir un PIN. Quítalo antes de buscar el hotel. No se ha enviado nada."
           }
         }
       }
@@ -6310,25 +6380,899 @@
         }
       }
     },
+    "route_calibrate" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Align map"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Karte ausrichten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alinear mapa"
+          }
+        }
+      }
+    },
+    "route_calibrated" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manually aligned · about %@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manuell ausgerichtet · ca. %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alineación manual · aprox. %@"
+          }
+        }
+      }
+    },
+    "route_manual_sends" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only the area around the route is sent to the OpenStreetMap data service. The photo and reference points stay on this device. The daily search limit is %lld."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Dienst für OpenStreetMap-Daten erhält nur den Bereich um die Route. Foto und Referenzpunkte bleiben auf dem Gerät. Bis zu %lld Suchen am Tag."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El servicio de datos de OpenStreetMap solo recibe la zona de la ruta. La foto y los puntos de referencia se quedan en el dispositivo. Hasta %lld búsquedas al día."
+          }
+        }
+      }
+    },
+    "route_anchor_count" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reference points · %lld"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Referenzpunkte · %lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puntos de referencia · %lld"
+          }
+        }
+      }
+    },
+    "route_anchor_hint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap two landmarks far apart on the map. Enter or paste the coordinates of each one."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tippe auf zwei weit auseinanderliegende Orte auf der Karte. Gib jeweils die Koordinaten ein oder füge sie ein."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca dos lugares bien separados en el mapa. Escribe o pega las coordenadas de cada uno."
+          }
+        }
+      }
+    },
+    "route_anchor_third" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apply now or tap a third landmark to check the alignment."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du kannst die Ausrichtung übernehmen oder mit einem dritten Punkt prüfen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puedes aplicar la alineación o tocar un tercer punto para comprobarla."
+          }
+        }
+      }
+    },
+    "route_anchor_ready" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The three points agree. You can apply the alignment."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die drei Punkte passen zusammen. Du kannst die Ausrichtung übernehmen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los tres puntos concuerdan. Puedes aplicar la alineación."
+          }
+        }
+      }
+    },
+    "route_anchor_close" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "These points are too close. Undo the last point and choose one farther away."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Punkte liegen zu nah beieinander. Nimm den letzten zurück und wähle einen weiter entfernten Ort."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los puntos están demasiado cerca. Deshaz el último y elige otro más alejado."
+          }
+        }
+      }
+    },
+    "route_anchor_scale" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The scale looks wrong. Tap a point below to check the coordinates and their order."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Maßstab passt nicht. Tippe unten auf einen Punkt und prüfe die Reihenfolge der Koordinaten."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La escala no parece correcta. Toca un punto de la lista para comprobar las coordenadas y su orden."
+          }
+        }
+      }
+    },
+    "route_anchor_inconsistent" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The points do not agree. Check the coordinates below or undo the last point."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Punkte passen nicht zusammen. Prüfe unten die Koordinaten oder nimm den letzten Punkt zurück."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los puntos no concuerdan. Comprueba las coordenadas de la lista o deshaz el último punto."
+          }
+        }
+      }
+    },
+    "route_coordinates" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Latitude, longitude"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Breitengrad, Längengrad"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Latitud, longitud"
+          }
+        }
+      }
+    },
+    "route_coordinate_hint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter decimal degrees, for example 47.1234, 8.5678. Use a minus sign for south or west."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dezimalgrad, z. B. 47.1234, 8.5678 oder 47,1234; 8,5678. Für Süd und West ein Minus voranstellen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grados decimales, por ejemplo 47,1234; 8,5678. Usa el signo menos para el sur o el oeste."
+          }
+        }
+      }
+    },
+    "route_coordinate_invalid" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use a latitude from −85 to 85 and a longitude from −180 to 180."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Breitengrad von −85 bis 85 und Längengrad von −180 bis 180 eingeben."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Introduce una latitud entre −85 y 85 y una longitud entre −180 y 180."
+          }
+        }
+      }
+    },
+    "route_add_anchor" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add point"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Punkt setzen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir punto"
+          }
+        }
+      }
+    },
+    "route_automatic" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use place names"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ortsnamen nutzen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar topónimos"
+          }
+        }
+      }
+    },
+    "route_apply" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apply"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Übernehmen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplicar"
+          }
+        }
+      }
+    },
+    "route_edit" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit route"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Route bearbeiten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Editar ruta"
+          }
+        }
+      }
+    },
+    "route_trail_notes" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trail notes"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weghinweise"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notas del camino"
+          }
+        }
+      }
+    },
+    "route_data_date" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenStreetMap data retrieved on %@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenStreetMap-Daten abgerufen am %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datos de OpenStreetMap consultados el %@"
+          }
+        }
+      }
+    },
+    "route_no_data" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This saved route has no trail information. Edit the route and search again to check it."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für diese gespeicherte Route fehlen Weghinweise. Bearbeite die Route und suche erneut, um sie zu prüfen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta ruta guardada no tiene datos del camino. Edita la ruta y repite la búsqueda para consultarlos."
+          }
+        }
+      }
+    },
+    "route_data_note" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenStreetMap data may be incomplete or out of date. Restrictions are not checked live. Check local rules and current conditions before setting out."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenStreetMap-Daten können fehlen oder veraltet sein. Sperrungen werden nicht live geprüft. Informiere dich vor der Tour über örtliche Regeln und aktuelle Bedingungen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los datos de OpenStreetMap pueden estar incompletos o desactualizados. Los cierres no se comprueban en tiempo real. Consulta las normas locales y las condiciones actuales antes de salir."
+          }
+        }
+      }
+    },
+    "route_grade_unknown" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hiking grade recorded"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Schwierigkeitsgrad erfasst"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No consta el grado de dificultad"
+          }
+        }
+      }
+    },
+    "route_no_warnings" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No special notes were found for the matched trails. This does not mean they are open."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für die erkannten Wege wurden keine besonderen Hinweise gefunden. Ob sie offen sind, bleibt ungewiss."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se encontraron avisos especiales para los caminos identificados. Eso no garantiza que estén abiertos."
+          }
+        }
+      }
+    },
+    "route_max_grade" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Highest recorded grade · %@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Höchste erfasste Schwierigkeit · %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dificultad máxima registrada · %@"
+          }
+        }
+      }
+    },
+    "route_osm_rule" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rule in OpenStreetMap · %@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regel in OpenStreetMap · %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Norma en OpenStreetMap · %@"
+          }
+        }
+      }
+    },
+    "route_access_warning" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check local restrictions before setting out."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prüfe vor der Tour die örtlichen Regeln."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consulta las normas locales antes de salir."
+          }
+        }
+      }
+    },
+    "route_access_short" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check access"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zugang prüfen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revisar acceso"
+          }
+        }
+      }
+    },
+    "route_closed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Closed to pedestrians"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für Fußgänger gesperrt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerrado al paso peatonal"
+          }
+        }
+      }
+    },
+    "route_restricted" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restricted access"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zugang eingeschränkt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acceso restringido"
+          }
+        }
+      }
+    },
+    "route_conditional" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Access subject to conditions"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zugang an Bedingungen geknüpft"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acceso sujeto a condiciones"
+          }
+        }
+      }
+    },
+    "route_ferrata" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Via ferrata"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klettersteig"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vía ferrata"
+          }
+        }
+      }
+    },
+    "route_hiking" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "T1 Hiking"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "T1 Wandern"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "T1 Senderismo"
+          }
+        }
+      }
+    },
+    "route_mountain" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "T2 Mountain hiking"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "T2 Bergwandern"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "T2 Senderismo de montaña"
+          }
+        }
+      }
+    },
+    "route_demanding_mountain" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "T3 Demanding mountain hiking"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "T3 Anspruchsvolles Bergwandern"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "T3 Senderismo de montaña exigente"
+          }
+        }
+      }
+    },
+    "route_alpine" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "T4 Alpine hiking"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "T4 Alpinwandern"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "T4 Senderismo alpino"
+          }
+        }
+      }
+    },
+    "route_demanding_alpine" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "T5 Demanding alpine hiking"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "T5 Anspruchsvolles Alpinwandern"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "T5 Senderismo alpino exigente"
+          }
+        }
+      }
+    },
+    "route_difficult_alpine" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "T6 Difficult alpine hiking"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "T6 Schwieriges Alpinwandern"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "T6 Senderismo alpino difícil"
+          }
+        }
+      }
+    },
+    "route_closed_short" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Closure on route"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sperrung"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tramo cerrado"
+          }
+        }
+      }
+    },
     "route_sends" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The search sends names of places on the map and the area around the route to free services with data from OpenStreetMap, but never the photo. You can search %lld times a day."
+            "value" : "The search sends place names and the area around the route to free services that use OpenStreetMap data. The photo stays on this device. The daily search limit is %lld."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Suche schickt Ortsnamen aus der Karte und den Bereich um die Route an freie Dienste mit Daten von OpenStreetMap, aber nie das Foto. Möglich sind %lld Suchen am Tag."
+            "value" : "Die Suche schickt Ortsnamen und den Bereich um die Route an freie Dienste mit Daten von OpenStreetMap. Das Foto bleibt auf dem Gerät. Bis zu %lld Suchen am Tag."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La búsqueda envía nombres de lugares del mapa y la zona de la ruta a servicios gratuitos con datos de OpenStreetMap, pero nunca la foto. Puedes buscar %lld veces al día."
+            "value" : "La búsqueda envía topónimos y la zona de la ruta a servicios gratuitos que usan datos de OpenStreetMap. La foto se queda en el dispositivo. Hasta %lld búsquedas al día."
           }
         }
       }
@@ -6431,19 +7375,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You have already searched for %lld routes today. You can go on tomorrow."
+            "value" : "You have reached the daily search limit of %lld. Try again tomorrow."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Heute hast du schon %lld Routen gesucht. Morgen geht es weiter."
+            "value" : "Du hast das Tageslimit von %lld Suchen erreicht. Morgen geht es weiter."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hoy ya has buscado %lld rutas. Mañana puedes seguir."
+            "value" : "Has alcanzado el límite de %lld búsquedas diarias. Vuelve a intentarlo mañana."
           }
         }
       }
@@ -6609,25 +7553,71 @@
         }
       }
     },
+    "route_read_failed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The map could not be read. Please try again."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Karte konnte nicht gelesen werden. Versuche es noch einmal."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo leer el mapa. Vuelve a intentarlo."
+          }
+        }
+      }
+    },
+    "route_not_saved" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The route could not be saved. You can still share it as a GPX file."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Route konnte nicht gespeichert werden. Du kannst sie jetzt noch als GPX teilen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo guardar la ruta. Aún puedes compartirla como archivo GPX."
+          }
+        }
+      }
+    },
     "route_no_names" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "There are no readable names of places around the route."
+            "value" : "Fewer than three place names could be read. Use “Align map” to supply two reference points."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rund um die Route sind keine Ortsnamen lesbar."
+            "value" : "Es sind weniger als drei Ortsnamen lesbar. Wähle „Karte ausrichten“ und setze zwei Referenzpunkte."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No hay nombres de lugares legibles alrededor de la ruta."
+            "value" : "Se han leído menos de tres topónimos. Elige «Alinear mapa» y marca dos puntos de referencia."
           }
         }
       }
@@ -6638,19 +7628,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The names on the map do not tell clearly enough where it is."
+            "value" : "The place names do not identify the area. Use “Align map” to supply two reference points."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aus den Namen auf der Karte geht nicht klar genug hervor, wo sie liegt."
+            "value" : "Die Ortsnamen reichen nicht aus, um die Karte zuzuordnen. Wähle „Karte ausrichten“ und setze zwei Referenzpunkte."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Los nombres del mapa no indican con suficiente claridad dónde está."
+            "value" : "Los topónimos no permiten ubicar el mapa. Elige «Alinear mapa» y marca dos puntos de referencia."
           }
         }
       }
@@ -6871,13 +7861,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld gap without a known trail, dashed"
+                  "value" : "%lld gap in the trail network is circled."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld gaps without a known trail, dashed"
+                  "value" : "%lld gaps in the trail network are circled."
                 }
               }
             }
@@ -6889,13 +7879,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld Lücke ohne bekannten Weg, gestrichelt"
+                  "value" : "%lld Lücke im Wegenetz ist eingekreist."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld Lücken ohne bekannten Weg, gestrichelt"
+                  "value" : "%lld Lücken im Wegenetz sind eingekreist."
                 }
               }
             }
@@ -6907,13 +7897,19 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld tramo sin camino conocido, discontinuo"
+                  "value" : "%lld tramo sin camino conocido (círculo)"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld tramos sin camino conocido (círculos)"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld tramos sin camino conocido, discontinuos"
+                  "value" : "%lld tramos sin camino conocido (círculos)"
                 }
               }
             }

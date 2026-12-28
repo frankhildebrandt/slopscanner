@@ -37,15 +37,18 @@ class GeofenceWatcher(private val context: Context) : PlaceWatcher {
     override suspend fun watch(reminders: List<StayReminder>) {
         try {
             client.removeGeofences(arrival).await()
-            if (reminders.isEmpty() || !mayWatch()) return
+            if (reminders.isEmpty()) return
+            if (context.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED ||
+                context.checkSelfPermission(Manifest.permission.ACCESS_BACKGROUND_LOCATION) != PackageManager.PERMISSION_GRANTED
+            ) return
             client.addGeofences(requestFor(reminders), arrival).await()
+        } catch (_: SecurityException) {
+            // Permission may have been withdrawn while the Play services were updating the list.
+            Log.w(TAG, "Location permission is no longer available")
         } catch (e: ApiException) {
             Log.w(TAG, "No place is watched", e)
         }
     }
-
-    private fun mayWatch(): Boolean =
-        context.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
 }
 
 /** The user already has the card in their hand if they are at the hotel, so only the next arrival counts. */

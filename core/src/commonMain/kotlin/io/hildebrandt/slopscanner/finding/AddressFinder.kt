@@ -7,6 +7,9 @@ private const val CITY =
 /** The end of a line with a house number, and then a postal code and a city, which are usually in the next line. */
 private val ADDRESS = Regex("""([^\n]*?\p{L}\.? ?$HOUSE_NUMBER)(?:\s*[,•·;–-]\s*|\s+)(?:(?:D|A|CH|E)-)?(\d{4,5} $CITY)""")
 
+/** Rules out most texts, because looking for a whole address takes long. */
+private val POSTAL_CODE = Regex("""\d{4,5} \p{Lu}""")
+
 private const val STREET_WORD = """(?:str(?:aße|asse|\.)|weg|platz|allee|gasse|ring|damm|ufer|chaussee|markt|stieg)"""
 private const val STREET_PREFIX = """(?:(?:alte|neue|gro(?:ß|ss)e|kleine|obere|untere|lange|hohe|am|an der) )?"""
 
@@ -21,10 +24,15 @@ private val WHOLE_LINE = Regex("""(?:[\p{L}/.’'-]+ ?){1,4}$HOUSE_NUMBER""")
 private val NO_STREET = Regex("""^(?:rechnung|seite|nr|tel|fax|kunde|datum|invoice|page|phone|factura|página)""", RegexOption.IGNORE_CASE)
 
 /** Finds complete addresses in a [text] whose lines are in the right order. */
-internal fun findAddresses(text: String): List<Finding> = ADDRESS.findAll(text).mapNotNull { match ->
+internal fun findAddresses(text: String): List<Finding> =
+    if (POSTAL_CODE.containsMatchIn(text)) ADDRESS.findAll(text).mapNotNull(::addressFrom).toList() else emptyList()
+
+private fun addressFrom(match: MatchResult): Finding? {
     val (line, city) = match.destructured
-    streetIn(line.trim())?.let { street -> "$street, $city" }?.let { Finding(FindingKind.ADDRESS, it, MAP_SEARCH + it.percentEncoded()) }
-}.toList()
+    val street = streetIn(line.trim())?.takeUnless { it.containsLabelledPin() } ?: return null
+    val address = "$street, $city"
+    return Finding(FindingKind.ADDRESS, address, MAP_SEARCH + address.percentEncoded())
+}
 
 private fun streetIn(line: String): String? =
     if (WHOLE_LINE.matches(line) && !NO_STREET.containsMatchIn(line)) line else CERTAIN_STREET.find(line)?.value

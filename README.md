@@ -26,26 +26,38 @@ Die App ist noch jung: Android wurde bisher nur im Emulator getestet, das iPhone
 - **Prüfen:** durch die Seiten wischen, mit einem Doppeltipp vergrößern und den Text am Stück lesen. Über jeder Seite im Text führt „Original“ zu ihrem Bild und „Bearbeiten“ zu ihrem Text. Ein Tipp auf einen Absatz oder eine Tabellenzeile zeigt die passende Stelle im Foto, und der Text lässt sich gleich dort korrigieren.
 - **Unsichere Stellen:** Wörter, die vielleicht falsch gelesen wurden, sind im Text gelb markiert. „Stellen prüfen“ führt von einer zur nächsten und zeigt jede neben dem Foto. „Stimmt so“ oder eine Korrektur nimmt die Markierung weg.
 - **Nachbauen:** Die Seite wird mit echter Schrift neu gesetzt. Text, Linien, Tabellen und Bilder stehen dort, wo sie auf dem Papier sind. Was im Text gelöscht wird, verschwindet auch hier. Alle Seiten stehen untereinander, und „Original“ zeigt zum Vergleich den Scan.
-- **Route aus einer Wanderkarte:** Tippe auf einer fotografierten Karte ein paar Stellen der eingezeichneten Route an. Die App verfolgt die Linie, findet heraus, wo die Karte liegt, und legt die Route auf die Wege von OpenStreetMap. Stellen ohne bekannten Weg sind markiert. Das Ergebnis bleibt bei der Seite gespeichert, steht als eigener Punkt in der Übersicht des Dokuments und lässt sich als GPX-Datei teilen.
+- **Route aus einer Wanderkarte** – Tippe auf der fotografierten Karte den Start, einige Stellen der Linie und das Ziel an. Die App verfolgt die Linie und gleicht sie auf Wunsch mit den Wegen von OpenStreetMap ab. Du kannst die Karte auch selbst ausrichten. Die Route mit ihren Weghinweisen steht in der Dokumentübersicht und lässt sich als GPX-Datei teilen.
 - **Zusammenfassen:** Die Zusammenfassung sagt in wenigen Sätzen und Stichpunkten, worum es geht. Ein lokales Sprachmodell schreibt sie beim ersten Öffnen in der Sprache der App. Danach bleibt sie gespeichert. Ändert sich der Text oder die Sprache der App, bietet sie eine neue an.
 - **Dokument fragen:** Stelle eine eigene Frage oder Aufgabe zum Text, zum Beispiel „Bis wann muss ich zahlen?“. Dasselbe Sprachmodell antwortet auf dem Gerät in der Sprache der App, wenn du keine andere verlangst. Die letzte Antwort bleibt gespeichert.
 - **Exportieren:** mit einem Tipp als PDF teilen, oder als PDF (Scan mit durchsuchbarem Text, Nachbau oder neu formatiert), Word, Markdown
 - **Speicherplatz:** Fotos werden ab Werk ohne Verlust gespeichert. In den Einstellungen steht, wie viel Platz die Dokumente belegen. Dort lassen sich neue Fotos gleich komprimieren und ältere Dokumente nachträglich, zum Beispiel alle, die älter als 30 Tage sind.
 - **Sprachen:** Deutsch, Englisch, Spanisch
 
+## Eine Wanderkarte ausrichten
+
+Fehlen lesbare Ortsnamen oder zeigt Norden zur Seite, wähle nach dem Nachzeichnen „Karte ausrichten“. Tippe zwei weit auseinanderliegende Orte an, etwa eine Hütte und eine Wegkreuzung. Gib für jeden Ort zuerst den Breitengrad und dann den Längengrad in Dezimalgrad ein. Du kannst das Paar auch einfügen, etwa `47.1234, 8.5678` oder `47,1234; 8,5678`. Für Süd und West steht ein Minus vor der Zahl.
+
+Mit zwei Punkten kann die App die Lage, Drehung und den Maßstab bestimmen. Mit einem dritten lässt sich prüfen, ob die Punkte zusammenpassen. Tippe auf einen Eintrag in der Liste, um seine Koordinaten zu korrigieren oder den Punkt zu löschen. Vergleiche nach „Übernehmen“ die geschätzte Länge mit der Karte. „Ortsnamen nutzen“ schaltet zurück zur automatischen Suche. Die App speichert die Referenzpunkte mit der gefundenen Route. Beim Drehen der Seite drehen sich alle Markierungen mit, die geografischen Koordinaten bleiben gleich.
+
+Unter „Weghinweise“ findest du die höchste eingetragene [SAC-Schwierigkeit](https://wiki.openstreetmap.org/wiki/Key:sac_scale) von T1 bis T6. Nummern verbinden Abschnitte ab T2, Klettersteige und Zugangsbeschränkungen mit den Entfernungen ab dem Start. Die Karte zeigt die Schwierigkeit in Orange, Einschränkungen rot gestrichelt und unbekannte Abschnitte in Magenta. Die GPX-Datei enthält dieselben Nummern als Wegpunkte und in der Trackbeschreibung. Bei älteren Routen kannst du über „Route bearbeiten“ erneut suchen.
+
 ## Was braucht Internet?
 
-Aufnehmen und Lesen laufen immer auf dem Gerät. Nur das Sprachmodell [Gemma 4 E2B](https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm) für „Genau lesen“, Zusammenfassungen, Fragen und „Genauer suchen“ bei Terminen wird einmal geladen (2,5 GB, nur über WLAN).
+Aufnehmen und Lesen laufen auf dem Gerät. Das Sprachmodell [Gemma 4 E2B](https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm) für „Genau lesen“, Zusammenfassungen, Fragen und „Genauer suchen“ bei Terminen wird einmal geladen (2,5 GB, nur über WLAN). Die App prüft die Datei vor der Installation. Bei „Genau lesen“ lässt sie bereits korrigierte Seiten aus, sofern du diese nicht ausdrücklich auswählst. Bleibt die Antwort leer, bleibt der bisherige Text erhalten.
 
-Die Suche nach einer Wanderroute braucht jedes Mal Internet. Sie verbindet sich erst, wenn du auf „Route im Netz suchen“ tippst, und schickt nie das Foto. Weil freie Dienste antworten, sind auf jedem Gerät höchstens 5 Suchen am Tag möglich:
+Das Nachzeichnen und das manuelle Ausrichten einer Wanderkarte gehen offline. Erst „Route im Netz suchen“ startet die Abfrage. Das Foto und die eingegebenen Referenzpunkte bleiben auf dem Gerät. Beide Sucharten teilen sich das Limit von fünf Suchen am Tag.
 
-- An [Nominatim](https://nominatim.openstreetmap.org) gehen bis zu 20 kurze Texte rund um die Route, die wie Ortsnamen aussehen, höchstens einer pro Sekunde.
-- An [Overpass bei Private.coffee](https://overpass.private.coffee) gehen die Grenzen des Gebiets um die Route. Ist der Server ausgelastet, fragt die App stattdessen einmal bei [overpass-api.de](https://overpass-api.de) vom FOSSGIS e. V. nach.
+- Nur die automatische Suche benötigt mindestens drei verschiedene lesbare Ortsnamen. Sie schickt bis zu 20 kurze Texte rund um die Route, die wie Ortsnamen aussehen, an [Nominatim](https://nominatim.openstreetmap.org), höchstens einen pro Sekunde. Eine manuell ausgerichtete Karte überspringt diesen Schritt.
+- An [Overpass bei Private.coffee](https://overpass.private.coffee) gehen bei beiden Sucharten die gerundeten Grenzen des Gebiets um die Route. Ist der Server ausgelastet, fragt die App stattdessen einmal bei [overpass-api.de](https://overpass-api.de) vom FOSSGIS e. V. nach.
 - Von GitHub kommt vorher [route-services.properties](route-services.properties) aus `main`. Damit lassen sich die Dienste ohne neue Version austauschen. Fehlt die Datei oder steht dort keine gültige `https`-Adresse, bleiben die eingebauten.
 
-Auch für die Erinnerung in Hotelnähe sucht die App bei Nominatim, wo das Haus steht. Das passiert erst beim Tippen auf „In Hotelnähe erinnern“ und schickt nur den Text aus dem Feld darüber, nie die PIN. Vorher kommt auch hier `route-services.properties` von GitHub. Ob du in der Nähe bist, stellt das System fest. Auf Android machen das die Google-Play-Dienste, und sie brauchen dafür die „Standortgenauigkeit“ von Google. Ist sie aus, fragt Android danach. Mit „Ich bin gerade hier“ merkt sich die App stattdessen deinen Standort als Ort des Hotels, ganz ohne Ortssuche. Er bleibt auf dem Gerät, bis du die Erinnerung ausschaltest oder den Scan löschst.
+Auch für die Erinnerung in Hotelnähe sucht die App bei Nominatim, wo das Haus steht. Beim Tippen auf „In Hotelnähe erinnern“ wird der Text aus dem Feld darüber gesucht. Prüfe ihn vorher. Erkennt die App darin eine PIN aus dem Scan oder eine als PIN beschriftete Zahl, hält sie die Suche vor der ersten Verbindung an. Das kann auch passieren, wenn die Postleitzahl mit der PIN übereinstimmt. Für die Ortssuche kommt auch hier `route-services.properties` von GitHub.
+
+Ob du in der Nähe bist, stellt das System fest. Auf Android machen das die Google-Play-Dienste, und sie brauchen dafür die „Standortgenauigkeit“ von Google. Ist sie aus, fragt Android danach. Mit „Ich bin gerade hier“ merkt sich die App deinen Standort als Ort des Hotels, ganz ohne Ortssuche. Er bleibt auf dem Gerät, bis du die Erinnerung ausschaltest oder den Scan löschst.
 
 Als User-Agent schickt die App ihren Namen und die Adresse dieses Repos, damit die Betreiber sich melden können. Jede GPX-Datei nennt OpenStreetMap und die [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) als Quelle der Wegedaten.
+
+Die Apps schließen den Ordner mit den Scans und das Sprachmodell von der automatischen Sicherung aus. Auf Android gilt das auch für die direkte Geräteübertragung. Exportiere vor einem Gerätewechsel die Dokumente, die du behalten möchtest.
 
 ## Bauen
 
@@ -54,8 +66,8 @@ Als User-Agent schickt die App ihren Namen und die Adresse dieses Repos, damit d
 Voraussetzungen: JDK 17 und Android SDK. Die App läuft ab Android 12 auf 64-Bit-ARM-Geräten.
 
 ```sh
-./gradlew :core:testAndroidHostTest   # Tests
-./gradlew installRelease              # auf dem angeschlossenen Gerät installieren
+./gradlew :core:testAndroidHostTest :app:testDebugUnitTest :app:assembleDebug
+./gradlew installRelease   # auf dem angeschlossenen Gerät installieren
 ```
 
 [android.yml](.github/workflows/android.yml) testet und baut die App bei jedem Pull Request und auf `main`. Vor einer neuen Version steigen die Versionsnummern in [build.gradle.kts](app/build.gradle.kts) und [project.yml](ios/project.yml). `versionCode` und `CURRENT_PROJECT_VERSION` müssen größer sein als bei jedem früheren Build. Sind sie in `main`, entsteht die Version aus einem Tag:
@@ -78,10 +90,14 @@ open Slopscanner.xcodeproj    # Team unter „Signing“ wählen, dann starten
 
 Das Team brauchen die beiden Targets `Slopscanner` und `ShareExtension`. Sie tauschen Dateien über die App Group `group.io.hildebrandt.slopscanner` aus. Fehlt sie einer der beiden App-IDs im Entwicklerkonto, lässt sich die App nicht für ein echtes iPhone signieren.
 
+Die Tests aus dem Stammverzeichnis starten. Für den zweiten Schritt einen installierten Simulator aus der Liste von `-showdestinations` wählen. Wenn Xcode den Metal-Compiler vermisst, lädt `xcodebuild -downloadComponent MetalToolchain` ihn nach.
+
 ```sh
 ./gradlew :core:iosSimulatorArm64Test   # Tests des Kerns
-cd ios && xcodebuild test -project Slopscanner.xcodeproj -scheme Slopscanner \
-    -destination 'platform=iOS Simulator,name=iPhone 18 Pro'   # Tests der App
+cd ios && xcodegen
+xcodebuild -project Slopscanner.xcodeproj -scheme Slopscanner -showdestinations
+xcodebuild test -project Slopscanner.xcodeproj -scheme Slopscanner \
+    -destination 'platform=iOS Simulator,name=iPhone 17 Pro'   # Beispiel für die App
 ```
 
 Der Simulator hat keine Kamera. Dort kommen Seiten aus der Galerie.
@@ -137,7 +153,9 @@ Der Kern besteht aus diesen Paketen:
 - Nicht jeder Lesefehler wird gelb markiert, und manches Markierte ist richtig. Ist sehr viel unsicher, bietet die App stattdessen „Genau lesen“ an. Dessen Text hat keine Markierungen. Ältere Scans bekommen sie erst mit „Neu verarbeiten“.
 - Unsaubere Handschrift wird nicht fehlerfrei gelesen. Vergleiche den Text mit dem Foto.
 - Eine Zusammenfassung oder Antwort kann Fehler enthalten oder Wichtiges auslassen. Das Modell kennt nur den erkannten Text, nicht das Foto. Lange Dokumente liest es in Teilen, das dauert entsprechend länger. Rechnen kann es nicht zuverlässig, und für lange Ergebnisse, etwa die Übersetzung vieler Seiten, reicht sein Platz nicht.
-- Eine Route kann falsch oder unvollständig sein, auch wenn sie zu den Wegen passt. Zwei Wege, die auf der Karte dicht nebeneinander liegen, kann die App nicht unterscheiden. Sie braucht mindestens drei lesbare Orte und einen festen Maßstab, gezeichnete Übersichten gehen nicht. Der freie Kartendienst ist zeitweise ausgelastet. Dann hilft es, die Suche kurz darauf zu wiederholen.
+- Beide Sucharten setzen einen gleichmäßigen Maßstab voraus. Bei der automatischen Zuordnung muss Norden ungefähr oben im Bild liegen, mit weniger als 15 Grad Abweichung. Bei manueller Ausrichtung können zwei falsch eingegebene Punkte plausibel aussehen. Ein dritter Punkt hilft, das zu erkennen. Die App kann perspektivische Verzerrungen einer schräg fotografierten Karte damit nicht ausgleichen.
+- Zwei benachbarte Wege können verwechselt werden. Ein Kreis markiert eine Lücke, auch wenn sich zwei Wege im Bild ohne Verbindung kreuzen. Die App rekonstruiert die eingezeichnete Route samt gesperrten Abschnitten und berechnet keine Umgehung.
+- Weghinweise zeigen den Stand der Abfrage. [Zugangsregeln](https://wiki.openstreetmap.org/wiki/Key:access), [Bedingungen](https://wiki.openstreetmap.org/wiki/Conditional_restrictions), Schwierigkeitsgrade und Sperrungen können fehlen oder veraltet sein. Bedingungen stehen im Wortlaut von OpenStreetMap. Die App wertet Wetter, Öffnungszeiten und Jahreszeiten nicht live aus. Prüfe vor der Tour die aktuellen örtlichen Hinweise.
 - Der Nachbau übernimmt Lesefehler. Bei sehr kleinem oder unscharfem Druck ist der Scan die bessere Wahl. Er nutzt die ähnlichste von fünf Schriften, nicht genau die des Originals. Für neuen Text ist nur so viel Platz wie auf dem Papier, längere Einfügungen überdecken sich.
 - Wurde ein Text mit Version 0.6.0 oder älter geändert, steht das Gelöschte weiter im Nachbau, bis die Seite neu gelesen wird.
 - Ein Whiteboard an einer weißen Wand wird nur an seinem Rahmen erkannt, eine Tafel nur, wenn etwas darauf steht und sie sich von der Wand abhebt. Sonst bleibt das ganze Foto, oder der Zuschnitt richtet sich nach der Schrift. Ausprobiert ist das bisher nur mit gemalten Tafeln.

@@ -46,7 +46,7 @@ class RoutePackageTest {
                 listOf(GeoPoint(46.55, 8.4), GeoPoint(46.5501, 8.4001)),
                 listOf(GeoPoint(46.553, 8.403), GeoPoint(46.55305, 8.40295)),
             ),
-            PackedTrails(entries).findTrails(area),
+            PackedTrails(entries).findTrails(area).map { it.points },
         )
     }
 

@@ -5,6 +5,14 @@ import kotlin.test.Test
 
 class ModelOutputTest {
     @Test
+    fun `a fence alone is no transcription and Windows line endings are accepted`() {
+        assertEquals("", cleanModelOutput("```markdown\n```"))
+        assertEquals("", cleanModelOutput("```MD\r\n"))
+        assertEquals("Text", cleanModelOutput("```Markdown\r\nText\r\n```"))
+        assertEquals("In ```code```", cleanModelOutput("In ```code```"))
+    }
+
+    @Test
     fun `invented images are removed`() =
         assertEquals("Text", cleanModelOutput("Text\n\n![Diagram](https://example.com/a.png)"))
 

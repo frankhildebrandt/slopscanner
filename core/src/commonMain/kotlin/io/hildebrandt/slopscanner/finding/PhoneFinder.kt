@@ -2,9 +2,10 @@ package io.hildebrandt.slopscanner.finding
 
 /**
  * Digits in groups. There is no more than a space, a slash, a hyphen or a bracket between them. The text recognition
- * likes to miss the space after a label of one letter, as in "T+49".
+ * likes to miss the space after a label of one letter, as in "T+49". It starts by looking ahead, because looking behind
+ * goes through the whole line on iOS and would take seconds for a page if it were done at every letter.
  */
-private val NUMBER = Regex("""(?:(?<![\p{L}\d+/-])|(?<=(?<![\p{L}\d])[TMP])(?=\+))(?<!\d[.,:])\+?\(?\d(?:(?: ?[/()–-]{1,2} ?| )?\d)+(?!\d|[.,:]\d|\p{L})""")
+private val NUMBER = Regex("""(?=[+(\d])(?:(?<![\p{L}\d+/-])|(?<=(?<![\p{L}\d])[TMP])(?=\+))(?<!\d[.,:])\+?\(?\d(?:(?: ?[/()–-]{1,2} ?| )?\d)+(?!\d|[.,:]\d|\p{L})""")
 
 /** What a number that nothing is said about has to look like: a country or an area code and then the rest. */
 private val WITH_AREA_CODE = Regex("""(?:\+[1-9]|\(?0[1-9]\d{1,4}\)?[ /–-]).*""")

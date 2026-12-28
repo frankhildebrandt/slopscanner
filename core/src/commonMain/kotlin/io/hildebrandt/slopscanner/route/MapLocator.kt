@@ -19,6 +19,9 @@ private val SCALES = 1.0..150.0
 /** From this distance on, two results are about different regions, in meters. */
 private const val OTHER_REGION = 20_000.0
 
+/** Automatic alignment needs a third name to check the pair that placed the map. */
+internal const val MIN_NAMES = 3
+
 /** How much more the names have to tell than they would by chance and than they do about the next best region. One more is about three times as sure. */
 private const val MIN_CERTAINTY = 5.0
 
@@ -40,6 +43,7 @@ private class Hit(val label: MapLabel, val place: Corner, val evidence: Double)
  */
 internal fun locate(names: List<NamedPlaces>, area: Double = WORLD_AREA): Similarity? {
     val known = names.filter { it.places.isNotEmpty() }
+    if (known.size < MIN_NAMES) return null
     val guesses = known.flatMapIndexed { index, first -> known.drop(index + 1).flatMap { guess(first, it) } }
     val scored = guesses.map { it to known.hits(it, area).evidence() }
     val (best, score) = scored.maxByOrNull { it.second } ?: return null

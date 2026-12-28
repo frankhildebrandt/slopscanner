@@ -13,16 +13,16 @@ private const val CELL = 5_000
 
 /** Reads trails out of the [entries] of a [RoutePackage]. They are cut into square cells, so that only a few have to be read. */
 internal class PackedTrails(private val entries: FileSystem) : TrailSource {
-    override suspend fun findTrails(area: Area): List<List<GeoPoint>> = withContext(Dispatchers.IO) {
+    override suspend fun findTrails(area: Area): List<Trail<GeoPoint>> = withContext(Dispatchers.IO) {
         area.checkSize()
         val columns = cellAt(area.west)..cellAt(area.east)
         val rows = cellAt(area.south)..cellAt(area.north)
         columns.flatMap { x -> rows.flatMap { y -> readCell(x, y) } }
     }
 
-    private fun readCell(x: Int, y: Int): List<List<GeoPoint>> {
+    private fun readCell(x: Int, y: Int): List<Trail<GeoPoint>> {
         val cell = "trails/${x}_$y".toPath().takeIf(entries::exists) ?: return emptyList()
-        return entries.read(cell) { buildList { while (!exhausted()) add(readTrail(x * CELL, y * CELL)) } }
+        return entries.read(cell) { buildList { while (!exhausted()) add(Trail(readTrail(x * CELL, y * CELL))) } }
     }
 }
 

@@ -1,10 +1,11 @@
+import ScannerCore
 import SwiftUI
 
 /// Lets the user correct the tags that were recognized. All that there are can be found by their first letter.
 struct TagSheet: View {
     let model: DocumentModel
     @Environment(\.dismiss) private var dismiss
-    @State private var choices = DocumentTag.allCases
+    private let choices = DocumentTag.allCases
         .map { (tag: $0, label: String(localized: $0.label)) }
         .sorted { $0.label.localizedStandardCompare($1.label) == .orderedAscending }
 

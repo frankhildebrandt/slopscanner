@@ -41,7 +41,10 @@ data class ScanPage(
     val recognized: String? = markdown,
     val codes: List<SavedCode>? = null,
     val doubts: Set<Int> = emptySet(),
-)
+) {
+    /** Reused while the user types. A page with edited text starts with a fresh value. */
+    internal val searchText: String by lazy { searchableText(markdown.orEmpty()) }
+}
 
 /**
  * A saved document of at least one page. The [name] and the [chosenTags] are null until the user sets them. If it

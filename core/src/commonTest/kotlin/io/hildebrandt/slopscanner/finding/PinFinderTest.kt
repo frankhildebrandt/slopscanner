@@ -30,6 +30,13 @@ class PinFinderTest {
         assertEquals(listOf("4711"), pins("|Zimmer|1204|\n|---|---|\n|PIN|4711|"))
         assertEquals(listOf("4711"), pins("|PIN|Zimmer|\n|---|---|\n|4711|1204|"))
         assertEquals(listOf("4711"), pins("|Zimmer|PIN|\n|---|---|\n|1204|4711|"))
+        assertEquals(listOf("1234", "4711"), pins("Türcode: 1234\n|Zimmer|PIN|\n|---|---|\n|1204|4711|"))
+    }
+
+    @Test
+    fun `the hotel name does not turn its PIN into a postal code`() {
+        assertEquals(listOf("4711"), pins("Hotel Post PIN 4711"))
+        assertEquals(emptyList(), pins("Hotel Adler Postal Code 88131"))
     }
 
     @Test

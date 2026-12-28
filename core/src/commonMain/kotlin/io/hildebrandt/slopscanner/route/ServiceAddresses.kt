@@ -14,7 +14,14 @@ private const val MAX_BYTES = 4_096
 private val TIMEOUT = 5.seconds
 
 /** A server name, maybe a port, and a path. An address with a user, a query or a fragment is not accepted. */
-private val ADDRESS = Regex("""https://[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+(?::\d{1,5})?(?:/[A-Za-z0-9._~/-]*)?""")
+private const val LABEL = """[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?"""
+private val ADDRESS = Regex("""https://($LABEL(?:\.$LABEL)+)(?::([0-9]{1,5}))?(?:/[A-Za-z0-9._~/-]*)?""")
+
+private fun validAddress(address: String): Boolean {
+    val match = ADDRESS.matchEntire(address) ?: return false
+    val (host, port) = match.destructured
+    return host.length <= 253 && (port.isEmpty() || port.toInt() in 1..65535)
+}
 
 /**
  * Where to ask for [places], which has to work like Nominatim, and for [trails], which has to work like Overpass. The
@@ -29,7 +36,7 @@ internal data class ServiceAddresses(
 /** Takes nothing but the addresses from the [text]. A missing or strange one leaves the usual service in place. */
 internal fun parseAddresses(text: String, usual: ServiceAddresses = ServiceAddresses()): ServiceAddresses {
     val entries = parseProperties(text)
-    fun address(key: String) = entries[key]?.trim()?.takeIf(ADDRESS::matches)
+    fun address(key: String) = entries[key]?.trim()?.takeIf(::validAddress)
     return ServiceAddresses(
         places = address(PLACES_KEY) ?: usual.places,
         trails = address(TRAILS_KEY) ?: usual.trails,

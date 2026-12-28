@@ -13,7 +13,7 @@ struct DocumentText: View {
                 .onAppear { model.text.startPage = reading.page }
         } else {
             VStack(spacing: 0) {
-                if state.isIdle, let page = state.pages.firstIndex(where: \.isUncertain) {
+                if state.isIdle, let page = state.pages.firstIndex(where: \.needsAccurateReading) {
                     AccurateSuggestion { model.readAccurately(page) }
                 }
                 HtmlView(
