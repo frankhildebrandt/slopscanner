@@ -49,6 +49,7 @@ internal object UnusedPlatform : PhotoLoader, TextLocator, CodeLocator, Fonts, P
     override fun toPdf(pages: List<RebuiltPage>, format: PageFormat?): ByteArray = unused()
     override fun answer(prompt: String, photo: Path?): Flow<ModelAnswer> = unused()
     override suspend fun fetch(address: String, form: String?, maxBytes: Int): WebAnswer = unused()
+    override suspend fun download(address: String, file: Path, show: (Double) -> Unit) = unused()
 
     override suspend fun watch(reminders: List<StayReminder>) = unused()
     override suspend fun locate(): MeasuredPlace = unused()

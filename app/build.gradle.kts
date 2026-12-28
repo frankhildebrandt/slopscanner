@@ -13,7 +13,7 @@ android {
         applicationId = "io.hildebrandt.slopscanner"
         minSdk = 31
         targetSdk = 37
-        versionCode = 5
+        versionCode = 6
         versionName = "0.7.0"
         ndk { abiFilters += "arm64-v8a" }
     }

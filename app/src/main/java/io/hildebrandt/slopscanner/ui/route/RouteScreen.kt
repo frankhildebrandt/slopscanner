@@ -100,6 +100,9 @@ private fun RouteActions(route: OpenRoute, state: RouteState, onShare: () -> Uni
         state.progress != null -> SecondAction(R.drawable.ic_close, R.string.cancel, enabled = true, route::stop)
         state.route != null -> MainAction(R.drawable.ic_share, R.string.share_gpx, enabled = true, onShare)
         state.canRetryTracing -> MainAction(R.drawable.ic_route, R.string.retry, enabled = true, route::retryTracing)
-        else -> MainAction(R.drawable.ic_search, R.string.search_route, state.canSearch, route::search)
+        else -> {
+            val label = if (state.usesMaps) R.string.search_route_maps else R.string.search_route
+            MainAction(R.drawable.ic_search, label, state.canSearch, route::search)
+        }
     }
 }

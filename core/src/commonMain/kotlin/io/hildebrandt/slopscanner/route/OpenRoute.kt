@@ -34,7 +34,8 @@ private val tracing = Dispatchers.Default.limitedParallelism(1)
 
 /**
  * The [taps] of the user, the [line] between them and the [route] on earth. All places on the photo are shares of its
- * width and height. While a route is being searched, there is a [progress], and if that did not work, a [failure].
+ * width and height. While a route is being searched, there is a [progress], and if that did not work, a [failure]. The next
+ * search [usesMaps] on the device, if there are any that were not searched for this line before.
  */
 data class RouteState(
     val taps: List<Corner> = emptyList(),
@@ -47,6 +48,7 @@ data class RouteState(
     val anchors: List<MapAnchor> = emptyList(),
     val calibration: CalibrationDraft? = null,
     val calibratedMeters: Double? = null,
+    val usesMaps: Boolean = false,
 ) {
     val canSearch: Boolean get() = line.isNotEmpty() && !isTracing && progress == null && !isSaving && calibration == null
     val canCalibrate: Boolean get() = canSearch && route == null
@@ -81,7 +83,7 @@ class OpenRoute internal constructor(
     private val onFound: (FoundRoute) -> Unit = {},
     draft: RouteState? = null,
 ) {
-    private val _state = MutableStateFlow(draft ?: RouteState())
+    private val _state = MutableStateFlow(draft ?: RouteState(usesMaps = hasMaps()))
     val state: StateFlow<RouteState> = _state.asStateFlow()
 
     private val loader = app.platform.photoLoader
@@ -159,12 +161,12 @@ class OpenRoute internal constructor(
 
     fun applyCalibration() {
         val draft = state.value.calibration ?: return
-        if (draft.canApply) _state.update { it.copy(anchors = draft.anchors, failure = null, calibration = null).withEstimate() }
+        if (draft.canApply) _state.update { it.copy(anchors = draft.anchors, failure = null, calibration = null, usesMaps = hasMaps()).withEstimate() }
     }
 
     fun clearCalibration() {
         if (state.value.calibration != null || state.value.canCalibrate) {
-            _state.update { it.copy(anchors = emptyList(), calibration = null, calibratedMeters = null, failure = null) }
+            _state.update { it.copy(anchors = emptyList(), calibration = null, calibratedMeters = null, failure = null, usesMaps = hasMaps()) }
         }
     }
 
@@ -172,6 +174,8 @@ class OpenRoute internal constructor(
         val result = map?.calibration(anchors) ?: return
         _state.update { it.copy(calibration = CalibrationDraft(anchors, result.issue)) }
     }
+
+    private fun hasMaps() = !app.offlineMaps.isEmpty
 
     private fun RouteState.withEstimate(): RouteState {
         if (anchors.isEmpty()) return this
@@ -184,7 +188,7 @@ class OpenRoute internal constructor(
         if (state.value.canRetryTracing) changeTaps(state.value.taps)
     }
 
-    /** Looks for the route on earth. Asks services on the internet, but only this once. */
+    /** Looks for the route on earth, first in the maps on the device. Without them or after that, it asks services on the internet, but only this once. */
     fun search() {
         val line = traced
         if (line == null || !state.value.canSearch) return
@@ -194,6 +198,7 @@ class OpenRoute internal constructor(
             editCalibration(anchors)
             return
         }
+        val inMaps = state.value.usesMaps
         val step = if (position == null) RouteStep.READING else RouteStep.TRAILS
         _state.update { it.copy(progress = RouteProgress(step), route = null, failure = null) }
         work = runStep {
@@ -202,8 +207,8 @@ class OpenRoute internal constructor(
                 ensureActive()
                 _state.update { it.copy(progress = progress) }
             }
-            val route = if (position == null) app.routeFinder.find(loader.load(file), line, map.photoScale, showProgress)
-                else app.routeFinder.findCalibrated(line, position, showProgress)
+            val route = if (position == null) app.routeFinder.find(loader.load(file), line, map.photoScale, inMaps, showProgress)
+                else app.routeFinder.findCalibrated(line, position, inMaps, showProgress)
             ensureActive()
             show(route.copy(parts = route.parts.map { part -> part.copy(line = part.line.map(map::toShares)) }))
         }
@@ -239,7 +244,7 @@ class OpenRoute internal constructor(
 
     /** Once the result is visible, finish saving even if the screen closes. A failed save still allows sharing the GPX. */
     private fun show(route: FoundRoute) {
-        val result = state.value.copy(progress = null, route = route, calibratedMeters = null)
+        val result = state.value.copy(progress = null, route = route, calibratedMeters = null, usesMaps = false)
         _state.value = result.copy(isSaving = true)
         app.scope.launch {
             try {
@@ -255,7 +260,7 @@ class OpenRoute internal constructor(
     private fun changeTaps(taps: List<Corner>) {
         work?.cancel()
         traced = null
-        _state.value = RouteState(taps, isTracing = taps.size >= MIN_TAPS, anchors = state.value.anchors)
+        _state.value = RouteState(taps, isTracing = taps.size >= MIN_TAPS, anchors = state.value.anchors, usesMaps = hasMaps())
         if (taps.size < MIN_TAPS) return
         work = runStep {
             // Accept taps straight away on a new map, but a saved route takes precedence over early taps.
@@ -279,7 +284,7 @@ class OpenRoute internal constructor(
         }
         // A platform operation may fail after cancellation, when a different tap or search is already current.
         ensureActive()
-        _state.update { it.copy(isTracing = false, progress = null, failure = failure) }
+        _state.update { it.copy(isTracing = false, progress = null, failure = failure, usesMaps = false) }
     }
 
     private suspend fun openMap(): RouteMap = map ?: withContext(Dispatchers.Default) { loader.load(file).toMap() }.also { map = it }

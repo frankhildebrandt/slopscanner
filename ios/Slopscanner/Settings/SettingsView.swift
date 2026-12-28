@@ -21,6 +21,11 @@ struct SettingsView: View {
                     Text(.compressPhotosNote)
                 }
                 StorageSection(compressor: scanner.photoCompressor)
+                Section {
+                    NavigationLink { MapsView(maps: scanner.offlineMaps) } label: { Label(.offlineMaps, systemImage: "map") }
+                } footer: {
+                    Text(.offlineMapsUse)
+                }
                 Button(.language, systemImage: "globe") { openURL(URL(string: UIApplication.openSettingsURLString)!) }
             }
             .navigationTitle(Text(.settings))

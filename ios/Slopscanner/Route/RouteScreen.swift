@@ -94,7 +94,7 @@ struct RouteScreen: View {
         } else if state.canRetryTracing {
             Button(.retry, systemImage: "arrow.clockwise", action: model.route.retryTracing).glassButton(isProminent: true)
         } else {
-            Button(.searchRoute, systemImage: "magnifyingglass", action: model.route.search)
+            Button(state.usesMaps ? .searchRouteMaps : .searchRoute, systemImage: "magnifyingglass", action: model.route.search)
                 .glassButton(isProminent: true)
                 .disabled(!state.canSearch)
         }
