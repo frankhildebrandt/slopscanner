@@ -26,7 +26,7 @@ Die gefundene Route bleibt bei der Seite gespeichert. In der Übersicht des Doku
 In den Bergen gibt es oft kein Netz. Lade deshalb vorher die Gebiete, in denen du wanderst:
 
 1. Öffne auf der Startseite die Einstellungen und tippe auf „Wanderkarten“.
-2. Tippe neben einem Gebiet auf „Karte laden“. Es gibt Österreich, Belgien, Luxemburg, die Niederlande, die Schweiz und jedes deutsche Bundesland, je nach Größe mit 3 bis 70 MB.
+2. Tippe neben einem Gebiet auf „Karte laden“. Es gibt Österreich, Belgien, Luxemburg, die Niederlande, die Schweiz und jedes deutsche Bundesland, je nach Größe mit 2 bis 70 MB.
 
 Danach sucht „Route suchen“ zuerst in allen Karten auf deinem Gerät. Dabei wird nichts verschickt, und das Tageslimit zählt nicht. Die Karten enthalten Ortsnamen und Wege mit Schwierigkeit und Sperrungen, aber kein Kartenbild. Jede Karte reicht 15 km in die Nachbarn hinein, damit eine Route nicht an der Grenze endet.
 
